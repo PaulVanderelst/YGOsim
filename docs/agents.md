@@ -8,7 +8,23 @@
 | `heuristic-v1` | first rule set | very fast | comparison |
 | `heuristic` (v2) | rules that read the engine's hint for every selection (cost / search / removal / material), answer summons, don't stack on their own chains, name cards from the opponent's list, pick strong Xyz/Synchro | ~10 games/s per core | fights, training, play-outs |
 | `heuristic` + brain | the same rules with per-deck learned values (`decks/<deck>.brain.json`) | same | fights with "use trained players" |
-| `search` (fair) | at every main-phase action, battle action, chain response and yes/no effect it copies the game (`fork`), plays each option forward a few turns several times with `heuristic` + brains on both sides, and keeps the option with the best average result | ~0.1 games/s on 2 cores | the strongest play; challenges; checking what the rules get wrong. Mirror matches vs `heuristic` (fair mode, 12 games each): Hand-Worm 12-0, Shaddoll 12-0, Zombie-Gogogo 9-3, Nekroz 9-3 = 87.5% |
+| `search` (fair) | at every main-phase action, battle action, chain response and yes/no effect it copies the game (`fork`), plays each option forward a few turns several times with `heuristic` + brains on both sides, and keeps the option with the best average result | ~0.1 games/s on 2 cores | the strongest play; challenges; checking what the rules get wrong. Mirror matches vs `heuristic`, fair mode: **112 of 128 games (87.5%) over 14 decks** - see the table below |
+
+Search vs heuristic, same deck on both sides, fair mode (21 Dec 2026):
+
+| Deck | Search wins | Deck | Search wins |
+|---|---|---|---|
+| Hand-Worm | 12-0 | HAT | 8-0 |
+| Shaddoll | 12-0 / 8-0 | Satellarknight | 8-0 |
+| Zombie-Gogogo | 9-3 | Burning Abyss | 8-0 |
+| Nekroz | 9-3 / 5-3 | Dragon Rulers | 7-1 |
+| Mermail | 8-0 | Bujin | 7-1 |
+| Fire Fist | 6-2 | Qliphort | 5-3 |
+
+Rule improvements found by reading where search disagrees with the rules (each kept only if the mirror benchmark
+against v1 improved): play "cannot Special Summon this turn" cards last, use board wipes only when the opponent loses
+more, attack before setting Spells/Traps (v2 vs v1: 65.1% -> 67.6%). Tried and dropped: springing Traps less in our own
+Main Phase (no gain).
 
 Mirror-match results (same deck on both sides, only the player differs) are the only fair way to compare players:
 `python3 scripts/bench.py --new heuristic --old heuristic-v1 --games 300` locally, or the **Benchmark players**
