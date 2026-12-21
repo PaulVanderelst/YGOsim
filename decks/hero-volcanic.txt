@@ -13,16 +13,15 @@
 1 Raigeki
 3 Blaze Accelerator Reload
 2 Call of the Haunted
+1 Compulsory Evacuation Device
 3 Fiendish Chain
 3 Mind Crush
-1 Vanity's Emptiness
 # extra
-# only the first 8 extra deck cards were visible, 7 more to add
 1 Abyss Dweller
 1 Cairngorgon, Antiluminescent Knight
 1 Castel, the Skyblaster Musketeer
 1 Daigusto Emeral
 1 Diamond Dire Wolf
-1 Evilswarm Exciton Knight
 1 Gagaga Cowboy
 1 Lavalval Chain
+1 Number 101: Silent Honor ARK
