@@ -1,0 +1,30 @@
+# format 2015-11-tcg
+# main
+1 Blue-Blooded Oni
+2 Dododo Buster
+3 Gogogo Ghost
+3 Gogogo Giant
+2 Gogogo Golem
+3 Kagetokage
+3 Mezuki
+1 Plaguespreader Zombie
+3 Uni-Zombie
+1 Zombie Master
+1 Book of Life
+1 Burial from a Different Dimension
+1 Dark Hole
+1 Heavy Storm
+1 Monster Reborn
+2 Mystical Space Typhoon
+3 Onomatopaira
+2 Bottomless Trap Hole
+3 Compulsory Evacuation Device
+1 Solemn Judgment
+2 Solemn Warning
+# extra
+2 Abyss Dweller
+2 Castel, the Skyblaster Musketeer
+1 Dark Rebellion Xyz Dragon
+1 Lavalval Chain
+2 Number 101: Silent Honor ARK
+1 Number 103: Ragnazero
