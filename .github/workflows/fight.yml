@@ -1,0 +1,157 @@
+name: Fight
+
+run-name: "Fight: ${{ inputs.name }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Name for this fight'
+        default: 'fight'
+      mode:
+        description: 'gauntlet = each deck vs each opponent, round-robin = all decks vs each other'
+        type: choice
+        options: [gauntlet, round-robin]
+        default: gauntlet
+      decks:
+        description: 'Decks to test (comma separated names from decks/, or all)'
+        default: 'scrap'
+      opponents:
+        description: 'Opponents for gauntlet mode (comma separated, or all)'
+        default: 'all'
+      games:
+        description: 'Games per matchup'
+        default: '500'
+      agent:
+        description: 'Player: heuristic or random'
+        type: choice
+        options: [heuristic, random]
+        default: heuristic
+      brains:
+        description: 'Use each deck''s learned brain when it has one'
+        type: boolean
+        default: true
+      rules:
+        description: 'Rules: mr2 (before 2014), mr3 (2014-2017), mr4, mr5'
+        default: 'mr3'
+      seed:
+        description: 'Seed (same seed = same games)'
+        default: '1'
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      pairs: ${{ steps.plan.outputs.pairs }}
+      run_id: ${{ steps.plan.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        shell: bash
+        env:
+          MODE: ${{ inputs.mode }}
+          DECKS: ${{ inputs.decks }}
+          OPPONENTS: ${{ inputs.opponents }}
+          NAME: ${{ inputs.name }}
+        run: |
+          pairs=$(python3 scripts/fight_plan.py "$MODE" "$DECKS" "$OPPONENTS")
+          slug=$(echo "$NAME" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//;s/-$//' | cut -c1-40)
+          echo "pairs=$pairs" >> "$GITHUB_OUTPUT"
+          echo "run_id=$(date -u +%Y%m%d-%H%M%S)-${slug:-fight}" >> "$GITHUB_OUTPUT"
+          echo "Matchups: $(echo "$pairs" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')" >> "$GITHUB_STEP_SUMMARY"
+
+  play:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        pair: ${{ fromJSON(needs.plan.outputs.pairs) }}
+    name: ${{ matrix.pair.a }} vs ${{ matrix.pair.b }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-sim
+      - name: Play
+        shell: bash
+        env:
+          A: ${{ matrix.pair.a }}
+          B: ${{ matrix.pair.b }}
+          I: ${{ matrix.pair.i }}
+          GAMES: ${{ inputs.games }}
+          AGENT: ${{ inputs.agent }}
+          BRAINS: ${{ inputs.brains }}
+          RULES: ${{ inputs.rules }}
+          SEED: ${{ inputs.seed }}
+        run: |
+          extra=()
+          if [ "$BRAINS" = "true" ] && [ "$AGENT" = "heuristic" ]; then
+            [ -f "decks/$A.brain.json" ] && extra+=(--brain-a "decks/$A.brain.json")
+            [ -f "decks/$B.brain.json" ] && extra+=(--brain-b "decks/$B.brain.json")
+          fi
+          ./run --cdb vendor/cdb --scripts vendor/scripts \
+            --deck-a "decks/$A.ydk" --deck-b "decks/$B.ydk" --games "$GAMES" \
+            --seed "$((SEED * 1000 + I))" --agent-a "$AGENT" --agent-b "$AGENT" --rules "$RULES" \
+            "${extra[@]}" --out "out/m-$I"
+          python3 scripts/report.py "out/m-$I" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m-${{ matrix.pair.i }}
+          path: out/m-${{ matrix.pair.i }}/
+          retention-days: 30
+
+  collect:
+    needs: [plan, play]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: m-*
+          path: dl
+      - name: Merge results
+        shell: bash
+        env:
+          RUN_ID: ${{ needs.plan.outputs.run_id }}
+          NAME: ${{ inputs.name }}
+          MODE: ${{ inputs.mode }}
+          DECKS: ${{ inputs.decks }}
+          OPPONENTS: ${{ inputs.opponents }}
+          GAMES: ${{ inputs.games }}
+          AGENT: ${{ inputs.agent }}
+          BRAINS: ${{ inputs.brains }}
+          RULES: ${{ inputs.rules }}
+          SEED: ${{ inputs.seed }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime
+          e = os.environ
+          json.dump({
+              "id": e["RUN_ID"], "name": e["NAME"], "mode": e["MODE"], "decks": e["DECKS"],
+              "opponents": e["OPPONENTS"] if e["MODE"] == "gauntlet" else "",
+              "games_per_matchup": int(e["GAMES"]), "agent": e["AGENT"], "brains": e["BRAINS"] == "true",
+              "rules": e["RULES"], "seed": e["SEED"], "actions_url": e["RUN_URL"],
+              "created": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+          }, open("meta.json", "w"))
+          PY
+          python3 scripts/fight_collect.py dl "results/runs/$RUN_ID" meta.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Save results to the repository
+        shell: bash
+        env:
+          RUN_ID: ${{ needs.plan.outputs.run_id }}
+        run: |
+          git config user.name "ygosim-bot"
+          git config user.email "ygosim-bot@users.noreply.github.com"
+          git add "results/runs/$RUN_ID"
+          git commit -q -m "Results: $RUN_ID"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase && git push -q && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

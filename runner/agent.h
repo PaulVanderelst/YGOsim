@@ -1,0 +1,726 @@
+// Players that answer the engine's questions.
+//   random    - picks any legal option (the original random-v0 player)
+//   heuristic - simple rules: summon and use effects first, attack only when it pays,
+//               remove the opponent's strongest monster, keep traps for the opponent's moves
+#pragma once
+#include <memory>
+#include <numeric>
+#include <nlohmann/json.hpp>
+#include "common.h"
+
+namespace ygosim {
+
+// What the runner knows about the game state, updated from the message stream.
+struct GameView {
+	OCG_Duel duel = nullptr;
+	int turn = 0;
+	uint8_t turn_player = 0;
+	uint16_t phase = 0;
+	std::vector<uint8_t> chain; // controller of each open chain link
+	bool attack_declared = false;
+};
+
+inline std::vector<uint8_t> i32(int32_t v) {
+	std::vector<uint8_t> b(4);
+	std::memcpy(b.data(), &v, 4);
+	return b;
+}
+
+// response format for card selections: [int32 type=1][uint32 count][uint16 index...]
+inline std::vector<uint8_t> cards_resp(const std::vector<uint32_t>& idx) {
+	std::vector<uint8_t> b(8 + 2 * idx.size());
+	int32_t t = 1;
+	uint32_t c = (uint32_t)idx.size();
+	std::memcpy(&b[0], &t, 4);
+	std::memcpy(&b[4], &c, 4);
+	for (size_t k = 0; k < idx.size(); k++) {
+		uint16_t v = (uint16_t)idx[k];
+		std::memcpy(&b[8 + 2 * k], &v, 2);
+	}
+	return b;
+}
+
+// same level-sum check the engine uses for SELECT_SUM
+inline bool sum_check1(const std::vector<int32_t>& o, int size, int index, int32_t acc) {
+	if (acc == 0 || index == size) return false;
+	int32_t o1 = o[index] & 0xffff;
+	int32_t o2 = o[index] >> 16;
+	if (index == size - 1) return acc == o1 || acc == o2;
+	return (acc > o1 && sum_check1(o, size, index + 1, acc - o1)) ||
+	       (o2 > 0 && acc > o2 && sum_check1(o, size, index + 1, acc - o2));
+}
+
+inline bool sum_valid(uint8_t mode, int32_t acc, uint32_t mn, uint32_t mx,
+                      const std::vector<int32_t>& must, const std::vector<int32_t>& chosen) {
+	std::vector<int32_t> o(must);
+	o.insert(o.end(), chosen.begin(), chosen.end());
+	if (mode == 0) {
+		if (chosen.size() < mn || chosen.size() > mx) return false;
+		return sum_check1(o, (int)o.size(), 0, acc);
+	}
+	int32_t sum = 0, mxs = 0, mns = 0x7fffffff;
+	for (int32_t op : o) {
+		int32_t o1 = op & 0xffff, o2 = op >> 16;
+		int32_t ms = (o2 && o2 < o1) ? o2 : o1;
+		sum += ms;
+		mxs += (o2 > o1) ? o2 : o1;
+		if (ms < mns) mns = ms;
+	}
+	if (o.empty() || mxs < acc || sum - mns >= acc) return false;
+	return true;
+}
+
+// ---------------------------------------------------------------- brain: what a deck has learned
+// A brain is a JSON file (decks/<deck>.brain.json) with per-card values and a few global settings.
+// Missing values keep the default heuristic behaviour, so an empty brain = plain heuristic player.
+struct CardBrain {
+	double play = 1.0;   // eagerness to summon/set/activate this card (multiplier)
+	double chain = 1.0;  // eagerness to chain/respond with this card (multiplier)
+	double pick = 0;     // bonus when choosing it from deck/hand/graveyard (searches, revives)
+	double keep = 0;     // bonus to protect it from being used as cost or tribute
+};
+
+struct Brain {
+	std::map<uint32_t, CardBrain> cards;
+	double attack_margin = 0;   // attack only if our ATK beats theirs by more than this
+	double battle_eagerness = 1;// multiplier on going to battle phase
+	double chain_vs_opponent = 0.65, chain_on_own = 0.15, chain_vs_attack = 0.6;
+	double chain_opp_turn = 0.15, chain_own_turn = 0.25;
+	double set_below_atk = 1500;// set monsters weaker than this
+
+	const CardBrain& card(uint32_t code) const {
+		static const CardBrain def;
+		auto it = cards.find(code);
+		return it == cards.end() ? def : it->second;
+	}
+
+	static Brain load(const std::string& path) {
+		Brain b;
+		std::ifstream f(path);
+		if (!f) { fprintf(stderr, "cannot open brain %s\n", path.c_str()); exit(2); }
+		nlohmann::json j;
+		try { f >> j; } catch (std::exception& e) { fprintf(stderr, "bad brain %s: %s\n", path.c_str(), e.what()); exit(2); }
+		auto g = j.value("global", nlohmann::json::object());
+		b.attack_margin = g.value("attack_margin", b.attack_margin);
+		b.battle_eagerness = g.value("battle_eagerness", b.battle_eagerness);
+		b.chain_vs_opponent = g.value("chain_vs_opponent", b.chain_vs_opponent);
+		b.chain_on_own = g.value("chain_on_own", b.chain_on_own);
+		b.chain_vs_attack = g.value("chain_vs_attack", b.chain_vs_attack);
+		b.chain_opp_turn = g.value("chain_opp_turn", b.chain_opp_turn);
+		b.chain_own_turn = g.value("chain_own_turn", b.chain_own_turn);
+		b.set_below_atk = g.value("set_below_atk", b.set_below_atk);
+		nlohmann::json cards = j.value("cards", nlohmann::json::object());
+		for (auto& [k, v] : cards.items()) {
+			if (!v.is_object()) continue;
+			CardBrain c;
+			c.play = v.value("play", 1.0);
+			c.chain = v.value("chain", 1.0);
+			c.pick = v.value("pick", 0.0);
+			c.keep = v.value("keep", 0.0);
+			b.cards[(uint32_t)std::stoul(k)] = c;
+		}
+		return b;
+	}
+};
+
+struct Act {
+	int32_t value;
+	int w;
+};
+
+// ---------------------------------------------------------------- random player
+struct Agent {
+	std::mt19937_64 rng;
+	explicit Agent(uint64_t s) : rng(s) {}
+	virtual ~Agent() = default;
+	virtual const char* name() const { return "random"; }
+	virtual void on_new_turn() {}
+
+	uint32_t rnd(uint32_t n) { return n ? (uint32_t)(rng() % n) : 0; }
+	bool chance(double p) { return std::uniform_real_distribution<double>(0, 1)(rng) < p; }
+
+	int32_t choose(const std::vector<Act>& a) {
+		uint32_t total = 0;
+		for (auto& x : a) total += (uint32_t)x.w;
+		uint32_t r = rnd(total);
+		for (auto& x : a) {
+			if (r < (uint32_t)x.w) return x.value;
+			r -= (uint32_t)x.w;
+		}
+		return a.back().value;
+	}
+
+	std::vector<uint32_t> pick(uint32_t n, uint32_t k) {
+		std::vector<uint32_t> v(n);
+		std::iota(v.begin(), v.end(), 0u);
+		std::shuffle(v.begin(), v.end(), rng);
+		v.resize(std::min(k, n));
+		return v;
+	}
+
+	bool parse_sum(const uint8_t* p, size_t n, size_t L, uint8_t& mode, int32_t& acc,
+	               uint32_t& mn, uint32_t& mx, std::vector<int32_t>& must, std::vector<int32_t>& cand) {
+		Rd r(p, n);
+		r.get<uint8_t>();
+		mode = r.get<uint8_t>();
+		acc = (int32_t)r.get<uint32_t>();
+		mn = r.get<uint32_t>();
+		mx = r.get<uint32_t>();
+		uint32_t mc = r.get<uint32_t>();
+		if (!r.ok || mc > 200) return false;
+		must.clear();
+		cand.clear();
+		for (uint32_t i = 0; i < mc; i++) { r.skip(4 + L); must.push_back((int32_t)r.get<uint32_t>()); }
+		uint32_t cnt = r.get<uint32_t>();
+		if (!r.ok || cnt > 200) return false;
+		for (uint32_t i = 0; i < cnt; i++) { r.skip(4 + L); cand.push_back((int32_t)r.get<uint32_t>()); }
+		return r.ok && r.i == n;
+	}
+
+	virtual std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView&) {
+		return respond_random(type, p, n, attempt);
+	}
+
+	std::vector<uint8_t> respond_random(uint8_t type, const uint8_t* p, size_t n, int attempt) {
+		Rd r(p, n);
+		switch (type) {
+		case MSG_SELECT_IDLECMD: {
+			if (attempt > 30) return i32(7);
+			r.get<uint8_t>();
+			std::vector<Act> acts;
+			auto list = [&](int t, size_t entry, int w) {
+				uint32_t c = r.get<uint32_t>();
+				for (uint32_t i = 0; i < c && r.ok; i++) {
+					r.skip(entry);
+					acts.push_back({(int32_t)((i << 16) | (uint32_t)t), w});
+				}
+			};
+			list(0, 10, 3); // normal summon
+			list(1, 10, 3); // special summon
+			list(2, 7, 1);  // reposition
+			list(3, 10, 2); // set monster
+			list(4, 10, 2); // set spell/trap
+			list(5, 19, 3); // activate effect
+			uint8_t bp = r.get<uint8_t>();
+			uint8_t ep = r.get<uint8_t>();
+			if (bp) acts.push_back({6, 2});
+			if (ep) acts.push_back({7, 1});
+			if (!r.ok || acts.empty()) return i32(7);
+			return i32(choose(acts));
+		}
+		case MSG_SELECT_BATTLECMD: {
+			if (attempt > 30) return i32(3);
+			r.get<uint8_t>();
+			std::vector<Act> acts;
+			uint32_t c = r.get<uint32_t>();
+			for (uint32_t i = 0; i < c && r.ok; i++) { r.skip(19); acts.push_back({(int32_t)(i << 16), 3}); }
+			uint32_t a = r.get<uint32_t>();
+			for (uint32_t i = 0; i < a && r.ok; i++) { r.skip(8); acts.push_back({(int32_t)((i << 16) | 1u), 6}); }
+			uint8_t m2 = r.get<uint8_t>();
+			uint8_t ep = r.get<uint8_t>();
+			if (m2) acts.push_back({2, 1});
+			if (ep) acts.push_back({3, 1});
+			if (!r.ok || acts.empty()) return i32(3);
+			return i32(choose(acts));
+		}
+		case MSG_SELECT_EFFECTYN:
+			return i32(rnd(10) < 8 ? 1 : 0);
+		case MSG_SELECT_YESNO:
+			return i32((int32_t)rnd(2));
+		case MSG_SELECT_OPTION: {
+			r.get<uint8_t>();
+			uint8_t cnt = r.get<uint8_t>();
+			return i32((int32_t)rnd(cnt));
+		}
+		case MSG_SELECT_CARD: {
+			r.get<uint8_t>();
+			r.get<uint8_t>();
+			uint32_t mn = r.get<uint32_t>(), mx = r.get<uint32_t>(), cnt = r.get<uint32_t>();
+			if (mx > cnt) mx = cnt;
+			if (mn > mx) mn = mx;
+			uint32_t k = (attempt > 0) ? mn : mn + rnd(mx - mn + 1);
+			return cards_resp(pick(cnt, k));
+		}
+		case MSG_SELECT_TRIBUTE: {
+			r.get<uint8_t>();
+			r.get<uint8_t>();
+			uint32_t mn = r.get<uint32_t>(), mx = r.get<uint32_t>(), cnt = r.get<uint32_t>();
+			std::vector<int> rp;
+			for (uint32_t i = 0; i < cnt && r.ok; i++) { r.skip(10); rp.push_back(r.get<uint8_t>()); }
+			std::vector<uint32_t> order = pick((uint32_t)rp.size(), (uint32_t)rp.size());
+			std::vector<uint32_t> out;
+			int sum = 0;
+			for (uint32_t i : order) {
+				if (sum >= (int)mn || out.size() >= mx) break;
+				out.push_back(i);
+				sum += rp[i];
+			}
+			return cards_resp(out);
+		}
+		case MSG_SELECT_UNSELECT_CARD: {
+			r.get<uint8_t>();
+			uint8_t fin = r.get<uint8_t>();
+			uint8_t canc = r.get<uint8_t>();
+			r.skip(8);
+			uint32_t nsel = r.get<uint32_t>();
+			if (fin) return i32(-1);
+			if (nsel == 0 && canc) return i32(-1);
+			std::vector<uint8_t> b(8);
+			int32_t one = 1, idx = (int32_t)rnd(std::max<uint32_t>(nsel, 1));
+			std::memcpy(&b[0], &one, 4);
+			std::memcpy(&b[4], &idx, 4);
+			return b;
+		}
+		case MSG_SELECT_CHAIN: {
+			r.get<uint8_t>();
+			r.get<uint8_t>();
+			uint8_t forced = r.get<uint8_t>();
+			r.skip(8);
+			uint32_t cnt = r.get<uint32_t>();
+			if (!r.ok || cnt == 0) return i32(-1);
+			if (forced) return i32((int32_t)rnd(cnt));
+			return rnd(2) ? i32((int32_t)rnd(cnt)) : i32(-1);
+		}
+		case MSG_SELECT_PLACE:
+		case MSG_SELECT_DISFIELD: {
+			uint8_t pl = r.get<uint8_t>();
+			uint8_t cnt = r.get<uint8_t>();
+			uint32_t flag = r.get<uint32_t>();
+			std::vector<uint8_t> out;
+			for (int k = 0; k < cnt; k++) {
+				std::vector<int> freeb;
+				for (int b = 0; b < 32; b++) {
+					int g = b / 8, s = b % 8;
+					bool valid = (g % 2 == 0) ? (s <= 6) : true;
+					if (valid && !(flag & (1u << b))) freeb.push_back(b);
+				}
+				if (freeb.empty()) break;
+				int b = freeb[rnd((uint32_t)freeb.size())];
+				flag |= 1u << b;
+				int g = b / 8, s = b % 8;
+				out.push_back((uint8_t)(g < 2 ? pl : 1 - pl));
+				out.push_back((uint8_t)(g % 2 == 0 ? LOCATION_MZONE : LOCATION_SZONE));
+				out.push_back((uint8_t)s);
+			}
+			return out;
+		}
+		case MSG_SELECT_POSITION: {
+			r.get<uint8_t>();
+			r.get<uint32_t>();
+			uint8_t pos = r.get<uint8_t>();
+			if (pos & 0x1) return i32(0x1);
+			if (pos & 0x4) return i32(0x4);
+			if (pos & 0x8) return i32(0x8);
+			return i32(0x2);
+		}
+		case MSG_SORT_CHAIN:
+		case MSG_SORT_CARD:
+			return std::vector<uint8_t>{0xff};
+		case MSG_SELECT_COUNTER: {
+			r.get<uint8_t>();
+			r.get<uint16_t>();
+			uint16_t need = r.get<uint16_t>();
+			uint32_t cnt = r.get<uint32_t>();
+			std::vector<uint8_t> out;
+			for (uint32_t i = 0; i < cnt && r.ok; i++) {
+				r.skip(7);
+				uint16_t have = r.get<uint16_t>();
+				uint16_t take = std::min(have, need);
+				need = (uint16_t)(need - take);
+				out.push_back((uint8_t)(take & 0xff));
+				out.push_back((uint8_t)(take >> 8));
+			}
+			return out;
+		}
+		case MSG_SELECT_SUM: {
+			uint8_t mode = 0;
+			int32_t acc = 0;
+			uint32_t mn = 0, mx = 0;
+			std::vector<int32_t> must, cand;
+			bool parsed = false;
+			for (size_t L : {10, 12, 9, 8, 11}) {
+				if (parse_sum(p, n, L, mode, acc, mn, mx, must, cand)) { parsed = true; break; }
+			}
+			if (!parsed) return cards_resp({});
+			acc &= 0xffff;
+			size_t cn = std::min<size_t>(cand.size(), 20);
+			uint32_t total = 1u << cn;
+			uint32_t start = rnd(total);
+			uint32_t limit = std::min<uint32_t>(total, 200000);
+			for (uint32_t t = 0; t < limit; ++t) {
+				uint32_t mask = (t + start) & (total - 1);
+				std::vector<int32_t> chosen;
+				std::vector<uint32_t> idx;
+				for (size_t i = 0; i < cn; i++) {
+					if (mask & (1u << i)) { chosen.push_back(cand[i]); idx.push_back((uint32_t)i); }
+				}
+				if (sum_valid(mode, acc, mn, mx, must, chosen)) return cards_resp(idx);
+			}
+			return cards_resp({});
+		}
+		case MSG_ANNOUNCE_RACE: {
+			r.get<uint8_t>();
+			uint8_t cnt = r.get<uint8_t>();
+			uint64_t av = r.get<uint64_t>();
+			std::vector<int> bits;
+			for (int b = 0; b < 64; b++) if (av & (1ULL << b)) bits.push_back(b);
+			std::shuffle(bits.begin(), bits.end(), rng);
+			uint64_t v = 0;
+			for (int i = 0; i < cnt && i < (int)bits.size(); i++) v |= 1ULL << bits[i];
+			std::vector<uint8_t> b(8);
+			std::memcpy(b.data(), &v, 8);
+			return b;
+		}
+		case MSG_ANNOUNCE_ATTRIB: {
+			r.get<uint8_t>();
+			uint8_t cnt = r.get<uint8_t>();
+			uint32_t av = r.get<uint32_t>();
+			std::vector<int> bits;
+			for (int b = 0; b < 32; b++) if (av & (1u << b)) bits.push_back(b);
+			std::shuffle(bits.begin(), bits.end(), rng);
+			uint32_t v = 0;
+			for (int i = 0; i < cnt && i < (int)bits.size(); i++) v |= 1u << bits[i];
+			std::vector<uint8_t> b(4);
+			std::memcpy(b.data(), &v, 4);
+			return b;
+		}
+		case MSG_ANNOUNCE_CARD:
+			return i32((int32_t)g_codes[rnd((uint32_t)g_codes.size())]);
+		case MSG_ANNOUNCE_NUMBER: {
+			r.get<uint8_t>();
+			uint8_t cnt = r.get<uint8_t>();
+			return i32((int32_t)rnd(cnt));
+		}
+		case MSG_ROCK_PAPER_SCISSORS:
+			return i32(1 + (int32_t)rnd(3));
+		default:
+			return {};
+		}
+	}
+};
+
+// ---------------------------------------------------------------- rule-based player
+struct HeuristicAgent : Agent {
+	Brain brain;
+	explicit HeuristicAgent(uint64_t s, Brain b = Brain()) : Agent(s), brain(std::move(b)) {}
+	const char* name() const override { return "heuristic"; }
+
+	int idle_decisions = 0;                 // decisions this turn, to stop endless loops
+	std::map<uint32_t, int> activations;    // effect uses this turn, by card
+	bool choosing_attack_target = false;
+	int32_t attacker_atk = 0;
+
+	void on_new_turn() override {
+		idle_decisions = 0;
+		activations.clear();
+		choosing_attack_target = false;
+	}
+
+	struct Board {
+		std::vector<FieldCard> mine, theirs;
+		int32_t their_max_atk = 0;  // strongest face-up attack-position monster
+		int their_count = 0;
+	};
+	Board board(const GameView& v, uint8_t me) {
+		Board b;
+		b.mine = query_monsters(v.duel, me);
+		b.theirs = query_monsters(v.duel, (uint8_t)(1 - me));
+		for (auto& c : b.theirs) {
+			if (!c.present) continue;
+			b.their_count++;
+			if (c.pos & POS_FACEUP) b.their_max_atk = std::max(b.their_max_atk, c.atk);
+			else b.their_max_atk = std::max(b.their_max_atk, 1500);
+		}
+		return b;
+	}
+
+	// Value that has to be beaten to destroy this monster in battle (unknown face-down = 1500).
+	static int32_t battle_wall(const FieldCard& c) {
+		if (!(c.pos & POS_FACEUP)) return 1500;
+		return (c.pos & POS_ATTACK) ? c.atk : c.def;
+	}
+
+	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) override {
+		if (attempt > 3) return respond_random(type, p, n, attempt); // our rule was rejected: fall back
+		switch (type) {
+		case MSG_SELECT_IDLECMD: return idle(p, n, v);
+		case MSG_SELECT_BATTLECMD: return battle(p, n, v);
+		case MSG_SELECT_EFFECTYN: return i32(chance(0.9) ? 1 : 0);
+		case MSG_SELECT_YESNO: return i32(chance(0.7) ? 1 : 0);
+		case MSG_SELECT_CHAIN: return chain(p, n, v);
+		case MSG_SELECT_CARD: return select_card(p, n, v);
+		case MSG_SELECT_TRIBUTE: return tribute(p, n);
+		case MSG_SELECT_POSITION: return position(p, n, v);
+		default: return respond_random(type, p, n, attempt);
+		}
+	}
+
+	std::vector<uint8_t> idle(const uint8_t* p, size_t n, const GameView& v) {
+		Rd r(p, n);
+		uint8_t me = r.get<uint8_t>();
+		Board b = board(v, me);
+		idle_decisions++;
+		struct Opt { uint32_t code; int32_t value; double w; };
+		std::vector<Opt> opts;
+		auto read_list = [&](int t, size_t extra) {
+			uint32_t c = r.get<uint32_t>();
+			std::vector<uint32_t> codes;
+			for (uint32_t i = 0; i < c && r.ok; i++) {
+				uint32_t code = r.get<uint32_t>();
+				r.skip(extra);
+				codes.push_back(code);
+				opts.push_back({code, (int32_t)((i << 16) | (uint32_t)t), 0});
+			}
+			return codes;
+		};
+		size_t s0 = opts.size(); read_list(0, 6);  size_t s1 = opts.size(); // normal summon
+		read_list(1, 6);  size_t s2 = opts.size();                         // special summon
+		read_list(2, 3);  size_t s3 = opts.size();                         // reposition
+		read_list(3, 6);  size_t s4 = opts.size();                         // set monster
+		read_list(4, 6);  size_t s5 = opts.size();                         // set spell/trap
+		read_list(5, 15); size_t s6 = opts.size();                         // activate
+		uint8_t bp = r.get<uint8_t>();
+		uint8_t ep = r.get<uint8_t>();
+		if (!r.ok) return i32(ep ? 7 : 6);
+
+		bool can_attack_well = false;
+		for (auto& m : b.mine)
+			if (m.present && (m.pos & POS_ATTACK) && (b.their_count == 0 || m.atk > b.their_max_atk + brain.attack_margin)) can_attack_well = true;
+
+		for (size_t i = s0; i < s1; i++) { // normal summon: stronger monsters first
+			int32_t atk = base_atk(opts[i].code);
+			opts[i].w = 6 + atk / 500.0;
+		}
+		for (size_t i = s1; i < s2; i++) opts[i].w = 9;
+		for (size_t i = s2; i < s3; i++) { // reposition: to attack if it can win fights
+			opts[i].w = 0.2;
+			for (auto& m : b.mine)
+				if (m.present && m.code == opts[i].code && !(m.pos & POS_ATTACK) && m.atk > b.their_max_atk && m.atk >= 1500)
+					opts[i].w = 4;
+		}
+		for (size_t i = s3; i < s4; i++) { // set weak monsters, summon strong ones
+			int32_t atk = base_atk(opts[i].code);
+			opts[i].w = (atk < brain.set_below_atk || atk < b.their_max_atk) ? 6 : 1;
+		}
+		for (size_t i = s4; i < s5; i++) opts[i].w = 3; // set spells/traps
+		for (size_t i = s5; i < s6; i++) {
+			int used = activations[opts[i].code];
+			opts[i].w = 8.0 / (1 + 3 * used); // repeated use of the same card gets less likely
+		}
+		for (size_t i = s0; i < s6; i++) if (i < s2 || i >= s3) opts[i].w *= brain.card(opts[i].code).play;
+
+		// Done playing? Move on.
+		double phase_w = (idle_decisions > 25) ? 1000 : 0.6;
+		if (bp && v.turn > 1) opts.push_back({0, 6, (can_attack_well ? phase_w * 3 : phase_w) * brain.battle_eagerness});
+		if (ep) opts.push_back({0, 7, phase_w * (bp && can_attack_well ? 0.1 : 1)});
+		if (opts.empty()) return i32(7);
+
+		// Mostly greedy, some variety.
+		size_t best = 0;
+		if (chance(0.75)) {
+			for (size_t i = 1; i < opts.size(); i++) if (opts[i].w > opts[best].w) best = i;
+		} else {
+			double tot = 0;
+			for (auto& o : opts) tot += o.w;
+			double x = std::uniform_real_distribution<double>(0, tot)(rng);
+			for (best = 0; best + 1 < opts.size(); best++) { x -= opts[best].w; if (x <= 0) break; }
+		}
+		if (best >= s5 && best < s6) activations[opts[best].code]++;
+		return i32(opts[best].value);
+	}
+
+	std::vector<uint8_t> battle(const uint8_t* p, size_t n, const GameView& v) {
+		Rd r(p, n);
+		uint8_t me = r.get<uint8_t>();
+		Board b = board(v, me);
+		uint32_t c = r.get<uint32_t>();
+		std::vector<uint32_t> act_codes;
+		for (uint32_t i = 0; i < c && r.ok; i++) { act_codes.push_back(r.get<uint32_t>()); r.skip(15); }
+		uint32_t a = r.get<uint32_t>();
+		struct Atk { uint32_t idx; uint32_t code; uint8_t seq; bool direct; };
+		std::vector<Atk> attackers;
+		for (uint32_t i = 0; i < a && r.ok; i++) {
+			uint32_t code = r.get<uint32_t>();
+			r.get<uint8_t>();
+			r.get<uint8_t>();
+			uint8_t seq = r.get<uint8_t>();
+			uint8_t direct = r.get<uint8_t>();
+			attackers.push_back({i, code, seq, direct != 0});
+		}
+		uint8_t m2 = r.get<uint8_t>();
+		uint8_t ep = r.get<uint8_t>();
+		if (!r.ok) return i32(ep ? 3 : 2);
+
+		// Weakest thing standing in the way.
+		int32_t weakest = INT32_MAX;
+		for (auto& t : b.theirs) if (t.present) weakest = std::min(weakest, battle_wall(t));
+
+		int best = -1;
+		int32_t best_atk = -1;
+		for (size_t i = 0; i < attackers.size(); i++) {
+			int32_t atk = (attackers[i].seq < b.mine.size()) ? b.mine[attackers[i].seq].atk : base_atk(attackers[i].code);
+			bool good = attackers[i].direct || b.their_count == 0 || atk > weakest + brain.attack_margin;
+			if (good && atk > best_atk) { best = (int)i; best_atk = atk; }
+		}
+		if (best >= 0) {
+			choosing_attack_target = true;
+			attacker_atk = best_atk;
+			return i32((int32_t)((attackers[best].idx << 16) | 1u));
+		}
+		if (c > 0 && chance(0.3)) {
+			uint32_t i = rnd(c);
+			activations[act_codes[i]]++;
+			return i32((int32_t)(i << 16));
+		}
+		if (m2) return i32(2);
+		if (ep) return i32(3);
+		return respond_random(MSG_SELECT_BATTLECMD, p, n, 0);
+	}
+
+	std::vector<uint8_t> chain(const uint8_t* p, size_t n, const GameView& v) {
+		Rd r(p, n);
+		uint8_t me = r.get<uint8_t>();
+		r.get<uint8_t>();
+		uint8_t forced = r.get<uint8_t>();
+		r.skip(8);
+		uint32_t cnt = r.get<uint32_t>();
+		if (!r.ok || cnt == 0) return i32(-1);
+		// each entry: code u32, loc_info, description u64, client mode u8
+		std::vector<uint32_t> codes;
+		for (uint32_t i = 0; i < cnt && r.ok; i++) { codes.push_back(r.get<uint32_t>()); r.skip(19); }
+		uint32_t best = rnd(cnt);
+		double best_v = -1;
+		if (r.ok) {
+			for (uint32_t i = 0; i < cnt; i++) {
+				double cv = brain.card(codes[i]).chain + 0.01 * rnd(100);
+				if (cv > best_v) { best_v = cv; best = i; }
+			}
+		} else best_v = 1;
+		if (forced) return i32((int32_t)best);
+		double pr;
+		if (!v.chain.empty() && v.chain.back() != me) pr = brain.chain_vs_opponent;   // answer the opponent
+		else if (!v.chain.empty()) pr = brain.chain_on_own;                          // don't stack on ourselves much
+		else if (v.turn_player != me && v.attack_declared) pr = brain.chain_vs_attack; // opponent attacks
+		else if (v.turn_player != me) pr = brain.chain_opp_turn;
+		else pr = brain.chain_own_turn;
+		return chance(pr * std::max(0.0, best_v)) ? i32((int32_t)best) : i32(-1);
+	}
+
+	std::vector<uint8_t> select_card(const uint8_t* p, size_t n, const GameView& v) {
+		Rd r(p, n);
+		uint8_t me = r.get<uint8_t>();
+		r.get<uint8_t>();
+		uint32_t mn = r.get<uint32_t>(), mx = r.get<uint32_t>(), cnt = r.get<uint32_t>();
+		struct C { uint32_t i, code; Loc l; };
+		std::vector<C> cs;
+		for (uint32_t i = 0; i < cnt && r.ok; i++) {
+			uint32_t code = r.get<uint32_t>();
+			Loc l = read_loc(r);
+			cs.push_back({i, code, l});
+		}
+		bool attack_target = choosing_attack_target;
+		choosing_attack_target = false;
+		if (!r.ok || cs.empty()) return respond_random(MSG_SELECT_CARD, p, n, 0);
+		if (mx > cnt) mx = cnt;
+		if (mn > mx) mn = mx;
+
+		bool any_theirs = false, all_theirs = true;
+		for (auto& c : cs) { bool t = c.l.con != me; any_theirs |= t; all_theirs &= t; }
+		Board b = board(v, me);
+		auto cur_atk = [&](const C& c) -> int32_t {
+			if (c.l.loc == LOCATION_MZONE && c.l.con != me && c.l.seq < b.theirs.size() && b.theirs[c.l.seq].present)
+				return battle_wall(b.theirs[c.l.seq]);
+			if (c.l.loc == LOCATION_MZONE && c.l.con == me && c.l.seq < b.mine.size() && b.mine[c.l.seq].present)
+				return b.mine[c.l.seq].atk;
+			return base_atk(c.code);
+		};
+
+		std::vector<uint32_t> order(cs.size());
+		std::iota(order.begin(), order.end(), 0u);
+		std::shuffle(order.begin(), order.end(), rng);
+		if (attack_target && all_theirs) {
+			// Strongest monster we can still beat, otherwise the weakest one.
+			std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) {
+				int32_t ax = cur_atk(cs[x]), ay = cur_atk(cs[y]);
+				bool bx = ax < attacker_atk, by = ay < attacker_atk;
+				if (bx != by) return bx;
+				return bx ? ax > ay : ax < ay;
+			});
+			return cards_resp({cs[order[0]].i});
+		}
+		if (any_theirs) {
+			// Effects that touch the opponent: hit their strongest cards, as many as allowed.
+			std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) {
+				bool tx = cs[x].l.con != me, ty = cs[y].l.con != me;
+				if (tx != ty) return tx;
+				return cur_atk(cs[x]) > cur_atk(cs[y]);
+			});
+			uint32_t theirs = 0;
+			for (auto& c : cs) theirs += c.l.con != me;
+			uint32_t k = std::max(mn, std::min(mx, theirs));
+			order.resize(k);
+			return cards_resp(order);
+		}
+		// Only our own cards: costs and searches. Pay as little as possible;
+		// when cards leave the field, give up the weakest; from deck or hand take the strongest.
+		bool on_field = cs[0].l.loc & (LOCATION_MZONE | LOCATION_SZONE);
+		std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) {
+			const CardBrain &bx = brain.card(cs[x].code), &by = brain.card(cs[y].code);
+			if (on_field) return cur_atk(cs[x]) + bx.keep < cur_atk(cs[y]) + by.keep;
+			return cur_atk(cs[x]) + bx.pick > cur_atk(cs[y]) + by.pick;
+		});
+		order.resize(std::max<uint32_t>(mn, 1u) > mx ? mx : std::max<uint32_t>(mn, 1u));
+		return cards_resp(order);
+	}
+
+	std::vector<uint8_t> tribute(const uint8_t* p, size_t n) {
+		Rd r(p, n);
+		r.get<uint8_t>();
+		r.get<uint8_t>();
+		uint32_t mn = r.get<uint32_t>(), mx = r.get<uint32_t>(), cnt = r.get<uint32_t>();
+		struct T { uint32_t i, code; int rp; };
+		std::vector<T> ts;
+		for (uint32_t i = 0; i < cnt && r.ok; i++) {
+			uint32_t code = r.get<uint32_t>();
+			r.skip(6);
+			int rp = r.get<uint8_t>();
+			ts.push_back({i, code, rp});
+		}
+		if (!r.ok) return respond_random(MSG_SELECT_TRIBUTE, p, n, 0);
+		std::stable_sort(ts.begin(), ts.end(), [&](const T& a, const T& b) {
+			return base_atk(a.code) + brain.card(a.code).keep < base_atk(b.code) + brain.card(b.code).keep;
+		});
+		std::vector<uint32_t> out;
+		int sum = 0;
+		for (auto& t : ts) {
+			if (sum >= (int)mn || out.size() >= mx) break;
+			out.push_back(t.i);
+			sum += t.rp;
+		}
+		return cards_resp(out);
+	}
+
+	std::vector<uint8_t> position(const uint8_t* p, size_t n, const GameView& v) {
+		Rd r(p, n);
+		uint8_t me = r.get<uint8_t>();
+		uint32_t code = r.get<uint32_t>();
+		uint8_t pos = r.get<uint8_t>();
+		Board b = board(v, me);
+		int32_t atk = base_atk(code);
+		bool attack = atk >= brain.set_below_atk && atk >= b.their_max_atk;
+		if (attack && (pos & POS_FACEUP_ATTACK)) return i32(POS_FACEUP_ATTACK);
+		if (!attack && (pos & POS_FACEUP_DEFENSE)) return i32(POS_FACEUP_DEFENSE);
+		if (!attack && (pos & POS_FACEDOWN_DEFENSE)) return i32(POS_FACEDOWN_DEFENSE);
+		for (uint8_t f : {POS_FACEUP_ATTACK, POS_FACEUP_DEFENSE, POS_FACEDOWN_DEFENSE, POS_FACEDOWN_ATTACK})
+			if (pos & f) return i32(f);
+		return i32(POS_FACEUP_ATTACK);
+	}
+};
+
+inline std::unique_ptr<Agent> make_agent(const std::string& kind, uint64_t seed, const Brain* brain = nullptr) {
+	if (kind == "heuristic") return std::make_unique<HeuristicAgent>(seed, brain ? *brain : Brain());
+	if (kind == "random") return std::make_unique<Agent>(seed);
+	return nullptr;
+}
+
+} // namespace ygosim

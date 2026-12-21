@@ -1,561 +1,94 @@
-// Plays N duels between two decks with a random-legal agent and writes a result file.
-// Usage: run <cdb_dir> <scripts_dir> <deckA.ydk> <deckB.ydk> <games> <seed> <out.json>
-#include <algorithm>
+// Plays many duels between two decks and writes statistics.
+//
+// Usage:
+//   run --cdb DIR --scripts DIR --deck-a A.ydk --deck-b B.ydk [options]
+// Options:
+//   --games N          number of games (default 100); A goes first in even games
+//   --seed S           base seed (default 1); same seed = same games
+//   --agent-a KIND     random | heuristic (default heuristic)
+//   --agent-b KIND     random | heuristic (default heuristic)
+//   --threads T        games in parallel (default: all cores)
+//   --turn-limit N     a game still going after N turns is a draw (default 100)
+//   --rules R          mr2 | mr3 | mr4 | mr5 (default mr3)
+//   --brain-a FILE     learned values for deck A's heuristic player (decks/<deck>.brain.json)
+//   --brain-b FILE     same for deck B
+//   --out DIR          output folder (default results)
+//
+// Output in DIR:
+//   summary.json   totals, win rates with 95% intervals, turn statistics, per-card statistics
+//   games.csv      one line per game
+//   games.jsonl    one JSON object per game, with the cards each side drew and used
 #include <chrono>
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <filesystem>
-#include <fstream>
-#include <map>
-#include <numeric>
-#include <random>
-#include <sstream>
-#include <string>
-#include <vector>
-#include <sqlite3.h>
-#include "ocgapi.h"
-#include "ocgapi_constants.h"
+#include <cmath>
+#include <set>
+#include <thread>
+#include "agent.h"
 
-namespace fs = std::filesystem;
+using namespace ygosim;
 
-// ---------------------------------------------------------------- card data
-struct Card {
-	OCG_CardData data;
-	std::vector<uint16_t> setcodes;
+// ---------------------------------------------------------------- what we record per game
+struct SideLog {
+	std::set<uint32_t> drawn;              // reached the hand (draw or added to hand)
+	std::map<uint32_t, int> used;          // summoned, set or effect activated, by card
+	std::map<uint32_t, int> first_used;    // turn the card was first used
+	int lp = 8000;
 };
-
-static std::map<uint32_t, Card> g_cards;
-static std::vector<uint32_t> g_codes; // cards that can be declared (Mind Crush etc.)
-static std::map<std::string, std::string> g_script_paths;
-static std::map<std::string, std::string> g_script_text;
-
-static void load_cards(const std::string& path) {
-	sqlite3* db = nullptr;
-	if (sqlite3_open_v2(path.c_str(), &db, SQLITE_OPEN_READONLY, nullptr) != SQLITE_OK) {
-		fprintf(stderr, "cannot open %s\n", path.c_str());
-		exit(2);
-	}
-	sqlite3_stmt* st = nullptr;
-	sqlite3_prepare_v2(db,
-		"select id, alias, setcode, type, atk, def, level, race, attribute from datas",
-		-1, &st, nullptr);
-	while (sqlite3_step(st) == SQLITE_ROW) {
-		uint32_t id = (uint32_t)sqlite3_column_int64(st, 0);
-		Card& c = g_cards[id];
-		std::memset(&c.data, 0, sizeof(c.data));
-		c.data.code = id;
-		c.data.alias = (uint32_t)sqlite3_column_int64(st, 1);
-		uint64_t sc = (uint64_t)sqlite3_column_int64(st, 2);
-		for (int i = 0; i < 4; i++) {
-			uint16_t v = (uint16_t)((sc >> (16 * i)) & 0xffff);
-			if (v) c.setcodes.push_back(v);
-		}
-		c.setcodes.push_back(0);
-		c.data.setcodes = c.setcodes.data();
-		c.data.type = (uint32_t)sqlite3_column_int64(st, 3);
-		c.data.attack = (int32_t)sqlite3_column_int64(st, 4);
-		c.data.defense = (int32_t)sqlite3_column_int64(st, 5);
-		uint32_t lv = (uint32_t)sqlite3_column_int64(st, 6);
-		c.data.level = lv & 0xff;
-		c.data.lscale = (lv >> 24) & 0xff;
-		c.data.rscale = (lv >> 16) & 0xff;
-		c.data.race = (uint64_t)sqlite3_column_int64(st, 7);
-		c.data.attribute = (uint32_t)sqlite3_column_int64(st, 8);
-		if (c.data.type & TYPE_LINK) {
-			c.data.link_marker = (uint32_t)c.data.defense;
-			c.data.defense = 0;
-		}
-		if (!c.data.alias && !(c.data.type & TYPE_TOKEN)) g_codes.push_back(id);
-	}
-	sqlite3_finalize(st);
-	sqlite3_close(db);
-}
-
-static void index_scripts(const std::string& root) {
-	for (auto& e : fs::directory_iterator(root)) {
-		if (e.is_regular_file() && e.path().extension() == ".lua")
-			g_script_paths.emplace(e.path().filename().string(), e.path().string());
-	}
-	for (const char* sub : {"official", "unofficial"}) {
-		fs::path dir = fs::path(root) / sub;
-		if (!fs::exists(dir)) continue;
-		for (auto& e : fs::recursive_directory_iterator(dir)) {
-			if (e.is_regular_file() && e.path().extension() == ".lua")
-				g_script_paths.emplace(e.path().filename().string(), e.path().string());
-		}
-	}
-}
-
-static void card_reader(void*, uint32_t code, OCG_CardData* data) {
-	static uint16_t zero = 0;
-	auto it = g_cards.find(code);
-	if (it == g_cards.end()) {
-		std::memset(data, 0, sizeof(*data));
-		data->code = code;
-		data->setcodes = &zero;
-		return;
-	}
-	*data = it->second.data;
-}
-
-static void card_reader_done(void*, OCG_CardData*) {}
-
-static bool load_script(OCG_Duel duel, const std::string& base) {
-	auto cached = g_script_text.find(base);
-	if (cached == g_script_text.end()) {
-		auto it = g_script_paths.find(base);
-		if (it == g_script_paths.end()) return false;
-		std::ifstream f(it->second, std::ios::binary);
-		std::stringstream ss;
-		ss << f.rdbuf();
-		cached = g_script_text.emplace(base, ss.str()).first;
-	}
-	const std::string& s = cached->second;
-	return OCG_LoadScript(duel, s.data(), (uint32_t)s.size(), base.c_str()) != 0;
-}
-
-static int script_reader(void*, OCG_Duel duel, const char* name) {
-	std::string n(name);
-	auto p = n.find_last_of("/\\");
-	if (p != std::string::npos) n = n.substr(p + 1);
-	return load_script(duel, n) ? 1 : 0;
-}
-
-static void log_handler(void*, const char* s, int type) {
-	static int count = 0;
-	if (count++ < 20) fprintf(stderr, "[core log type %d] %s\n", type, s);
-}
-
-struct Deck {
-	std::vector<uint32_t> main, extra;
-};
-
-static Deck read_ydk(const std::string& path) {
-	Deck d;
-	std::ifstream f(path);
-	if (!f) {
-		fprintf(stderr, "cannot open deck %s\n", path.c_str());
-		exit(2);
-	}
-	std::string line;
-	int zone = 0;
-	while (std::getline(f, line)) {
-		if (!line.empty() && line.back() == '\r') line.pop_back();
-		if (line.empty()) continue;
-		if (line == "#main") { zone = 0; continue; }
-		if (line == "#extra") { zone = 1; continue; }
-		if (line == "!side") { zone = 2; continue; }
-		if (line[0] == '#') continue;
-		uint32_t code = (uint32_t)std::stoul(line);
-		if (zone == 0) d.main.push_back(code);
-		else if (zone == 1) d.extra.push_back(code);
-	}
-	return d;
-}
-
-// ---------------------------------------------------------------- byte helpers
-struct Rd {
-	const uint8_t* p;
-	size_t n;
-	size_t i = 0;
-	bool ok = true;
-	Rd(const uint8_t* p_, size_t n_) : p(p_), n(n_) {}
-	template<class T> T get() {
-		T v{};
-		if (i + sizeof(T) > n) { ok = false; i = n; return v; }
-		std::memcpy(&v, p + i, sizeof(T));
-		i += sizeof(T);
-		return v;
-	}
-	void skip(size_t k) {
-		if (i + k > n) { ok = false; i = n; }
-		else i += k;
-	}
-};
-
-static std::vector<uint8_t> i32(int32_t v) {
-	std::vector<uint8_t> b(4);
-	std::memcpy(b.data(), &v, 4);
-	return b;
-}
-
-// response format for card selections: [int32 type=1][uint32 count][uint16 index...]
-static std::vector<uint8_t> cards_resp(const std::vector<uint32_t>& idx) {
-	std::vector<uint8_t> b(8 + 2 * idx.size());
-	int32_t t = 1;
-	uint32_t c = (uint32_t)idx.size();
-	std::memcpy(&b[0], &t, 4);
-	std::memcpy(&b[4], &c, 4);
-	for (size_t k = 0; k < idx.size(); k++) {
-		uint16_t v = (uint16_t)idx[k];
-		std::memcpy(&b[8 + 2 * k], &v, 2);
-	}
-	return b;
-}
-
-// same level-sum check the engine uses for SELECT_SUM
-static bool sum_check1(const std::vector<int32_t>& o, int size, int index, int32_t acc) {
-	if (acc == 0 || index == size) return false;
-	int32_t o1 = o[index] & 0xffff;
-	int32_t o2 = o[index] >> 16;
-	if (index == size - 1) return acc == o1 || acc == o2;
-	return (acc > o1 && sum_check1(o, size, index + 1, acc - o1)) ||
-	       (o2 > 0 && acc > o2 && sum_check1(o, size, index + 1, acc - o2));
-}
-
-static bool sum_valid(uint8_t mode, int32_t acc, uint32_t mn, uint32_t mx,
-                      const std::vector<int32_t>& must, const std::vector<int32_t>& chosen) {
-	std::vector<int32_t> o(must);
-	o.insert(o.end(), chosen.begin(), chosen.end());
-	if (mode == 0) {
-		if (chosen.size() < mn || chosen.size() > mx) return false;
-		return sum_check1(o, (int)o.size(), 0, acc);
-	}
-	int32_t sum = 0, mxs = 0, mns = 0x7fffffff;
-	for (int32_t op : o) {
-		int32_t o1 = op & 0xffff, o2 = op >> 16;
-		int32_t ms = (o2 && o2 < o1) ? o2 : o1;
-		sum += ms;
-		mxs += (o2 > o1) ? o2 : o1;
-		if (ms < mns) mns = ms;
-	}
-	if (o.empty() || mxs < acc || sum - mns >= acc) return false;
-	return true;
-}
-
-// ---------------------------------------------------------------- the agent
-struct Act {
-	int32_t value;
-	int w;
-};
-
-struct Agent {
-	std::mt19937_64 rng;
-	explicit Agent(uint64_t s) : rng(s) {}
-	uint32_t rnd(uint32_t n) { return n ? (uint32_t)(rng() % n) : 0; }
-
-	int32_t choose(const std::vector<Act>& a) {
-		uint32_t total = 0;
-		for (auto& x : a) total += (uint32_t)x.w;
-		uint32_t r = rnd(total);
-		for (auto& x : a) {
-			if (r < (uint32_t)x.w) return x.value;
-			r -= (uint32_t)x.w;
-		}
-		return a.back().value;
-	}
-
-	std::vector<uint32_t> pick(uint32_t n, uint32_t k) {
-		std::vector<uint32_t> v(n);
-		std::iota(v.begin(), v.end(), 0u);
-		std::shuffle(v.begin(), v.end(), rng);
-		v.resize(std::min(k, n));
-		return v;
-	}
-
-	bool parse_sum(const uint8_t* p, size_t n, size_t L, uint8_t& mode, int32_t& acc,
-	               uint32_t& mn, uint32_t& mx, std::vector<int32_t>& must, std::vector<int32_t>& cand) {
-		Rd r(p, n);
-		r.get<uint8_t>();
-		mode = r.get<uint8_t>();
-		acc = (int32_t)r.get<uint32_t>();
-		mn = r.get<uint32_t>();
-		mx = r.get<uint32_t>();
-		uint32_t mc = r.get<uint32_t>();
-		if (!r.ok || mc > 200) return false;
-		must.clear();
-		cand.clear();
-		for (uint32_t i = 0; i < mc; i++) { r.skip(4 + L); must.push_back((int32_t)r.get<uint32_t>()); }
-		uint32_t cnt = r.get<uint32_t>();
-		if (!r.ok || cnt > 200) return false;
-		for (uint32_t i = 0; i < cnt; i++) { r.skip(4 + L); cand.push_back((int32_t)r.get<uint32_t>()); }
-		return r.ok && r.i == n;
-	}
-
-	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt) {
-		Rd r(p, n);
-		switch (type) {
-		case MSG_SELECT_IDLECMD: {
-			if (attempt > 30) return i32(7);
-			r.get<uint8_t>();
-			std::vector<Act> acts;
-			auto list = [&](int t, size_t entry, int w) {
-				uint32_t c = r.get<uint32_t>();
-				for (uint32_t i = 0; i < c && r.ok; i++) {
-					r.skip(entry);
-					acts.push_back({(int32_t)((i << 16) | (uint32_t)t), w});
-				}
-			};
-			list(0, 10, 3); // normal summon
-			list(1, 10, 3); // special summon
-			list(2, 7, 1);  // reposition
-			list(3, 10, 2); // set monster
-			list(4, 10, 2); // set spell/trap
-			list(5, 19, 3); // activate effect
-			uint8_t bp = r.get<uint8_t>();
-			uint8_t ep = r.get<uint8_t>();
-			if (bp) acts.push_back({6, 2});
-			if (ep) acts.push_back({7, 1});
-			if (!r.ok || acts.empty()) return i32(7);
-			return i32(choose(acts));
-		}
-		case MSG_SELECT_BATTLECMD: {
-			if (attempt > 30) return i32(3);
-			r.get<uint8_t>();
-			std::vector<Act> acts;
-			uint32_t c = r.get<uint32_t>();
-			for (uint32_t i = 0; i < c && r.ok; i++) { r.skip(19); acts.push_back({(int32_t)(i << 16), 3}); }
-			uint32_t a = r.get<uint32_t>();
-			for (uint32_t i = 0; i < a && r.ok; i++) { r.skip(8); acts.push_back({(int32_t)((i << 16) | 1u), 6}); }
-			uint8_t m2 = r.get<uint8_t>();
-			uint8_t ep = r.get<uint8_t>();
-			if (m2) acts.push_back({2, 1});
-			if (ep) acts.push_back({3, 1});
-			if (!r.ok || acts.empty()) return i32(3);
-			return i32(choose(acts));
-		}
-		case MSG_SELECT_EFFECTYN:
-			return i32(rnd(10) < 8 ? 1 : 0);
-		case MSG_SELECT_YESNO:
-			return i32((int32_t)rnd(2));
-		case MSG_SELECT_OPTION: {
-			r.get<uint8_t>();
-			uint8_t cnt = r.get<uint8_t>();
-			return i32((int32_t)rnd(cnt));
-		}
-		case MSG_SELECT_CARD: {
-			r.get<uint8_t>();
-			r.get<uint8_t>();
-			uint32_t mn = r.get<uint32_t>(), mx = r.get<uint32_t>(), cnt = r.get<uint32_t>();
-			if (mx > cnt) mx = cnt;
-			if (mn > mx) mn = mx;
-			uint32_t k = (attempt > 0) ? mn : mn + rnd(mx - mn + 1);
-			return cards_resp(pick(cnt, k));
-		}
-		case MSG_SELECT_TRIBUTE: {
-			r.get<uint8_t>();
-			r.get<uint8_t>();
-			uint32_t mn = r.get<uint32_t>(), mx = r.get<uint32_t>(), cnt = r.get<uint32_t>();
-			std::vector<int> rp;
-			for (uint32_t i = 0; i < cnt && r.ok; i++) { r.skip(10); rp.push_back(r.get<uint8_t>()); }
-			std::vector<uint32_t> order = pick((uint32_t)rp.size(), (uint32_t)rp.size());
-			std::vector<uint32_t> out;
-			int sum = 0;
-			for (uint32_t i : order) {
-				if (sum >= (int)mn || out.size() >= mx) break;
-				out.push_back(i);
-				sum += rp[i];
-			}
-			return cards_resp(out);
-		}
-		case MSG_SELECT_UNSELECT_CARD: {
-			r.get<uint8_t>();
-			uint8_t fin = r.get<uint8_t>();
-			uint8_t canc = r.get<uint8_t>();
-			r.skip(8);
-			uint32_t nsel = r.get<uint32_t>();
-			if (fin) return i32(-1);
-			if (nsel == 0 && canc) return i32(-1);
-			std::vector<uint8_t> b(8);
-			int32_t one = 1, idx = (int32_t)rnd(std::max<uint32_t>(nsel, 1));
-			std::memcpy(&b[0], &one, 4);
-			std::memcpy(&b[4], &idx, 4);
-			return b;
-		}
-		case MSG_SELECT_CHAIN: {
-			r.get<uint8_t>();
-			r.get<uint8_t>();
-			uint8_t forced = r.get<uint8_t>();
-			r.skip(8);
-			uint32_t cnt = r.get<uint32_t>();
-			if (!r.ok || cnt == 0) return i32(-1);
-			if (forced) return i32((int32_t)rnd(cnt));
-			return rnd(2) ? i32((int32_t)rnd(cnt)) : i32(-1);
-		}
-		case MSG_SELECT_PLACE:
-		case MSG_SELECT_DISFIELD: {
-			uint8_t pl = r.get<uint8_t>();
-			uint8_t cnt = r.get<uint8_t>();
-			uint32_t flag = r.get<uint32_t>();
-			std::vector<uint8_t> out;
-			for (int k = 0; k < cnt; k++) {
-				std::vector<int> freeb;
-				for (int b = 0; b < 32; b++) {
-					int g = b / 8, s = b % 8;
-					bool valid = (g % 2 == 0) ? (s <= 6) : true;
-					if (valid && !(flag & (1u << b))) freeb.push_back(b);
-				}
-				if (freeb.empty()) break;
-				int b = freeb[rnd((uint32_t)freeb.size())];
-				flag |= 1u << b;
-				int g = b / 8, s = b % 8;
-				out.push_back((uint8_t)(g < 2 ? pl : 1 - pl));
-				out.push_back((uint8_t)(g % 2 == 0 ? LOCATION_MZONE : LOCATION_SZONE));
-				out.push_back((uint8_t)s);
-			}
-			return out;
-		}
-		case MSG_SELECT_POSITION: {
-			r.get<uint8_t>();
-			r.get<uint32_t>();
-			uint8_t pos = r.get<uint8_t>();
-			if (pos & 0x1) return i32(0x1);
-			if (pos & 0x4) return i32(0x4);
-			if (pos & 0x8) return i32(0x8);
-			return i32(0x2);
-		}
-		case MSG_SORT_CHAIN:
-		case MSG_SORT_CARD:
-			return std::vector<uint8_t>{0xff};
-		case MSG_SELECT_COUNTER: {
-			r.get<uint8_t>();
-			r.get<uint16_t>();
-			uint16_t need = r.get<uint16_t>();
-			uint32_t cnt = r.get<uint32_t>();
-			std::vector<uint8_t> out;
-			for (uint32_t i = 0; i < cnt && r.ok; i++) {
-				r.skip(7);
-				uint16_t have = r.get<uint16_t>();
-				uint16_t take = std::min(have, need);
-				need = (uint16_t)(need - take);
-				out.push_back((uint8_t)(take & 0xff));
-				out.push_back((uint8_t)(take >> 8));
-			}
-			return out;
-		}
-		case MSG_SELECT_SUM: {
-			uint8_t mode = 0;
-			int32_t acc = 0;
-			uint32_t mn = 0, mx = 0;
-			std::vector<int32_t> must, cand;
-			bool parsed = false;
-			for (size_t L : {10, 12, 9, 8, 11}) {
-				if (parse_sum(p, n, L, mode, acc, mn, mx, must, cand)) { parsed = true; break; }
-			}
-			if (!parsed) return cards_resp({});
-			acc &= 0xffff;
-			size_t cn = std::min<size_t>(cand.size(), 20);
-			uint32_t total = 1u << cn;
-			uint32_t start = rnd(total);
-			uint32_t limit = std::min<uint32_t>(total, 200000);
-			for (uint32_t t = 0; t < limit; ++t) {
-				uint32_t mask = (t + start) & (total - 1);
-				std::vector<int32_t> chosen;
-				std::vector<uint32_t> idx;
-				for (size_t i = 0; i < cn; i++) {
-					if (mask & (1u << i)) { chosen.push_back(cand[i]); idx.push_back((uint32_t)i); }
-				}
-				if (sum_valid(mode, acc, mn, mx, must, chosen)) return cards_resp(idx);
-			}
-			return cards_resp({});
-		}
-		case MSG_ANNOUNCE_RACE: {
-			r.get<uint8_t>();
-			uint8_t cnt = r.get<uint8_t>();
-			uint64_t av = r.get<uint64_t>();
-			std::vector<int> bits;
-			for (int b = 0; b < 64; b++) if (av & (1ULL << b)) bits.push_back(b);
-			std::shuffle(bits.begin(), bits.end(), rng);
-			uint64_t v = 0;
-			for (int i = 0; i < cnt && i < (int)bits.size(); i++) v |= 1ULL << bits[i];
-			std::vector<uint8_t> b(8);
-			std::memcpy(b.data(), &v, 8);
-			return b;
-		}
-		case MSG_ANNOUNCE_ATTRIB: {
-			r.get<uint8_t>();
-			uint8_t cnt = r.get<uint8_t>();
-			uint32_t av = r.get<uint32_t>();
-			std::vector<int> bits;
-			for (int b = 0; b < 32; b++) if (av & (1u << b)) bits.push_back(b);
-			std::shuffle(bits.begin(), bits.end(), rng);
-			uint32_t v = 0;
-			for (int i = 0; i < cnt && i < (int)bits.size(); i++) v |= 1u << bits[i];
-			std::vector<uint8_t> b(4);
-			std::memcpy(b.data(), &v, 4);
-			return b;
-		}
-		case MSG_ANNOUNCE_CARD:
-			return i32((int32_t)g_codes[rnd((uint32_t)g_codes.size())]);
-		case MSG_ANNOUNCE_NUMBER: {
-			r.get<uint8_t>();
-			uint8_t cnt = r.get<uint8_t>();
-			return i32((int32_t)rnd(cnt));
-		}
-		case MSG_ROCK_PAPER_SCISSORS:
-			return i32(1 + (int32_t)rnd(3));
-		default:
-			return {};
-		}
-	}
-};
-
-// ---------------------------------------------------------------- one duel
-static uint64_t splitmix(uint64_t& x) {
-	uint64_t z = (x += 0x9e3779b97f4a7c15ULL);
-	z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
-	z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
-	return z ^ (z >> 31);
-}
 
 struct GameResult {
-	int winner = -2; // 0 or 1 = that player won, -1 = draw, -2 = unknown, -3 = turn limit
+	int game = 0;
+	bool a_first = true;
+	int winner_side = -2;  // 0 = deck A, 1 = deck B, -1 = draw, -3 = turn limit
+	int reason = -1;       // engine win reason: 1 life points, 2 deck out, 0x10+ card effect
 	int turns = 0;
+	uint32_t final_blow = 0; // card that dealt the last damage (approximate)
+	SideLog side[2];        // indexed by deck: 0 = A, 1 = B
 	bool error = false;
 	std::string err;
 };
 
-static const int TURN_LIMIT = 60;
+static int g_turn_limit = 100;
+static uint64_t g_rules = DUEL_MODE_MR3;
+static std::string g_rules_name = "mr3";
+static const Brain* g_brain[2] = {nullptr, nullptr}; // by deck side
 
-static GameResult play_game(const Deck& d0, const Deck& d1, uint64_t seed) {
+static GameResult play_game(const Deck& A, const Deck& B, const std::string& kindA, const std::string& kindB,
+                            int game, uint64_t seed) {
 	GameResult res;
-	Agent agent(seed * 7919 + 13);
-	uint64_t s = seed;
+	res.game = game;
+	res.a_first = (game % 2 == 0);
+	// player index in the engine -> deck side
+	int side_of[2] = {res.a_first ? 0 : 1, res.a_first ? 1 : 0};
+	const Deck* decks[2] = {res.a_first ? &A : &B, res.a_first ? &B : &A};
+	std::unique_ptr<Agent> agents[2] = {
+		make_agent(side_of[0] == 0 ? kindA : kindB, seed * 7919 + 13, g_brain[side_of[0]]),
+		make_agent(side_of[1] == 0 ? kindA : kindB, seed * 7919 + 101, g_brain[side_of[1]]),
+	};
 
-	OCG_DuelOptions opts;
-	std::memset(&opts, 0, sizeof(opts));
-	for (int i = 0; i < 4; i++) opts.seed[i] = splitmix(s);
-	opts.flags = DUEL_MODE_MR3;
-	opts.team1 = {8000, 5, 1};
-	opts.team2 = {8000, 5, 1};
-	opts.cardReader = card_reader;
-	opts.scriptReader = script_reader;
-	opts.logHandler = log_handler;
-	opts.cardReaderDone = card_reader_done;
-
-	OCG_Duel duel = nullptr;
-	if (OCG_CreateDuel(&duel, &opts) != OCG_DUEL_CREATION_SUCCESS) {
+	OCG_Duel duel = create_duel(decks, seed, g_rules);
+	if (!duel) {
 		res.error = true;
 		res.err = "duel creation failed";
 		return res;
 	}
-	load_script(duel, "constant.lua");
-	load_script(duel, "utility.lua");
+	GameView view;
+	view.duel = duel;
+	uint32_t zone[2][16] = {}; // card codes on each player's monster/spell zones, for the attacker lookup
+	std::vector<uint32_t> chain_codes;
+	uint32_t source = 0;       // card currently dealing damage
+	int lp[2] = {8000, 8000};
 
-	std::mt19937_64 rng(seed);
-	const Deck* decks[2] = {&d0, &d1};
-	for (int p = 0; p < 2; p++) {
-		std::vector<uint32_t> mainDeck = decks[p]->main;
-		std::shuffle(mainDeck.begin(), mainDeck.end(), rng);
-		for (int z = 0; z < 2; z++) {
-			const std::vector<uint32_t>& list = (z == 0) ? mainDeck : decks[p]->extra;
-			for (uint32_t code : list) {
-				OCG_NewCardInfo info = {};
-				info.team = (uint8_t)p;
-				info.duelist = 0;
-				info.code = code;
-				info.con = (uint8_t)p;
-				info.loc = (z == 0) ? LOCATION_DECK : LOCATION_EXTRA;
-				info.seq = 0;
-				info.pos = POS_FACEDOWN_DEFENSE;
-				OCG_DuelNewCard(duel, &info);
-			}
-		}
-	}
+	auto use = [&](uint8_t player, uint32_t code) {
+		if (player > 1 || !code) return;
+		SideLog& s = res.side[side_of[player]];
+		if (s.used[code]++ == 0) s.first_used[code] = res.turns;
+	};
+	auto zone_slot = [](const Loc& l) -> int {
+		if (l.loc == LOCATION_MZONE && l.seq < 8) return (int)l.seq;
+		if (l.loc == LOCATION_SZONE && l.seq < 8) return 8 + (int)l.seq;
+		return -1;
+	};
+
 	OCG_StartDuel(duel);
-
 	std::vector<uint8_t> last_req;
 	uint8_t last_type = 0;
 	int attempts = 0;
@@ -565,8 +98,9 @@ static GameResult play_game(const Deck& d0, const Deck& d1, uint64_t seed) {
 		uint8_t* buf = (uint8_t*)OCG_DuelGetMessage(duel, &len);
 		uint32_t pos = 0;
 		uint8_t lt = 0;
-		const uint8_t* lp = nullptr;
+		const uint8_t* lp_ = nullptr;
 		size_t ll = 0;
+		bool won = false;
 		while (buf && pos + 5 <= len) {
 			uint32_t m;
 			std::memcpy(&m, buf + pos, 4);
@@ -574,29 +108,136 @@ static GameResult play_game(const Deck& d0, const Deck& d1, uint64_t seed) {
 			uint8_t t = buf[pos + 4];
 			const uint8_t* pl = buf + pos + 5;
 			size_t pln = m - 1;
-			if (t == MSG_WIN && pln >= 1) res.winner = pl[0] > 1 ? -1 : pl[0];
-			else if (t == MSG_NEW_TURN) res.turns++;
+			Rd r(pl, pln);
+			switch (t) {
+			case MSG_WIN: {
+				uint8_t w = r.get<uint8_t>();
+				res.reason = r.get<uint8_t>();
+				res.winner_side = w > 1 ? -1 : side_of[w];
+				won = true;
+				break;
+			}
+			case MSG_NEW_TURN:
+				res.turns++;
+				view.turn = res.turns;
+				view.turn_player = r.get<uint8_t>() & 1;
+				view.attack_declared = false;
+				agents[0]->on_new_turn();
+				agents[1]->on_new_turn();
+				break;
+			case MSG_NEW_PHASE:
+				view.phase = r.get<uint16_t>();
+				if (!(view.phase & (PHASE_BATTLE_STEP | PHASE_DAMAGE | PHASE_DAMAGE_CAL))) view.attack_declared = false;
+				break;
+			case MSG_DRAW: {
+				uint8_t pl0 = r.get<uint8_t>() & 1;
+				uint32_t cnt = r.get<uint32_t>();
+				for (uint32_t i = 0; i < cnt && r.ok; i++) {
+					uint32_t code = r.get<uint32_t>();
+					r.get<uint32_t>();
+					res.side[side_of[pl0]].drawn.insert(code);
+				}
+				break;
+			}
+			case MSG_MOVE: {
+				uint32_t code = r.get<uint32_t>();
+				Loc from = read_loc(r), to = read_loc(r);
+				if (!r.ok) break;
+				int fs = zone_slot(from), ts = zone_slot(to);
+				if (fs >= 0 && from.con <= 1) zone[from.con][fs] = 0;
+				if (ts >= 0 && to.con <= 1) zone[to.con][ts] = code;
+				if (to.loc == LOCATION_HAND && from.loc != LOCATION_HAND && to.con <= 1 &&
+				    (from.loc & (LOCATION_DECK | LOCATION_GRAVE | LOCATION_REMOVED)))
+					res.side[side_of[to.con]].drawn.insert(code);
+				break;
+			}
+			case MSG_SUMMONING:
+			case MSG_SPSUMMONING:
+			case MSG_FLIPSUMMONING:
+			case MSG_SET: {
+				uint32_t code = r.get<uint32_t>();
+				Loc l = read_loc(r);
+				if (r.ok) {
+					use(l.con, code);
+					int s = zone_slot(l);
+					if (s >= 0 && l.con <= 1) zone[l.con][s] = code;
+				}
+				break;
+			}
+			case MSG_CHAINING: {
+				uint32_t code = r.get<uint32_t>();
+				Loc l = read_loc(r);
+				uint8_t tc = r.get<uint8_t>();
+				if (r.ok) {
+					// Monster effects are counted on summon already; count each activation anyway,
+					// since "used" means the card did something.
+					use(tc <= 1 ? tc : l.con, code);
+					view.chain.push_back(tc <= 1 ? tc : l.con);
+					chain_codes.push_back(code);
+				}
+				break;
+			}
+			case MSG_CHAIN_SOLVING: {
+				uint8_t c = r.get<uint8_t>();
+				if (c >= 1 && c <= chain_codes.size()) source = chain_codes[c - 1];
+				break;
+			}
+			case MSG_CHAIN_END:
+				view.chain.clear();
+				chain_codes.clear();
+				break;
+			case MSG_ATTACK: {
+				Loc a = read_loc(r);
+				int s = zone_slot(a);
+				if (r.ok && s >= 0 && a.con <= 1) source = zone[a.con][s];
+				view.attack_declared = true;
+				break;
+			}
+			case MSG_DAMAGE:
+			case MSG_PAY_LPCOST: {
+				uint8_t p = r.get<uint8_t>() & 1;
+				uint32_t v = r.get<uint32_t>();
+				lp[p] -= (int)v;
+				if (t == MSG_DAMAGE && lp[p] <= 0) res.final_blow = source;
+				break;
+			}
+			case MSG_RECOVER: {
+				uint8_t p = r.get<uint8_t>() & 1;
+				lp[p] += (int)r.get<uint32_t>();
+				break;
+			}
+			case MSG_LPUPDATE: {
+				uint8_t p = r.get<uint8_t>() & 1;
+				lp[p] = (int)r.get<uint32_t>();
+				break;
+			}
+			default:
+				break;
+			}
 			lt = t;
-			lp = pl;
+			lp_ = pl;
 			ll = pln;
 			pos += 4 + m;
+			if (won) break;
 		}
-		if (st == OCG_DUEL_STATUS_END) break;
-		if (res.turns > TURN_LIMIT) { res.winner = -3; break; }
+		if (won || st == OCG_DUEL_STATUS_END) break;
+		if (res.turns > g_turn_limit) { res.winner_side = -3; break; }
 		if (st == OCG_DUEL_STATUS_AWAITING) {
 			if (lt == MSG_RETRY) {
 				attempts++;
 			} else {
 				attempts = 0;
 				last_type = lt;
-				last_req.assign(lp, lp + ll);
+				last_req.assign(lp_, lp_ + ll);
 			}
 			if (attempts > 60) {
 				res.error = true;
 				res.err = "too many invalid responses to message type " + std::to_string(last_type);
 				break;
 			}
-			std::vector<uint8_t> resp = agent.respond(last_type, last_req.data(), last_req.size(), attempts);
+			uint8_t who = last_req.empty() ? 0 : (last_req[0] & 1);
+			if (last_type == MSG_SELECT_PLACE || last_type == MSG_SELECT_DISFIELD) who = last_req[0] & 1;
+			std::vector<uint8_t> resp = agents[who]->respond(last_type, last_req.data(), last_req.size(), attempts, view);
 			if (resp.empty() && last_type != MSG_SELECT_PLACE && last_type != MSG_SELECT_DISFIELD &&
 			    last_type != MSG_SELECT_COUNTER) {
 				res.error = true;
@@ -606,81 +247,259 @@ static GameResult play_game(const Deck& d0, const Deck& d1, uint64_t seed) {
 			OCG_DuelSetResponse(duel, resp.data(), (uint32_t)resp.size());
 		}
 	}
-	if (res.winner == -2 && !res.error) res.winner = -3;
+	if (res.winner_side == -2 && !res.error) res.winner_side = -3;
+	res.side[side_of[0]].lp = lp[0];
+	res.side[side_of[1]].lp = lp[1];
 	OCG_DestroyDuel(duel);
 	return res;
 }
 
-// ---------------------------------------------------------------- many duels
-static std::string base_name(const std::string& path) {
-	auto s = path.find_last_of('/');
-	std::string n = (s == std::string::npos) ? path : path.substr(s + 1);
-	auto d = n.rfind('.');
-	return d == std::string::npos ? n : n.substr(0, d);
+// ---------------------------------------------------------------- statistics
+struct Interval { double rate, lo, hi; };
+// Wilson score interval, 95%.
+static Interval wilson(int k, int n) {
+	if (n == 0) return {0, 0, 0};
+	double z = 1.96, p = (double)k / n;
+	double d = 1 + z * z / n;
+	double c = (p + z * z / (2 * n)) / d;
+	double h = z * std::sqrt(p * (1 - p) / n + z * z / (4.0 * n * n)) / d;
+	return {p, std::max(0.0, c - h), std::min(1.0, c + h)};
 }
 
-int main(int argc, char** argv) {
-	if (argc < 8) {
-		fprintf(stderr, "usage: run <cdb_dir> <scripts_dir> <deckA.ydk> <deckB.ydk> <games> <seed> <out.json>\n");
-		return 2;
+static std::string jstr(const std::string& s) {
+	std::string o = "\"";
+	for (char c : s) {
+		if (c == '"' || c == '\\') { o += '\\'; o += c; }
+		else if ((unsigned char)c < 0x20) { char b[8]; snprintf(b, sizeof b, "\\u%04x", c); o += b; }
+		else o += c;
 	}
-	load_cards(std::string(argv[1]) + "/cards.cdb");
-	index_scripts(argv[2]);
-	Deck A = read_ydk(argv[3]), B = read_ydk(argv[4]);
-	int games = std::atoi(argv[5]);
-	uint64_t base_seed = std::strtoull(argv[6], nullptr, 10);
-	std::string out_path = argv[7];
-	printf("cards: %zu, scripts: %zu, games: %d\n", g_cards.size(), g_script_paths.size(), games);
+	return o + "\"";
+}
 
-	int winsA = 0, winsB = 0, draws = 0, timeouts = 0, errors = 0;
-	int a_first_games = 0, a_first_wins = 0, a_second_games = 0, a_second_wins = 0;
-	long total_turns = 0;
-	int shown_errors = 0;
-	auto t0 = std::chrono::steady_clock::now();
-
-	for (int g = 0; g < games; g++) {
-		bool a_first = (g % 2 == 0);
-		GameResult res = play_game(a_first ? A : B, a_first ? B : A, base_seed * 1000003ULL + (uint64_t)g);
-		if (res.error) {
-			errors++;
-			if (shown_errors++ < 5) printf("game %d error: %s\n", g, res.err.c_str());
-			continue;
-		}
-		(a_first ? a_first_games : a_second_games)++;
-		total_turns += res.turns;
-		if (res.winner == -3) { timeouts++; draws++; }
-		else if (res.winner == -1) draws++;
-		else {
-			bool a_wins = (res.winner == 0) ? a_first : !a_first;
-			if (a_wins) { winsA++; (a_first ? a_first_wins : a_second_wins)++; }
-			else winsB++;
-		}
-		if ((g + 1) % 10 == 0) printf("... %d games played\n", g + 1);
+static std::string reason_name(int r) {
+	switch (r) {
+	case 0: return "surrender";
+	case 1: return "life_points";
+	case 2: return "deck_out";
+	case -1: return "none";
+	default: { char b[32]; snprintf(b, sizeof b, "card_effect_0x%x", r); return b; }
 	}
+}
 
-	double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-	int played = games - errors;
-	FILE* f = std::fopen(out_path.c_str(), "w");
-	if (f) {
+static double percentile(std::vector<int> v, double q) {
+	if (v.empty()) return 0;
+	std::sort(v.begin(), v.end());
+	double idx = q * (v.size() - 1);
+	size_t lo = (size_t)idx;
+	size_t hi = std::min(lo + 1, v.size() - 1);
+	return v[lo] + (v[hi] - v[lo]) * (idx - lo);
+}
+
+static void write_card_stats(FILE* f, const Deck& d, int side, const std::vector<GameResult>& games) {
+	std::map<uint32_t, int> copies;
+	for (uint32_t c : d.main) copies[c]++;
+	for (uint32_t c : d.extra) copies[c]++;
+	std::set<uint32_t> extra(d.extra.begin(), d.extra.end());
+
+	int n = 0, wins = 0;
+	for (auto& g : games) if (!g.error) { n++; wins += g.winner_side == side; }
+	double base = n ? (double)wins / n : 0;
+
+	fprintf(f, "[\n");
+	bool firstc = true;
+	for (auto& [code, cp] : copies) {
+		int drawn = 0, drawn_w = 0, nd = 0, nd_w = 0, used = 0, used_w = 0, nu = 0, nu_w = 0, uses = 0, blows = 0;
+		long first_turn_sum = 0;
+		for (auto& g : games) {
+			if (g.error) continue;
+			bool w = g.winner_side == side;
+			const SideLog& s = g.side[side];
+			bool dr = s.drawn.count(code) > 0;
+			auto it = s.used.find(code);
+			bool us = it != s.used.end();
+			if (dr) { drawn++; drawn_w += w; } else { nd++; nd_w += w; }
+			if (us) { used++; used_w += w; uses += it->second; first_turn_sum += s.first_used.at(code); }
+			else { nu++; nu_w += w; }
+			if (w && g.final_blow == code) blows++;
+		}
+		auto rate = [](int k, int m) { return m ? (double)k / m : -1.0; };
+		double wr_drawn = rate(drawn_w, drawn), wr_nd = rate(nd_w, nd);
+		double wr_used = rate(used_w, used), wr_nu = rate(nu_w, nu);
+		// Impact: how much more often the deck wins when the card was used than when it wasn't.
+		double impact = (used && nu) ? wr_used - wr_nu : 0;
 		fprintf(f,
-			"{\n"
-			"  \"deck_a\": \"%s\",\n  \"deck_b\": \"%s\",\n"
-			"  \"games_requested\": %d,\n  \"games_played\": %d,\n"
-			"  \"wins_a\": %d,\n  \"wins_b\": %d,\n  \"draws\": %d,\n"
-			"  \"turn_limit_draws\": %d,\n  \"errors\": %d,\n"
-			"  \"a_first_games\": %d,\n  \"a_first_wins\": %d,\n"
-			"  \"a_second_games\": %d,\n  \"a_second_wins\": %d,\n"
-			"  \"avg_turns\": %.1f,\n"
-			"  \"rules\": \"MR3\",\n  \"agent\": \"random-v0\",\n  \"engine_api\": \"11.0\",\n"
-			"  \"seed\": %llu,\n  \"seconds\": %.1f\n}\n",
-			base_name(argv[3]).c_str(), base_name(argv[4]).c_str(), games, played,
-			winsA, winsB, draws, timeouts, errors,
-			a_first_games, a_first_wins, a_second_games, a_second_wins,
-			played ? (double)total_turns / played : 0.0,
-			(unsigned long long)base_seed, secs);
-		std::fclose(f);
+			"%s    {\"code\": %u, \"name\": %s, \"zone\": \"%s\", \"copies\": %d,\n"
+			"     \"games_drawn\": %d, \"win_rate_drawn\": %.4f, \"win_rate_not_drawn\": %.4f,\n"
+			"     \"games_used\": %d, \"times_used\": %d, \"avg_first_use_turn\": %.1f,\n"
+			"     \"win_rate_used\": %.4f, \"win_rate_not_used\": %.4f, \"impact\": %.4f,\n"
+			"     \"final_blows\": %d}",
+			firstc ? "" : ",\n", code, jstr(card_name(code)).c_str(), extra.count(code) ? "extra" : "main", cp,
+			drawn, wr_drawn, wr_nd, used, uses, used ? (double)first_turn_sum / used : 0.0,
+			wr_used, wr_nu, impact, blows);
+		firstc = false;
 	}
-	printf("done: A wins %d, B wins %d, draws %d (turn limit %d), errors %d, %.1f s (%.2f games/s)\n",
-		winsA, winsB, draws, timeouts, errors, secs, secs > 0 ? games / secs : 0.0);
+	(void)base;
+	fprintf(f, "\n  ]");
+}
+
+static void write_outputs(const std::string& dir, const Deck& A, const Deck& B, const std::string& kindA,
+                          const std::string& kindB, uint64_t seed, double secs, const std::vector<GameResult>& games) {
+	fs::create_directories(dir);
+	int played = 0, wa = 0, wb = 0, draws = 0, limit = 0, errors = 0;
+	int af = 0, afw = 0, as = 0, asw = 0;
+	std::vector<int> turns, turns_a, turns_b;
+	std::map<std::string, int> reasons;
+	std::map<int, int> hist;
+	for (auto& g : games) {
+		if (g.error) { errors++; continue; }
+		played++;
+		turns.push_back(g.turns);
+		hist[std::min(g.turns, 999)]++;
+		(g.a_first ? af : as)++;
+		if (g.winner_side == 0) { wa++; (g.a_first ? afw : asw)++; turns_a.push_back(g.turns); }
+		else if (g.winner_side == 1) { wb++; turns_b.push_back(g.turns); }
+		else { draws++; if (g.winner_side == -3) limit++; }
+		reasons[g.winner_side == -3 ? "turn_limit" : reason_name(g.reason)]++;
+	}
+	auto avg = [](const std::vector<int>& v) { double s = 0; for (int x : v) s += x; return v.empty() ? 0.0 : s / v.size(); };
+	Interval ia = wilson(wa, played), ib = wilson(wb, played);
+	Interval iaf = wilson(afw, af), ias = wilson(asw, as);
+
+	FILE* f = std::fopen((dir + "/summary.json").c_str(), "w");
+	if (!f) { fprintf(stderr, "cannot write %s/summary.json\n", dir.c_str()); return; }
+	fprintf(f, "{\n");
+	fprintf(f, "  \"deck_a\": %s,\n  \"deck_b\": %s,\n", jstr(A.name).c_str(), jstr(B.name).c_str());
+	fprintf(f, "  \"agent_a\": %s,\n  \"agent_b\": %s,\n", jstr(kindA).c_str(), jstr(kindB).c_str());
+	fprintf(f, "  \"brain_a\": %s,\n  \"brain_b\": %s,\n", g_brain[0] ? "true" : "false", g_brain[1] ? "true" : "false");
+	fprintf(f, "  \"rules\": %s,\n  \"engine_api\": \"11.0\",\n  \"seed\": %llu,\n  \"turn_limit\": %d,\n",
+		jstr(g_rules_name).c_str(), (unsigned long long)seed, g_turn_limit);
+	fprintf(f, "  \"games_requested\": %zu,\n  \"games_played\": %d,\n  \"errors\": %d,\n", games.size(), played, errors);
+	fprintf(f, "  \"wins_a\": %d,\n  \"wins_b\": %d,\n  \"draws\": %d,\n  \"turn_limit_draws\": %d,\n", wa, wb, draws, limit);
+	fprintf(f, "  \"win_rate_a\": {\"rate\": %.4f, \"ci95\": [%.4f, %.4f]},\n", ia.rate, ia.lo, ia.hi);
+	fprintf(f, "  \"win_rate_b\": {\"rate\": %.4f, \"ci95\": [%.4f, %.4f]},\n", ib.rate, ib.lo, ib.hi);
+	fprintf(f, "  \"a_going_first\": {\"games\": %d, \"wins\": %d, \"rate\": %.4f, \"ci95\": [%.4f, %.4f]},\n", af, afw, iaf.rate, iaf.lo, iaf.hi);
+	fprintf(f, "  \"a_going_second\": {\"games\": %d, \"wins\": %d, \"rate\": %.4f, \"ci95\": [%.4f, %.4f]},\n", as, asw, ias.rate, ias.lo, ias.hi);
+	fprintf(f, "  \"turns\": {\"mean\": %.2f, \"median\": %.1f, \"p10\": %.1f, \"p90\": %.1f, \"min\": %d, \"max\": %d,\n",
+		avg(turns), percentile(turns, 0.5), percentile(turns, 0.1), percentile(turns, 0.9),
+		turns.empty() ? 0 : *std::min_element(turns.begin(), turns.end()),
+		turns.empty() ? 0 : *std::max_element(turns.begin(), turns.end()));
+	fprintf(f, "            \"mean_when_a_wins\": %.2f, \"mean_when_b_wins\": %.2f,\n", avg(turns_a), avg(turns_b));
+	fprintf(f, "            \"histogram\": {");
+	bool first = true;
+	for (auto& [t, c] : hist) { fprintf(f, "%s\"%d\": %d", first ? "" : ", ", t, c); first = false; }
+	fprintf(f, "}},\n  \"win_reasons\": {");
+	first = true;
+	for (auto& [r, c] : reasons) { fprintf(f, "%s%s: %d", first ? "" : ", ", jstr(r).c_str(), c); first = false; }
+	fprintf(f, "},\n  \"cards_a\": ");
+	write_card_stats(f, A, 0, games);
+	fprintf(f, ",\n  \"cards_b\": ");
+	write_card_stats(f, B, 1, games);
+	fprintf(f, ",\n  \"seconds\": %.1f\n}\n", secs);
+	std::fclose(f);
+
+	FILE* c = std::fopen((dir + "/games.csv").c_str(), "w");
+	FILE* j = std::fopen((dir + "/games.jsonl").c_str(), "w");
+	if (c) fprintf(c, "game,first,winner,reason,turns,lp_a,lp_b,final_blow,cards_used_a,cards_used_b,error\n");
+	for (auto& g : games) {
+		const char* win = g.error ? "error" : g.winner_side == 0 ? "A" : g.winner_side == 1 ? "B" : "draw";
+		std::string reason = g.error ? "" : g.winner_side == -3 ? "turn_limit" : reason_name(g.reason);
+		if (c) {
+			std::string blow = g.final_blow ? card_name(g.final_blow) : "";
+			std::replace(blow.begin(), blow.end(), ',', ' ');
+			std::string err = g.err;
+			std::replace(err.begin(), err.end(), ',', ' ');
+			fprintf(c, "%d,%s,%s,%s,%d,%d,%d,%s,%zu,%zu,%s\n", g.game, g.a_first ? "A" : "B", win, reason.c_str(),
+				g.turns, g.side[0].lp, g.side[1].lp, blow.c_str(), g.side[0].used.size(), g.side[1].used.size(), err.c_str());
+		}
+		if (j) {
+			fprintf(j, "{\"game\": %d, \"first\": \"%s\", \"winner\": \"%s\", \"reason\": \"%s\", \"turns\": %d, "
+				"\"final_blow\": %u", g.game, g.a_first ? "A" : "B", win, reason.c_str(), g.turns, g.final_blow);
+			for (int s = 0; s < 2; s++) {
+				const SideLog& sl = g.side[s];
+				fprintf(j, ", \"%s\": {\"lp\": %d, \"drawn\": [", s == 0 ? "A" : "B", sl.lp);
+				bool fz = true;
+				for (uint32_t code : sl.drawn) { fprintf(j, "%s%u", fz ? "" : ", ", code); fz = false; }
+				fprintf(j, "], \"used\": {");
+				fz = true;
+				for (auto& [code, k] : sl.used) { fprintf(j, "%s\"%u\": %d", fz ? "" : ", ", code, k); fz = false; }
+				fprintf(j, "}}");
+			}
+			if (g.error) fprintf(j, ", \"error\": %s", jstr(g.err).c_str());
+			fprintf(j, "}\n");
+		}
+	}
+	if (c) std::fclose(c);
+	if (j) std::fclose(j);
+}
+
+// ---------------------------------------------------------------- main
+int main(int argc, char** argv) {
+	std::map<std::string, std::string> a = {
+		{"--games", "100"}, {"--seed", "1"}, {"--agent-a", "heuristic"}, {"--agent-b", "heuristic"},
+		{"--threads", std::to_string(std::max(1u, std::thread::hardware_concurrency()))},
+		{"--turn-limit", "100"}, {"--out", "results"}, {"--rules", "mr3"},
+	};
+	for (int i = 1; i + 1 < argc; i += 2) a[argv[i]] = argv[i + 1];
+	for (const char* req : {"--cdb", "--scripts", "--deck-a", "--deck-b"}) {
+		if (!a.count(req)) {
+			fprintf(stderr, "usage: run --cdb DIR --scripts DIR --deck-a A.ydk --deck-b B.ydk [--games N] [--seed S]\n"
+			                "           [--agent-a random|heuristic] [--agent-b random|heuristic] [--threads T]\n"
+			                "           [--turn-limit N] [--rules mr2|mr3|mr4|mr5] [--brain-a FILE] [--brain-b FILE] [--out DIR]\n");
+			return 2;
+		}
+	}
+	for (const char* k : {"--agent-a", "--agent-b"}) {
+		if (!make_agent(a[k], 0)) { fprintf(stderr, "unknown agent '%s' (use random or heuristic)\n", a[k].c_str()); return 2; }
+	}
+	load_cards(a["--cdb"] + "/cards.cdb");
+	index_scripts(a["--scripts"]);
+	Deck A = read_ydk(a["--deck-a"]), B = read_ydk(a["--deck-b"]);
+	int games = std::atoi(a["--games"].c_str());
+	uint64_t seed = std::strtoull(a["--seed"].c_str(), nullptr, 10);
+	int threads = std::max(1, std::atoi(a["--threads"].c_str()));
+	g_turn_limit = std::atoi(a["--turn-limit"].c_str());
+	const std::map<std::string, uint64_t> rules = {
+		{"mr2", DUEL_MODE_MR2}, {"mr3", DUEL_MODE_MR3}, {"mr4", DUEL_MODE_MR4}, {"mr5", DUEL_MODE_MR5}};
+	g_rules_name = a["--rules"];
+	if (!rules.count(g_rules_name)) { fprintf(stderr, "unknown rules '%s' (mr2, mr3, mr4, mr5)\n", g_rules_name.c_str()); return 2; }
+	g_rules = rules.at(g_rules_name);
+	Brain brains[2];
+	for (int sd = 0; sd < 2; sd++) {
+		std::string k = sd == 0 ? "--brain-a" : "--brain-b";
+		if (a.count(k) && !a[k].empty()) { brains[sd] = Brain::load(a[k]); g_brain[sd] = &brains[sd]; }
+	}
+	printf("cards: %zu, scripts: %zu, games: %d, threads: %d, %s (%s) vs %s (%s)\n", g_cards.size(),
+		g_script_paths.size(), games, threads, A.name.c_str(), a["--agent-a"].c_str(), B.name.c_str(), a["--agent-b"].c_str());
+	fflush(stdout);
+
+	std::vector<GameResult> results(games);
+	std::atomic<int> next{0}, done{0};
+	auto t0 = std::chrono::steady_clock::now();
+	auto worker = [&]() {
+		for (;;) {
+			int g = next++;
+			if (g >= games) break;
+			results[g] = play_game(A, B, a["--agent-a"], a["--agent-b"], g, seed * 1000003ULL + (uint64_t)g);
+			int d = ++done;
+			if (d % 50 == 0) { printf("... %d games played\n", d); fflush(stdout); }
+		}
+	};
+	std::vector<std::thread> pool;
+	for (int t = 0; t < threads; t++) pool.emplace_back(worker);
+	for (auto& t : pool) t.join();
+	double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+
+	int shown = 0, wa = 0, wb = 0, dr = 0, er = 0;
+	for (auto& r : results) {
+		if (r.error) { er++; if (shown++ < 5) printf("game %d error: %s\n", r.game, r.err.c_str()); }
+		else if (r.winner_side == 0) wa++;
+		else if (r.winner_side == 1) wb++;
+		else dr++;
+	}
+	write_outputs(a["--out"], A, B, a["--agent-a"], a["--agent-b"], seed, secs, results);
+	Interval ia = wilson(wa, games - er);
+	printf("done: %s %d, %s %d, draws %d, errors %d | %s win rate %.1f%% (95%%: %.1f-%.1f%%) | %.1f s (%.2f games/s)\n",
+		A.name.c_str(), wa, B.name.c_str(), wb, dr, er, A.name.c_str(), 100 * ia.rate, 100 * ia.lo, 100 * ia.hi,
+		secs, secs > 0 ? games / secs : 0.0);
 	return 0;
 }

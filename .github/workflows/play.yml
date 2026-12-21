@@ -5,47 +5,31 @@ on:
     inputs:
       games:
         description: 'Number of games'
-        default: '20'
+        default: '500'
       deck_a:
         description: 'Deck A (file name in decks/, without .ydk)'
         default: 'scrap'
       deck_b:
         description: 'Deck B (file name in decks/, without .ydk)'
         default: 'hero-volcanic'
+      agent_a:
+        description: 'Player for deck A (heuristic or random)'
+        default: 'heuristic'
+      agent_b:
+        description: 'Player for deck B (heuristic or random)'
+        default: 'heuristic'
+      seed:
+        description: 'Seed (same seed = same games)'
+        default: '1'
 
 jobs:
   play:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential git pkg-config libsqlite3-dev
-          python3 -m pip install --break-system-packages meson ninja
-
-      - name: Fetch engine, scripts, card database
-        run: |
-          mkdir -p vendor
-          cd vendor
-          git clone --depth 1 --recurse-submodules https://github.com/edo9300/ygopro-core core
-          git clone --depth 1 https://github.com/ProjectIgnis/CardScripts scripts
-          git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB cdb
-
-      - name: Build engine
-        run: |
-          cd vendor/core
-          meson setup build
-          meson compile -C build
-
-      - name: Compile runner
-        shell: bash
-        run: |
-          g++ -std=c++17 -O2 -Ivendor/core runner/run.cpp -o run \
-            -Lvendor/core/build -locgcore -lsqlite3 \
-            -Wl,-rpath,"$PWD/vendor/core/build" 2>&1 | tee compile.log
+      - uses: ./.github/actions/setup-sim
 
       - name: Play games
         shell: bash
@@ -53,24 +37,37 @@ jobs:
           GAMES: ${{ inputs.games }}
           DECK_A: ${{ inputs.deck_a }}
           DECK_B: ${{ inputs.deck_b }}
+          AGENT_A: ${{ inputs.agent_a }}
+          AGENT_B: ${{ inputs.agent_b }}
+          SEED: ${{ inputs.seed }}
         run: |
-          mkdir -p results
-          ./run vendor/cdb vendor/scripts "decks/$DECK_A.ydk" "decks/$DECK_B.ydk" "$GAMES" 1 results/result.json 2>&1 | tee run.log
+          ./run --cdb vendor/cdb --scripts vendor/scripts \
+            --deck-a "decks/$DECK_A.ydk" --deck-b "decks/$DECK_B.ydk" \
+            --games "$GAMES" --seed "$SEED" --agent-a "$AGENT_A" --agent-b "$AGENT_B" \
+            --out results 2>&1 | tee run.log
 
       - name: Report
         if: always()
         run: |
-          {
-            echo "## Compile log"
-            echo '```'
-            tail -n 40 compile.log 2>/dev/null || echo "no compile log"
-            echo '```'
-            echo "## Run log"
-            echo '```'
-            head -c 15000 run.log 2>/dev/null || echo "no run log"
-            echo '```'
-            echo "## Result file"
-            echo '```'
-            cat results/result.json 2>/dev/null || echo "no result"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -f results/summary.json ]; then
+            python3 scripts/report.py results > results/report.md
+            cat results/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "## Compile log"
+              echo '```'
+              tail -n 40 compile.log 2>/dev/null || echo "no compile log"
+              echo '```'
+              echo "## Run log"
+              echo '```'
+              tail -c 15000 run.log 2>/dev/null || echo "no run log"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ inputs.deck_a }}-vs-${{ inputs.deck_b }}-seed${{ inputs.seed }}
+          path: results/

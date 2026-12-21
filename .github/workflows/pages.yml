@@ -1,0 +1,41 @@
+name: Publish interface
+
+on:
+  push:
+    branches: [main, master]
+    paths: ['site/**', 'scripts/build_site_data.py', '.github/workflows/pages.yml']
+  schedule:
+    - cron: '17 4 * * 1'   # weekly, to pick up new cards
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Card list for the deck builder
+        run: |
+          git clone -q --depth 1 https://github.com/ProjectIgnis/BabelCDB vendor/cdb
+          python3 scripts/build_site_data.py vendor/cdb site/data/cards.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
