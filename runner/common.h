@@ -1,0 +1,332 @@
+// Shared engine plumbing: card database, card scripts, deck files, byte helpers,
+// and creating a duel. Used by run.cpp and smoke.cpp.
+#pragma once
+#include <algorithm>
+#include <atomic>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <mutex>
+#include <random>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+#include <sqlite3.h>
+#include "ocgapi.h"
+#include "ocgapi_constants.h"
+
+namespace ygosim {
+
+namespace fs = std::filesystem;
+
+// ---------------------------------------------------------------- card data
+struct Card {
+	OCG_CardData data;
+	std::vector<uint16_t> setcodes;
+	std::string name;
+};
+
+inline std::map<uint32_t, Card> g_cards;
+inline std::vector<uint32_t> g_codes; // cards that can be declared (Mind Crush etc.)
+
+inline void load_cards(const std::string& path) {
+	sqlite3* db = nullptr;
+	if (sqlite3_open_v2(path.c_str(), &db, SQLITE_OPEN_READONLY, nullptr) != SQLITE_OK) {
+		fprintf(stderr, "cannot open %s\n", path.c_str());
+		exit(2);
+	}
+	sqlite3_stmt* st = nullptr;
+	sqlite3_prepare_v2(db,
+		"select d.id, d.alias, d.setcode, d.type, d.atk, d.def, d.level, d.race, d.attribute, t.name "
+		"from datas d left join texts t on t.id = d.id",
+		-1, &st, nullptr);
+	while (sqlite3_step(st) == SQLITE_ROW) {
+		uint32_t id = (uint32_t)sqlite3_column_int64(st, 0);
+		Card& c = g_cards[id];
+		std::memset(&c.data, 0, sizeof(c.data));
+		c.data.code = id;
+		c.data.alias = (uint32_t)sqlite3_column_int64(st, 1);
+		uint64_t sc = (uint64_t)sqlite3_column_int64(st, 2);
+		for (int i = 0; i < 4; i++) {
+			uint16_t v = (uint16_t)((sc >> (16 * i)) & 0xffff);
+			if (v) c.setcodes.push_back(v);
+		}
+		c.setcodes.push_back(0);
+		c.data.setcodes = c.setcodes.data();
+		c.data.type = (uint32_t)sqlite3_column_int64(st, 3);
+		c.data.attack = (int32_t)sqlite3_column_int64(st, 4);
+		c.data.defense = (int32_t)sqlite3_column_int64(st, 5);
+		uint32_t lv = (uint32_t)sqlite3_column_int64(st, 6);
+		c.data.level = lv & 0xff;
+		c.data.lscale = (lv >> 24) & 0xff;
+		c.data.rscale = (lv >> 16) & 0xff;
+		c.data.race = (uint64_t)sqlite3_column_int64(st, 7);
+		c.data.attribute = (uint32_t)sqlite3_column_int64(st, 8);
+		const unsigned char* nm = sqlite3_column_text(st, 9);
+		c.name = nm ? (const char*)nm : std::to_string(id);
+		if (c.data.type & TYPE_LINK) {
+			c.data.link_marker = (uint32_t)c.data.defense;
+			c.data.defense = 0;
+		}
+		if (!c.data.alias && !(c.data.type & TYPE_TOKEN)) g_codes.push_back(id);
+	}
+	sqlite3_finalize(st);
+	sqlite3_close(db);
+}
+
+inline const Card* card_info(uint32_t code) {
+	auto it = g_cards.find(code);
+	return it == g_cards.end() ? nullptr : &it->second;
+}
+
+inline std::string card_name(uint32_t code) {
+	const Card* c = card_info(code);
+	return c ? c->name : std::to_string(code);
+}
+
+inline int32_t base_atk(uint32_t code) {
+	const Card* c = card_info(code);
+	return c ? std::max(0, c->data.attack) : 0;
+}
+
+inline bool is_monster(uint32_t code) {
+	const Card* c = card_info(code);
+	return c && (c->data.type & TYPE_MONSTER);
+}
+
+// ---------------------------------------------------------------- card scripts
+inline std::map<std::string, std::string> g_script_paths;
+inline std::unordered_map<std::string, std::string> g_script_text;
+inline std::mutex g_script_mutex; // games run on several threads
+
+inline void index_scripts(const std::string& root) {
+	for (auto& e : fs::directory_iterator(root)) {
+		if (e.is_regular_file() && e.path().extension() == ".lua")
+			g_script_paths.emplace(e.path().filename().string(), e.path().string());
+	}
+	for (const char* sub : {"official", "unofficial"}) {
+		fs::path dir = fs::path(root) / sub;
+		if (!fs::exists(dir)) continue;
+		for (auto& e : fs::recursive_directory_iterator(dir)) {
+			if (e.is_regular_file() && e.path().extension() == ".lua")
+				g_script_paths.emplace(e.path().filename().string(), e.path().string());
+		}
+	}
+}
+
+inline void card_reader(void*, uint32_t code, OCG_CardData* data) {
+	static uint16_t zero = 0;
+	auto it = g_cards.find(code);
+	if (it == g_cards.end()) {
+		std::memset(data, 0, sizeof(*data));
+		data->code = code;
+		data->setcodes = &zero;
+		return;
+	}
+	*data = it->second.data;
+}
+
+inline void card_reader_done(void*, OCG_CardData*) {}
+
+inline bool load_script(OCG_Duel duel, const std::string& base) {
+	const std::string* text = nullptr;
+	{
+		std::lock_guard<std::mutex> lock(g_script_mutex);
+		auto cached = g_script_text.find(base);
+		if (cached == g_script_text.end()) {
+			auto it = g_script_paths.find(base);
+			if (it == g_script_paths.end()) return false;
+			std::ifstream f(it->second, std::ios::binary);
+			std::stringstream ss;
+			ss << f.rdbuf();
+			cached = g_script_text.emplace(base, ss.str()).first;
+		}
+		text = &cached->second; // unordered_map never moves its elements
+	}
+	return OCG_LoadScript(duel, text->data(), (uint32_t)text->size(), base.c_str()) != 0;
+}
+
+inline int script_reader(void*, OCG_Duel duel, const char* name) {
+	std::string n(name);
+	auto p = n.find_last_of("/\\");
+	if (p != std::string::npos) n = n.substr(p + 1);
+	return load_script(duel, n) ? 1 : 0;
+}
+
+inline std::atomic<int> g_log_count{0};
+inline int g_log_limit = 20;
+inline void log_handler(void*, const char* s, int type) {
+	if (g_log_count++ < g_log_limit) fprintf(stderr, "[core log type %d] %s\n", type, s);
+}
+
+// ---------------------------------------------------------------- decks
+struct Deck {
+	std::string name;
+	std::vector<uint32_t> main, extra;
+};
+
+inline std::string base_name(const std::string& path) {
+	auto s = path.find_last_of('/');
+	std::string n = (s == std::string::npos) ? path : path.substr(s + 1);
+	auto d = n.rfind('.');
+	return d == std::string::npos ? n : n.substr(0, d);
+}
+
+inline Deck read_ydk(const std::string& path) {
+	Deck d;
+	d.name = base_name(path);
+	std::ifstream f(path);
+	if (!f) {
+		fprintf(stderr, "cannot open deck %s\n", path.c_str());
+		exit(2);
+	}
+	std::string line;
+	int zone = 0; // 0 main, 1 extra, 2 side
+	while (std::getline(f, line)) {
+		if (!line.empty() && line.back() == '\r') line.pop_back();
+		if (line.empty()) continue;
+		if (line == "#main") { zone = 0; continue; }
+		if (line == "#extra") { zone = 1; continue; }
+		if (line == "!side") { zone = 2; continue; }
+		if (line[0] == '#') continue;
+		uint32_t code = (uint32_t)std::stoul(line);
+		if (zone == 0) d.main.push_back(code);
+		else if (zone == 1) d.extra.push_back(code);
+	}
+	return d;
+}
+
+// ---------------------------------------------------------------- byte helpers
+struct Rd {
+	const uint8_t* p;
+	size_t n;
+	size_t i = 0;
+	bool ok = true;
+	Rd(const uint8_t* p_, size_t n_) : p(p_), n(n_) {}
+	template<class T> T get() {
+		T v{};
+		if (i + sizeof(T) > n) { ok = false; i = n; return v; }
+		std::memcpy(&v, p + i, sizeof(T));
+		i += sizeof(T);
+		return v;
+	}
+	void skip(size_t k) {
+		if (i + k > n) { ok = false; i = n; }
+		else i += k;
+	}
+};
+
+// loc_info as written by the engine: controller u8, location u8, sequence u32, position u32
+struct Loc {
+	uint8_t con = 0, loc = 0;
+	uint32_t seq = 0, pos = 0;
+};
+inline Loc read_loc(Rd& r) {
+	Loc l;
+	l.con = r.get<uint8_t>();
+	l.loc = r.get<uint8_t>();
+	l.seq = r.get<uint32_t>();
+	l.pos = r.get<uint32_t>();
+	return l;
+}
+
+inline uint64_t splitmix(uint64_t& x) {
+	uint64_t z = (x += 0x9e3779b97f4a7c15ULL);
+	z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+	z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+	return z ^ (z >> 31);
+}
+
+// ---------------------------------------------------------------- creating a duel
+// decks[0] goes first. Returns nullptr on failure.
+inline OCG_Duel create_duel(const Deck* decks[2], uint64_t seed, uint64_t flags = DUEL_MODE_MR3) {
+	uint64_t s = seed;
+	OCG_DuelOptions opts;
+	std::memset(&opts, 0, sizeof(opts));
+	for (int i = 0; i < 4; i++) opts.seed[i] = splitmix(s);
+	opts.flags = flags;
+	opts.team1 = {8000, 5, 1};
+	opts.team2 = {8000, 5, 1};
+	opts.cardReader = card_reader;
+	opts.scriptReader = script_reader;
+	opts.logHandler = log_handler;
+	opts.cardReaderDone = card_reader_done;
+
+	OCG_Duel duel = nullptr;
+	if (OCG_CreateDuel(&duel, &opts) != OCG_DUEL_CREATION_SUCCESS) return nullptr;
+	load_script(duel, "constant.lua");
+	load_script(duel, "utility.lua");
+
+	std::mt19937_64 rng(seed);
+	for (int p = 0; p < 2; p++) {
+		std::vector<uint32_t> mainDeck = decks[p]->main;
+		std::shuffle(mainDeck.begin(), mainDeck.end(), rng);
+		for (int z = 0; z < 2; z++) {
+			const std::vector<uint32_t>& list = (z == 0) ? mainDeck : decks[p]->extra;
+			for (uint32_t code : list) {
+				OCG_NewCardInfo info = {};
+				info.team = (uint8_t)p;
+				info.duelist = 0;
+				info.code = code;
+				info.con = (uint8_t)p;
+				info.loc = (z == 0) ? LOCATION_DECK : LOCATION_EXTRA;
+				info.seq = 0;
+				info.pos = POS_FACEDOWN_DEFENSE;
+				OCG_DuelNewCard(duel, &info);
+			}
+		}
+	}
+	return duel;
+}
+
+// ---------------------------------------------------------------- board queries
+struct FieldCard {
+	bool present = false;
+	uint32_t code = 0, pos = 0;
+	int32_t atk = 0, def = 0;
+};
+
+// Current monsters in a player's main monster zones (5 slots, plus extra zones when present).
+inline std::vector<FieldCard> query_monsters(OCG_Duel duel, uint8_t player) {
+	OCG_QueryInfo q = {};
+	q.flags = QUERY_CODE | QUERY_POSITION | QUERY_ATTACK | QUERY_DEFENSE;
+	q.con = player;
+	q.loc = LOCATION_MZONE;
+	uint32_t len = 0;
+	const uint8_t* b = (const uint8_t*)OCG_DuelQueryLocation(duel, &len, &q);
+	std::vector<FieldCard> out;
+	if (!b || len < 4) return out;
+	Rd r(b, len);
+	r.get<uint32_t>(); // total size
+	while (r.ok && r.i < r.n) {
+		FieldCard fc;
+		uint16_t sz = r.get<uint16_t>();
+		if (sz == 0) { out.push_back(fc); continue; } // empty slot
+		fc.present = true;
+		for (;;) {
+			if (!r.ok) break;
+			uint32_t flag = r.get<uint32_t>();
+			size_t body = sz >= 4 ? sz - 4 : 0;
+			if (flag == QUERY_END) break;
+			if (body == 4) {
+				uint32_t v = r.get<uint32_t>();
+				if (flag == QUERY_CODE) fc.code = v;
+				else if (flag == QUERY_POSITION) fc.pos = v;
+				else if (flag == QUERY_ATTACK) fc.atk = (int32_t)v;
+				else if (flag == QUERY_DEFENSE) fc.def = (int32_t)v;
+			} else {
+				r.skip(body);
+			}
+			sz = r.get<uint16_t>();
+		}
+		out.push_back(fc);
+	}
+	return out;
+}
+
+} // namespace ygosim
