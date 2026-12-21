@@ -38,17 +38,30 @@ Everything you do there is saved in this repository, and fights and training run
 
 ## Players
 
-- **heuristic** (default, version 2): uses the engine's hint for every card selection (costs and materials spend the
-  least valuable cards, searches and revives take the best, harmful effects aim at the opponent), answers summons with
-  Bottomless/Warning/Torrential-type cards, rarely stacks on its own chain, names cards from the opponent's decklist,
-  prefers stronger Xyz/Synchro summons, attacks only when the fight is won or the attack is direct.
-  Wins about 65% of mirror matches against version 1.
-- **heuristic-v1**: the first rule-based player, kept for comparison.
-- **random**: any legal move.
+- **heuristic** (default, version 2): rules that read the engine's hint for every card selection (costs and materials
+  spend the least valuable cards, searches and revives take the best, harmful effects aim at the opponent), answer
+  summons, rarely stack on their own chain, name cards from the opponent's list, pick strong Xyz/Synchro. About
+  10 games per second per core. Wins ~65% of mirror matches against version 1.
+- **search**: thinks ahead. At every main-phase action, battle action, chain response and yes/no effect it copies the
+  game (`fork`), plays each option forward 2 turns several times with the heuristic player (and the decks' brains), and
+  keeps the best option (successive halving spends the budget on the promising options). Fair mode (default): in every
+  copy the opponent's hidden hand is re-dealt at random and both decks are reshuffled, so it cannot see your hand or the
+  next draws (engine addition in `runner/engine.patch`). ~5-15 s per game. Mirror matches vs heuristic: Hand-Worm 12-0,
+  Zombie-Gogogo 9-3.
+- **heuristic-v1**, **random**: for comparison.
 
-`python3 scripts/bench.py --games 300` plays every deck against itself, new player vs old, to check that a change to
-the player really helps. `YGOSIM_DIAG=1 ./run ...` prints play statistics (attack outcomes, responses used, Extra Deck
-summons, rejected answers); `YGOSIM_TRACE=game.txt YGOSIM_TRACE_GAME=3 ./run ...` writes a readable log of one game.
+More in [docs/agents.md](docs/agents.md): how the players work, known limits, and the roadmap to stronger players.
+
+| Tool | What it does |
+|---|---|
+| `python3 scripts/bench.py --new heuristic --old heuristic-v1` | mirror benchmark of two players, locally |
+| **Benchmark players** workflow | the same on GitHub, one machine per deck (e.g. `search` vs `heuristic`) |
+| **Train deck** workflow / `scripts/train.py` | learns a deck's brain by trial and error |
+| **Distill search into brains** workflow / `scripts/distill.py` | records where `search` disagrees with the rules and moves the deck's brain towards search's choices, keeping it only if the fast player then wins more |
+| `YGOSIM_DIAG=1 ./run ...` | play statistics (attack outcomes, responses, Extra Deck summons, rejected answers) |
+| `YGOSIM_TRACE=game.txt YGOSIM_TRACE_GAME=3 ./run ...` | readable log of one game |
+
+Search options: `--search-rollouts 6 --search-horizon 2 --search-options 12 --search-procs CORES --search-chains 1 --search-fair 1`.
 
 ## Trained players (brains)
 
