@@ -1,0 +1,1565 @@
+{
+ "deck": "scrap",
+ "global": {
+  "attack_margin": 45.588,
+  "battle_eagerness": 1.532,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0.068,
+  "chain_vs_attack": 0.954,
+  "chain_opp_turn": 0.22,
+  "chain_own_turn": 0.547,
+  "chain_vs_summon": 0.642,
+  "set_below_atk": 1533.019
+ },
+ "cards": {
+  "90411554": {
+   "play": 0.987,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -1912.047,
+   "name": "Redox, Dragon Ruler of Boulders"
+  },
+  "97077563": {
+   "play": 1.099,
+   "chain": 6.628,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Call of the Haunted"
+  },
+  "1050684": {
+   "play": 0.977,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -205.697,
+   "name": "Scrapyard"
+  },
+  "70368879": {
+   "play": 0.433,
+   "chain": 1.0,
+   "pick": 8.88,
+   "keep": 0.0,
+   "name": "Upstart Goblin"
+  },
+  "12014404": {
+   "play": 1.0,
+   "chain": 0.431,
+   "pick": -88.229,
+   "keep": 0.0,
+   "name": "Gagaga Cowboy"
+  },
+  "21044178": {
+   "play": 1.0,
+   "chain": 1.772,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Abyss Dweller"
+  },
+  "19139516": {
+   "play": 1.277,
+   "chain": 1.0,
+   "pick": 664.754,
+   "keep": 86.976,
+   "name": "Scrap Beast"
+  },
+  "41517789": {
+   "play": 1.02,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Star Eater"
+  },
+  "76774528": {
+   "play": 2.882,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -660.671,
+   "name": "Scrap Dragon"
+  },
+  "33782437": {
+   "play": 0.927,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "One Day of Peace"
+  },
+  "78474168": {
+   "play": 1.0,
+   "chain": 4.212,
+   "pick": 1747.304,
+   "keep": -765.761,
+   "name": "Breakthrough Skill"
+  },
+  "28388296": {
+   "play": 0.523,
+   "chain": 3.555,
+   "pick": -504.237,
+   "keep": 0.0,
+   "name": "Scrap Factory"
+  },
+  "48445393": {
+   "play": 0.609,
+   "chain": 1.731,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Scrapstorm"
+  },
+  "8561192": {
+   "play": 0.469,
+   "chain": 0.356,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Leo, the Keeper of the Sacred Tree"
+  },
+  "48739166": {
+   "play": 2.447,
+   "chain": 1.0,
+   "pick": -758.787,
+   "keep": 0.0,
+   "name": "Number 101: Silent Honor ARK"
+  },
+  "37576645": {
+   "play": 1.73,
+   "chain": 1.0,
+   "pick": -1073.99,
+   "keep": 0.0,
+   "name": "Reckless Greed"
+  },
+  "82012319": {
+   "play": 1.0,
+   "chain": 0.638,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Scrap Golem"
+  },
+  "56746202": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 217.904,
+   "keep": 0.0,
+   "name": "Scrap Chimera"
+  },
+  "44508094": {
+   "play": 1.947,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Stardust Dragon"
+  },
+  "23693634": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 2254.428,
+   "name": "Colossal Fighter"
+  },
+  "69155991": {
+   "play": 1.0,
+   "chain": 1.354,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Scrap Shark"
+  },
+  "50278554": {
+   "play": 0.43,
+   "chain": 1.0,
+   "pick": 610.037,
+   "keep": 0.0,
+   "name": "Scrap Twin Dragon"
+  },
+  "37926346": {
+   "play": 1.187,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Steelswarm Roach"
+  }
+ },
+ "training": {
+  "opponents": [
+   "geargia",
+   "hand-worm",
+   "hero-volcanic",
+   "hyperion-agents",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3",
+  "games_per_eval": 60,
+  "iterations": 195,
+  "kept_changes": 33,
+  "minutes": 185.9,
+  "validation": {
+   "games": 2000,
+   "win_rate_before": 0.266,
+   "win_rate_after": 0.343,
+   "margin95": 0.0208
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Call of the Haunted.chain 1.00 -> 0.85",
+    "old": 0.2967,
+    "new": 0.2833,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Scrapstorm.play 1.00 -> 0.57; Crimson Blader.keep 0.00 -> -121.09",
+    "old": 0.2433,
+    "new": 0.2533,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "chain_vs_summon 0.75 -> 0.87",
+    "old": 0.22,
+    "new": 0.22,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Stardust Dragon.play 1.00 -> 5.37; One Day of Peace.keep 0.00 -> 1638.70",
+    "old": 0.28,
+    "new": 0.2733,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Scrap Twin Dragon.chain 1.00 -> 1.27; Scrap Goblin.play 1.00 -> 1.34",
+    "old": 0.3167,
+    "new": 0.31,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Redox, Dragon Ruler of Boulders.keep 0.00 -> -1565.33; Call of the Haunted.play 1.00 -> 1.10; chain_opp_turn 0.15 -> 0.13",
+    "old": 0.24,
+    "new": 0.2433,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "Scrapyard.keep 0.00 -> -205.70; Upstart Goblin.play 1.00 -> 0.30; Upstart Goblin.pick 0.00 -> 8.88",
+    "old": 0.24,
+    "new": 0.2533,
+    "kept": true
+   },
+   {
+    "iteration": 8,
+    "change": "Scrap Chimera.keep 0.00 -> 701.57",
+    "old": 0.2767,
+    "new": 0.2767,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Scrap Goblin.keep 0.00 -> -431.26",
+    "old": 0.25,
+    "new": 0.25,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Gagaga Cowboy.pick 0.00 -> -88.23; Call of the Haunted.chain 1.00 -> 2.00",
+    "old": 0.27,
+    "new": 0.2833,
+    "kept": true
+   },
+   {
+    "iteration": 11,
+    "change": "Upstart Goblin.chain 1.00 -> 2.41",
+    "old": 0.2633,
+    "new": 0.2633,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Supply Squad.pick 0.00 -> -977.56",
+    "old": 0.2733,
+    "new": 0.27,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Scrap Golem.chain 1.00 -> 0.69",
+    "old": 0.26,
+    "new": 0.26,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Scrap Factory.keep 0.00 -> -515.82",
+    "old": 0.27,
+    "new": 0.26,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Scrapstorm.chain 1.00 -> 0.36",
+    "old": 0.2567,
+    "new": 0.2533,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Redox, Dragon Ruler of Boulders.play 1.00 -> 0.99",
+    "old": 0.2467,
+    "new": 0.2567,
+    "kept": true
+   },
+   {
+    "iteration": 17,
+    "change": "Star Eater.pick 0.00 -> -589.45; Crimson Blader.pick 0.00 -> 986.50",
+    "old": 0.2733,
+    "new": 0.2733,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Abyss Dweller.chain 1.00 -> 1.77; battle_eagerness 1.00 -> 3.88; Scrap Beast.keep 0.00 -> 86.98",
+    "old": 0.27,
+    "new": 0.2867,
+    "kept": true
+   },
+   {
+    "iteration": 19,
+    "change": "chain_vs_opponent 0.65 -> 0.63",
+    "old": 0.25,
+    "new": 0.25,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "chain_vs_attack 0.60 -> 0.73",
+    "old": 0.2667,
+    "new": 0.2733,
+    "kept": true
+   },
+   {
+    "iteration": 21,
+    "change": "Scrap Beast.chain 1.00 -> 1.19",
+    "old": 0.2433,
+    "new": 0.2433,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Breakthrough Skill.play 1.00 -> 1.81; Evigishki Merrowgeist.pick 0.00 -> -1046.64",
+    "old": 0.2633,
+    "new": 0.2433,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Scrap Beast.pick 0.00 -> 664.75; Star Eater.play 1.00 -> 1.02; Scrap Dragon.keep 0.00 -> -1020.01",
+    "old": 0.2633,
+    "new": 0.2933,
+    "kept": true
+   },
+   {
+    "iteration": 24,
+    "change": "Steelswarm Roach.pick 0.00 -> 1186.75",
+    "old": 0.31,
+    "new": 0.31,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "chain_vs_opponent 0.65 -> 0.60; chain_vs_summon 0.75 -> 0.68; Colossal Fighter.keep 0.00 -> -823.62",
+    "old": 0.26,
+    "new": 0.27,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Terraforming.chain 1.00 -> 0.68",
+    "old": 0.2733,
+    "new": 0.2733,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Scrap Factory.play 1.00 -> 0.36",
+    "old": 0.3567,
+    "new": 0.3033,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Scrapstorm.chain 1.00 -> 0.61; Terraforming.play 1.00 -> 0.86; chain_opp_turn 0.13 -> 0.46",
+    "old": 0.2733,
+    "new": 0.2433,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "chain_on_own 0.15 -> 0.31; Steelswarm Roach.keep 0.00 -> -2060.67",
+    "old": 0.3133,
+    "new": 0.3067,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Scrap Golem.pick 0.00 -> 289.00",
+    "old": 0.2733,
+    "new": 0.2733,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Abyss Dweller.play 1.00 -> 2.83",
+    "old": 0.3,
+    "new": 0.26,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Scrap Factory.play 1.00 -> 2.11",
+    "old": 0.2967,
+    "new": 0.31,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Crimson Blader.keep 0.00 -> 417.88; Scrap Golem.play 1.00 -> 2.73",
+    "old": 0.2833,
+    "new": 0.2667,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Torrential Tribute.keep 0.00 -> -914.80; attack_margin 0.00 -> 28.74",
+    "old": 0.2833,
+    "new": 0.2833,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Colossal Fighter.chain 1.00 -> 1.75; Crimson Blader.chain 1.00 -> 2.91; Terraforming.keep 0.00 -> 971.75",
+    "old": 0.2533,
+    "new": 0.2533,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Supply Squad.pick 0.00 -> -879.95; Steelswarm Roach.play 1.00 -> 0.52; Number 101: Silent Honor ARK.pick 0.00 -> 999.45",
+    "old": 0.2667,
+    "new": 0.26,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Upstart Goblin.keep 0.00 -> -1153.56",
+    "old": 0.3167,
+    "new": 0.3167,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Scrap Dragon.pick 0.00 -> -30.54; Steelswarm Roach.pick 0.00 -> 6.31; Supply Squad.play 1.00 -> 1.01",
+    "old": 0.31,
+    "new": 0.3,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Abyss Dweller.keep 0.00 -> -1400.65",
+    "old": 0.3133,
+    "new": 0.3133,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Torrential Tribute.pick 0.00 -> 1240.45; Evigishki Merrowgeist.pick 0.00 -> 376.59; Redox, Dragon Ruler of Boulders.play 0.99 -> 1.85",
+    "old": 0.37,
+    "new": 0.33,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Scrap Shark.keep 0.00 -> 2223.13; set_below_atk 1500.00 -> 1020.48",
+    "old": 0.27,
+    "new": 0.2633,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Gagaga Cowboy.keep 0.00 -> -371.45; Number 101: Silent Honor ARK.pick 0.00 -> -830.92; Abyss Dweller.play 1.00 -> 1.27",
+    "old": 0.2633,
+    "new": 0.2267,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "chain_on_own 0.15 -> 0.00; chain_own_turn 0.25 -> 0.00; Evigishki Merrowgeist.chain 1.00 -> 0.62",
+    "old": 0.2833,
+    "new": 0.2667,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Star Eater.play 1.02 -> 1.04; Colossal Fighter.keep 0.00 -> -1174.60; Scrap Goblin.chain 1.00 -> 1.13",
+    "old": 0.2567,
+    "new": 0.2567,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Abyss Dweller.chain 1.77 -> 1.14",
+    "old": 0.2967,
+    "new": 0.2933,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Call of the Haunted.chain 2.00 -> 2.16; Steelswarm Roach.chain 1.00 -> 1.49; chain_vs_summon 0.75 -> 0.59",
+    "old": 0.33,
+    "new": 0.33,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Scrapstorm.chain 1.00 -> 0.72",
+    "old": 0.2967,
+    "new": 0.29,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Scrap Dragon.play 1.00 -> 4.56",
+    "old": 0.3433,
+    "new": 0.3533,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Stardust Dragon.pick 0.00 -> -147.06",
+    "old": 0.29,
+    "new": 0.29,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Scrap Twin Dragon.play 1.00 -> 0.79",
+    "old": 0.2567,
+    "new": 0.2533,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "battle_eagerness 3.88 -> 3.14",
+    "old": 0.3133,
+    "new": 0.31,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Scrap Chimera.keep 0.00 -> 36.01; Number 101: Silent Honor ARK.chain 1.00 -> 0.96",
+    "old": 0.33,
+    "new": 0.35,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "One Day of Peace.play 1.00 -> 0.93; Breakthrough Skill.pick 0.00 -> 1747.30",
+    "old": 0.25,
+    "new": 0.26,
+    "kept": true
+   },
+   {
+    "iteration": 54,
+    "change": "Scrap Beast.pick 664.75 -> -329.84; Terraforming.pick 0.00 -> -1723.94; Gagaga Cowboy.play 1.00 -> 0.73",
+    "old": 0.33,
+    "new": 0.2533,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "chain_vs_opponent 0.65 -> 0.65",
+    "old": 0.27,
+    "new": 0.27,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "attack_margin 0.00 -> -435.90; Scrap Factory.chain 1.00 -> 3.55",
+    "old": 0.31,
+    "new": 0.3233,
+    "kept": true
+   },
+   {
+    "iteration": 57,
+    "change": "Scrapstorm.play 1.00 -> 0.61",
+    "old": 0.2767,
+    "new": 0.33,
+    "kept": true
+   },
+   {
+    "iteration": 58,
+    "change": "attack_margin -435.90 -> -352.27",
+    "old": 0.3233,
+    "new": 0.3233,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Crimson Blader.keep 0.00 -> 1396.26; Scrap Golem.pick 0.00 -> -1519.98; set_below_atk 1500.00 -> 1498.48",
+    "old": 0.3333,
+    "new": 0.2833,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -1089.91",
+    "old": 0.3,
+    "new": 0.3,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Crimson Blader.chain 1.00 -> 0.60",
+    "old": 0.31,
+    "new": 0.31,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Scrapstorm.pick 0.00 -> 948.37; Evigishki Merrowgeist.keep 0.00 -> 441.76",
+    "old": 0.29,
+    "new": 0.29,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Scrapyard.play 1.00 -> 0.98; Leo, the Keeper of the Sacred Tree.play 1.00 -> 0.47; Number 101: Silent Honor ARK.play 1.00 -> 2.45",
+    "old": 0.3433,
+    "new": 0.3467,
+    "kept": true
+   },
+   {
+    "iteration": 64,
+    "change": "Call of the Haunted.chain 2.00 -> 4.85; Reckless Greed.pick 0.00 -> 55.76; Terraforming.pick 0.00 -> 377.88",
+    "old": 0.3367,
+    "new": 0.3167,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "chain_vs_summon 0.75 -> 0.81; Scrap Twin Dragon.chain 1.00 -> 0.73; chain_opp_turn 0.13 -> 0.28",
+    "old": 0.3133,
+    "new": 0.33,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Reckless Greed.pick 0.00 -> -1073.99; Scrap Golem.chain 1.00 -> 0.64; chain_on_own 0.15 -> 0.14",
+    "old": 0.29,
+    "new": 0.2933,
+    "kept": true
+   },
+   {
+    "iteration": 67,
+    "change": "chain_on_own 0.14 -> 0.07",
+    "old": 0.34,
+    "new": 0.3467,
+    "kept": true
+   },
+   {
+    "iteration": 68,
+    "change": "One Day of Peace.pick 0.00 -> 131.44; battle_eagerness 3.88 -> 10.00",
+    "old": 0.3433,
+    "new": 0.2833,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Scrap Beast.chain 1.00 -> 0.96",
+    "old": 0.3567,
+    "new": 0.3567,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Call of the Haunted.play 1.10 -> 1.03; Steelswarm Roach.play 1.00 -> 1.22",
+    "old": 0.3167,
+    "new": 0.3033,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Abyss Dweller.pick 0.00 -> 476.43",
+    "old": 0.3333,
+    "new": 0.3333,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Evigishki Merrowgeist.play 1.00 -> 2.60",
+    "old": 0.29,
+    "new": 0.27,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Scrap Chimera.chain 1.00 -> 0.64; chain_on_own 0.07 -> 0.00; Star Eater.chain 1.00 -> 0.25",
+    "old": 0.2967,
+    "new": 0.2933,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Call of the Haunted.pick 0.00 -> -813.29; Scrapstorm.pick 0.00 -> 161.02; Number 101: Silent Honor ARK.chain 1.00 -> 1.55",
+    "old": 0.3133,
+    "new": 0.3033,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Scrap Golem.chain 0.64 -> 0.23",
+    "old": 0.3,
+    "new": 0.3,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Upstart Goblin.keep 0.00 -> 180.00",
+    "old": 0.3467,
+    "new": 0.3467,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> 927.68",
+    "old": 0.3367,
+    "new": 0.3367,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Crimson Blader.play 1.00 -> 0.43; Scrapyard.chain 1.00 -> 0.46",
+    "old": 0.3167,
+    "new": 0.3167,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "attack_margin -435.90 -> 45.59",
+    "old": 0.2833,
+    "new": 0.2933,
+    "kept": true
+   },
+   {
+    "iteration": 80,
+    "change": "Call of the Haunted.pick 0.00 -> -684.26; Scrap Twin Dragon.pick 0.00 -> 1219.66",
+    "old": 0.34,
+    "new": 0.34,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Torrential Tribute.play 1.00 -> 2.41",
+    "old": 0.34,
+    "new": 0.3333,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "Redox, Dragon Ruler of Boulders.keep -1565.33 -> -455.43; Scrap Chimera.pick 0.00 -> 217.90",
+    "old": 0.3533,
+    "new": 0.3633,
+    "kept": true
+   },
+   {
+    "iteration": 83,
+    "change": "chain_own_turn 0.25 -> 0.28; Gagaga Cowboy.chain 1.00 -> 0.41; Star Eater.chain 1.00 -> 0.62",
+    "old": 0.35,
+    "new": 0.3567,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "Scrap Golem.keep 0.00 -> -1725.92",
+    "old": 0.3333,
+    "new": 0.31,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Scrapyard.keep -205.70 -> 561.47",
+    "old": 0.3233,
+    "new": 0.3233,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> -229.33",
+    "old": 0.3733,
+    "new": 0.3733,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Steelswarm Roach.keep 0.00 -> -1317.55",
+    "old": 0.3967,
+    "new": 0.3967,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "chain_vs_summon 0.75 -> 0.64; Leo, the Keeper of the Sacred Tree.chain 1.00 -> 0.46",
+    "old": 0.3967,
+    "new": 0.4,
+    "kept": true
+   },
+   {
+    "iteration": 89,
+    "change": "chain_vs_attack 0.73 -> 0.88; Number 101: Silent Honor ARK.keep 0.00 -> -1153.38",
+    "old": 0.3167,
+    "new": 0.3167,
+    "kept": false
+   },
+   {
+    "iteration": 90,
+    "change": "Scrap Golem.chain 0.64 -> 0.37",
+    "old": 0.37,
+    "new": 0.37,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "Star Eater.chain 1.00 -> 0.42",
+    "old": 0.3033,
+    "new": 0.3033,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "chain_opp_turn 0.13 -> 0.16; Scrap Twin Dragon.pick 0.00 -> 90.17; Scrap Dragon.chain 1.00 -> 2.00",
+    "old": 0.31,
+    "new": 0.3067,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "chain_on_own 0.07 -> 0.09; Supply Squad.play 1.00 -> 0.75; Scrap Golem.keep 0.00 -> -263.69",
+    "old": 0.36,
+    "new": 0.36,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "Evigishki Merrowgeist.chain 1.00 -> 2.06; Scrap Orthros.pick 0.00 -> -1004.12",
+    "old": 0.3333,
+    "new": 0.3333,
+    "kept": false
+   },
+   {
+    "iteration": 95,
+    "change": "Upstart Goblin.pick 8.88 -> 459.77; attack_margin 45.59 -> -85.92; Scrap Orthros.chain 1.00 -> 1.10",
+    "old": 0.2967,
+    "new": 0.2933,
+    "kept": false
+   },
+   {
+    "iteration": 96,
+    "change": "Crimson Blader.chain 1.00 -> 0.78; chain_vs_summon 0.64 -> 0.43; Torrential Tribute.pick 0.00 -> -255.89",
+    "old": 0.35,
+    "new": 0.33,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "Scrap Factory.play 1.00 -> 1.65",
+    "old": 0.3333,
+    "new": 0.32,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "chain_vs_summon 0.64 -> 0.83",
+    "old": 0.3733,
+    "new": 0.3633,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "chain_own_turn 0.25 -> 0.37",
+    "old": 0.3067,
+    "new": 0.3167,
+    "kept": true
+   },
+   {
+    "iteration": 100,
+    "change": "Scrap Goblin.chain 1.00 -> 0.58",
+    "old": 0.3333,
+    "new": 0.3333,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "Breakthrough Skill.play 1.00 -> 2.04; Breakthrough Skill.keep 0.00 -> -633.14",
+    "old": 0.3633,
+    "new": 0.35,
+    "kept": false
+   },
+   {
+    "iteration": 102,
+    "change": "Scrapyard.play 0.98 -> 0.98",
+    "old": 0.2967,
+    "new": 0.2967,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "Scrap Orthros.play 1.00 -> 1.12",
+    "old": 0.3233,
+    "new": 0.3233,
+    "kept": false
+   },
+   {
+    "iteration": 104,
+    "change": "Scrapyard.pick 0.00 -> -85.40; Redox, Dragon Ruler of Boulders.chain 1.00 -> 1.61; chain_vs_attack 0.73 -> 0.81",
+    "old": 0.31,
+    "new": 0.31,
+    "kept": false
+   },
+   {
+    "iteration": 105,
+    "change": "Upstart Goblin.play 0.30 -> 0.13",
+    "old": 0.3267,
+    "new": 0.3033,
+    "kept": false
+   },
+   {
+    "iteration": 106,
+    "change": "Reckless Greed.play 1.00 -> 0.59; Call of the Haunted.keep 0.00 -> 2408.40",
+    "old": 0.3467,
+    "new": 0.35,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "chain_vs_opponent 0.65 -> 0.40; Scrap Dragon.chain 1.00 -> 1.32",
+    "old": 0.37,
+    "new": 0.35,
+    "kept": false
+   },
+   {
+    "iteration": 108,
+    "change": "Star Eater.play 1.02 -> 0.65",
+    "old": 0.39,
+    "new": 0.39,
+    "kept": false
+   },
+   {
+    "iteration": 109,
+    "change": "Scrap Factory.keep 0.00 -> -54.04; Scrapyard.play 0.98 -> 1.24; Breakthrough Skill.pick 1747.30 -> 2344.89",
+    "old": 0.3767,
+    "new": 0.3667,
+    "kept": false
+   },
+   {
+    "iteration": 110,
+    "change": "Reckless Greed.play 1.00 -> 1.26",
+    "old": 0.3267,
+    "new": 0.33,
+    "kept": false
+   },
+   {
+    "iteration": 111,
+    "change": "Reckless Greed.keep 0.00 -> 235.83",
+    "old": 0.3067,
+    "new": 0.3067,
+    "kept": false
+   },
+   {
+    "iteration": 112,
+    "change": "chain_opp_turn 0.13 -> 0.22",
+    "old": 0.3567,
+    "new": 0.3667,
+    "kept": true
+   },
+   {
+    "iteration": 113,
+    "change": "Crimson Blader.pick 0.00 -> -644.58",
+    "old": 0.3367,
+    "new": 0.3367,
+    "kept": false
+   },
+   {
+    "iteration": 114,
+    "change": "Supply Squad.chain 1.00 -> 0.37",
+    "old": 0.41,
+    "new": 0.41,
+    "kept": false
+   },
+   {
+    "iteration": 115,
+    "change": "Reckless Greed.keep 0.00 -> -742.33",
+    "old": 0.3767,
+    "new": 0.3767,
+    "kept": false
+   },
+   {
+    "iteration": 116,
+    "change": "Stardust Dragon.play 1.00 -> 1.95; Scrap Factory.pick 0.00 -> 118.27; chain_own_turn 0.37 -> 0.59",
+    "old": 0.3167,
+    "new": 0.3267,
+    "kept": true
+   },
+   {
+    "iteration": 117,
+    "change": "chain_vs_summon 0.64 -> 0.74; Redox, Dragon Ruler of Boulders.play 0.99 -> 0.37; Scrap Beast.play 1.00 -> 2.68",
+    "old": 0.32,
+    "new": 0.3033,
+    "kept": false
+   },
+   {
+    "iteration": 118,
+    "change": "Gagaga Cowboy.pick -88.23 -> -1487.49",
+    "old": 0.3367,
+    "new": 0.3367,
+    "kept": false
+   },
+   {
+    "iteration": 119,
+    "change": "One Day of Peace.pick 0.00 -> 648.54; Number 101: Silent Honor ARK.keep 0.00 -> -1936.01",
+    "old": 0.3267,
+    "new": 0.3133,
+    "kept": false
+   },
+   {
+    "iteration": 120,
+    "change": "attack_margin 45.59 -> 6.03; Star Eater.keep 0.00 -> -946.53; Torrential Tribute.chain 1.00 -> 0.62",
+    "old": 0.3733,
+    "new": 0.37,
+    "kept": false
+   },
+   {
+    "iteration": 121,
+    "change": "Evigishki Merrowgeist.chain 1.00 -> 0.17; Scrap Goblin.pick 0.00 -> -1002.23",
+    "old": 0.3533,
+    "new": 0.3533,
+    "kept": false
+   },
+   {
+    "iteration": 122,
+    "change": "Abyss Dweller.play 1.00 -> 0.59",
+    "old": 0.2967,
+    "new": 0.29,
+    "kept": false
+   },
+   {
+    "iteration": 123,
+    "change": "Upstart Goblin.chain 1.00 -> 1.31; Colossal Fighter.chain 1.00 -> 0.84",
+    "old": 0.3233,
+    "new": 0.3233,
+    "kept": false
+   },
+   {
+    "iteration": 124,
+    "change": "Colossal Fighter.keep 0.00 -> 541.90; Breakthrough Skill.chain 1.00 -> 1.14; Gagaga Cowboy.chain 1.00 -> 0.43",
+    "old": 0.3233,
+    "new": 0.3267,
+    "kept": true
+   },
+   {
+    "iteration": 125,
+    "change": "chain_vs_attack 0.73 -> 0.81; Scrap Dragon.play 1.00 -> 2.88",
+    "old": 0.32,
+    "new": 0.33,
+    "kept": true
+   },
+   {
+    "iteration": 126,
+    "change": "attack_margin 45.59 -> -402.86; Scrap Orthros.pick 0.00 -> -493.23",
+    "old": 0.3633,
+    "new": 0.3533,
+    "kept": false
+   },
+   {
+    "iteration": 127,
+    "change": "chain_vs_summon 0.64 -> 0.69; Torrential Tribute.chain 1.00 -> 1.10",
+    "old": 0.34,
+    "new": 0.3367,
+    "kept": false
+   },
+   {
+    "iteration": 128,
+    "change": "Crimson Blader.chain 1.00 -> 3.73",
+    "old": 0.3433,
+    "new": 0.3433,
+    "kept": false
+   },
+   {
+    "iteration": 129,
+    "change": "chain_vs_attack 0.81 -> 0.86",
+    "old": 0.29,
+    "new": 0.29,
+    "kept": false
+   },
+   {
+    "iteration": 130,
+    "change": "Scrapstorm.chain 1.00 -> 1.29; Redox, Dragon Ruler of Boulders.keep -455.43 -> -42.10; Reckless Greed.chain 1.00 -> 0.81",
+    "old": 0.37,
+    "new": 0.3633,
+    "kept": false
+   },
+   {
+    "iteration": 131,
+    "change": "Steelswarm Roach.chain 1.00 -> 0.43; attack_margin 45.59 -> -387.93; chain_on_own 0.07 -> 0.20",
+    "old": 0.37,
+    "new": 0.3667,
+    "kept": false
+   },
+   {
+    "iteration": 132,
+    "change": "Scrap Beast.keep 86.98 -> -608.36",
+    "old": 0.3367,
+    "new": 0.3233,
+    "kept": false
+   },
+   {
+    "iteration": 133,
+    "change": "chain_vs_summon 0.64 -> 1.00; Torrential Tribute.play 1.00 -> 0.14; Terraforming.play 1.00 -> 0.94",
+    "old": 0.3467,
+    "new": 0.33,
+    "kept": false
+   },
+   {
+    "iteration": 134,
+    "change": "Scrap Factory.pick 118.27 -> -338.32",
+    "old": 0.3367,
+    "new": 0.3367,
+    "kept": false
+   },
+   {
+    "iteration": 135,
+    "change": "Evigishki Merrowgeist.keep 0.00 -> -571.32; Upstart Goblin.chain 1.00 -> 0.77; Leo, the Keeper of the Sacred Tree.keep 0.00 -> 373.45",
+    "old": 0.3467,
+    "new": 0.3467,
+    "kept": false
+   },
+   {
+    "iteration": 136,
+    "change": "Redox, Dragon Ruler of Boulders.pick 0.00 -> -550.60",
+    "old": 0.38,
+    "new": 0.38,
+    "kept": false
+   },
+   {
+    "iteration": 137,
+    "change": "Scrap Golem.chain 0.64 -> 0.43",
+    "old": 0.3867,
+    "new": 0.3867,
+    "kept": false
+   },
+   {
+    "iteration": 138,
+    "change": "Scrapyard.keep -205.70 -> -1102.68; chain_vs_attack 0.81 -> 0.69",
+    "old": 0.3467,
+    "new": 0.3467,
+    "kept": false
+   },
+   {
+    "iteration": 139,
+    "change": "Call of the Haunted.chain 2.00 -> 1.79; Leo, the Keeper of the Sacred Tree.keep 0.00 -> -505.35; Scrap Chimera.chain 1.00 -> 0.66",
+    "old": 0.3233,
+    "new": 0.33,
+    "kept": false
+   },
+   {
+    "iteration": 140,
+    "change": "chain_vs_summon 0.64 -> 0.53; Evigishki Merrowgeist.keep 0.00 -> -907.18; Scrap Shark.keep 0.00 -> -764.72",
+    "old": 0.3533,
+    "new": 0.33,
+    "kept": false
+   },
+   {
+    "iteration": 141,
+    "change": "Redox, Dragon Ruler of Boulders.chain 1.00 -> 8.27",
+    "old": 0.3767,
+    "new": 0.3767,
+    "kept": false
+   },
+   {
+    "iteration": 142,
+    "change": "One Day of Peace.keep 0.00 -> -146.53",
+    "old": 0.33,
+    "new": 0.33,
+    "kept": false
+   },
+   {
+    "iteration": 143,
+    "change": "Steelswarm Roach.play 1.00 -> 5.79; Scrap Factory.pick 118.27 -> -194.08",
+    "old": 0.3533,
+    "new": 0.31,
+    "kept": false
+   },
+   {
+    "iteration": 144,
+    "change": "Scrapyard.pick 0.00 -> 374.25; chain_vs_attack 0.81 -> 0.76; Upstart Goblin.chain 1.00 -> 0.43",
+    "old": 0.3633,
+    "new": 0.3633,
+    "kept": false
+   },
+   {
+    "iteration": 145,
+    "change": "Scrapyard.keep -205.70 -> 681.02",
+    "old": 0.3533,
+    "new": 0.3533,
+    "kept": false
+   },
+   {
+    "iteration": 146,
+    "change": "Supply Squad.keep 0.00 -> -1597.78; Scrapyard.pick 0.00 -> -42.98; battle_eagerness 3.88 -> 10.00",
+    "old": 0.3333,
+    "new": 0.3267,
+    "kept": false
+   },
+   {
+    "iteration": 147,
+    "change": "Colossal Fighter.pick 0.00 -> -2586.00; Scrapyard.pick 0.00 -> 239.41; Abyss Dweller.keep 0.00 -> -1815.06",
+    "old": 0.34,
+    "new": 0.34,
+    "kept": false
+   },
+   {
+    "iteration": 148,
+    "change": "Call of the Haunted.keep 0.00 -> 41.57; Call of the Haunted.keep 41.57 -> 766.73",
+    "old": 0.3733,
+    "new": 0.36,
+    "kept": false
+   },
+   {
+    "iteration": 149,
+    "change": "Steelswarm Roach.chain 1.00 -> 2.01; Breakthrough Skill.chain 1.15 -> 1.26; One Day of Peace.keep 0.00 -> 446.37",
+    "old": 0.34,
+    "new": 0.3267,
+    "kept": false
+   },
+   {
+    "iteration": 150,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> 1342.96; Scrap Golem.keep 0.00 -> -1488.86",
+    "old": 0.39,
+    "new": 0.3467,
+    "kept": false
+   },
+   {
+    "iteration": 151,
+    "change": "Scrap Chimera.chain 1.00 -> 0.80",
+    "old": 0.3133,
+    "new": 0.3133,
+    "kept": false
+   },
+   {
+    "iteration": 152,
+    "change": "Supply Squad.pick 0.00 -> -182.50",
+    "old": 0.3533,
+    "new": 0.3533,
+    "kept": false
+   },
+   {
+    "iteration": 153,
+    "change": "Call of the Haunted.pick 0.00 -> 423.22; Stardust Dragon.play 1.95 -> 1.46; Number 101: Silent Honor ARK.pick 0.00 -> -547.46",
+    "old": 0.36,
+    "new": 0.3633,
+    "kept": false
+   },
+   {
+    "iteration": 154,
+    "change": "Scrap Shark.chain 1.00 -> 1.35",
+    "old": 0.39,
+    "new": 0.3933,
+    "kept": true
+   },
+   {
+    "iteration": 155,
+    "change": "Stardust Dragon.play 1.95 -> 0.92; chain_vs_attack 0.81 -> 1.00",
+    "old": 0.36,
+    "new": 0.36,
+    "kept": false
+   },
+   {
+    "iteration": 156,
+    "change": "attack_margin 45.59 -> -49.55; Scrapstorm.pick 0.00 -> 291.65; Scrap Chimera.chain 1.00 -> 0.88",
+    "old": 0.39,
+    "new": 0.38,
+    "kept": false
+   },
+   {
+    "iteration": 157,
+    "change": "Colossal Fighter.keep 541.90 -> 2254.43; set_below_atk 1500.00 -> 1533.02; Call of the Haunted.chain 2.00 -> 6.63",
+    "old": 0.3033,
+    "new": 0.3533,
+    "kept": true
+   },
+   {
+    "iteration": 158,
+    "change": "Upstart Goblin.play 0.30 -> 0.86; chain_own_turn 0.59 -> 0.57",
+    "old": 0.38,
+    "new": 0.3567,
+    "kept": false
+   },
+   {
+    "iteration": 159,
+    "change": "Scrap Factory.play 1.00 -> 0.52",
+    "old": 0.3233,
+    "new": 0.33,
+    "kept": true
+   },
+   {
+    "iteration": 160,
+    "change": "attack_margin 45.59 -> 664.79; battle_eagerness 3.88 -> 4.72",
+    "old": 0.3133,
+    "new": 0.2933,
+    "kept": false
+   },
+   {
+    "iteration": 161,
+    "change": "Stardust Dragon.play 1.95 -> 0.66",
+    "old": 0.2933,
+    "new": 0.2933,
+    "kept": false
+   },
+   {
+    "iteration": 162,
+    "change": "Scrap Chimera.keep 0.00 -> 386.22",
+    "old": 0.3033,
+    "new": 0.31,
+    "kept": false
+   },
+   {
+    "iteration": 163,
+    "change": "Supply Squad.play 1.00 -> 1.23",
+    "old": 0.3433,
+    "new": 0.3233,
+    "kept": false
+   },
+   {
+    "iteration": 164,
+    "change": "chain_vs_opponent 0.65 -> 0.56",
+    "old": 0.3233,
+    "new": 0.3233,
+    "kept": false
+   },
+   {
+    "iteration": 165,
+    "change": "One Day of Peace.chain 1.00 -> 2.37",
+    "old": 0.3167,
+    "new": 0.3167,
+    "kept": false
+   },
+   {
+    "iteration": 166,
+    "change": "Scrap Goblin.chain 1.00 -> 0.62; chain_on_own 0.07 -> 0.00; Number 101: Silent Honor ARK.pick 0.00 -> -287.52",
+    "old": 0.3467,
+    "new": 0.35,
+    "kept": false
+   },
+   {
+    "iteration": 167,
+    "change": "Scrapyard.keep -205.70 -> 657.76; Call of the Haunted.play 1.10 -> 0.84",
+    "old": 0.3433,
+    "new": 0.3367,
+    "kept": false
+   },
+   {
+    "iteration": 168,
+    "change": "Scrap Twin Dragon.pick 0.00 -> -205.57",
+    "old": 0.34,
+    "new": 0.3367,
+    "kept": false
+   },
+   {
+    "iteration": 169,
+    "change": "set_below_atk 1533.02 -> 1745.43",
+    "old": 0.3467,
+    "new": 0.3167,
+    "kept": false
+   },
+   {
+    "iteration": 170,
+    "change": "Evigishki Merrowgeist.keep 0.00 -> 359.43; chain_own_turn 0.59 -> 0.43",
+    "old": 0.35,
+    "new": 0.3267,
+    "kept": false
+   },
+   {
+    "iteration": 171,
+    "change": "Scrap Twin Dragon.play 1.00 -> 0.43; Scrap Twin Dragon.pick 0.00 -> 610.04; Scrap Factory.pick 118.27 -> -504.24",
+    "old": 0.3633,
+    "new": 0.3733,
+    "kept": true
+   },
+   {
+    "iteration": 172,
+    "change": "attack_margin 45.59 -> -40.86; Scrap Factory.pick -504.24 -> -816.77",
+    "old": 0.3833,
+    "new": 0.3767,
+    "kept": false
+   },
+   {
+    "iteration": 173,
+    "change": "Evigishki Merrowgeist.chain 1.00 -> 1.11; Breakthrough Skill.pick 1747.30 -> 622.07; Crimson Blader.keep 0.00 -> -98.09",
+    "old": 0.3367,
+    "new": 0.3367,
+    "kept": false
+   },
+   {
+    "iteration": 174,
+    "change": "Breakthrough Skill.keep 0.00 -> -765.76; chain_vs_attack 0.81 -> 0.98; Scrap Beast.play 1.00 -> 1.28",
+    "old": 0.3433,
+    "new": 0.36,
+    "kept": true
+   },
+   {
+    "iteration": 175,
+    "change": "Breakthrough Skill.chain 1.15 -> 4.21",
+    "old": 0.3433,
+    "new": 0.3733,
+    "kept": true
+   },
+   {
+    "iteration": 176,
+    "change": "Abyss Dweller.chain 1.77 -> 1.48",
+    "old": 0.3533,
+    "new": 0.3533,
+    "kept": false
+   },
+   {
+    "iteration": 177,
+    "change": "Upstart Goblin.pick 8.88 -> 1078.81",
+    "old": 0.34,
+    "new": 0.34,
+    "kept": false
+   },
+   {
+    "iteration": 178,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -870.65; Scrap Dragon.keep -1020.01 -> -660.67; Steelswarm Roach.play 1.00 -> 1.19",
+    "old": 0.31,
+    "new": 0.3133,
+    "kept": true
+   },
+   {
+    "iteration": 179,
+    "change": "Upstart Goblin.play 0.30 -> 0.43; Redox, Dragon Ruler of Boulders.keep -455.43 -> -1912.05; chain_vs_attack 0.98 -> 0.95",
+    "old": 0.3567,
+    "new": 0.36,
+    "kept": true
+   },
+   {
+    "iteration": 180,
+    "change": "Crimson Blader.play 1.00 -> 2.44",
+    "old": 0.38,
+    "new": 0.3733,
+    "kept": false
+   },
+   {
+    "iteration": 181,
+    "change": "Evigishki Merrowgeist.keep 0.00 -> 120.51",
+    "old": 0.4167,
+    "new": 0.4167,
+    "kept": false
+   },
+   {
+    "iteration": 182,
+    "change": "chain_vs_summon 0.64 -> 0.67; Star Eater.pick 0.00 -> -306.61; Reckless Greed.play 1.00 -> 0.35",
+    "old": 0.3767,
+    "new": 0.3567,
+    "kept": false
+   },
+   {
+    "iteration": 183,
+    "change": "chain_vs_attack 0.95 -> 0.87",
+    "old": 0.4,
+    "new": 0.4,
+    "kept": false
+   },
+   {
+    "iteration": 184,
+    "change": "Scrapstorm.chain 1.00 -> 1.73",
+    "old": 0.3333,
+    "new": 0.35,
+    "kept": true
+   },
+   {
+    "iteration": 185,
+    "change": "Steelswarm Roach.keep 0.00 -> -5.77",
+    "old": 0.3533,
+    "new": 0.3533,
+    "kept": false
+   },
+   {
+    "iteration": 186,
+    "change": "Evigishki Merrowgeist.keep 0.00 -> -1109.19; Scrapyard.keep -205.70 -> -1404.32; Evigishki Merrowgeist.play 1.00 -> 1.97",
+    "old": 0.3833,
+    "new": 0.3833,
+    "kept": false
+   },
+   {
+    "iteration": 187,
+    "change": "Number 101: Silent Honor ARK.pick -870.65 -> -758.79; Leo, the Keeper of the Sacred Tree.chain 0.46 -> 0.36; chain_own_turn 0.59 -> 0.55",
+    "old": 0.3833,
+    "new": 0.3867,
+    "kept": true
+   },
+   {
+    "iteration": 188,
+    "change": "Redox, Dragon Ruler of Boulders.pick 0.00 -> -800.37; Reckless Greed.keep 0.00 -> -490.51",
+    "old": 0.3,
+    "new": 0.3,
+    "kept": false
+   },
+   {
+    "iteration": 189,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 0.29; Scrap Twin Dragon.keep 0.00 -> 976.19",
+    "old": 0.3533,
+    "new": 0.3533,
+    "kept": false
+   },
+   {
+    "iteration": 190,
+    "change": "Supply Squad.keep 0.00 -> 2011.44; Abyss Dweller.pick 0.00 -> -272.91; Reckless Greed.chain 1.00 -> 1.60",
+    "old": 0.37,
+    "new": 0.3533,
+    "kept": false
+   },
+   {
+    "iteration": 191,
+    "change": "battle_eagerness 3.88 -> 1.53",
+    "old": 0.3333,
+    "new": 0.34,
+    "kept": true
+   },
+   {
+    "iteration": 192,
+    "change": "Scrap Orthros.keep 0.00 -> -103.77; Evigishki Merrowgeist.keep 0.00 -> 350.10; attack_margin 45.59 -> -264.02",
+    "old": 0.3567,
+    "new": 0.3533,
+    "kept": false
+   },
+   {
+    "iteration": 193,
+    "change": "Gagaga Cowboy.keep 0.00 -> 179.84; Leo, the Keeper of the Sacred Tree.chain 0.36 -> 0.76; Stardust Dragon.keep 0.00 -> -423.51",
+    "old": 0.3133,
+    "new": 0.3133,
+    "kept": false
+   },
+   {
+    "iteration": 194,
+    "change": "Scrap Goblin.pick 0.00 -> -1776.62; Gagaga Cowboy.pick -88.23 -> 495.23",
+    "old": 0.4167,
+    "new": 0.4167,
+    "kept": false
+   },
+   {
+    "iteration": 195,
+    "change": "Reckless Greed.play 1.00 -> 1.73",
+    "old": 0.36,
+    "new": 0.3633,
+    "kept": true
+   }
+  ]
+ }
+}
