@@ -18,7 +18,8 @@ runs:
         git clone -q --depth 1 --recurse-submodules https://github.com/edo9300/ygopro-core core
         git clone -q --depth 1 https://github.com/ProjectIgnis/CardScripts scripts
         git clone -q --depth 1 https://github.com/ProjectIgnis/BabelCDB cdb
-        echo "CORE_SHA=$(git -C core rev-parse HEAD)" >> "$GITHUB_ENV"
+        git -C core apply ../../runner/engine.patch   # YGOsim additions to the engine (see runner/engine.patch)
+        echo "CORE_SHA=$(git -C core rev-parse HEAD)-$(sha1sum ../runner/engine.patch | cut -c1-12)" >> "$GITHUB_ENV"
 
     - name: Restore engine build
       id: cache

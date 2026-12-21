@@ -1,0 +1,77 @@
+diff --git a/ocgapi.cpp b/ocgapi.cpp
+index 26dc09c..c2eeef8 100644
+--- a/ocgapi.cpp
++++ b/ocgapi.cpp
+@@ -7,11 +7,14 @@
+ #include <cstring> //std::memcpy
+ #include <new> //std::nothrow
+ #include <vector>
++#include <random>
++#include <algorithm>
+ #include "ocgapi.h"
+ #include "interpreter.h"
+ #include "duel.h"
+ #include "field.h"
+ #include "effect.h"
++#include "card.h"
+ 
+ void OCG_GetVersion(int* major, int* minor) {
+ 	if(major)
+@@ -137,6 +140,43 @@ int OCG_LoadScript(OCG_Duel ocg_duel, const char* buffer, uint32_t length, const
+ 	return pduel->lua->load_script(buffer, length, name);
+ }
+ 
++void OCG_DuelResampleHidden(OCG_Duel ocg_duel, uint8_t team, uint64_t seed) {
++	auto* pduel = static_cast<duel*>(ocg_duel);
++	if(team > 1)
++		return;
++	auto& pl = pduel->game_field->player[team];
++	std::mt19937_64 rng(seed);
++	auto hidden = [](card* c) {
++		return !(c->is_position(POS_FACEUP) || c->is_related_to_chains() || c->is_affected_by_effect(EFFECT_PUBLIC));
++	};
++	std::vector<size_t> hand_idx;
++	for(size_t i = 0; i < pl.list_hand.size(); ++i)
++		if(hidden(pl.list_hand[i]))
++			hand_idx.push_back(i);
++	if(hand_idx.empty() || pl.list_main.empty())
++		return;
++	/* pool = hidden hand cards + deck; deal a new hidden hand from it */
++	std::vector<card*> pool;
++	for(auto i : hand_idx) pool.push_back(pl.list_hand[i]);
++	pool.insert(pool.end(), pl.list_main.begin(), pl.list_main.end());
++	std::shuffle(pool.begin(), pool.end(), rng);
++	auto hand_state = pl.list_hand[hand_idx[0]]->current;
++	auto deck_state = pl.list_main[0]->current;
++	for(size_t k = 0; k < hand_idx.size(); ++k) {
++		card* c = pool[k];
++		pl.list_hand[hand_idx[k]] = c;
++		c->current.location = hand_state.location;
++		c->current.position = hand_state.position;
++	}
++	pl.list_main.assign(pool.begin() + (long)hand_idx.size(), pool.end());
++	for(auto* c : pl.list_main) {
++		c->current.location = deck_state.location;
++		c->current.position = deck_state.position;
++	}
++	pduel->game_field->reset_sequence(team, LOCATION_HAND);
++	pduel->game_field->reset_sequence(team, LOCATION_DECK);
++}
++
+ uint32_t OCG_DuelQueryCount(OCG_Duel ocg_duel, uint8_t team, uint32_t loc) {
+ 	auto* pduel = static_cast<duel*>(ocg_duel);
+ 	if(team > 1)
+diff --git a/ocgapi.h b/ocgapi.h
+index b95a2cf..d79dd7f 100644
+--- a/ocgapi.h
++++ b/ocgapi.h
+@@ -40,6 +40,9 @@ OCGAPI void OCG_DuelSetResponse(OCG_Duel ocg_duel, const void* buffer, uint32_t
+ OCGAPI int OCG_LoadScript(OCG_Duel ocg_duel, const char* buffer, uint32_t length, const char* name);
+ 
+ OCGAPI uint32_t OCG_DuelQueryCount(OCG_Duel ocg_duel, uint8_t team, uint32_t loc);
++/* YGOsim: replace a player's hidden hand cards with random cards from their own deck (and the other
++   way round), for look-ahead copies of a game. Public cards (revealed, face-up, in a chain) stay. */
++OCGAPI void OCG_DuelResampleHidden(OCG_Duel ocg_duel, uint8_t team, uint64_t seed);
+ OCGAPI void* OCG_DuelQuery(OCG_Duel ocg_duel, uint32_t* length, const OCG_QueryInfo* info_ptr);
+ OCGAPI void* OCG_DuelQueryLocation(OCG_Duel ocg_duel, uint32_t* length, const OCG_QueryInfo* info_ptr);
+ OCGAPI void* OCG_DuelQueryField(OCG_Duel ocg_duel, uint32_t* length);

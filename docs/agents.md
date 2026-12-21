@@ -1,0 +1,67 @@
+# Players (agents): how they work and how to make them stronger
+
+## The players today
+
+| Player | How it decides | Speed | Use it for |
+|---|---|---|---|
+| `random` | any legal move | very fast | baseline only |
+| `heuristic-v1` | first rule set | very fast | comparison |
+| `heuristic` (v2) | rules that read the engine's hint for every selection (cost / search / removal / material), answer summons, don't stack on their own chains, name cards from the opponent's list, pick strong Xyz/Synchro | ~10 games/s per core | fights, training, play-outs |
+| `heuristic` + brain | the same rules with per-deck learned values (`decks/<deck>.brain.json`) | same | fights with "use trained players" |
+| `search` | at every main-phase action, battle action, chain response and yes/no effect it copies the game (`fork`), plays each option forward a few turns several times with `heuristic` + brains on both sides, and keeps the option with the best average result | ~0.15 games/s on 2 cores | the strongest play; challenges; checking what the rules get wrong |
+
+Mirror-match results (same deck on both sides, only the player differs) are the only fair way to compare players:
+`python3 scripts/bench.py --new heuristic --old heuristic-v1 --games 300` locally, or the **Benchmark players**
+workflow on GitHub (one machine per deck).
+
+## How a brain is learned
+
+`scripts/train.py` changes 1-3 values (per card: play eagerness, chain eagerness, search preference, protection; global:
+attack margin, response rates, set threshold), replays **the same games** with the old and new brain against all
+opponents, keeps the change only if it wins more on two different sets of games, and at the end checks on fresh games
+that the new brain is not worse. Every deck has its own brain; opponents use theirs.
+
+## Known limits
+
+1. **Look-ahead and hidden cards.** In each copied game both decks are reshuffled (future draws unknown) and, in fair
+   mode (default), the opponent's hidden hand is re-dealt at random from their hand + deck by a small addition to the
+   engine (`runner/engine.patch`, function `OCG_DuelResampleHidden`). The look-ahead therefore reasons about what the
+   opponent *could* hold. Still visible: the identity of the opponent's face-down cards on the field.
+   `--search-fair 0` turns re-dealing off (stronger but peeks; only for experiments).
+2. Rules and brains don't plan combos; search plans only as far as its horizon (2 turns by default) and only as well as
+   the play-out player plays.
+3. The position score used when a play-out stops early is hand-written (life points, cards, ATK on the field).
+
+## Roadmap: making players better, cheaply and reliably
+
+In order of value for effort:
+
+1. **Determinization, step 2 (face-down cards).** Hands are already re-dealt in every play-out (fair mode). Next: also
+   swap the opponent's face-down Spell/Trap and monster cards with plausible cards from their remaining pool, weighted by
+   what was seen in earlier games against that deck. Then the look-ahead knows exactly what a human would know.
+2. **Learned position score.** Every game already produces positions and a final result. Log a few million
+   positions (life points, cards per zone, monster stats, turn) from fights on GitHub Actions, fit a small model
+   (gradient boosting or a tiny neural network) that predicts the winner, and use it in place of the hand-written score.
+   Shorter play-outs become accurate, so search gets both faster and stronger.
+3. **Distil search into brains (expert iteration).** Run `search` games, record its choices, and train the fast player to
+   imitate them (per card / per situation values). The fast player improves, which makes play-outs better, which makes
+   search better: the AlphaZero loop, at a scale that fits free GitHub machines.
+4. **Training league.** Train each deck against a pool of opponents with *different* brains (older and newer), not just
+   the current ones, so a brain cannot over-fit one opponent's habits.
+5. **Neural policy (long term).** A network that reads the board and the engine's question and outputs an answer, trained
+   by self-play with search as the teacher. Needs a GPU and days of training; the logged games from 2 and 3 are the
+   starting data set.
+6. **Always-on quality gate.** Run the Benchmark workflow on every change to `runner/`; accept a change only if the new
+   player wins significantly more than 50 % of mirror matches across all decks.
+
+## Challenging the agent
+
+The simulator has no human interface yet. Two ways to play against it:
+
+- **EDOPro bot bridge**: EDOPro's AI opponents (WindBot) talk to the game server over the network. A small bridge that
+  speaks the same protocol and forwards each question to our player would let you duel the agent in the EDOPro app.
+- **Web duel page**: a page on the site that shows the board and asks you the engine's questions, with the engine
+  running on a small server (or compiled to WebAssembly in the browser).
+
+The fair look-ahead already hides your hand from the agent; hiding your face-down cards (roadmap point 1) should come
+before a serious human challenge.

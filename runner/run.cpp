@@ -13,7 +13,7 @@
 //   --brain-a FILE     learned values for deck A's heuristic player (decks/<deck>.brain.json)
 //   --brain-b FILE     same for deck B
 //   search player:     --agent-a search [--search-rollouts 6] [--search-horizon 2] [--search-options 12]
-//                      [--search-procs CORES] [--search-chains 1]  (plays one game at a time, rollouts in parallel)
+//                      [--search-procs CORES] [--search-chains 1] [--search-fair 1]  (plays one game at a time, rollouts in parallel)
 //   --out DIR          output folder (default results)
 //
 // Output in DIR:
@@ -633,6 +633,7 @@ int main(int argc, char** argv) {
 	if (a.count("--search-horizon")) g_search.horizon = std::max(1, std::atoi(a["--search-horizon"].c_str()));
 	if (a.count("--search-options")) g_search.max_options = std::max(2, std::atoi(a["--search-options"].c_str()));
 	if (a.count("--search-chains")) g_search.chains = a["--search-chains"] != "0";
+	if (a.count("--search-fair")) g_search.fair = a["--search-fair"] != "0";
 	g_search.procs = a.count("--search-procs") ? std::max(1, std::atoi(a["--search-procs"].c_str())) : (int)std::max(1u, std::thread::hardware_concurrency());
 	if (any_search) a["--threads"] = "1"; // copying the game with fork() needs a single-threaded program
 	load_cards(a["--cdb"] + "/cards.cdb");

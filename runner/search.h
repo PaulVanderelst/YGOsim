@@ -6,8 +6,9 @@
 // times; the option with the best average result is chosen.
 //
 // Hidden information: in each copy both decks are reshuffled (different order per copy), so future
-// draws are not known. The opponent's current hand and face-down cards are still the real ones
-// inside the copies (the engine cannot swap card identities); see docs/agents.md.
+// draws are not known, and (fair mode, default) the opponent's hidden hand is re-dealt at random
+// from their hand + deck, so the look-ahead cannot see it. Face-down cards on the field are still the
+// real ones; see docs/agents.md.
 #pragma once
 #include <sys/wait.h>
 #include <unistd.h>
@@ -22,6 +23,7 @@ struct SearchConfig {
 	int max_options = 12; // options considered per decision
 	int procs = 2;        // play-outs run at the same time
 	bool chains = true;   // also search chain responses
+	bool fair = true;     // re-deal the opponent's hidden hand in every copy (needs the patched engine)
 };
 inline SearchConfig g_search;
 
@@ -50,6 +52,7 @@ inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vecto
 		OCG_LoadScript(duel, lua.data(), (uint32_t)lua.size(), "shuffle0.lua");
 		std::string lua1 = "Duel.ShuffleDeck(1)";
 		OCG_LoadScript(duel, lua1.data(), (uint32_t)lua1.size(), "shuffle1.lua");
+		if (g_search.fair) OCG_DuelResampleHidden(duel, (uint8_t)(1 - me), seed * 2654435761ULL + (uint64_t)salt);
 	}
 	HeuristicAgent a0(seed * 31 + 7, brains[0] ? *brains[0] : Brain());
 	HeuristicAgent a1(seed * 31 + 11, brains[1] ? *brains[1] : Brain());
