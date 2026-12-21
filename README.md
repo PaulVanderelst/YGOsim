@@ -36,6 +36,20 @@ Everything you do there is saved in this repository, and fights and training run
 | Convert decklists | `decks/*.txt` → `decks/*.ydk` on push |
 | Publish interface | Builds the card list and deploys `site/` to GitHub Pages |
 
+## Players
+
+- **heuristic** (default, version 2): uses the engine's hint for every card selection (costs and materials spend the
+  least valuable cards, searches and revives take the best, harmful effects aim at the opponent), answers summons with
+  Bottomless/Warning/Torrential-type cards, rarely stacks on its own chain, names cards from the opponent's decklist,
+  prefers stronger Xyz/Synchro summons, attacks only when the fight is won or the attack is direct.
+  Wins about 65% of mirror matches against version 1.
+- **heuristic-v1**: the first rule-based player, kept for comparison.
+- **random**: any legal move.
+
+`python3 scripts/bench.py --games 300` plays every deck against itself, new player vs old, to check that a change to
+the player really helps. `YGOSIM_DIAG=1 ./run ...` prints play statistics (attack outcomes, responses used, Extra Deck
+summons, rejected answers); `YGOSIM_TRACE=game.txt YGOSIM_TRACE_GAME=3 ./run ...` writes a readable log of one game.
+
 ## Trained players (brains)
 
 `scripts/train.py` changes a few values at a time (how eagerly the deck plays, chains, searches and protects each card,

@@ -855,7 +855,13 @@ struct HeuristicAgent : Agent {
 			int32_t atk = base_atk(opts[i].code);
 			opts[i].w = (atk < brain.set_below_atk || atk < b.their_max_atk) ? 6 : 1;
 		}
-		for (size_t i = s4; i < s5; i++) opts[i].w = 3; // set spells/traps
+		for (size_t i = s4; i < s5; i++) {             // set spells/traps
+			opts[i].w = 3;
+			const Card* ci = card_info(opts[i].code);
+			bool spell = ci && (ci->data.type & TYPE_SPELL) && !(ci->data.type & (TYPE_QUICKPLAY | TYPE_FIELD));
+			for (size_t k = s5; k < s6 && spell; k++)
+				if (opts[k].code == opts[i].code) { opts[i].w = 0.3; break; } // could just activate it
+		}
 		for (size_t i = s5; i < s6; i++) {
 			int used = activations[opts[i].code];
 			opts[i].w = 8.0 / (1 + 3 * used); // repeated use of the same card gets less likely
