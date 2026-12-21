@@ -35,6 +35,8 @@ struct Card {
 inline std::map<uint32_t, Card> g_cards;
 // Cards whose text forbids Special Summoning for the rest of the turn (Pot of Duality, ...): play them last.
 inline std::set<uint32_t> g_locks_special;
+// Cards that destroy every monster on the field (Dark Hole, ...): only worth it when the opponent loses more.
+inline std::set<uint32_t> g_board_wipes;
 inline std::vector<uint32_t> g_codes; // cards that can be declared (Mind Crush etc.)
 
 inline void load_cards(const std::string& path) {
@@ -77,6 +79,8 @@ inline void load_cards(const std::string& path) {
 			std::transform(d.begin(), d.end(), d.begin(), [](unsigned char ch) { return (char)std::tolower(ch); });
 			if (d.find("cannot special summon") != std::string::npos && d.find("the turn you activate this card") != std::string::npos)
 				g_locks_special.insert(id);
+			if (d.find("destroy all monsters on the field") != std::string::npos && !(c.data.type & TYPE_MONSTER))
+				g_board_wipes.insert(id);
 		}
 		if (c.data.type & TYPE_LINK) {
 			c.data.link_marker = (uint32_t)c.data.defense;

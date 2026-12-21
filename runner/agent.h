@@ -867,6 +867,17 @@ struct HeuristicAgent : Agent {
 			opts[i].w = 8.0 / (1 + 3 * used); // repeated use of the same card gets less likely
 		}
 		for (size_t i = s0; i < s6; i++) if (i < s2 || i >= s3) opts[i].w *= brain.card(opts[i].code).play;
+		// Board wipes: only when the opponent's monsters are worth more than ours.
+		{
+			int32_t mine = 0, theirs = 0;
+			for (auto& m : b.mine) if (m.present) mine += std::max(m.atk, 1000);
+			for (auto& m : b.theirs) if (m.present) theirs += (m.pos & POS_FACEUP) ? std::max(m.atk, 1000) : 1500;
+			for (size_t i = s5; i < s6; i++)
+				if (g_board_wipes.count(opts[i].code) && theirs <= mine) opts[i].w *= 0.03;
+		}
+		// With a good attack available, attack first and set Spells/Traps afterwards (Main Phase 2).
+		if (bp && can_attack_well && v.turn > 1)
+			for (size_t i = s4; i < s5; i++) opts[i].w *= 0.1;
 		// "You cannot Special Summon the turn you activate this": only once no Special Summon is on offer.
 		if (s2 > s1)
 			for (size_t i = s5; i < s6; i++) if (g_locks_special.count(opts[i].code)) opts[i].w *= 0.05;
