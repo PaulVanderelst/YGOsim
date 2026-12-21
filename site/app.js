@@ -284,32 +284,82 @@ function histogram(hist) {
   }).join("")}</svg><div class="row spread small muted"><span>turn ${keys[0]}</span><span>game length (turns)</span><span>turn ${keys[keys.length - 1] + 2}</span></div>`;
 }
 const MIN_GAMES = 20;
-function cardTable(cards, el) {
-  const cols = [
-    ["name", "Card"], ["copies", "Copies", 1], ["drawn_pct", "Drawn in", 1], ["win_rate_drawn", "Win% drawn", 1], ["win_rate_not_drawn", "Win% not drawn", 1],
-    ["used_pct", "Played in", 1], ["times_used", "Times played", 1], ["avg_first_use_turn", "First played (turn)", 1],
-    ["win_rate_used", "Win% played", 1], ["win_rate_not_used", "Win% not played", 1], ["impact", "Impact", 1], ["final_blows", "Final blows", 1],
-  ];
-  let key = "impact", dir = -1;
+const limitIn = (fm, id) => (fm && fm.limits && fm.limits.has(+id) ? fm.limits.get(+id) : 3);
+// One card as an image tile; the name shows when the picture is missing and on hover.
+function tile(id, o = {}) {
+  const c = card(id), lim = o.limit ?? 3;
+  return `<div class="tile k-${kind(c)} ${o.dim ? "dim" : ""}" data-id="${c.id}" ${o.zone ? `data-z="${o.zone}"` : ""} title="${esc(c.name)}">
+    <span class="tname">${esc(c.name)}</span><img loading="lazy" src="${img(c.id)}" alt="" onerror="this.remove()">
+    ${lim < 3 ? `<b class="lim l${lim}">${lim === 0 ? "⊘" : lim}</b>` : ""}
+    ${o.badge !== undefined ? `<span class="badge ${o.badgeCls || ""}">${o.badge}${o.sub ? `<small>${o.sub}</small>` : ""}</span>` : ""}
+    ${o.removable ? `<button class="rm" data-rm="${c.id}" data-z="${o.zone}" title="Remove one">×</button>` : ""}${o.extra || ""}</div>`;
+}
+// Deck laid out like a deck builder: counts on the left, main / side / extra zones of card images.
+function deckGrid(d, o = {}) {
+  const fm = formatOf(d), main = sortCards(d.main), cards = main.map(card);
+  const n = f => cards.filter(f).length;
+  const zone = (cls, title, ids, cols, zname) => `<div class="zone ${cls}">${title ? `<h4>${title} (${ids.length})</h4>` : ""}
+    ${ids.length ? `<div class="dgrid ${cols}">${ids.map(id => tile(id, { limit: limitIn(fm, id), removable: o.editable, zone: zname })).join("")}</div>` : `<div class="empty">${o.editable ? "Empty: add cards from the search" : "Empty"}</div>`}</div>`;
+  return `<div class="deckview"><div class="counts">
+      <span title="Main deck">${d.main.length}<small>main</small></span>
+      <span class="c-mon" title="Monsters">${n(c => c.type & T.MONSTER)}<small>mon</small></span>
+      <span class="c-spell" title="Spells">${n(c => c.type & T.SPELL)}<small>spell</small></span>
+      <span class="c-trap" title="Traps">${n(c => c.type & T.TRAP)}<small>trap</small></span>
+      <span class="c-extra" title="Extra deck">${d.extra.length}<small>extra</small></span>
+      <span class="c-side" title="Side deck">${d.side.length}<small>side</small></span></div>
+    <div>${zone("main", "", main, "", "main")}${zone("extra", "Extra", sortCards(d.extra), "x15", "extra")}${d.side.length || o.editable ? zone("side", "Side", sortCards(d.side), "x15", "side") : ""}</div></div>`;
+}
+// Card details in a popup; `actions` adds buttons, `stats` adds numbers below the text.
+function showCard(id, o = {}) {
+  const c = card(id);
+  const m = document.createElement("div");
+  m.className = "modal";
+  m.innerHTML = `<div class="box"><div>${tile(id, { limit: o.limit })}</div><div>
+    <h2 style="margin:0 0 4px">${esc(c.name)}</h2><div class="muted small" style="margin-bottom:8px">${esc(cardLine(c))}</div>
+    <div class="txt">${esc(c.text)}</div>${o.stats || ""}
+    <div class="row" style="margin-top:12px">${o.actions || ""}<button class="btn" data-close>Close</button></div></div></div>`;
+  m.onclick = e => { if (e.target === m || e.target.closest("[data-close]")) m.remove(); else if (o.onAction) { const b = e.target.closest("[data-act]"); if (b) { o.onAction(b.dataset.act); if (!b.dataset.keep) m.remove(); } } };
+  document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { m.remove(); document.removeEventListener("keydown", k); } });
+  document.body.appendChild(m);
+  return m;
+}
+function cardStatsHtml(c) {
+  const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  return `<dl class="kv" style="margin-top:12px">${row("Copies", c.copies)}${row("Drawn in", pct(c.drawn_pct, 0) + " of games")}
+    ${row("Win% drawn / not drawn", pct(c.win_rate_drawn) + " / " + pct(c.win_rate_not_drawn))}
+    ${row("Played in", pct(c.used_pct, 0) + " of games, " + c.times_used + " times")}${row("First played", c.avg_first_use_turn ? "turn " + c.avg_first_use_turn : "–")}
+    ${row("Win% played / not played", pct(c.win_rate_used) + " / " + pct(c.win_rate_not_used))}
+    ${row("Impact", c.impact === null || c.impact === undefined ? "–" : `<b class="${c.impact > 0.02 ? "pos" : c.impact < -0.02 ? "neg" : ""}">${sign(c.impact)} points</b>`)}${row("Final blows", c.final_blows)}</dl>
+    <p class="small muted">Impact = win rate when played minus when not played. It shows association, not proof.${c.games_used < MIN_GAMES ? " Played in too few games to judge." : ""}</p>`;
+}
+// Card statistics: image grid sorted by impact (default) or a compact table.
+function cardStatsView(cards, el, fm) {
+  let mode = LS.get("cardview", "images"), key = "impact", dir = -1;
+  const sorted = () => [...cards].sort((a, b) => {
+    const lowA = a.games_used < MIN_GAMES, lowB = b.games_used < MIN_GAMES;
+    if (key === "impact" && lowA !== lowB) return lowA - lowB;
+    const x = a[key] ?? -1e9, y = b[key] ?? -1e9;
+    return typeof x === "string" ? dir * x.localeCompare(y) : dir * (x - y);
+  });
   const draw = () => {
-    const rows = [...cards].sort((a, b) => {
-      const lowA = a.games_used < MIN_GAMES, lowB = b.games_used < MIN_GAMES;
-      if (key === "impact" && lowA !== lowB) return lowA - lowB;
-      const x = a[key] ?? -1e9, y = b[key] ?? -1e9;
-      return typeof x === "string" ? dir * x.localeCompare(y) : dir * (x - y);
-    });
-    el.innerHTML = `<table><thead><tr>${cols.map(([k, n, num]) => `<th class="sort ${num ? "num" : ""}" data-k="${k}">${n}${k === key ? (dir < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr></thead><tbody>${rows.map(c => {
-      const low = c.games_used < MIN_GAMES;
-      return `<tr class="${low ? "dim" : ""}" title="${low ? "Played in fewer than " + MIN_GAMES + " games: too few to judge" : ""}">
-        <td><span class="dot ${c.zone === "extra" ? "extra" : kind(card(c.code))}"></span>${esc(c.name)}</td>
-        <td class="num">${c.copies}</td><td class="num">${pct(c.drawn_pct, 0)}</td><td class="num">${pct(c.win_rate_drawn)}</td><td class="num">${pct(c.win_rate_not_drawn)}</td>
-        <td class="num">${pct(c.used_pct, 0)}</td><td class="num">${c.times_used}</td><td class="num">${c.avg_first_use_turn ?? "–"}</td>
-        <td class="num">${pct(c.win_rate_used)}</td><td class="num">${pct(c.win_rate_not_used)}</td>
-        <td class="num ${c.impact > 0.02 ? "pos" : c.impact < -0.02 ? "neg" : ""}"><b>${c.impact === null || c.impact === undefined ? "–" : sign(c.impact)}</b></td>
-        <td class="num">${c.final_blows}</td></tr>`;
-    }).join("")}</tbody></table>
-    <p class="small muted">Impact = win rate in games where the card was played minus games where it wasn't. It shows association, not proof: a card you only get to play when already winning also scores high. Faded rows: played in fewer than ${MIN_GAMES} games.</p>`;
-    $$("th.sort", el).forEach(th => th.onclick = () => { const k = th.dataset.k; dir = k === key ? -dir : (k === "name" ? 1 : -1); key = k; draw(); });
+    const rows = sorted();
+    const head = `<div class="toolbar"><span class="seg"><button data-m="images" class="${mode === "images" ? "on" : ""}">Images</button><button data-m="table" class="${mode === "table" ? "on" : ""}">Table</button></span>
+      <span class="small muted">Sorted by impact: how much more often the deck wins when the card is played. Click a card for all its numbers.</span></div>`;
+    if (mode === "images") {
+      el.innerHTML = head + `<div class="dgrid x12">${rows.map(c => {
+        const low = c.games_used < MIN_GAMES, imp = c.impact;
+        return tile(c.code, { dim: low, limit: limitIn(fm, c.code), badge: imp === null || imp === undefined || low ? "–" : sign(imp), badgeCls: low ? "" : imp > 0.02 ? "pos" : imp < -0.02 ? "neg" : "", sub: "played " + pct(c.used_pct, 0) });
+      }).join("")}</div>`;
+    } else {
+      const cols = [["copies", "#"], ["drawn_pct", "Drawn"], ["win_rate_drawn", "W% drawn"], ["win_rate_not_drawn", "W% not"], ["used_pct", "Played"], ["times_used", "Times"],
+        ["avg_first_use_turn", "1st turn"], ["win_rate_used", "W% played"], ["win_rate_not_used", "W% not"], ["impact", "Impact"], ["final_blows", "Blows"]];
+      const f = { drawn_pct: x => pct(x, 0), used_pct: x => pct(x, 0), win_rate_drawn: pct, win_rate_not_drawn: pct, win_rate_used: pct, win_rate_not_used: pct, impact: x => x === null || x === undefined ? "–" : sign(x) };
+      el.innerHTML = head + `<div style="overflow-x:auto"><table class="compact"><thead><tr><th></th>${cols.map(([k, n]) => `<th class="sort num" data-k="${k}">${n}${k === key ? (dir < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr></thead><tbody>
+        ${rows.map(c => `<tr class="${c.games_used < MIN_GAMES ? "dim" : ""}"><td class="thumb">${tile(c.code, { limit: limitIn(fm, c.code) })}</td>${cols.map(([k]) => `<td class="num ${k === "impact" ? (c.impact > 0.02 ? "pos" : c.impact < -0.02 ? "neg" : "") : ""}">${f[k] ? f[k](c[k]) : c[k] ?? "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      $$("th.sort", el).forEach(th => th.onclick = () => { const k = th.dataset.k; dir = k === key ? -dir : -1; key = k; draw(); });
+    }
+    $$("[data-m]", el).forEach(b => b.onclick = () => { mode = b.dataset.m; LS.set("cardview", mode); draw(); });
+    $$(".tile", el).forEach(t => t.onclick = () => { const c = cards.find(x => x.code === +t.dataset.id); showCard(+t.dataset.id, { limit: limitIn(fm, t.dataset.id), stats: c ? cardStatsHtml(c) : "" }); });
   };
   draw();
 }
@@ -335,7 +385,7 @@ pages.decks = async (app) => {
       const faces = sortCards([...new Set(d.main)]).slice(0, 7);
       return `<div class="panel deckcard" data-deck="${esc(d.name)}">
         <div class="row spread"><span class="name">${esc(d.name)}</span>${d.hasBrain ? '<span class="tag" title="This deck has a trained player">🧠 trained</span>' : ""}</div>
-        <div class="faces">${faces.map(id => imgTag(id)).join("")}</div>
+        <div class="faces">${faces.map(id => tile(id)).join("")}</div>
         <div class="row small muted"><span>${d.main.length} main · ${d.extra.length} extra</span>${d.format ? `<span class="tag grey">${esc(formatOf(d)?.name || d.format)}</span>` : ""}
           ${issues.length ? `<span class="tag bad" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : ""}</div>
         <div class="small">${l ? `Latest: <b>${pct(l.win_rate)}</b> win rate in “${esc(l.run.name)}” (#${l.rank} of ${l.run.ranking.length})` : '<span class="muted">No results yet</span>'}</div>
@@ -349,56 +399,55 @@ pages.edit = async (app, name) => {
   const existing = name ? Store.decks.find(d => d.name === name) : null;
   if (name && !existing) { app.innerHTML = `<div class="panel empty">Deck “${esc(name)}” not found.</div>`; return; }
   const d = existing ? JSON.parse(JSON.stringify(existing)) : { name: "", format: (Store.formats[0] || {}).id || "", main: [], extra: [], side: [] };
-  let dirty = false, selected = null, query = "", filter = "all";
+  let dirty = false, query = "", filter = "all";
   window.onbeforeunload = () => dirty ? true : undefined;
 
   app.innerHTML = `
-    <div class="head">
+    <div class="head" style="margin-bottom:10px">
       <div class="row">
         <label class="field">Deck name<input id="dname" type="text" value="${esc(d.name)}" placeholder="my-deck" ${existing ? "disabled" : ""}></label>
         <label class="field">Format<select id="dformat"><option value="">(none)</option>${Store.formats.map(f => `<option value="${esc(f.id)}" ${f.id === d.format ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
       </div>
       <div class="row">
         <button class="btn" id="import">Import list</button>
-        ${existing ? `<a class="btn" href="#/deck/${encodeURIComponent(d.name)}">Stats</a><button class="btn" id="dup">Duplicate</button><button class="btn danger" id="del">Delete</button>` : ""}
+        ${existing ? `<a class="btn" href="#/deck/${encodeURIComponent(d.name)}">Cancel</a><button class="btn" id="dup">Duplicate</button><button class="btn danger" id="del">Delete</button>` : ""}
         <button class="btn primary" id="save">Save deck</button>
       </div>
     </div>
-    <div id="importbox" class="panel" hidden>
-      <h2>Import a decklist</h2>
-      <p class="small muted">Paste lines like <code>3 Scrap Golem</code> with optional <code># main</code> / <code># extra</code> / <code># side</code> headers, or the contents of a .ydk file. This replaces the current list.</p>
+    <div id="importbox" class="panel" hidden style="margin-bottom:12px">
+      <p class="small muted" style="margin-top:0">Paste lines like <code>3 Scrap Golem</code> with optional <code># main</code> / <code># extra</code> / <code># side</code> headers, or a .ydk file. This replaces the current list.</p>
       <textarea id="importtext"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn primary" id="doimport">Replace deck with this list</button><button class="btn" id="cancelimport">Cancel</button><span id="importmsg" class="small"></span></div>
     </div>
-    <div class="builder section">
+    <div class="builder">
       <div class="panel search">
         <input id="q" type="text" placeholder="Search card name or text…" autocomplete="off">
         <div class="row small" style="margin-top:8px">${["all", "monster", "spell", "trap", "extra"].map(f => `<label class="check"><input type="radio" name="flt" value="${f}" ${f === "all" ? "checked" : ""}>${f}</label>`).join("")}</div>
-        <div id="detail" class="small" style="margin-top:10px"></div>
         <div class="results" id="results"></div>
       </div>
-      <div>
-        <div class="panel"><ul class="issues small" id="issues"></ul></div>
-        <div class="panel" id="decklist"></div>
-      </div>
+      <div><div class="issuebar" id="issues"></div><div id="decklist"></div>
+        <p class="small muted">Click a card to read it or move it; × removes one copy. In the search, + adds a card.</p></div>
     </div>`;
 
   const fm = () => Store.formats.find(f => f.id === d.format);
-  const limitTag = id => { const f = fm(); if (!f || !f.limits.has(id)) return ""; const l = f.limits.get(id); return `<span class="tag ${l === 0 ? "bad" : "warn"}">${l === 0 ? "forbidden" : l === 1 ? "limited" : "semi-limited"}</span>`; };
-  const showDetail = id => {
-    selected = id; const c = card(id);
-    $("#detail").innerHTML = `<div class="detail">${imgTag(id)}<div><b>${esc(c.name)}</b> ${limitTag(id)}<div class="muted">${esc(cardLine(c))}</div>
-      <div class="txt">${esc(c.text)}</div><div class="row" style="margin-top:6px">
-      <button class="btn sm" data-add="${id}" data-z="${isExtra(c) ? "extra" : "main"}">+ ${isExtra(c) ? "Extra" : "Main"}</button><button class="btn sm" data-add="${id}" data-z="side">+ Side</button></div></div></div>`;
-  };
+  const count = id => [...d.main, ...d.extra, ...d.side].filter(x => x === id).length;
   const add = (id, zone) => {
     const c = card(id);
     if (zone !== "side") zone = isExtra(c) ? "extra" : "main";
-    const total = [...d.main, ...d.extra, ...d.side].filter(x => x === id).length;
-    if (total >= 3) { toast(`Already 3 copies of ${c.name}`, true); return; }
+    if (count(id) >= 3) { toast(`Already 3 copies of ${c.name}`, true); return; }
     d[zone].push(id); dirty = true; drawDeck();
   };
   const remove = (id, zone) => { const i = d[zone].lastIndexOf(id); if (i >= 0) { d[zone].splice(i, 1); dirty = true; drawDeck(); } };
+  const open = (id, zone) => {
+    const c = card(id);
+    const acts = zone
+      ? `<button class="btn" data-act="minus" data-keep="1">− Remove one</button><button class="btn" data-act="plus" data-keep="1">+ Add one</button>${zone === "side" ? `<button class="btn" data-act="toDeck">Move to deck</button>` : `<button class="btn" data-act="toSide">Move to side</button>`}`
+      : `<button class="btn primary" data-act="add" data-keep="1">+ ${isExtra(c) ? "Extra" : "Main"}</button><button class="btn" data-act="side" data-keep="1">+ Side</button>`;
+    showCard(id, { limit: limitIn(fm(), id), actions: acts, onAction: a => {
+      if (a === "minus") remove(id, zone); else if (a === "plus") add(id, zone); else if (a === "add") add(id, "main"); else if (a === "side") add(id, "side");
+      else if (a === "toSide") { remove(id, zone); d.side.push(id); drawDeck(); } else if (a === "toDeck") { remove(id, "side"); add(id, "main"); }
+    } });
+  };
   const drawResults = () => {
     const q = query.toLowerCase().trim();
     let list = DB.list;
@@ -409,31 +458,23 @@ pages.edit = async (app, name) => {
         if (c.lname.startsWith(q)) starts.push(c);
         else if (c.lname.includes(q)) name.push(c);
         else if (q.length > 3 && c.text.toLowerCase().includes(q)) text.push(c);
-        if (starts.length + name.length > 80) break;
+        if (starts.length + name.length > 60) break;
       }
       list = [...starts, ...name, ...text];
     }
-    $("#results").innerHTML = (q || filter !== "all") ? list.slice(0, 80).map(c => `<div class="cardrow" data-id="${c.id}">${imgTag(c.id)}<div class="meta"><div><span class="dot ${kind(c)}"></span><b>${esc(c.name)}</b> ${limitTag(c.id)}</div><div class="small muted">${esc(cardLine(c))}</div></div><button class="btn sm" data-add="${c.id}" data-z="main" title="Add">+</button></div>`).join("") || '<div class="empty">No cards found</div>'
-      : '<div class="empty small">Type a card name to search. Click a card to read it, + to add it.</div>';
+    $("#results").innerHTML = (q || filter !== "all") ? (list.length ? `<div class="searchgrid">${list.slice(0, 60).map(c => `<div>${tile(c.id, { limit: limitIn(fm(), c.id), extra: `<button class="add" data-add="${c.id}" title="Add">+</button>` })}<div class="cap">${esc(c.name)}</div></div>`).join("")}</div>` : '<div class="empty">No cards found</div>')
+      : '<div class="empty small">Type a card name to search.</div>';
   };
   const drawDeck = () => {
     const issues = validate(d);
-    $("#issues").innerHTML = issues.length ? issues.map(i => `<li>${esc(i)}</li>`).join("") : '<li class="ok">✓ Deck is legal' + (fm() ? " for " + esc(fm().name) : "") + "</li>";
-    const sec = (title, zone, ids) => {
-      const counts = new Map(); for (const id of sortCards(ids)) counts.set(id, (counts.get(id) || 0) + 1);
-      return `<div class="decksec"><h3><span>${title}</span><span>${ids.length}</span></h3>${[...counts].map(([id, n]) => `<div class="deckline">${imgTag(id)}<span class="n">${n}</span><span class="nm" data-id="${id}"><span class="dot ${kind(card(id))}"></span>${esc(card(id).name)} ${limitTag(id)}</span><button class="btn sm" data-rm="${id}" data-z="${zone}">−</button><button class="btn sm" data-add="${id}" data-z="${zone}">+</button></div>`).join("") || '<div class="muted small">empty</div>'}</div>`;
-    };
-    const main = d.main.map(card);
-    $("#decklist").innerHTML = `<div class="cols2"><div>${sec("Monsters", "main", d.main.filter(id => card(id).type & T.MONSTER))}${sec("Spells", "main", d.main.filter(id => card(id).type & T.SPELL))}${sec("Traps", "main", d.main.filter(id => card(id).type & T.TRAP))}</div>
-      <div>${sec("Extra deck", "extra", d.extra)}${sec("Side deck", "side", d.side)}
-      <p class="small muted">Main: ${d.main.length} (${main.filter(c => c.type & T.MONSTER).length} monsters, ${main.filter(c => c.type & T.SPELL).length} spells, ${main.filter(c => c.type & T.TRAP).length} traps)</p></div></div>`;
+    $("#issues").innerHTML = issues.length ? issues.map(i => `<span class="tag bad">${esc(i)}</span>`).join("") : `<span class="tag good">✓ Legal${fm() ? " in " + esc(fm().name) : ""}</span>`;
+    $("#decklist").innerHTML = deckGrid(d, { editable: true });
   };
-  app.onclick = async (e) => {
-    const t = e.target.closest("[data-add],[data-rm],.cardrow,.nm");
-    if (!t) return;
-    if (t.dataset.add) { e.stopPropagation(); add(+t.dataset.add, t.dataset.z); }
-    else if (t.dataset.rm) remove(+t.dataset.rm, t.dataset.z);
-    else if (t.dataset.id) showDetail(+t.dataset.id);
+  app.onclick = e => {
+    const add_ = e.target.closest("[data-add]"), rm = e.target.closest("[data-rm]"), t = e.target.closest(".tile");
+    if (add_) { e.stopPropagation(); add(+add_.dataset.add, "main"); }
+    else if (rm) { e.stopPropagation(); remove(+rm.dataset.rm, rm.dataset.z); }
+    else if (t) open(+t.dataset.id, t.dataset.z);
   };
   $("#q").oninput = e => { query = e.target.value; drawResults(); };
   $$("input[name=flt]").forEach(r => r.onchange = () => { filter = r.value; drawResults(); });
@@ -486,59 +527,60 @@ pages.edit = async (app, name) => {
   drawResults(); drawDeck();
 };
 
-pages.deck = async (app, name) => {
+pages.deck = async (app, name, params) => {
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const d = Store.decks.find(x => x.name === name);
   if (!d) { app.innerHTML = `<div class="panel empty">Deck “${esc(name)}” not found.</div>`; return; }
-  app.innerHTML = `<div class="head"><div><h1>${esc(d.name)}</h1><div class="muted">${d.main.length} main · ${d.extra.length} extra${d.format ? " · " + esc(formatOf(d)?.name || d.format) : ""}</div></div>
-    <div class="row"><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">Edit list</a><a class="btn" href="#/fight?deck=${encodeURIComponent(d.name)}">⚔ Fight with this deck</a></div></div>
-    <div id="results"><p class="muted">Loading results…</p></div>
-    <div class="panel section" id="brain"></div>`;
-
-  // Results across all runs
-  const runs = await loadRunList().catch(() => []);
-  const rows = [];
-  for (const id of runs) {
-    const r = await loadRun(id).catch(() => null);
-    if (r && r.deck_stats && r.deck_stats[name]) rows.push(r);
-  }
-  const resEl = $("#results");
-  if (!rows.length) resEl.innerHTML = `<div class="panel empty">No fights with this deck yet. <a href="#/fight?deck=${encodeURIComponent(name)}">Start one</a>.</div>`;
-  else {
-    resEl.innerHTML = `<div class="panel"><h2>Fights</h2><table><thead><tr><th>Fight</th><th>Date</th><th>Opponents</th><th class="num">Games</th><th class="num">Win rate</th><th class="num">Rank</th></tr></thead><tbody>
-      ${rows.map((r, i) => { const s = r.deck_stats[name]; const opps = r.matchups.filter(m => m.a === name || m.b === name).map(m => m.a === name ? m.b : m.a);
-        return `<tr class="link" data-i="${i}"><td><b>${esc(r.name)}</b></td><td class="small">${fmtDate(r.created)}</td><td class="small">${esc(opps.join(", "))}</td><td class="num">${s.games}</td><td class="num"><b>${pct(s.win_rate)}</b> <span class="small muted">${pct(s.ci95[0], 0)}–${pct(s.ci95[1], 0)}</span></td><td class="num">${s.rank || r.ranking.find(x => x.deck === name)?.rank}/${r.ranking.length}</td></tr>`; }).join("")}
-      </tbody></table><p class="small muted">Click a fight to see this deck's details from it.</p></div><div id="dstats"></div>`;
-    const show = i => {
-      $$("tr.link", resEl).forEach(tr => tr.style.background = +tr.dataset.i === i ? "var(--accent-soft)" : "");
-      deckStats($("#dstats"), rows[i], name);
-    };
-    $$("tr.link", resEl).forEach(tr => tr.onclick = () => show(+tr.dataset.i));
+  const tab = params.get("tab") || "deck";
+  const link = t => `#/deck/${encodeURIComponent(name)}${t === "deck" ? "" : "?tab=" + t}`;
+  const issues = validate(d);
+  app.innerHTML = `<div class="head" style="margin-bottom:8px"><div><h1>${esc(d.name)}${d.hasBrain ? ' <span class="tag" title="Has a trained player">🧠 trained</span>' : ""}</h1>
+      <div class="muted small">${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div></div>
+    <div class="row"><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><a class="btn primary" href="#/fight?deck=${encodeURIComponent(d.name)}">⚔ Fight</a></div></div>
+    <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Stats</a><a href="${link("brain")}" class="${tab === "brain" ? "on" : ""}">Learned player</a></nav>
+    <div id="tab"></div>`;
+  const el = $("#tab");
+  if (tab === "deck") {
+    el.innerHTML = deckGrid(d) + (issues.length ? `<div class="issuebar" style="margin-top:10px">${issues.map(i => `<span class="tag bad">${esc(i)}</span>`).join("")}</div>` : "");
+    $$(".tile", el).forEach(t => t.onclick = () => showCard(+t.dataset.id, { limit: limitIn(formatOf(d), t.dataset.id) }));
+  } else if (tab === "stats") {
+    el.innerHTML = '<p class="muted">Loading results…</p>';
+    const runs = await loadRunList().catch(() => []);
+    const rows = [];
+    for (const id of runs) { const r = await loadRun(id).catch(() => null); if (r && r.deck_stats && r.deck_stats[name]) rows.push(r); }
+    if (!rows.length) { el.innerHTML = `<div class="panel empty">No fights with this deck yet. <a href="#/fight?deck=${encodeURIComponent(name)}">Start one</a>.</div>`; return; }
+    el.innerHTML = `<div class="toolbar"><label class="field" style="min-width:320px">Fight<select id="runsel">${rows.map((r, i) => { const s = r.deck_stats[name];
+      return `<option value="${i}">${esc(r.name)} · ${fmtDate(r.created)} · ${pct(s.win_rate)} (#${r.ranking.find(x => x.deck === name)?.rank}/${r.ranking.length})</option>`; }).join("")}</select></label></div><div id="dstats"></div>`;
+    const show = i => deckStats($("#dstats"), rows[i], name);
+    $("#runsel").onchange = e => show(+e.target.value);
     show(0);
+  } else {
+    el.innerHTML = '<div class="panel" id="brain"></div>';
+    brainPanel($("#brain"), d);
   }
-  brainPanel($("#brain"), d);
 };
 
 function deckStats(el, run, name) {
   const s = run.deck_stats[name];
-  const ms = run.matchups.filter(m => m.a === name || m.b === name).map(m => m.a === name ? { opp: m.b, rate: m.win_rate_a, ci: m.ci95_a, games: m.games, turns: m.avg_turns } : { opp: m.a, rate: 1 - m.win_rate_a - m.draws / Math.max(m.games, 1), ci: [1 - m.ci95_a[1], 1 - m.ci95_a[0]], games: m.games, turns: m.avg_turns });
+  const deck = (Store.decks || []).find(x => x.name === name);
+  const fm = deck ? formatOf(deck) : null;
+  const ms = run.matchups.filter(m => m.a === name || m.b === name).map(m => m.a === name ? { opp: m.b, rate: m.win_rate_a, ci: m.ci95_a, games: m.games } : { opp: m.a, rate: 1 - m.win_rate_a - m.draws / Math.max(m.games, 1), ci: [1 - m.ci95_a[1], 1 - m.ci95_a[0]], games: m.games });
   const reasons = Object.entries(s.win_reasons || {}).sort((a, b) => b[1] - a[1]);
-  el.innerHTML = `<div class="panel section"><div class="row spread"><h2>In “${esc(run.name)}”</h2><a class="small" href="#/run/${encodeURIComponent(run.id)}">Whole fight →</a></div>
-    <div class="stats">
+  el.innerHTML = `${el.id === "dstats" && location.hash.startsWith("#/run/") ? `<h2 class="section">${esc(name)}</h2>` : ""}<div class="panel"><div class="row spread"><div class="stats">
       <div class="stat"><b>${pct(s.win_rate)}</b><span>win rate (${pct(s.ci95[0], 0)}–${pct(s.ci95[1], 0)})</span></div>
-      <div class="stat"><b>${s.wins}–${s.losses}${s.draws ? "–" + s.draws : ""}</b><span>wins–losses${s.draws ? "–draws" : ""}</span></div>
+      <div class="stat"><b>${s.wins}–${s.losses}${s.draws ? "–" + s.draws : ""}</b><span>wins–losses</span></div>
       <div class="stat"><b>${pct(s.going_first.rate)}</b><span>going first</span></div>
       <div class="stat"><b>${pct(s.going_second.rate)}</b><span>going second</span></div>
-      <div class="stat"><b>${s.avg_turns}</b><span>avg game length (turns)</span></div>
-      <div class="stat"><b>${s.avg_turns_when_winning ?? "–"}</b><span>avg turns when winning</span></div>
-    </div></div>
-    <div class="grid2 section">
-      <div class="panel"><h3>Matchups</h3><table><thead><tr><th>Opponent</th><th class="num">Games</th><th class="num">Win rate</th><th></th></tr></thead><tbody>${ms.map(m => `<tr><td><a href="#/deck/${encodeURIComponent(m.opp)}">${esc(m.opp)}</a></td><td class="num">${m.games}</td><td class="num"><b>${pct(m.rate)}</b> <span class="small muted">${pct(m.ci[0], 0)}–${pct(m.ci[1], 0)}</span></td><td style="width:30%"><div class="bar"><i style="width:${100 * m.rate}%"></i></div></td></tr>`).join("")}</tbody></table>
-      <h3 style="margin-top:16px">How games end</h3><div class="row small">${reasons.map(([k, v]) => `<span class="tag grey">${esc(k.replace(/_/g, " "))}: ${v}</span>`).join("")}</div></div>
+      <div class="stat"><b>${s.avg_turns}</b><span>avg turns</span></div>
+      <div class="stat"><b>${s.avg_turns_when_winning ?? "–"}</b><span>turns when winning</span></div></div>
+      <a class="small" href="#/run/${encodeURIComponent(run.id)}">Whole fight →</a></div></div>
+    <div class="grid3 section">
+      <div class="panel"><h3>Matchups</h3><table class="compact"><tbody>${ms.map(m => `<tr><td><a href="#/deck/${encodeURIComponent(m.opp)}?tab=stats">${esc(m.opp)}</a></td><td class="num"><b>${pct(m.rate)}</b></td><td style="width:40%"><div class="bar"><i style="width:${100 * m.rate}%"></i></div></td></tr>`).join("")}</tbody></table></div>
       <div class="panel"><h3>Game length</h3>${histogram(s.turn_histogram)}</div>
+      <div class="panel"><h3>How games end</h3><div class="row small">${reasons.map(([k, v]) => `<span class="tag grey">${esc(k.replace(/_/g, " "))}: ${v}</span>`).join("")}</div></div>
     </div>
-    <div class="panel section"><h3>Cards</h3><div id="ctable" style="overflow-x:auto"></div></div>`;
-  cardTable(s.cards, $("#ctable", el));
+    <div class="panel section"><h3>Cards</h3><div id="ctable"></div></div>`;
+  cardStatsView(s.cards, $("#ctable", el), fm);
 }
 
 async function brainPanel(el, d) {
@@ -558,7 +600,7 @@ async function brainPanel(el, d) {
     const DEF = { play: 1, chain: 1, pick: 0, keep: 0 };
     const words = (k, x) => k === "play" ? `plays it ${x > 1 ? "more" : "less"} eagerly (×${x.toFixed(2)})` : k === "chain" ? `${x > 1 ? "more" : "less"} keen to chain it (×${x.toFixed(2)})` : k === "pick" ? `${x > 0 ? "prefers" : "avoids"} fetching it (${x > 0 ? "+" : ""}${Math.round(x)})` : `${x > 0 ? "protects it" : "happy to spend it"} as cost/tribute (${x > 0 ? "+" : ""}${Math.round(x)})`;
     const learned = [];
-    for (const [code, c] of Object.entries(brain.cards || {})) for (const k of Object.keys(DEF)) if (c[k] !== undefined && Math.abs(c[k] - DEF[k]) > (k === "play" || k === "chain" ? 0.05 : 50)) learned.push({ name: c.name || card(code).name, k, x: c[k], size: k === "play" || k === "chain" ? Math.abs(Math.log(Math.max(c[k], 0.01))) : Math.abs(c[k]) / 1500 });
+    for (const [code, c] of Object.entries(brain.cards || {})) for (const k of Object.keys(DEF)) if (c[k] !== undefined && Math.abs(c[k] - DEF[k]) > (k === "play" || k === "chain" ? 0.05 : 50)) learned.push({ code: +code, name: c.name || card(code).name, k, x: c[k], size: k === "play" || k === "chain" ? Math.abs(Math.log(Math.max(c[k], 0.01))) : Math.abs(c[k]) / 1500 });
     learned.sort((a, b) => b.size - a.size);
     const G = { attack_margin: 0, battle_eagerness: 1, chain_vs_opponent: 0.65, chain_on_own: 0.15, chain_vs_attack: 0.6, chain_opp_turn: 0.15, chain_own_turn: 0.25, chain_vs_summon: 0.75, set_below_atk: 1500 };
     const gl = Object.entries(brain.global || {}).filter(([k, x]) => G[k] !== undefined && Math.abs(x - G[k]) > 1e-6);
@@ -566,7 +608,7 @@ async function brainPanel(el, d) {
       <div class="stats"><div class="stat"><b>${pct(v.win_rate_before)} → ${pct(v.win_rate_after)}</b><span>last session, checked on ${v.games || "?"} new games (±${pct(v.margin95)})</span></div>
       <div class="stat"><b>${t.sessions || 1}</b><span>training sessions</span></div><div class="stat"><b>${t.kept_changes ?? "–"} / ${t.iterations ?? "–"}</b><span>changes kept / tried (last session)</span></div>
       <div class="stat"><b>${esc((t.opponents || []).join(", "))}</b><span>trained against</span></div></div>
-      <div class="grid2 section"><div><h3>What it learned about cards</h3>${learned.length ? `<table><tbody>${learned.slice(0, 25).map(l => `<tr><td>${esc(l.name)}</td><td class="small">${esc(words(l.k, l.x))}</td></tr>`).join("")}</tbody></table>` : '<p class="muted">Nothing yet.</p>'}</div>
+      <div class="grid2 section"><div><h3>What it learned about cards</h3>${learned.length ? `<table class="compact"><tbody>${learned.slice(0, 25).map(l => `<tr><td class="thumb">${tile(l.code)}</td><td class="small">${esc(words(l.k, l.x))}</td></tr>`).join("")}</tbody></table>` : '<p class="muted">Nothing yet.</p>'}</div>
       <div><h3>Play style</h3>${gl.length ? `<dl class="kv">${gl.map(([k, x]) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd>${G[k]} → <b>${+x.toFixed(2)}</b></dd>`).join("")}</dl>` : '<p class="muted">Default.</p>'}</div></div>${form}`;
   }
   $("#train", el).onclick = async () => {
