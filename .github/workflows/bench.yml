@@ -1,0 +1,105 @@
+name: Benchmark players
+
+run-name: "Bench: ${{ inputs.new }} vs ${{ inputs.old }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      new:
+        description: 'Player to test (search, heuristic, heuristic-v1, random)'
+        default: 'search'
+      old:
+        description: 'Player to compare with'
+        default: 'heuristic'
+      games:
+        description: 'Games per deck (each deck plays itself: new player vs old player)'
+        default: '40'
+      decks:
+        description: 'Decks (comma separated, or all)'
+        default: 'all'
+      rules:
+        description: 'Rules'
+        default: 'mr3-draw'
+      brains:
+        description: 'Give both players the deck''s trained brain'
+        type: boolean
+        default: true
+      search:
+        description: 'Search settings (extra runner options)'
+        default: '--search-rollouts 6 --search-horizon 2'
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      decks: ${{ steps.p.outputs.decks }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          DECKS: ${{ inputs.decks }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, json
+          d = os.environ["DECKS"].strip()
+          names = sorted(f[:-4] for f in os.listdir("decks") if f.endswith(".ydk")) if d in ("all", "*") else [x.strip() for x in d.split(",") if x.strip()]
+          print("decks=" + json.dumps(names))
+          PY
+  play:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        deck: ${{ fromJSON(needs.plan.outputs.decks) }}
+    name: ${{ matrix.deck }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-sim
+      - name: Play
+        shell: bash
+        env:
+          D: ${{ matrix.deck }}
+          NEW: ${{ inputs.new }}
+          OLD: ${{ inputs.old }}
+          GAMES: ${{ inputs.games }}
+          RULES: ${{ inputs.rules }}
+          BRAINS: ${{ inputs.brains }}
+          SEARCH: ${{ inputs.search }}
+        run: |
+          extra=()
+          if [ "$BRAINS" = "true" ] && [ -f "decks/$D.brain.json" ]; then extra+=(--brain-a "decks/$D.brain.json" --brain-b "decks/$D.brain.json"); fi
+          # shellcheck disable=SC2086
+          ./run --cdb vendor/cdb --scripts vendor/scripts --deck-a "decks/$D.ydk" --deck-b "decks/$D.ydk" \
+            --agent-a "$NEW" --agent-b "$OLD" --games "$GAMES" --rules "$RULES" --seed 7 "${extra[@]}" $SEARCH --out "out/$D" | tail -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-${{ matrix.deck }}
+          path: out/${{ matrix.deck }}/summary.json
+  report:
+    needs: play
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bench-*
+          path: dl
+      - env:
+          NEW: ${{ inputs.new }}
+          OLD: ${{ inputs.old }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, math, os
+          W = N = 0
+          print("## %s vs %s (mirror matches)\n" % (os.environ["NEW"], os.environ["OLD"]))
+          print("| Deck | Games | %s wins |" % os.environ["NEW"]); print("|---|---|---|")
+          for f in sorted(glob.glob("dl/**/summary.json", recursive=True)):
+              s = json.load(open(f)); w = s["wins_a"] + 0.5 * s["draws"]; n = s["games_played"]
+              W += w; N += n
+              print("| %s | %d | %.1f%% |" % (s["deck_a"], n, 100 * w / max(n, 1)))
+          p = W / max(N, 1); se = math.sqrt(p * (1 - p) / max(N, 1))
+          print("\n**Overall: %.1f%% of %d games (95%%: %.1f-%.1f%%)**" % (100 * p, N, 100 * (p - 1.96 * se), 100 * (p + 1.96 * se)))
+          PY

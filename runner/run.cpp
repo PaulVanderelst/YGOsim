@@ -12,6 +12,8 @@
 //   --rules R          mr2 | mr3 | mr4 | mr5 (default mr3); add -draw (mr3-draw) for "first player draws"
 //   --brain-a FILE     learned values for deck A's heuristic player (decks/<deck>.brain.json)
 //   --brain-b FILE     same for deck B
+//   search player:     --agent-a search [--search-rollouts 6] [--search-horizon 2] [--search-options 12]
+//                      [--search-procs CORES] [--search-chains 1]  (plays one game at a time, rollouts in parallel)
 //   --out DIR          output folder (default results)
 //
 // Output in DIR:
@@ -22,7 +24,7 @@
 #include <cmath>
 #include <set>
 #include <thread>
-#include "agent.h"
+#include "search.h"
 
 using namespace ygosim;
 
@@ -136,10 +138,21 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 	// player index in the engine -> deck side
 	int side_of[2] = {res.a_first ? 0 : 1, res.a_first ? 1 : 0};
 	const Deck* decks[2] = {res.a_first ? &A : &B, res.a_first ? &B : &A};
-	std::unique_ptr<Agent> agents[2] = {
-		make_agent(side_of[0] == 0 ? kindA : kindB, seed * 7919 + 13, g_brain[side_of[0]]),
-		make_agent(side_of[1] == 0 ? kindA : kindB, seed * 7919 + 101, g_brain[side_of[1]]),
-	};
+	std::unique_ptr<Agent> agents[2];
+	SearchAgent* searchers[2] = {nullptr, nullptr};
+	for (int p = 0; p < 2; p++) {
+		const std::string& kind = side_of[p] == 0 ? kindA : kindB;
+		uint64_t s = seed * 7919 + (p ? 101 : 13);
+		if (kind == "search") {
+			auto sa = std::make_unique<SearchAgent>(s, g_brain[side_of[p]] ? *g_brain[side_of[p]] : Brain());
+			sa->brains[0] = g_brain[side_of[0]];
+			sa->brains[1] = g_brain[side_of[1]];
+			searchers[p] = sa.get();
+			agents[p] = std::move(sa);
+		} else {
+			agents[p] = make_agent(kind, s, g_brain[side_of[p]]);
+		}
+	}
 
 	OCG_Duel duel = create_duel(decks, seed, g_rules);
 	if (!duel) {
@@ -375,6 +388,7 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 			uint8_t who = last_req.empty() ? 0 : (last_req[0] & 1);
 			if (last_type == MSG_SELECT_IDLECMD || last_type == MSG_SELECT_BATTLECMD) view.summoned_by = 2;
 			if (last_type == MSG_SELECT_PLACE || last_type == MSG_SELECT_DISFIELD) who = last_req[0] & 1;
+			if (searchers[who]) { searchers[who]->lp[0] = lp[0]; searchers[who]->lp[1] = lp[1]; }
 			std::vector<uint8_t> resp = agents[who]->respond(last_type, last_req.data(), last_req.size(), attempts, view);
 			if (g_diag) {
 				Diag& x = dg[who];
@@ -610,9 +624,17 @@ int main(int argc, char** argv) {
 			return 2;
 		}
 	}
+	bool any_search = false;
 	for (const char* k : {"--agent-a", "--agent-b"}) {
-		if (!make_agent(a[k], 0)) { fprintf(stderr, "unknown agent '%s' (use random, heuristic or heuristic-v1)\n", a[k].c_str()); return 2; }
+		if (a[k] == "search") { any_search = true; continue; }
+		if (!make_agent(a[k], 0)) { fprintf(stderr, "unknown agent '%s' (use random, heuristic, heuristic-v1 or search)\n", a[k].c_str()); return 2; }
 	}
+	if (a.count("--search-rollouts")) g_search.rollouts = std::max(1, std::atoi(a["--search-rollouts"].c_str()));
+	if (a.count("--search-horizon")) g_search.horizon = std::max(1, std::atoi(a["--search-horizon"].c_str()));
+	if (a.count("--search-options")) g_search.max_options = std::max(2, std::atoi(a["--search-options"].c_str()));
+	if (a.count("--search-chains")) g_search.chains = a["--search-chains"] != "0";
+	g_search.procs = a.count("--search-procs") ? std::max(1, std::atoi(a["--search-procs"].c_str())) : (int)std::max(1u, std::thread::hardware_concurrency());
+	if (any_search) a["--threads"] = "1"; // copying the game with fork() needs a single-threaded program
 	load_cards(a["--cdb"] + "/cards.cdb");
 	index_scripts(a["--scripts"]);
 	Deck A = read_ydk(a["--deck-a"]), B = read_ydk(a["--deck-b"]);

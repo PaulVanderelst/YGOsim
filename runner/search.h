@@ -1,0 +1,242 @@
+// Look-ahead player ("search").
+//
+// At important decisions (main phase actions, battle actions, chain responses, yes/no effects) it
+// tries every option: the running game is copied with fork(), the option is played, and the game
+// continues for a few turns with the rule-based player on both sides. Each option is tried several
+// times; the option with the best average result is chosen.
+//
+// Hidden information: in each copy both decks are reshuffled (different order per copy), so future
+// draws are not known. The opponent's current hand and face-down cards are still the real ones
+// inside the copies (the engine cannot swap card identities); see docs/agents.md.
+#pragma once
+#include <sys/wait.h>
+#include <unistd.h>
+#include <cmath>
+#include "agent.h"
+
+namespace ygosim {
+
+struct SearchConfig {
+	int rollouts = 6;     // play-outs per option
+	int horizon = 2;      // turns to play ahead before scoring the position
+	int max_options = 12; // options considered per decision
+	int procs = 2;        // play-outs run at the same time
+	bool chains = true;   // also search chain responses
+};
+inline SearchConfig g_search;
+
+// Score of a position for player `me`, between 0 (lost) and 1 (won).
+inline double position_value(OCG_Duel duel, uint8_t me, const int lp[2]) {
+	auto cards = [&](uint8_t p) {
+		return (int)OCG_DuelQueryCount(duel, p, LOCATION_HAND) + (int)OCG_DuelQueryCount(duel, p, LOCATION_MZONE) +
+		       (int)OCG_DuelQueryCount(duel, p, LOCATION_SZONE);
+	};
+	double lpd = (double)(std::max(lp[me], 0) - std::max(lp[1 - me], 0)) / 4000.0;
+	double cd = (cards(me) - cards(1 - me)) / 4.0;
+	double atk = 0;
+	for (int s = 0; s < 2; s++)
+		for (auto& m : query_monsters(duel, (uint8_t)(s == 0 ? me : 1 - me)))
+			if (m.present) atk += (s == 0 ? 1 : -1) * std::max(m.atk, 0) / 6000.0;
+	return 0.5 + 0.5 * std::tanh(lpd + 0.6 * cd + 0.4 * atk);
+}
+
+// Runs inside the copied game: answer the pending question with `resp`, play on, return the score.
+inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vector<uint8_t>& resp, uint64_t seed,
+                      const Brain* brains[2], int lp0, int lp1, int salt) {
+	g_log_count = 1 << 30; // the copies stay quiet
+	// different deck order (and other luck) in every copy
+	{
+		std::string lua = "for i=1," + std::to_string(1 + salt % 97) + " do Duel.GetRandomNumber(1,1000) end Duel.ShuffleDeck(0)";
+		OCG_LoadScript(duel, lua.data(), (uint32_t)lua.size(), "shuffle0.lua");
+		std::string lua1 = "Duel.ShuffleDeck(1)";
+		OCG_LoadScript(duel, lua1.data(), (uint32_t)lua1.size(), "shuffle1.lua");
+	}
+	HeuristicAgent a0(seed * 31 + 7, brains[0] ? *brains[0] : Brain());
+	HeuristicAgent a1(seed * 31 + 11, brains[1] ? *brains[1] : Brain());
+	Agent* ag[2] = {&a0, &a1};
+	int lp[2] = {lp0, lp1};
+	int start_turn = view.turn;
+	OCG_DuelSetResponse(duel, resp.data(), (uint32_t)resp.size());
+	std::vector<uint8_t> last_req;
+	uint8_t last_type = 0;
+	int attempts = 0;
+	for (int iter = 0; iter < 20000; iter++) {
+		int st = OCG_DuelProcess(duel);
+		uint32_t len = 0;
+		const uint8_t* buf = (const uint8_t*)OCG_DuelGetMessage(duel, &len);
+		uint32_t pos = 0;
+		uint8_t lt = 0;
+		const uint8_t* lpp = nullptr;
+		size_t ll = 0;
+		while (buf && pos + 5 <= len) {
+			uint32_t m;
+			std::memcpy(&m, buf + pos, 4);
+			if (m == 0 || pos + 4 + m > len) break;
+			uint8_t t = buf[pos + 4];
+			const uint8_t* pl = buf + pos + 5;
+			size_t pln = m - 1;
+			Rd r(pl, pln);
+			switch (t) {
+			case MSG_WIN: { uint8_t w = r.get<uint8_t>(); return w == me ? 1.0 : w > 1 ? 0.5 : 0.0; }
+			case MSG_NEW_TURN:
+				view.turn++; view.turn_player = r.get<uint8_t>() & 1; view.attack_declared = false;
+				a0.on_new_turn(); a1.on_new_turn();
+				if (view.turn > start_turn + g_search.horizon) return position_value(duel, me, lp);
+				break;
+			case MSG_NEW_PHASE: view.phase = r.get<uint16_t>(); view.summoned_by = 2; break;
+			case MSG_HINT: { uint8_t ht = r.get<uint8_t>(), hp = r.get<uint8_t>(); uint64_t d = r.get<uint64_t>(); if (ht == HINT_SELECTMSG && hp <= 1) view.hint[hp] = d; break; }
+			case MSG_SUMMONING: case MSG_SPSUMMONING: case MSG_FLIPSUMMONING: {
+				r.get<uint32_t>(); Loc l = read_loc(r); if (r.ok && l.con <= 1) view.summoned_by = l.con; break;
+			}
+			case MSG_CHAINING: { r.get<uint32_t>(); Loc l = read_loc(r); uint8_t tc = r.get<uint8_t>(); view.chain.push_back(tc <= 1 ? tc : l.con); view.summoned_by = 2; break; }
+			case MSG_CHAIN_END: view.chain.clear(); break;
+			case MSG_ATTACK: view.attack_declared = true; break;
+			case MSG_DAMAGE: case MSG_PAY_LPCOST: { uint8_t p = r.get<uint8_t>() & 1; lp[p] -= (int)r.get<uint32_t>(); break; }
+			case MSG_RECOVER: { uint8_t p = r.get<uint8_t>() & 1; lp[p] += (int)r.get<uint32_t>(); break; }
+			case MSG_LPUPDATE: { uint8_t p = r.get<uint8_t>() & 1; lp[p] = (int)r.get<uint32_t>(); break; }
+			default: break;
+			}
+			lt = t; lpp = pl; ll = pln;
+			pos += 4 + m;
+		}
+		if (st == OCG_DUEL_STATUS_END) return position_value(duel, me, lp);
+		if (st == OCG_DUEL_STATUS_AWAITING) {
+			if (lt == MSG_RETRY) attempts++;
+			else { attempts = 0; last_type = lt; last_req.assign(lpp, lpp + ll); }
+			if (attempts > 40) return position_value(duel, me, lp);
+			uint8_t who = last_req.empty() ? 0 : (last_req[0] & 1);
+			if (last_type == MSG_SELECT_IDLECMD || last_type == MSG_SELECT_BATTLECMD) view.summoned_by = 2;
+			std::vector<uint8_t> rsp = ag[who]->respond(last_type, last_req.data(), last_req.size(), attempts, view);
+			OCG_DuelSetResponse(duel, rsp.data(), (uint32_t)rsp.size());
+		}
+	}
+	return position_value(duel, me, lp);
+}
+
+// The options a question offers (as ready-to-send answers), or nothing if it is not worth searching.
+inline std::vector<std::vector<uint8_t>> search_options(uint8_t type, const uint8_t* p, size_t n) {
+	std::vector<std::vector<uint8_t>> out;
+	Rd r(p, n);
+	switch (type) {
+	case MSG_SELECT_IDLECMD: {
+		r.get<uint8_t>();
+		size_t extra[6] = {10, 10, 7, 10, 10, 19};
+		for (int t = 0; t < 6; t++) {
+			uint32_t c = r.get<uint32_t>();
+			for (uint32_t i = 0; i < c && r.ok; i++) { r.skip(extra[t]); out.push_back(i32((int32_t)((i << 16) | (uint32_t)t))); }
+		}
+		uint8_t bp = r.get<uint8_t>(), ep = r.get<uint8_t>();
+		if (bp) out.push_back(i32(6));
+		if (ep) out.push_back(i32(7));
+		break;
+	}
+	case MSG_SELECT_BATTLECMD: {
+		r.get<uint8_t>();
+		uint32_t c = r.get<uint32_t>();
+		for (uint32_t i = 0; i < c && r.ok; i++) { r.skip(19); out.push_back(i32((int32_t)(i << 16))); }
+		uint32_t a = r.get<uint32_t>();
+		for (uint32_t i = 0; i < a && r.ok; i++) { r.skip(8); out.push_back(i32((int32_t)((i << 16) | 1u))); }
+		uint8_t m2 = r.get<uint8_t>(), ep = r.get<uint8_t>();
+		if (m2) out.push_back(i32(2));
+		if (ep) out.push_back(i32(3));
+		break;
+	}
+	case MSG_SELECT_CHAIN: {
+		if (!g_search.chains) break;
+		r.skip(2);
+		uint8_t forced = r.get<uint8_t>();
+		r.skip(8);
+		uint32_t c = r.get<uint32_t>();
+		if (!r.ok || c == 0) break;
+		if (!forced) out.push_back(i32(-1));
+		for (uint32_t i = 0; i < c && i < 6; i++) out.push_back(i32((int32_t)i));
+		break;
+	}
+	case MSG_SELECT_EFFECTYN:
+	case MSG_SELECT_YESNO:
+		out.push_back(i32(1));
+		out.push_back(i32(0));
+		break;
+	default: break;
+	}
+	if (!r.ok) out.clear();
+	if ((int)out.size() > g_search.max_options) out.resize(g_search.max_options);
+	return out;
+}
+
+struct SearchAgent : HeuristicAgent {
+	const Brain* brains[2] = {nullptr, nullptr}; // brains of engine players 0 and 1 (for play-outs)
+	int lp[2] = {8000, 8000};                    // kept up to date by the runner
+	long searched = 0, rollouts_run = 0;
+	explicit SearchAgent(uint64_t s, Brain b = Brain()) : HeuristicAgent(s, std::move(b)) {}
+	const char* name() const override { return "search"; }
+
+	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) override {
+		if (attempt > 0) return HeuristicAgent::respond(type, p, n, attempt, v);
+		auto opts = search_options(type, p, n);
+		if (opts.size() < 2) return HeuristicAgent::respond(type, p, n, attempt, v);
+		uint8_t me = n ? p[0] & 1 : 0;
+		searched++;
+		// the rule-based choice gets a small bonus: it wins ties and close calls
+		std::vector<uint8_t> base = HeuristicAgent::respond(type, p, n, attempt, v);
+		std::vector<double> score(opts.size(), 0);
+		std::vector<int> count(opts.size(), 0);
+		struct Job { size_t opt; int k; };
+		std::vector<Job> jobs;
+		for (int k = 0; k < g_search.rollouts; k++)
+			for (size_t o = 0; o < opts.size(); o++) jobs.push_back({o, k});
+		size_t next = 0;
+		struct Run { pid_t pid; int fd; size_t opt; };
+		std::vector<Run> running;
+		auto start = [&](const Job& j) {
+			int fds[2];
+			if (pipe(fds) != 0) return false;
+			fflush(nullptr);
+			pid_t pid = fork();
+			if (pid < 0) { close(fds[0]); close(fds[1]); return false; }
+			if (pid == 0) {
+				close(fds[0]);
+				double val = rollout(v.duel, v, me, opts[j.opt], rng() ^ (uint64_t)(j.k * 7919 + j.opt), brains, lp[0], lp[1], (int)(j.k * 13 + j.opt));
+				ssize_t w = write(fds[1], &val, sizeof val);
+				(void)w;
+				_exit(0);
+			}
+			close(fds[1]);
+			running.push_back({pid, fds[0], j.opt});
+			return true;
+		};
+		auto finish = [&](size_t idx) {
+			double val = 0.5;
+			if (read(running[idx].fd, &val, sizeof val) != (ssize_t)sizeof val) val = -1;
+			close(running[idx].fd);
+			waitpid(running[idx].pid, nullptr, 0);
+			if (val >= 0) { score[running[idx].opt] += val; count[running[idx].opt]++; rollouts_run++; }
+			running.erase(running.begin() + (long)idx);
+		};
+		while (next < jobs.size() || !running.empty()) {
+			while (next < jobs.size() && (int)running.size() < g_search.procs) {
+				if (!start(jobs[next])) break;
+				next++;
+			}
+			if (!running.empty()) finish(0);
+			else if (next < jobs.size()) { next = jobs.size(); } // fork failed: stop searching
+		}
+		int best = -1;
+		double best_v = -1;
+		for (size_t o = 0; o < opts.size(); o++) {
+			if (!count[o]) continue;
+			double m = score[o] / count[o] + (opts[o] == base ? 0.02 : 0.0);
+			if (m > best_v) { best_v = m; best = (int)o; }
+		}
+		if (best < 0) return base;
+		// remember choices the rule-based player relies on (activation counts etc.)
+		if (opts[best] == base) return base;
+		if (type == MSG_SELECT_BATTLECMD) {
+			int32_t val; std::memcpy(&val, opts[best].data(), 4);
+			choosing_attack_target = (val & 0xffff) == 1;
+		}
+		return opts[best];
+	}
+};
+
+} // namespace ygosim
