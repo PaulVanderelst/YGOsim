@@ -18,6 +18,7 @@ const cfg = {
   repo: LS.get("repo", guessRepo().repo),
   token: LS.get("token", ""),
   api: new URLSearchParams(location.search).get("api") || LS.get("api", "https://api.github.com"),
+  raw: new URLSearchParams(location.search).get("raw") || LS.get("raw", "https://raw.githubusercontent.com"),
   branch: null,
 };
 
@@ -72,31 +73,76 @@ async function getBranch() {
   if (!cfg.branch) { const r = await gh(repoPath("")); if (!r) throw new Error(`Repository ${cfg.owner}/${cfg.repo} not found (or the token has no access).`); cfg.branch = r.default_branch; cfg.repoInfo = r; }
   return cfg.branch;
 }
+// The whole file list in one request; files are then read from GitHub's file server (fast, no rate limit)
+// at the exact commit, so they are never stale. Large files are kept in the browser cache by content id.
+async function repoTree(force = false) {
+  if (Store.tree && !force && Date.now() - Store.treeAt < 60000) return Store.tree;
+  if (!Store.treePromise || force) {
+    Store.treePromise = (async () => {
+      const br = await getBranch();
+      const b = await gh(repoPath(`/branches/${encodeURIComponent(br)}`));
+      const commit = b.commit.sha;
+      const t = await gh(repoPath(`/git/trees/${commit}?recursive=1`));
+      const map = new Map();
+      for (const e of t.tree) map.set(e.path, { type: e.type === "tree" ? "dir" : "file", sha: e.sha });
+      Store.tree = { commit, map }; Store.treeAt = Date.now();
+      return Store.tree;
+    })().finally(() => { Store.treePromise = null; });
+  }
+  return Store.treePromise;
+}
 async function listDir(path) {
-  const r = await gh(repoPath(`/contents/${enc(path)}?ref=${await getBranch()}`));
-  return Array.isArray(r) ? r : [];
+  const t = await repoTree(), pre = path.replace(/\/$/, "") + "/", out = [];
+  for (const [p, e] of t.map) if (p.startsWith(pre) && !p.slice(pre.length).includes("/")) out.push({ name: p.slice(pre.length), path: p, type: e.type, sha: e.sha });
+  return out;
+}
+const blobMem = new Map();
+const blobKey = sha => location.origin + "/__ygosim_blob/" + sha;
+async function blobCacheGet(sha) {
+  try { const c = await caches.open("ygosim-blobs"); const r = await c.match(blobKey(sha)); return r ? await r.text() : null; } catch { return null; }
+}
+async function blobCachePut(sha, text) {
+  try { const c = await caches.open("ygosim-blobs"); await c.put(blobKey(sha), new Response(text)); } catch {}
 }
 async function getFile(path) {
-  const r = await gh(repoPath(`/contents/${enc(path)}?ref=${await getBranch()}`));
-  if (!r || Array.isArray(r)) return null;
-  if (r.content && r.encoding === "base64") return { text: b64decode(r.content), sha: r.sha };
-  // large files: fetch raw
-  const raw = await gh(repoPath(`/contents/${enc(path)}?ref=${cfg.branch}`), { headers: { Accept: "application/vnd.github.raw+json" } });
-  return { text: typeof raw === "string" ? raw : JSON.stringify(raw), sha: r.sha };
+  const t = await repoTree(), e = t.map.get(path);
+  if (!e || e.type !== "file") return null;
+  if (blobMem.has(e.sha)) return { text: blobMem.get(e.sha), sha: e.sha };
+  let text = e.sha ? await blobCacheGet(e.sha) : null;
+  if (text === null) {
+    try {
+      const r = await fetch(`${cfg.raw}/${cfg.owner}/${cfg.repo}/${t.commit}/${enc(path)}`);
+      if (!r.ok) throw new Error(r.status);
+      text = await r.text();
+    } catch {
+      const raw = await gh(repoPath(`/contents/${enc(path)}?ref=${t.commit}`), { headers: { Accept: "application/vnd.github.raw+json" } });
+      if (raw === null) return null;
+      text = typeof raw === "string" ? raw : JSON.stringify(raw);
+    }
+    if (text.length > 20000) blobCachePut(e.sha, text);
+  }
+  blobMem.set(e.sha, text);
+  return { text, sha: e.sha };
 }
 async function getJSON(path) { const f = await getFile(path); return f ? JSON.parse(f.text) : null; }
 function needToken() { if (!cfg.token) { toast("Add a GitHub token in Settings to save or start runs.", true); location.hash = "#/settings"; return true; } return false; }
 async function putFile(path, text, message, sha) {
-  const body = { message, content: b64encode(text), branch: await getBranch() };
-  if (sha) body.sha = sha;
-  else { const cur = await gh(repoPath(`/contents/${enc(path)}?ref=${cfg.branch}`)); if (cur && cur.sha) body.sha = cur.sha; }
-  const r = await gh(repoPath(`/contents/${enc(path)}`), { method: "PUT", body: JSON.stringify(body) });
+  const attempt = async (fresh) => {
+    const body = { message, content: b64encode(text), branch: await getBranch() };
+    const e = (await repoTree(fresh)).map.get(path);
+    if (e) body.sha = e.sha; else if (sha && !fresh) body.sha = sha;
+    return gh(repoPath(`/contents/${enc(path)}`), { method: "PUT", body: JSON.stringify(body) });
+  };
+  let r;
+  try { r = await attempt(false); } catch (err) { if (err.status === 409 || err.status === 422) r = await attempt(true); else throw err; }
+  Store.tree = null;
   return r.content.sha;
 }
 async function deleteFile(path, message) {
-  const cur = await gh(repoPath(`/contents/${enc(path)}?ref=${await getBranch()}`));
-  if (!cur || !cur.sha) return;
-  await gh(repoPath(`/contents/${enc(path)}`), { method: "DELETE", body: JSON.stringify({ message, sha: cur.sha, branch: cfg.branch }) });
+  const e = (await repoTree(true)).map.get(path);
+  if (!e) return;
+  await gh(repoPath(`/contents/${enc(path)}`), { method: "DELETE", body: JSON.stringify({ message, sha: e.sha, branch: cfg.branch }) });
+  Store.tree = null;
 }
 // Ask GitHub to update README.md with a wrong version id. A token that may write gets a conflict
 // (409/422) because the version does not match; one that may not gets 403/404. Nothing is changed.
@@ -123,11 +169,19 @@ async function loadCards() {
   const r = await fetch("data/cards.json");
   if (!r.ok) throw new Error("Card list (data/cards.json) is missing. It is built when the site is deployed.");
   const { cards } = await r.json();
-  for (const [id, name, type, atk, def, level, race, attr, text] of cards) {
-    const c = { id, name, type, atk, def, level, race, attr, text, lname: name.toLowerCase() };
+  for (const [id, name, type, atk, def, level, race, attr] of cards) {
+    const c = { id, name, type, atk, def, level, race, attr, text: "", lname: name.toLowerCase() };
     DB.byId.set(id, c); DB.list.push(c);
   }
   DB.loaded = true;
+}
+// Card texts are a separate, larger file: loaded on first need.
+function loadTexts() {
+  if (!DB.textsPromise) DB.textsPromise = fetch("data/cards-text.json").then(r => r.json()).then(t => {
+    for (const [id, text] of Object.entries(t)) { const c = DB.byId.get(+id); if (c) { c.text = text; c.ltext = text.toLowerCase(); } }
+    DB.textsLoaded = true;
+  }).catch(() => { DB.textsPromise = null; });
+  return DB.textsPromise;
 }
 const card = id => DB.byId.get(+id) || { id: +id, name: "#" + id, type: 0, atk: 0, def: 0, level: 0, text: "", lname: "" };
 const isExtra = c => (c.type & T.MONSTER) && (c.type & (T.FUSION | T.SYNCHRO | T.XYZ | T.LINK));
@@ -217,7 +271,7 @@ async function loadFormats(force = false) {
   if (Store.formats && !force) return Store.formats;
   const f = await getJSON("formats/formats.json").catch(() => null);
   const formats = (f && f.formats) || [];
-  for (const fm of formats) {
+  await Promise.all(formats.map(async fm => {
     fm.limits = new Map();
     if (fm.banlist) {
       const b = await getFile(fm.banlist).catch(() => null);
@@ -227,7 +281,7 @@ async function loadFormats(force = false) {
         if (m) fm.limits.set(+m[1], +m[2]);
       }
     }
-  }
+  }));
   Store.formats = formats;
   return formats;
 }
@@ -316,11 +370,12 @@ function showCard(id, o = {}) {
   m.className = "modal";
   m.innerHTML = `<div class="box"><div>${tile(id, { limit: o.limit })}</div><div>
     <h2 style="margin:0 0 4px">${esc(c.name)}</h2><div class="muted small" style="margin-bottom:8px">${esc(cardLine(c))}</div>
-    <div class="txt">${esc(c.text)}</div>${o.stats || ""}
+    <div class="txt">${DB.textsLoaded ? esc(c.text) : '<span class="muted">Loading card text…</span>'}</div>${o.stats || ""}
     <div class="row" style="margin-top:12px">${o.actions || ""}<button class="btn" data-close>Close</button></div></div></div>`;
   m.onclick = e => { if (e.target === m || e.target.closest("[data-close]")) m.remove(); else if (o.onAction) { const b = e.target.closest("[data-act]"); if (b) { o.onAction(b.dataset.act); if (!b.dataset.keep) m.remove(); } } };
   document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { m.remove(); document.removeEventListener("keydown", k); } });
   document.body.appendChild(m);
+  if (!DB.textsLoaded) loadTexts().then(() => { const t = $(".txt", m); if (t) t.textContent = card(id).text; });
   return m;
 }
 function cardStatsHtml(c) {
@@ -369,14 +424,7 @@ const pages = {};
 
 pages.decks = async (app) => {
   const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
-  const runs = await loadRunList().catch(() => []);
-  // latest result per deck
   const latest = new Map();
-  for (const id of runs.slice(0, 15)) {
-    const r = await loadRun(id).catch(() => null);
-    if (!r) continue;
-    for (const rk of r.ranking || []) if (!latest.has(rk.deck)) latest.set(rk.deck, { ...rk, run: r });
-  }
   app.innerHTML = `
     <div class="head"><div><h1>Decks</h1><div class="muted">${decks.length} decks in <code>${esc(cfg.owner)}/${esc(cfg.repo)}</code></div></div>
       <div class="row"><a class="btn" href="#/fight">⚔ Fight</a><a class="btn primary" href="#/edit/">+ New deck</a></div></div>
@@ -388,10 +436,18 @@ pages.decks = async (app) => {
         <div class="faces">${faces.map(id => tile(id)).join("")}</div>
         <div class="row small muted"><span>${d.main.length} main · ${d.extra.length} extra</span>${d.format ? `<span class="tag grey">${esc(formatOf(d)?.name || d.format)}</span>` : ""}
           ${issues.length ? `<span class="tag bad" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : ""}</div>
-        <div class="small">${l ? `Latest: <b>${pct(l.win_rate)}</b> win rate in “${esc(l.run.name)}” (#${l.rank} of ${l.run.ranking.length})` : '<span class="muted">No results yet</span>'}</div>
+        <div class="small" data-latest="${esc(d.name)}"><span class="muted">…</span></div>
       </div>`;
     }).join("")}</div>` : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
   $$(".deckcard", app).forEach(el => el.onclick = () => location.hash = "#/deck/" + encodeURIComponent(el.dataset.deck));
+  // latest result per deck, filled in once the newest fights have loaded
+  const runs = await loadRunList().catch(() => []);
+  const loaded = (await Promise.all(runs.slice(0, 6).map(id => loadRun(id).catch(() => null)))).filter(Boolean);
+  for (const r of loaded) for (const rk of r.ranking || []) if (!latest.has(rk.deck)) latest.set(rk.deck, { ...rk, run: r });
+  $$("[data-latest]", app).forEach(el => {
+    const l = latest.get(el.dataset.latest);
+    el.innerHTML = l ? `Latest: <b>${pct(l.win_rate)}</b> win rate in “${esc(l.run.name)}” (#${l.rank} of ${l.run.ranking.length})` : '<span class="muted">No results yet</span>';
+  });
 };
 
 pages.edit = async (app, name) => {
@@ -457,7 +513,7 @@ pages.edit = async (app, name) => {
       for (const c of list) {
         if (c.lname.startsWith(q)) starts.push(c);
         else if (c.lname.includes(q)) name.push(c);
-        else if (q.length > 3 && c.text.toLowerCase().includes(q)) text.push(c);
+        else if (q.length > 3 && DB.textsLoaded && c.ltext.includes(q)) text.push(c);
         if (starts.length + name.length > 60) break;
       }
       list = [...starts, ...name, ...text];
@@ -476,7 +532,7 @@ pages.edit = async (app, name) => {
     else if (rm) { e.stopPropagation(); remove(+rm.dataset.rm, rm.dataset.z); }
     else if (t) open(+t.dataset.id, t.dataset.z);
   };
-  $("#q").oninput = e => { query = e.target.value; drawResults(); };
+  $("#q").oninput = e => { query = e.target.value; drawResults(); if (query.trim().length > 3 && !DB.textsLoaded) loadTexts().then(drawResults); };
   $$("input[name=flt]").forEach(r => r.onchange = () => { filter = r.value; drawResults(); });
   $("#dformat").onchange = e => { d.format = e.target.value; dirty = true; drawDeck(); drawResults(); };
   $("#import").onclick = () => { $("#importbox").hidden = false; $("#importtext").focus(); };
@@ -547,7 +603,7 @@ pages.deck = async (app, name, params) => {
     el.innerHTML = '<p class="muted">Loading results…</p>';
     const runs = await loadRunList().catch(() => []);
     const rows = [];
-    for (const id of runs) { const r = await loadRun(id).catch(() => null); if (r && r.deck_stats && r.deck_stats[name]) rows.push(r); }
+    for (const r of await Promise.all(runs.map(id => loadRun(id).catch(() => null)))) if (r && r.deck_stats && r.deck_stats[name]) rows.push(r);
     if (!rows.length) { el.innerHTML = `<div class="panel empty">No fights with this deck yet. <a href="#/fight?deck=${encodeURIComponent(name)}">Start one</a>.</div>`; return; }
     el.innerHTML = `<div class="toolbar"><label class="field" style="min-width:320px">Fight<select id="runsel">${rows.map((r, i) => { const s = r.deck_stats[name];
       return `<option value="${i}">${esc(r.name)} · ${fmtDate(r.created)} · ${pct(s.win_rate)} (#${r.ranking.find(x => x.deck === name)?.rank}/${r.ranking.length})</option>`; }).join("")}</select></label></div><div id="dstats"></div>`;
@@ -795,6 +851,19 @@ pages.formats = async (app) => {
   draw();
 };
 
+pages.connect = async (app, payload) => {
+  try {
+    const b64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const { o, r, t } = JSON.parse(atob(b64 + "===".slice((b64.length + 3) % 4)));
+    cfg.owner = o; cfg.repo = r; cfg.token = t; cfg.branch = null;
+    LS.set("owner", o); LS.set("repo", r); LS.set("token", t);
+    Object.assign(Store, { decks: null, formats: null, runs: null, tree: null });
+    history.replaceState(null, "", location.pathname + "#/decks"); // remove the token from the address bar
+    updateConn(); toast("This device is set up");
+    route();
+  } catch { app.innerHTML = '<div class="notice err">This setup link is damaged. Open Settings on your computer and show the QR code again.</div>'; }
+};
+
 pages.settings = async (app) => {
   app.innerHTML = `<div class="head"><div><h1>Settings</h1><div class="muted">Stored only in this browser.</div></div></div>
     <div class="panel"><div class="form">
@@ -803,6 +872,10 @@ pages.settings = async (app) => {
       <label class="field" style="grid-column:span 2">Access token<input id="token" type="password" value="${esc(cfg.token)}" placeholder="github_pat_…"></label>
     </div>
     <div class="row section"><button class="btn primary" id="ssave">Save and test</button><button class="btn" id="sclear">Remove token</button><span id="smsg"></span></div></div>
+    <div class="panel"><h2>Set up your phone or another computer</h2>
+      <p class="small muted">Shows a QR code and a link that carry these settings, token included. Scan it with your phone's camera and the site opens ready to use.
+      Anyone who gets this code or link can change your repository: only scan or open it on your own devices, and don't send it to others.</p>
+      <button class="btn" id="phone">Show QR code</button><div id="qr" style="margin-top:12px"></div></div>
     <div class="panel"><h2>Getting a token (once)</h2><ol class="small">
       <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Settings → Fine-grained tokens → Generate new token</a>.</li>
       <li>Repository access: <b>Only select repositories</b> → <code>${esc(cfg.repo)}</code>.</li>
@@ -812,7 +885,7 @@ pages.settings = async (app) => {
   $("#ssave").onclick = async () => {
     cfg.owner = $("#owner").value.trim(); cfg.repo = $("#repo").value.trim(); cfg.token = $("#token").value.trim(); cfg.branch = null;
     LS.set("owner", cfg.owner); LS.set("repo", cfg.repo); LS.set("token", cfg.token);
-    Object.assign(Store, { decks: null, formats: null, runs: null }); Store.runCache.clear(); Store.brains.clear();
+    Object.assign(Store, { decks: null, formats: null, runs: null, tree: null }); Store.runCache.clear(); Store.brains.clear();
     try {
       await getBranch();
       if (!cfg.token) { $("#smsg").innerHTML = `<span class="pos">Connected to ${esc(cfg.repoInfo.full_name)} (read only, no token).</span>`; }
@@ -827,6 +900,20 @@ pages.settings = async (app) => {
       }
       updateConn();
     } catch (e) { $("#smsg").innerHTML = `<span class="neg">${esc(e.message)}</span>`; }
+  };
+  $("#phone").onclick = async () => {
+    if (!cfg.token) { toast("Save a token first", true); return; }
+    const payload = btoa(JSON.stringify({ o: cfg.owner, r: cfg.repo, t: cfg.token })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const url = location.origin + location.pathname + "#/connect/" + payload;
+    const box = $("#qr");
+    box.innerHTML = `<div id="qrimg" style="background:#fff;padding:10px;display:inline-block;border-radius:8px"></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="copylink">Copy link</button><button class="btn sm" id="hideqr">Hide</button></div>`;
+    $("#hideqr").onclick = () => box.innerHTML = "";
+    $("#copylink").onclick = async () => { try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch { prompt("Copy this link:", url); } };
+    try {
+      if (!window.QRCode) await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); });
+      new QRCode($("#qrimg"), { text: url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
+    } catch { $("#qrimg").textContent = "Could not draw the QR code: use Copy link instead."; }
   };
   $("#sclear").onclick = () => { cfg.token = ""; LS.set("token", ""); $("#token").value = ""; updateConn(); toast("Token removed"); };
 };

@@ -218,3 +218,46 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .issuebar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .matrix th { white-space: normal; font-size: 11px; max-width: 84px; line-height: 1.2; }
 .matrix td.cell { min-width: 48px; }
+
+/* ---------- touch screens: no hover, so show the small buttons all the time */
+@media (hover: none) {
+  .tile .rm, .searchgrid .tile .add { display: block; }
+  .tile:hover { outline: none; }
+}
+/* ---------- phones */
+@media (max-width: 700px) {
+  body { font-size: 15px; }
+  .top { height: auto; flex-wrap: wrap; gap: 6px 12px; padding: 8px 10px; }
+  .top nav { order: 3; width: 100%; overflow-x: auto; gap: 2px; }
+  .top nav a { padding: 6px 10px; white-space: nowrap; }
+  .conn { font-size: 11px; }
+  main { padding: 12px 10px; }
+  h1 { font-size: 19px; }
+  .head { margin-bottom: 10px; }
+  .head .row { width: 100%; }
+  .panel { padding: 12px; }
+  .decks { grid-template-columns: 1fr; }
+  .form { grid-template-columns: 1fr 1fr; }
+  .stats { gap: 14px 20px; }
+  .stat b { font-size: 18px; }
+  .deckview { grid-template-columns: 1fr; padding: 6px; gap: 6px; }
+  .counts { flex-direction: row; }
+  .counts span { flex: 1; font-size: 14px; padding: 3px 0; }
+  .dgrid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+  .dgrid.x15 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .dgrid.x12 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tile .tname { font-size: 8px; padding: 2px; }
+  .tile .lim { width: 15px; height: 15px; font-size: 9px; line-height: 11px; border-width: 1.5px; }
+  .tile .rm { width: 18px; height: 18px; font-size: 12px; line-height: 18px; }
+  .search { position: static; max-height: none; }
+  .search .results { max-height: 50vh; }
+  .searchgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px; gap: 6px; }
+  .searchgrid .add { display: block; width: 22px; height: 22px; line-height: 22px; }
+  .tabs a { padding: 8px 10px; }
+  .toolbar label.field { min-width: 0 !important; width: 100%; }
+  .modal { padding: 10px; align-items: flex-end; }
+  .modal .box { grid-template-columns: 110px 1fr; gap: 12px; padding: 14px; max-height: 85vh; }
+  .modal .box h2 { font-size: 16px; }
+  .builder { gap: 10px; }
+  table { font-size: 13px; }
+}
