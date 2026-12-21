@@ -1,0 +1,68 @@
+name: Discover engine build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake git liblua5.3-dev libsqlite3-dev
+
+      - name: Fetch engine, card scripts and card database
+        run: |
+          mkdir -p vendor
+          cd vendor
+          git clone --depth 1 https://github.com/edo9300/ygopro-core core || echo "CLONE FAILED: core"
+          git clone --depth 1 https://github.com/ProjectIgnis/CardScripts scripts || echo "CLONE FAILED: scripts"
+          git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB cdb || echo "CLONE FAILED: cdb"
+
+      - name: Report what we got
+        run: |
+          {
+            echo "## Vendor contents"
+            for d in core scripts cdb; do
+              echo "### $d"
+              if [ -d "vendor/$d" ]; then
+                echo '```'
+                ls "vendor/$d" | head -40
+                echo '```'
+                echo "commit: $(git -C vendor/$d rev-parse HEAD)"
+              else
+                echo "MISSING (clone failed)"
+              fi
+            done
+            echo "### Build files found in core"
+            echo '```'
+            find vendor/core -maxdepth 3 \( -name 'CMakeLists.txt' -o -name 'premake*' -o -name 'Makefile' -o -name '*.md' \) | head -30
+            echo '```'
+            echo "### Card data"
+            echo "card scripts: $(ls vendor/scripts/c*.lua 2>/dev/null | wc -l)"
+            echo "database files: $(ls vendor/cdb/*.cdb 2>/dev/null | wc -l)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Try to build the core
+        continue-on-error: true
+        run: |
+          cd vendor/core
+          if [ -f CMakeLists.txt ]; then
+            cmake -B build 2>&1 | tee ../../build.log
+            cmake --build build -j2 2>&1 | tee -a ../../build.log
+          else
+            echo "No CMakeLists.txt found, a different build system is needed." | tee ../../build.log
+          fi
+
+      - name: Add build log to summary
+        if: always()
+        run: |
+          {
+            echo "## Build log (last 60 lines)"
+            echo '```'
+            tail -n 60 build.log 2>/dev/null || echo "no log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
