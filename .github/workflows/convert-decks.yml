@@ -1,0 +1,30 @@
+name: Convert decklists
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'decks/*.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch card database
+        run: git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB vendor/cdb
+
+      - name: Convert decklists
+        shell: bash
+        run: python3 scripts/txt2ydk.py vendor/cdb decks | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save converted decks
+        run: |
+          git config user.name "ygosim-bot"
+          git config user.email "ygosim-bot@users.noreply.github.com"
+          git add decks/*.ydk
+          git diff --cached --quiet || (git commit -m "Update converted decklists" && git push)
