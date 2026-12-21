@@ -34,7 +34,8 @@ const imgTag = (id, cls = "") => `<img class="${cls}" loading="lazy" src="${img(
 function toast(msg, err = false) {
   const t = $("#toast");
   t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.hidden = false;
-  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), err ? 7000 : 3000);
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), err ? 15000 : 3000);
+  t.onclick = () => (t.hidden = true);
 }
 function b64encode(str) {
   const bytes = new TextEncoder().encode(str);
@@ -56,6 +57,8 @@ async function gh(path, opts = {}) {
     let msg = r.status + " " + r.statusText;
     try { msg = (await r.json()).message || msg; } catch {}
     if (r.status === 401) msg = "GitHub refused the token (401). Check it in Settings.";
+    else if ((r.status === 403 || r.status === 404) && opts.method && opts.method !== "GET")
+      msg = `GitHub did not allow this change (${r.status}: ${msg}). The token probably lacks "${path.includes("/actions/") ? "Actions" : "Contents"}: Read and write" for this repository. Edit the token on GitHub (Settings → Developer settings → Fine-grained tokens) and add it.`;
     if (r.status === 403 && /rate limit/i.test(msg)) msg = "GitHub rate limit reached. Add a token in Settings.";
     const e = new Error(msg); e.status = r.status; throw e;
   }
@@ -94,6 +97,14 @@ async function deleteFile(path, message) {
   const cur = await gh(repoPath(`/contents/${enc(path)}?ref=${await getBranch()}`));
   if (!cur || !cur.sha) return;
   await gh(repoPath(`/contents/${enc(path)}`), { method: "DELETE", body: JSON.stringify({ message, sha: cur.sha, branch: cfg.branch }) });
+}
+// Ask GitHub to update README.md with a wrong version id. A token that may write gets a conflict
+// (409/422) because the version does not match; one that may not gets 403/404. Nothing is changed.
+async function canWrite() {
+  try {
+    await gh(repoPath(`/contents/README.md`), { method: "PUT", body: JSON.stringify({ message: "write check", content: "", sha: "0000000000000000000000000000000000000000", branch: await getBranch() }) });
+    return true;
+  } catch (e) { return !(e.status === 403 || e.status === 404 || e.status === 401); }
 }
 async function dispatch(workflow, inputs) {
   await gh(repoPath(`/actions/workflows/${workflow}/dispatches`), { method: "POST", body: JSON.stringify({ ref: await getBranch(), inputs }) });
@@ -701,6 +712,7 @@ pages.formats = async (app) => {
       </div>
       <div class="row section"><button class="btn primary" id="fsave">Save format</button></div>` : '<div class="panel empty">No formats yet.</div>'}`;
     $("#fsel") && ($("#fsel").onchange = e => { cur = formats.find(f => f.id === e.target.value); draw(); });
+    if (cur) { $("#fn").oninput = e => { cur.name = e.target.value; cur.dirty = true; }; $("#fr").onchange = e => { cur.rules = e.target.value; cur.dirty = true; }; }
     $("#newf").onclick = () => { const n = prompt("Format name (e.g. 2014-04 TCG):"); if (!n) return; const f = { id: slug(n), name: n, rules: "mr3", banlist: `formats/${slug(n)}.lflist.conf`, limits: new Map(), isNew: true }; formats.push(f); cur = f; draw(); };
     if (!cur) return;
     $$("select[data-lim]").forEach(s => s.onchange = () => { const id = +s.dataset.lim, v = +s.value; v === 3 ? cur.limits.delete(id) : cur.limits.set(id, v); cur.dirty = true; draw(); });
@@ -761,8 +773,16 @@ pages.settings = async (app) => {
     Object.assign(Store, { decks: null, formats: null, runs: null }); Store.runCache.clear(); Store.brains.clear();
     try {
       await getBranch();
-      const perms = cfg.repoInfo.permissions;
-      $("#smsg").innerHTML = `<span class="pos">Connected to ${esc(cfg.repoInfo.full_name)}${cfg.token ? (perms && perms.push ? " with write access" : " (read only: the token cannot write)") : " (read only, no token)"}.</span>`;
+      if (!cfg.token) { $("#smsg").innerHTML = `<span class="pos">Connected to ${esc(cfg.repoInfo.full_name)} (read only, no token).</span>`; }
+      else {
+        $("#smsg").innerHTML = '<span class="muted">Connected, checking what the token may do…</span>';
+        const write = await canWrite();
+        let actions = true;
+        try { await gh(repoPath("/actions/workflows?per_page=1")); } catch { actions = false; }
+        $("#smsg").innerHTML = write
+          ? `<span class="pos">Connected to ${esc(cfg.repoInfo.full_name)}: can save decks and formats${actions ? " and start fights" : ""}.</span>`
+          : `<span class="neg">Connected, but this token cannot save files: give it <b>Contents: Read and write</b> for ${esc(cfg.repo)} on GitHub (Settings → Developer settings → Fine-grained tokens → edit), then test again.</span>`;
+      }
       updateConn();
     } catch (e) { $("#smsg").innerHTML = `<span class="neg">${esc(e.message)}</span>`; }
   };

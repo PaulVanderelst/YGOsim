@@ -1,4 +1,4 @@
-# format 2013-2014
+# format 2015-11-tcg
 # main
 3 Fire Hand
 3 Ice Hand

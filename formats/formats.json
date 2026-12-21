@@ -1,11 +1,130 @@
 {
  "formats": [
   {
-   "id": "2013-2014",
-   "name": "2013-2014 era",
+   "id": "2016-01-ocg",
+   "name": "2016-01 OCG",
    "rules": "mr3",
-   "banlist": "formats/2013-2014.lflist.conf",
-   "notes": "The forbidden/limited list is still empty: paste the official list for the date you want, or add cards one by one. Use MR2 for lists before 2014, MR3 from 2014 on."
+   "banlist": "formats/2016-01-ocg.lflist.conf",
+   "notes": "Official OCG list effective 2016-01 OCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2015-11-tcg",
+   "name": "2015-11 TCG",
+   "rules": "mr3",
+   "banlist": "formats/2015-11-tcg.lflist.conf",
+   "notes": "Official TCG list effective 2015-11 TCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2015-10-ocg",
+   "name": "2015-10 OCG",
+   "rules": "mr3",
+   "banlist": "formats/2015-10-ocg.lflist.conf",
+   "notes": "Official OCG list effective 2015-10 OCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2015-07-tcg",
+   "name": "2015-07 TCG",
+   "rules": "mr3",
+   "banlist": "formats/2015-07-tcg.lflist.conf",
+   "notes": "Official TCG list effective 2015-07 TCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2015-04-tcg",
+   "name": "2015-04 TCG",
+   "rules": "mr3",
+   "banlist": "formats/2015-04-tcg.lflist.conf",
+   "notes": "Official TCG list effective 2015-04 TCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2015-04-ocg",
+   "name": "2015-04 OCG",
+   "rules": "mr3",
+   "banlist": "formats/2015-04-ocg.lflist.conf",
+   "notes": "Official OCG list effective 2015-04 OCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2015-01-tcg",
+   "name": "2015-01 TCG",
+   "rules": "mr3",
+   "banlist": "formats/2015-01-tcg.lflist.conf",
+   "notes": "Official TCG list effective 2015-01 TCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2015-01-ocg",
+   "name": "2015-01 OCG",
+   "rules": "mr3",
+   "banlist": "formats/2015-01-ocg.lflist.conf",
+   "notes": "Official OCG list effective 2015-01 OCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2014-10-tcg",
+   "name": "2014-10 TCG",
+   "rules": "mr3",
+   "banlist": "formats/2014-10-tcg.lflist.conf",
+   "notes": "Official TCG list effective 2014-10 TCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2014-10-ocg",
+   "name": "2014-10 OCG",
+   "rules": "mr3",
+   "banlist": "formats/2014-10-ocg.lflist.conf",
+   "notes": "Official OCG list effective 2014-10 OCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2014-07-tcg",
+   "name": "2014-07 TCG",
+   "rules": "mr3",
+   "banlist": "formats/2014-07-tcg.lflist.conf",
+   "notes": "Official TCG list effective 2014-07 TCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2014-07-ocg",
+   "name": "2014-07 OCG",
+   "rules": "mr3",
+   "banlist": "formats/2014-07-ocg.lflist.conf",
+   "notes": "Official OCG list effective 2014-07 OCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2014-04-tcg",
+   "name": "2014-04 TCG",
+   "rules": "mr3",
+   "banlist": "formats/2014-04-tcg.lflist.conf",
+   "notes": "Official TCG list effective 2014-04 TCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2014-04-ocg",
+   "name": "2014-04 OCG",
+   "rules": "mr3",
+   "banlist": "formats/2014-04-ocg.lflist.conf",
+   "notes": "Official OCG list effective 2014-04 OCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2014-02-ocg",
+   "name": "2014-02 OCG",
+   "rules": "mr2",
+   "banlist": "formats/2014-02-ocg.lflist.conf",
+   "notes": "Official OCG list effective 2014-02 OCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2014-01-tcg",
+   "name": "2014-01 TCG",
+   "rules": "mr2",
+   "banlist": "formats/2014-01-tcg.lflist.conf",
+   "notes": "Official TCG list effective 2014-01 TCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2013-10-tcg",
+   "name": "2013-10 TCG",
+   "rules": "mr2",
+   "banlist": "formats/2013-10-tcg.lflist.conf",
+   "notes": "Official TCG list effective 2013-10 TCG. Checks copies only: cards released later are not blocked."
+  },
+  {
+   "id": "2013-09-ocg",
+   "name": "2013-09 OCG",
+   "rules": "mr2",
+   "banlist": "formats/2013-09-ocg.lflist.conf",
+   "notes": "Official OCG list effective 2013-09 OCG. Checks copies only: cards released later are not blocked."
   }
  ]
 }

@@ -16,7 +16,7 @@ Everything you do there is saved in this repository, and fights and training run
 - **Results**: running jobs, finished fights, ranking and matchup table, and per deck: win rate going first/second,
   game length, how games end, and per-card statistics.
 - **Deck page**: all fights of a deck, its card statistics, what its trained player learned, and a button to train it.
-- **Formats**: rules (MR2–MR5) and the forbidden/limited list; paste an EDOPro `.lflist.conf` or edit cards one by one.
+- **Formats**: official TCG (2013-10 to 2015-11) and OCG (2013-09 to 2016-01) forbidden/limited lists, taken from the YGOPro project history, plus rules (MR2 before April 2014, MR3 after). Add or edit lists: paste an EDOPro `.lflist.conf` or edit cards one by one.
 
 ### One-time setup
 
