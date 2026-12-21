@@ -1,0 +1,784 @@
+{
+ "deck": "shaddoll",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0.14,
+  "chain_vs_attack": 0.793,
+  "chain_opp_turn": 0.201,
+  "chain_own_turn": 0.178,
+  "chain_vs_summon": 0.75,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "6417578": {
+   "play": 1.509,
+   "chain": 0.486,
+   "pick": -191.404,
+   "keep": 983.571,
+   "name": "El Shaddoll Fusion"
+  },
+  "77723643": {
+   "play": 2.047,
+   "chain": 1.0,
+   "pick": -107.0,
+   "keep": 1526.338,
+   "name": "Shaddoll Dragon"
+  },
+  "94977269": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -573.63,
+   "name": "El Shaddoll Winda"
+  },
+  "30328508": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 403.485,
+   "name": "Shaddoll Squamata"
+  },
+  "74822425": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 6.928,
+   "keep": 0.0,
+   "name": "El Shaddoll Shekhinaga"
+  },
+  "70342110": {
+   "play": 1.0,
+   "chain": 1.365,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dimensional Prison"
+  },
+  "81439173": {
+   "play": 1.0,
+   "chain": 0.653,
+   "pick": 0.0,
+   "keep": -449.347,
+   "name": "Foolish Burial"
+  },
+  "67441435": {
+   "play": 1.0,
+   "chain": 4.927,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Glow-Up Bulb"
+  },
+  "53582587": {
+   "play": 1.0,
+   "chain": 3.315,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Torrential Tribute"
+  },
+  "73580471": {
+   "play": 1.0,
+   "chain": 1.842,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Black Rose Dragon"
+  },
+  "76774528": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 770.584,
+   "name": "Scrap Dragon"
+  },
+  "29401950": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 166.668,
+   "keep": 0.0,
+   "name": "Bottomless Trap Hole"
+  },
+  "44508094": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -736.587,
+   "keep": 0.0,
+   "name": "Stardust Dragon"
+  },
+  "3717252": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -1308.109,
+   "keep": 0.0,
+   "name": "Shaddoll Beast"
+  },
+  "84749824": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -727.12,
+   "name": "Solemn Warning"
+  },
+  "37445295": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -671.676,
+   "keep": 0.0,
+   "name": "Shaddoll Falco"
+  }
+ },
+ "training": {
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "satellarknight",
+   "scrap",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 30,
+  "iterations": 89,
+  "kept_changes": 16,
+  "minutes": 184.4,
+  "validation": {
+   "games": 6000,
+   "win_rate_before": 0.5557,
+   "win_rate_after": 0.5675,
+   "margin95": 0.0126
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "chain_own_turn 0.25 -> 0.18",
+    "old": 0.5644,
+    "new": 0.5667,
+    "kept": true
+   },
+   {
+    "iteration": 2,
+    "change": "attack_margin 0.00 -> 205.03; Ancient Fairy Dragon.keep 0.00 -> -558.30; Sangan.keep 0.00 -> -477.06",
+    "old": 0.5356,
+    "new": 0.5089,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "El Shaddoll Fusion.keep 0.00 -> 983.57; Shaddoll Dragon.keep 0.00 -> 1526.34; El Shaddoll Winda.keep 0.00 -> -225.71",
+    "old": 0.5489,
+    "new": 0.5511,
+    "kept": true
+   },
+   {
+    "iteration": 4,
+    "change": "El Shaddoll Winda.play 1.00 -> 2.32",
+    "old": 0.56,
+    "new": 0.56,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Stardust Dragon.pick 0.00 -> 170.43; Bottomless Trap Hole.play 1.00 -> 0.94",
+    "old": 0.5378,
+    "new": 0.54,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Breakthrough Skill.pick 0.00 -> 1392.97; Torrential Tribute.pick 0.00 -> -1063.75; Ancient Fairy Dragon.pick 0.00 -> -162.11",
+    "old": 0.5578,
+    "new": 0.5556,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.15",
+    "old": 0.5667,
+    "new": 0.5667,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Shaddoll Hedgehog.play 1.00 -> 4.86; Shaddoll Falco.play 1.00 -> 0.71",
+    "old": 0.5867,
+    "new": 0.5822,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.54; Castel, the Skyblaster Musketeer.pick 0.00 -> -1398.22; El Shaddoll Grysta.pick 0.00 -> -452.93",
+    "old": 0.5222,
+    "new": 0.5222,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Fiendish Chain.keep 0.00 -> 1596.35; Castel, the Skyblaster Musketeer.chain 1.00 -> 1.23; Sinister Shadow Games.pick 0.00 -> -783.08",
+    "old": 0.5778,
+    "new": 0.5756,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Castel, the Skyblaster Musketeer.pick 0.00 -> -1822.53; set_below_atk 1500.00 -> 1544.00",
+    "old": 0.5667,
+    "new": 0.5644,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "El Shaddoll Fusion.pick 0.00 -> -191.40",
+    "old": 0.5444,
+    "new": 0.5556,
+    "kept": true
+   },
+   {
+    "iteration": 13,
+    "change": "El Shaddoll Winda.play 1.00 -> 1.22",
+    "old": 0.5467,
+    "new": 0.5467,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Shaddoll Squamata.keep 0.00 -> 466.42",
+    "old": 0.5622,
+    "new": 0.56,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "El Shaddoll Construct.chain 1.00 -> 1.79; Ancient Fairy Dragon.pick 0.00 -> -1201.61",
+    "old": 0.5622,
+    "new": 0.5622,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Fiendish Chain.play 1.00 -> 1.17; Rescue Rabbit.chain 1.00 -> 0.66; Solemn Warning.chain 1.00 -> 3.17",
+    "old": 0.5956,
+    "new": 0.5911,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Crimson Blader.pick 0.00 -> -386.05",
+    "old": 0.5822,
+    "new": 0.5822,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Stardust Dragon.pick 0.00 -> -1988.56",
+    "old": 0.5622,
+    "new": 0.5622,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Scrap Dragon.chain 1.00 -> 1.78",
+    "old": 0.5644,
+    "new": 0.5644,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "chain_on_own 0.15 -> 0.21",
+    "old": 0.5867,
+    "new": 0.5889,
+    "kept": true
+   },
+   {
+    "iteration": 21,
+    "change": "attack_margin 0.00 -> -21.98",
+    "old": 0.5511,
+    "new": 0.5578,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Shaddoll Squamata.keep 0.00 -> 403.48; El Shaddoll Shekhinaga.pick 0.00 -> 6.93",
+    "old": 0.5756,
+    "new": 0.58,
+    "kept": true
+   },
+   {
+    "iteration": 23,
+    "change": "Breakthrough Skill.play 1.00 -> 3.39; Sangan.chain 1.00 -> 2.33",
+    "old": 0.5644,
+    "new": 0.5667,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "chain_own_turn 0.18 -> 0.05; chain_on_own 0.21 -> 0.00",
+    "old": 0.5511,
+    "new": 0.56,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Dimensional Prison.chain 1.00 -> 1.15; Foolish Burial.keep 0.00 -> -449.35; Foolish Burial.chain 1.00 -> 0.65",
+    "old": 0.5111,
+    "new": 0.5156,
+    "kept": true
+   },
+   {
+    "iteration": 26,
+    "change": "Ancient Fairy Dragon.keep 0.00 -> -834.31; Bottomless Trap Hole.keep 0.00 -> 354.98; chain_own_turn 0.18 -> 0.25",
+    "old": 0.5911,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Foolish Burial.pick 0.00 -> -539.93; chain_on_own 0.21 -> 0.24",
+    "old": 0.5778,
+    "new": 0.5778,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Dimensional Prison.play 1.00 -> 2.31; chain_own_turn 0.18 -> 0.09; Shaddoll Beast.pick 0.00 -> 71.81",
+    "old": 0.5422,
+    "new": 0.5244,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Shaddoll Hedgehog.pick 0.00 -> -2279.73",
+    "old": 0.5556,
+    "new": 0.5667,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "chain_opp_turn 0.15 -> 0.20",
+    "old": 0.5578,
+    "new": 0.5667,
+    "kept": true
+   },
+   {
+    "iteration": 31,
+    "change": "Shaddoll Fusion.chain 1.00 -> 0.73; Solemn Warning.chain 1.00 -> 0.65; chain_vs_summon 0.75 -> 0.72",
+    "old": 0.5578,
+    "new": 0.5556,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Shaddoll Falco.play 1.00 -> 0.78; attack_margin 0.00 -> -430.00",
+    "old": 0.5578,
+    "new": 0.5444,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Glow-Up Bulb.chain 1.00 -> 4.93; chain_vs_attack 0.60 -> 0.62; chain_on_own 0.21 -> 0.14",
+    "old": 0.5289,
+    "new": 0.5378,
+    "kept": true
+   },
+   {
+    "iteration": 34,
+    "change": "chain_on_own 0.14 -> 0.09; Glow-Up Bulb.pick 0.00 -> 1262.89; Solemn Warning.keep 0.00 -> -11.60",
+    "old": 0.56,
+    "new": 0.5511,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "chain_vs_summon 0.75 -> 0.70",
+    "old": 0.5733,
+    "new": 0.5711,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "chain_on_own 0.14 -> 0.14; Shaddoll Hound.pick 0.00 -> -167.30; Shaddoll Squamata.chain 1.00 -> 1.30",
+    "old": 0.5778,
+    "new": 0.5844,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "chain_vs_attack 0.62 -> 0.68",
+    "old": 0.5311,
+    "new": 0.5378,
+    "kept": true
+   },
+   {
+    "iteration": 38,
+    "change": "Scrap Dragon.play 1.00 -> 0.34; Shaddoll Fusion.keep 0.00 -> 949.93; Mystical Space Typhoon.chain 1.00 -> 3.00",
+    "old": 0.5889,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "El Shaddoll Shekhinaga.pick 6.93 -> 546.25; battle_eagerness 1.00 -> 3.26; Shaddoll Hound.play 1.00 -> 0.53",
+    "old": 0.5533,
+    "new": 0.5444,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "chain_vs_attack 0.68 -> 0.79; El Shaddoll Winda.keep -225.71 -> -573.63; El Shaddoll Fusion.chain 1.00 -> 0.49",
+    "old": 0.5333,
+    "new": 0.5444,
+    "kept": true
+   },
+   {
+    "iteration": 41,
+    "change": "Card Trooper.keep 0.00 -> 686.38",
+    "old": 0.58,
+    "new": 0.5822,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Abyss Dweller.chain 1.00 -> 0.82",
+    "old": 0.5822,
+    "new": 0.5822,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "set_below_atk 1500.00 -> 1662.26",
+    "old": 0.5511,
+    "new": 0.5467,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 0.40; Glow-Up Bulb.chain 4.93 -> 3.32",
+    "old": 0.5867,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "battle_eagerness 1.00 -> 1.26",
+    "old": 0.5444,
+    "new": 0.5511,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Shaddoll Hound.pick 0.00 -> -280.57; chain_opp_turn 0.20 -> 0.26",
+    "old": 0.5644,
+    "new": 0.5533,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "attack_margin 0.00 -> -5.37; Solemn Warning.play 1.00 -> 0.72",
+    "old": 0.5378,
+    "new": 0.5356,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "El Shaddoll Grysta.pick 0.00 -> 947.03",
+    "old": 0.5733,
+    "new": 0.5711,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Sangan.pick 0.00 -> -532.90",
+    "old": 0.5756,
+    "new": 0.5711,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Compulsory Evacuation Device.play 1.00 -> 0.21",
+    "old": 0.5867,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "chain_own_turn 0.18 -> 0.28",
+    "old": 0.5756,
+    "new": 0.5511,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Fiendish Chain.play 1.00 -> 0.59; Sinister Shadow Games.play 1.00 -> 0.71",
+    "old": 0.5733,
+    "new": 0.5711,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Sinister Shadow Games.keep 0.00 -> 1134.90",
+    "old": 0.5578,
+    "new": 0.5556,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Rescue Rabbit.chain 1.00 -> 0.93",
+    "old": 0.58,
+    "new": 0.58,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Stardust Dragon.pick 0.00 -> 491.31; Sinister Shadow Games.keep 0.00 -> 131.26",
+    "old": 0.5356,
+    "new": 0.5356,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "chain_vs_opponent 0.65 -> 0.68",
+    "old": 0.5622,
+    "new": 0.5622,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Shaddoll Fusion.keep 0.00 -> 592.52; Shaddoll Hedgehog.keep 0.00 -> -1126.31; Black Rose Dragon.pick 0.00 -> 282.66",
+    "old": 0.54,
+    "new": 0.5222,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Torrential Tribute.chain 1.00 -> 3.32; Black Rose Dragon.chain 1.00 -> 1.84; Scrap Dragon.keep 0.00 -> 770.58",
+    "old": 0.5689,
+    "new": 0.58,
+    "kept": true
+   },
+   {
+    "iteration": 59,
+    "change": "chain_vs_opponent 0.65 -> 0.76",
+    "old": 0.5422,
+    "new": 0.5422,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Bottomless Trap Hole.pick 0.00 -> 166.67; Stardust Dragon.pick 0.00 -> -736.59; Shaddoll Dragon.play 1.00 -> 2.05",
+    "old": 0.5667,
+    "new": 0.5711,
+    "kept": true
+   },
+   {
+    "iteration": 61,
+    "change": "El Shaddoll Winda.play 1.00 -> 1.66",
+    "old": 0.54,
+    "new": 0.54,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Number 103: Ragnazero.play 1.00 -> 0.31",
+    "old": 0.58,
+    "new": 0.5778,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Shaddoll Fusion.pick 0.00 -> -1481.78",
+    "old": 0.5422,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Castel, the Skyblaster Musketeer.keep 0.00 -> -20.68; Dark Hole.keep 0.00 -> -1326.50; Foolish Burial.play 1.00 -> 2.72",
+    "old": 0.5467,
+    "new": 0.5489,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Fiendish Chain.play 1.00 -> 0.85",
+    "old": 0.5556,
+    "new": 0.5578,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "set_below_atk 1500.00 -> 1473.28",
+    "old": 0.5711,
+    "new": 0.5711,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "El Shaddoll Fusion.play 1.00 -> 1.51; Shaddoll Beast.pick 0.00 -> -1308.11",
+    "old": 0.5311,
+    "new": 0.5778,
+    "kept": true
+   },
+   {
+    "iteration": 68,
+    "change": "Solemn Warning.keep 0.00 -> -727.12",
+    "old": 0.5778,
+    "new": 0.58,
+    "kept": true
+   },
+   {
+    "iteration": 69,
+    "change": "Ancient Fairy Dragon.chain 1.00 -> 0.86",
+    "old": 0.5511,
+    "new": 0.5511,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "El Shaddoll Grysta.pick 0.00 -> -328.86; Black Rose Dragon.pick 0.00 -> 498.86; El Shaddoll Winda.play 1.00 -> 2.92",
+    "old": 0.5889,
+    "new": 0.5889,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Scrap Dragon.keep 770.58 -> 1908.87; Shaddoll Beast.keep 0.00 -> 927.98",
+    "old": 0.6178,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Torrential Tribute.keep 0.00 -> 46.10",
+    "old": 0.5467,
+    "new": 0.5467,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Shaddoll Falco.pick 0.00 -> -671.68",
+    "old": 0.5622,
+    "new": 0.5889,
+    "kept": true
+   },
+   {
+    "iteration": 74,
+    "change": "Shaddoll Beast.play 1.00 -> 0.93",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Glow-Up Bulb.chain 4.93 -> 2.95",
+    "old": 0.5867,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "El Shaddoll Grysta.play 1.00 -> 1.44; chain_vs_opponent 0.65 -> 0.59",
+    "old": 0.5644,
+    "new": 0.5622,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 0.42; Torrential Tribute.keep 0.00 -> 203.63; chain_opp_turn 0.20 -> 0.17",
+    "old": 0.5578,
+    "new": 0.5422,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "El Shaddoll Grysta.pick 0.00 -> 901.50",
+    "old": 0.5689,
+    "new": 0.5689,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "attack_margin 0.00 -> -766.21",
+    "old": 0.6111,
+    "new": 0.58,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Crimson Blader.pick 0.00 -> -117.90",
+    "old": 0.5644,
+    "new": 0.5644,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "chain_vs_opponent 0.65 -> 0.48",
+    "old": 0.5778,
+    "new": 0.56,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "Shaddoll Falco.keep 0.00 -> -9.97; chain_vs_summon 0.75 -> 0.68",
+    "old": 0.6022,
+    "new": 0.5911,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "Shaddoll Hedgehog.keep 0.00 -> 104.27; Breakthrough Skill.keep 0.00 -> -374.14; Sangan.keep 0.00 -> -1714.90",
+    "old": 0.5489,
+    "new": 0.52,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "battle_eagerness 1.00 -> 1.01",
+    "old": 0.5978,
+    "new": 0.5978,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Mystical Space Typhoon.keep 0.00 -> -986.79",
+    "old": 0.6022,
+    "new": 0.6022,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "Number 103: Ragnazero.pick 0.00 -> 2203.24",
+    "old": 0.5511,
+    "new": 0.5489,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Number 103: Ragnazero.chain 1.00 -> 1.18; Dark Hole.keep 0.00 -> 167.36",
+    "old": 0.5667,
+    "new": 0.5644,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "battle_eagerness 1.00 -> 0.44; chain_vs_opponent 0.65 -> 0.62",
+    "old": 0.5622,
+    "new": 0.5178,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "Dimensional Prison.chain 1.15 -> 1.36; Shaddoll Dragon.pick 0.00 -> -107.00",
+    "old": 0.5911,
+    "new": 0.6044,
+    "kept": true
+   }
+  ]
+ }
+}
