@@ -1,0 +1,2923 @@
+{
+ "deck": "zombie-gogogo",
+ "global": {
+  "attack_margin": -8.566,
+  "battle_eagerness": 3.64,
+  "chain_vs_opponent": 0.718,
+  "chain_on_own": 0.359,
+  "chain_vs_attack": 0.698,
+  "chain_opp_turn": 0.494,
+  "chain_own_turn": 0.518,
+  "chain_vs_summon": 0.75,
+  "set_below_atk": 678.479
+ },
+ "cards": {
+  "82633039": {
+   "play": 1.0,
+   "chain": 0.711,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Castel, the Skyblaster Musketeer"
+  },
+  "94192409": {
+   "play": 1.147,
+   "chain": 1.0,
+   "pick": 882.339,
+   "keep": -488.021,
+   "name": "Compulsory Evacuation Device"
+  },
+  "92826944": {
+   "play": 1.08,
+   "chain": 1.0,
+   "pick": -1162.591,
+   "keep": -905.992,
+   "name": "Mezuki"
+  },
+  "48976825": {
+   "play": 0.488,
+   "chain": 1.0,
+   "pick": -902.078,
+   "keep": 172.231,
+   "name": "Burial from a Different Dimension"
+  },
+  "53129443": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1962.159,
+   "name": "Dark Hole"
+  },
+  "6595475": {
+   "play": 1.74,
+   "chain": 1.0,
+   "pick": 977.534,
+   "keep": -1219.495,
+   "name": "Onomatopaira"
+  },
+  "94656263": {
+   "play": 1.0,
+   "chain": 1.834,
+   "pick": -2387.365,
+   "keep": 2375.854,
+   "name": "Kagetokage"
+  },
+  "19613556": {
+   "play": 0.911,
+   "chain": 3.411,
+   "pick": 987.385,
+   "keep": -3045.834,
+   "name": "Heavy Storm"
+  },
+  "41420027": {
+   "play": 1.864,
+   "chain": 0.583,
+   "pick": 3854.608,
+   "keep": 0.0,
+   "name": "Solemn Judgment"
+  },
+  "94380860": {
+   "play": 0.912,
+   "chain": 2.584,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 103: Ragnazero"
+  },
+  "57996334": {
+   "play": 0.222,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dododo Buster"
+  },
+  "84749824": {
+   "play": 1.755,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -203.537,
+   "name": "Solemn Warning"
+  },
+  "21044178": {
+   "play": 0.837,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Abyss Dweller"
+  },
+  "33420078": {
+   "play": 0.478,
+   "chain": 1.18,
+   "pick": 68.595,
+   "keep": 555.556,
+   "name": "Plaguespreader Zombie"
+  },
+  "95169481": {
+   "play": 0.965,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Diamond Dire Wolf"
+  },
+  "5318639": {
+   "play": 0.836,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -376.931,
+   "name": "Mystical Space Typhoon"
+  },
+  "16195942": {
+   "play": 0.242,
+   "chain": 1.0,
+   "pick": 1079.416,
+   "keep": 0.0,
+   "name": "Dark Rebellion Xyz Dragon"
+  },
+  "2204140": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -863.551,
+   "keep": -1165.496,
+   "name": "Book of Life"
+  },
+  "56105047": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 646.784,
+   "keep": 40.297,
+   "name": "Gogogo Ghost"
+  },
+  "7953868": {
+   "play": 0.798,
+   "chain": 1.36,
+   "pick": 156.997,
+   "keep": 317.351,
+   "name": "Blue-Blooded Oni"
+  },
+  "22653490": {
+   "play": 0.64,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Lightning Chidori"
+  },
+  "49959355": {
+   "play": 0.908,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Uni-Zombie"
+  },
+  "39695323": {
+   "play": 0.824,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Gogogo Giant"
+  },
+  "12014404": {
+   "play": 0.596,
+   "chain": 1.0,
+   "pick": -796.676,
+   "keep": 0.0,
+   "name": "Gagaga Cowboy"
+  },
+  "38495396": {
+   "play": 2.354,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Constellar Ptolemy M7"
+  },
+  "62476815": {
+   "play": 1.0,
+   "chain": 0.149,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Gogogo Golem"
+  },
+  "63746411": {
+   "play": 0.705,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 106: Giant Hand"
+  },
+  "48739166": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1047.407,
+   "name": "Number 101: Silent Honor ARK"
+  },
+  "17259470": {
+   "play": 1.0,
+   "chain": 2.074,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Zombie Master"
+  }
+ },
+ "training": {
+  "opponents": [
+   "geargia",
+   "hand-worm",
+   "hero-volcanic",
+   "hyperion-agents",
+   "scrap"
+  ],
+  "rules": "mr3",
+  "games_per_eval": 60,
+  "iterations": 383,
+  "kept_changes": 55,
+  "minutes": 182.4,
+  "validation": {
+   "games": 2000,
+   "win_rate_before": 0.6185,
+   "win_rate_after": 0.6795,
+   "margin95": 0.0213
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Burial from a Different Dimension.pick 0.00 -> -935.50",
+    "old": 0.5867,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Solemn Warning.play 1.00 -> 0.90; chain_opp_turn 0.15 -> 0.22; battle_eagerness 1.00 -> 0.58",
+    "old": 0.6067,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Lightning Chidori.keep 0.00 -> -174.40; chain_on_own 0.15 -> 0.39",
+    "old": 0.6167,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Gogogo Ghost.chain 1.00 -> 2.12; Monster Reborn.pick 0.00 -> 819.69; Gogogo Golem.chain 1.00 -> 3.38",
+    "old": 0.6167,
+    "new": 0.6167,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Blue-Blooded Oni.play 1.00 -> 0.50",
+    "old": 0.6167,
+    "new": 0.6167,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 0.78",
+    "old": 0.6033,
+    "new": 0.6033,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Dark Hole.chain 1.00 -> 0.57; Gagaga Cowboy.play 1.00 -> 1.09",
+    "old": 0.6167,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Uni-Zombie.chain 1.00 -> 0.75",
+    "old": 0.6233,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Mystical Space Typhoon.pick 0.00 -> 185.57; Dark Rebellion Xyz Dragon.play 1.00 -> 0.92",
+    "old": 0.63,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Dark Rebellion Xyz Dragon.keep 0.00 -> 156.28",
+    "old": 0.6633,
+    "new": 0.6633,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Uni-Zombie.chain 1.00 -> 0.25",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "chain_vs_summon 0.75 -> 0.87; Abyss Dweller.play 1.00 -> 1.12",
+    "old": 0.6133,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Burial from a Different Dimension.chain 1.00 -> 1.57; chain_vs_opponent 0.65 -> 0.68; Diamond Dire Wolf.play 1.00 -> 1.45",
+    "old": 0.6167,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Burial from a Different Dimension.play 1.00 -> 0.34; Monster Reborn.pick 0.00 -> -509.30",
+    "old": 0.62,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Bottomless Trap Hole.pick 0.00 -> -238.29",
+    "old": 0.6433,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 0.71; Compulsory Evacuation Device.keep 0.00 -> -488.02; chain_opp_turn 0.15 -> 0.47",
+    "old": 0.6067,
+    "new": 0.62,
+    "kept": true
+   },
+   {
+    "iteration": 17,
+    "change": "Mezuki.keep 0.00 -> -905.99",
+    "old": 0.5833,
+    "new": 0.5933,
+    "kept": true
+   },
+   {
+    "iteration": 18,
+    "change": "Abyss Dweller.keep 0.00 -> 316.44; Constellar Ptolemy M7.chain 1.00 -> 0.81",
+    "old": 0.66,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Gogogo Ghost.pick 0.00 -> 342.22",
+    "old": 0.64,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Burial from a Different Dimension.pick 0.00 -> -902.08",
+    "old": 0.62,
+    "new": 0.6333,
+    "kept": true
+   },
+   {
+    "iteration": 21,
+    "change": "Gagaga Cowboy.pick 0.00 -> -36.97",
+    "old": 0.6233,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "chain_vs_summon 0.75 -> 1.00; Heavy Storm.pick 0.00 -> 1118.16",
+    "old": 0.6367,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Onomatopaira.play 1.00 -> 3.38; Monster Reborn.chain 1.00 -> 0.38; Gagaga Cowboy.keep 0.00 -> 141.60",
+    "old": 0.64,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Gagaga Cowboy.pick 0.00 -> 481.87; Solemn Judgment.keep 0.00 -> 486.29; chain_vs_opponent 0.65 -> 0.68",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Solemn Warning.keep 0.00 -> 920.56; Plaguespreader Zombie.chain 1.00 -> 2.20; Dododo Buster.keep 0.00 -> 922.42",
+    "old": 0.62,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Bottomless Trap Hole.keep 0.00 -> -411.23",
+    "old": 0.6333,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "chain_vs_summon 0.75 -> 0.64",
+    "old": 0.6433,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Gagaga Cowboy.keep 0.00 -> -1079.16; Book of Life.keep 0.00 -> 1302.50",
+    "old": 0.6267,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Heavy Storm.chain 1.00 -> 1.76",
+    "old": 0.61,
+    "new": 0.61,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Constellar Ptolemy M7.chain 1.00 -> 0.23",
+    "old": 0.6533,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Blue-Blooded Oni.play 1.00 -> 0.26; chain_opp_turn 0.47 -> 0.20; Mystical Space Typhoon.pick 0.00 -> -739.35",
+    "old": 0.6433,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Zombie Master.pick 0.00 -> -409.75",
+    "old": 0.6167,
+    "new": 0.6167,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "attack_margin 0.00 -> 161.70",
+    "old": 0.6367,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "set_below_atk 1500.00 -> 1212.99; Onomatopaira.pick 0.00 -> -1783.74; Plaguespreader Zombie.play 1.00 -> 3.03",
+    "old": 0.64,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Abyss Dweller.play 1.00 -> 1.16",
+    "old": 0.6267,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "attack_margin 0.00 -> 531.17",
+    "old": 0.6033,
+    "new": 0.5367,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Solemn Judgment.chain 1.00 -> 0.85; chain_vs_attack 0.60 -> 0.56; attack_margin 0.00 -> -558.64",
+    "old": 0.65,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Monster Reborn.chain 1.00 -> 0.71; Gogogo Ghost.keep 0.00 -> 977.29",
+    "old": 0.63,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "chain_vs_summon 0.75 -> 0.66; Plaguespreader Zombie.play 1.00 -> 0.42; Uni-Zombie.chain 1.00 -> 0.92",
+    "old": 0.6367,
+    "new": 0.6433,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Dark Hole.keep 0.00 -> -175.86",
+    "old": 0.6267,
+    "new": 0.6333,
+    "kept": true
+   },
+   {
+    "iteration": 41,
+    "change": "Zombie Master.play 1.00 -> 0.57; Dark Rebellion Xyz Dragon.pick 0.00 -> -1443.81; Diamond Dire Wolf.play 1.00 -> 1.20",
+    "old": 0.63,
+    "new": 0.5633,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 0.58; Compulsory Evacuation Device.pick 0.00 -> 262.59",
+    "old": 0.64,
+    "new": 0.63,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Doomkaiser Dragon.keep 0.00 -> 318.51",
+    "old": 0.5867,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Compulsory Evacuation Device.pick 0.00 -> -371.37",
+    "old": 0.6367,
+    "new": 0.64,
+    "kept": true
+   },
+   {
+    "iteration": 45,
+    "change": "Onomatopaira.pick 0.00 -> 977.53",
+    "old": 0.6767,
+    "new": 0.6833,
+    "kept": true
+   },
+   {
+    "iteration": 46,
+    "change": "set_below_atk 1500.00 -> 1477.20",
+    "old": 0.64,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> -332.80",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 0.97",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Dark Rebellion Xyz Dragon.chain 1.00 -> 1.05",
+    "old": 0.6033,
+    "new": 0.6033,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Gogogo Ghost.pick 0.00 -> -1284.32",
+    "old": 0.6733,
+    "new": 0.63,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Dododo Buster.play 1.00 -> 2.40; chain_on_own 0.15 -> 0.20; attack_margin 0.00 -> 300.67",
+    "old": 0.6333,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "battle_eagerness 1.00 -> 0.83; Number 103: Ragnazero.keep 0.00 -> 211.17; Abyss Dweller.chain 1.00 -> 1.60",
+    "old": 0.6567,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Kagetokage.keep 0.00 -> 2375.85; Heavy Storm.play 1.00 -> 1.65; chain_vs_opponent 0.65 -> 0.43",
+    "old": 0.6533,
+    "new": 0.6633,
+    "kept": true
+   },
+   {
+    "iteration": 54,
+    "change": "Book of Life.chain 1.00 -> 0.80; Abyss Dweller.chain 1.00 -> 1.12",
+    "old": 0.6733,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Castel, the Skyblaster Musketeer.keep 0.00 -> -201.75; attack_margin 0.00 -> -650.73",
+    "old": 0.69,
+    "new": 0.6867,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Blue-Blooded Oni.play 1.00 -> 2.25",
+    "old": 0.68,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Lightning Chidori.chain 1.00 -> 0.94",
+    "old": 0.6233,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Solemn Judgment.pick 0.00 -> 284.13",
+    "old": 0.6367,
+    "new": 0.64,
+    "kept": true
+   },
+   {
+    "iteration": 59,
+    "change": "Compulsory Evacuation Device.pick -371.37 -> 805.16; chain_vs_attack 0.60 -> 0.62",
+    "old": 0.61,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "attack_margin 0.00 -> -4.02; Bottomless Trap Hole.pick 0.00 -> -995.66",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "chain_own_turn 0.25 -> 0.09",
+    "old": 0.6133,
+    "new": 0.6433,
+    "kept": true
+   },
+   {
+    "iteration": 62,
+    "change": "Dark Rebellion Xyz Dragon.chain 1.00 -> 3.48",
+    "old": 0.6533,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Book of Life.chain 1.00 -> 0.94; Number 66: Master Key Beetle.play 1.00 -> 0.54; Number 106: Giant Hand.chain 1.00 -> 0.90",
+    "old": 0.64,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Gogogo Giant.play 1.00 -> 2.66",
+    "old": 0.6267,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Dododo Buster.pick 0.00 -> 1937.12; Number 101: Silent Honor ARK.keep 0.00 -> -706.46; Dark Hole.chain 1.00 -> 1.47",
+    "old": 0.6533,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Mystical Space Typhoon.play 1.00 -> 3.82",
+    "old": 0.6633,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Compulsory Evacuation Device.chain 1.00 -> 1.92; Zombie Master.pick 0.00 -> 94.37",
+    "old": 0.6433,
+    "new": 0.6167,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Bottomless Trap Hole.keep 0.00 -> -624.20",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Diamond Dire Wolf.play 1.00 -> 0.79; Plaguespreader Zombie.keep 0.00 -> 185.82; Gogogo Giant.keep 0.00 -> -1456.23",
+    "old": 0.6133,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Dododo Buster.chain 1.00 -> 2.31",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Doomkaiser Dragon.pick 0.00 -> 524.21; set_below_atk 1500.00 -> 1571.24",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Number 103: Ragnazero.chain 1.00 -> 0.32; Number 101: Silent Honor ARK.chain 1.00 -> 1.02",
+    "old": 0.64,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Plaguespreader Zombie.play 1.00 -> 0.85; battle_eagerness 1.00 -> 0.38; Diamond Dire Wolf.keep 0.00 -> 1885.04",
+    "old": 0.64,
+    "new": 0.6033,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Dark Rebellion Xyz Dragon.chain 1.00 -> 0.66; Gogogo Golem.keep 0.00 -> 1056.53; Dododo Buster.chain 1.00 -> 0.39",
+    "old": 0.64,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "chain_vs_attack 0.60 -> 0.45",
+    "old": 0.6867,
+    "new": 0.6867,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Heavy Storm.keep 0.00 -> 503.20; Gagaga Cowboy.keep 0.00 -> 50.11",
+    "old": 0.6567,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Heavy Storm.chain 1.00 -> 0.74",
+    "old": 0.6667,
+    "new": 0.6667,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Book of Life.chain 1.00 -> 0.21; chain_vs_summon 0.75 -> 0.75; Number 106: Giant Hand.keep 0.00 -> -189.48",
+    "old": 0.65,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "attack_margin 0.00 -> -66.76; Diamond Dire Wolf.play 1.00 -> 1.73",
+    "old": 0.6567,
+    "new": 0.5467,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Gogogo Giant.play 1.00 -> 2.08; Gogogo Ghost.play 1.00 -> 0.83; Monster Reborn.pick 0.00 -> -2553.08",
+    "old": 0.66,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Dark Hole.keep -175.86 -> 97.96; Number 103: Ragnazero.play 1.00 -> 0.91; Onomatopaira.play 1.00 -> 1.74",
+    "old": 0.6267,
+    "new": 0.6367,
+    "kept": true
+   },
+   {
+    "iteration": 82,
+    "change": "Dark Hole.keep 97.96 -> 1819.55; Constellar Ptolemy M7.chain 1.00 -> 4.31",
+    "old": 0.5833,
+    "new": 0.5833,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "Compulsory Evacuation Device.play 1.00 -> 0.70; Compulsory Evacuation Device.chain 1.00 -> 0.87",
+    "old": 0.6467,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "battle_eagerness 1.00 -> 0.58; Gogogo Golem.pick 0.00 -> -1569.76; chain_own_turn 0.09 -> 0.05",
+    "old": 0.63,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Compulsory Evacuation Device.keep -488.02 -> -684.12; Lightning Chidori.pick 0.00 -> -1083.28",
+    "old": 0.6733,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "chain_on_own 0.15 -> 0.19; Dododo Buster.play 1.00 -> 1.20",
+    "old": 0.6433,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Kagetokage.pick 0.00 -> -42.30; set_below_atk 1500.00 -> 1202.38",
+    "old": 0.6133,
+    "new": 0.6267,
+    "kept": true
+   },
+   {
+    "iteration": 88,
+    "change": "Solemn Judgment.pick 284.13 -> -1010.52; Doomkaiser Dragon.keep 0.00 -> 1000.80",
+    "old": 0.69,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "Uni-Zombie.chain 1.00 -> 0.66; chain_on_own 0.15 -> 0.00; Zombie Master.chain 1.00 -> 1.16",
+    "old": 0.63,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 90,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 1.04",
+    "old": 0.6633,
+    "new": 0.6633,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "Diamond Dire Wolf.chain 1.00 -> 0.84; Zombie Master.play 1.00 -> 1.03; Number 103: Ragnazero.play 0.91 -> 1.34",
+    "old": 0.6533,
+    "new": 0.5833,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "Doomkaiser Dragon.keep 0.00 -> 1176.33",
+    "old": 0.7033,
+    "new": 0.7033,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "set_below_atk 1202.38 -> 852.79; Uni-Zombie.play 1.00 -> 0.41; Lightning Chidori.pick 0.00 -> -564.12",
+    "old": 0.69,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "Compulsory Evacuation Device.pick -371.37 -> -502.98",
+    "old": 0.6733,
+    "new": 0.6767,
+    "kept": false
+   },
+   {
+    "iteration": 95,
+    "change": "attack_margin 0.00 -> -262.98; Dododo Buster.play 1.00 -> 0.22",
+    "old": 0.6467,
+    "new": 0.65,
+    "kept": true
+   },
+   {
+    "iteration": 96,
+    "change": "Constellar Ptolemy M7.play 1.00 -> 2.37",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "chain_opp_turn 0.47 -> 0.51; Book of Life.chain 1.00 -> 0.78",
+    "old": 0.64,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "Solemn Warning.play 1.00 -> 1.76; Onomatopaira.keep 0.00 -> -1219.50; Abyss Dweller.play 1.00 -> 0.40",
+    "old": 0.6567,
+    "new": 0.6633,
+    "kept": true
+   },
+   {
+    "iteration": 99,
+    "change": "chain_vs_summon 0.75 -> 0.68; Burial from a Different Dimension.chain 1.00 -> 0.86",
+    "old": 0.62,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 100,
+    "change": "Kagetokage.play 1.00 -> 0.84; Monster Reborn.play 1.00 -> 1.56; chain_opp_turn 0.47 -> 0.66",
+    "old": 0.7,
+    "new": 0.6967,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "chain_vs_opponent 0.43 -> 0.27",
+    "old": 0.6833,
+    "new": 0.6767,
+    "kept": false
+   },
+   {
+    "iteration": 102,
+    "change": "Gogogo Golem.chain 1.00 -> 3.21; Lightning Chidori.chain 1.00 -> 1.54; Compulsory Evacuation Device.pick -371.37 -> -132.21",
+    "old": 0.6467,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "battle_eagerness 1.00 -> 1.05",
+    "old": 0.5867,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 104,
+    "change": "Heavy Storm.keep 0.00 -> 356.34",
+    "old": 0.6167,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 105,
+    "change": "Gogogo Golem.keep 0.00 -> -225.33; Constellar Ptolemy M7.chain 1.00 -> 0.63",
+    "old": 0.6467,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 106,
+    "change": "Number 66: Master Key Beetle.keep 0.00 -> 742.80; Book of Life.keep 0.00 -> 1472.20; chain_vs_opponent 0.43 -> 0.41",
+    "old": 0.66,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "Castel, the Skyblaster Musketeer.chain 0.71 -> 0.55",
+    "old": 0.6367,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 108,
+    "change": "Heavy Storm.keep 0.00 -> -2539.53",
+    "old": 0.6633,
+    "new": 0.6667,
+    "kept": true
+   },
+   {
+    "iteration": 109,
+    "change": "chain_vs_attack 0.60 -> 0.53; set_below_atk 1202.38 -> 967.63; battle_eagerness 1.00 -> 0.60",
+    "old": 0.69,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 110,
+    "change": "Dododo Buster.play 0.22 -> 0.49",
+    "old": 0.65,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 111,
+    "change": "Gogogo Giant.keep 0.00 -> -74.31; Bottomless Trap Hole.chain 1.00 -> 0.71",
+    "old": 0.6733,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 112,
+    "change": "Castel, the Skyblaster Musketeer.play 1.00 -> 3.87",
+    "old": 0.6667,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 113,
+    "change": "Number 106: Giant Hand.pick 0.00 -> -253.98",
+    "old": 0.6433,
+    "new": 0.6433,
+    "kept": false
+   },
+   {
+    "iteration": 114,
+    "change": "chain_on_own 0.15 -> 0.03",
+    "old": 0.65,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 115,
+    "change": "Gogogo Giant.keep 0.00 -> 45.11",
+    "old": 0.6867,
+    "new": 0.6867,
+    "kept": false
+   },
+   {
+    "iteration": 116,
+    "change": "Plaguespreader Zombie.play 1.00 -> 0.64",
+    "old": 0.5733,
+    "new": 0.5833,
+    "kept": true
+   },
+   {
+    "iteration": 117,
+    "change": "Diamond Dire Wolf.play 1.00 -> 0.97; Heavy Storm.pick 0.00 -> 987.38; Solemn Judgment.pick 284.13 -> 1592.42",
+    "old": 0.6733,
+    "new": 0.6767,
+    "kept": true
+   },
+   {
+    "iteration": 118,
+    "change": "Abyss Dweller.chain 1.00 -> 0.73; Heavy Storm.keep -2539.53 -> -3220.14; Solemn Warning.chain 1.00 -> 1.55",
+    "old": 0.62,
+    "new": 0.6167,
+    "kept": false
+   },
+   {
+    "iteration": 119,
+    "change": "Solemn Warning.play 1.75 -> 2.16",
+    "old": 0.66,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 120,
+    "change": "chain_vs_opponent 0.43 -> 0.33",
+    "old": 0.6433,
+    "new": 0.63,
+    "kept": false
+   },
+   {
+    "iteration": 121,
+    "change": "Book of Life.pick 0.00 -> 2191.38",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 122,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> 21.39",
+    "old": 0.6167,
+    "new": 0.6167,
+    "kept": false
+   },
+   {
+    "iteration": 123,
+    "change": "chain_on_own 0.15 -> 0.11",
+    "old": 0.6833,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 124,
+    "change": "Solemn Judgment.chain 1.00 -> 0.58; chain_own_turn 0.09 -> 0.41",
+    "old": 0.6133,
+    "new": 0.6167,
+    "kept": true
+   },
+   {
+    "iteration": 125,
+    "change": "Mystical Space Typhoon.play 1.00 -> 1.24",
+    "old": 0.62,
+    "new": 0.6267,
+    "kept": true
+   },
+   {
+    "iteration": 126,
+    "change": "Bottomless Trap Hole.keep 0.00 -> 624.65; Gogogo Giant.chain 1.00 -> 1.39",
+    "old": 0.68,
+    "new": 0.6867,
+    "kept": false
+   },
+   {
+    "iteration": 127,
+    "change": "Solemn Judgment.pick 1592.42 -> 1036.51; Monster Reborn.keep 0.00 -> -1270.69; Blue-Blooded Oni.chain 1.00 -> 1.76",
+    "old": 0.6233,
+    "new": 0.61,
+    "kept": false
+   },
+   {
+    "iteration": 128,
+    "change": "Burial from a Different Dimension.chain 1.00 -> 3.08",
+    "old": 0.6433,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 129,
+    "change": "Bottomless Trap Hole.pick 0.00 -> -1520.25",
+    "old": 0.7033,
+    "new": 0.6933,
+    "kept": false
+   },
+   {
+    "iteration": 130,
+    "change": "set_below_atk 1202.38 -> 1610.16",
+    "old": 0.61,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 131,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 1.69; Mystical Space Typhoon.pick 0.00 -> 1029.71; chain_vs_opponent 0.43 -> 0.45",
+    "old": 0.6433,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 132,
+    "change": "attack_margin -262.98 -> -8.57",
+    "old": 0.66,
+    "new": 0.6633,
+    "kept": true
+   },
+   {
+    "iteration": 133,
+    "change": "chain_vs_attack 0.60 -> 0.64",
+    "old": 0.6433,
+    "new": 0.6433,
+    "kept": false
+   },
+   {
+    "iteration": 134,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 1.06; Number 101: Silent Honor ARK.pick 0.00 -> 440.53; Mezuki.play 1.00 -> 0.49",
+    "old": 0.6433,
+    "new": 0.63,
+    "kept": false
+   },
+   {
+    "iteration": 135,
+    "change": "Book of Life.chain 1.00 -> 1.71",
+    "old": 0.64,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 136,
+    "change": "chain_on_own 0.15 -> 0.16",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 137,
+    "change": "Plaguespreader Zombie.pick 0.00 -> -158.48",
+    "old": 0.6467,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 138,
+    "change": "Solemn Judgment.play 1.00 -> 1.23",
+    "old": 0.6567,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 139,
+    "change": "Gogogo Giant.pick 0.00 -> 715.58",
+    "old": 0.63,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 140,
+    "change": "Book of Life.play 1.00 -> 1.21; Mezuki.pick 0.00 -> 795.78; Monster Reborn.pick 0.00 -> 91.67",
+    "old": 0.69,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 141,
+    "change": "Dark Rebellion Xyz Dragon.pick 0.00 -> 1079.42; Book of Life.pick 0.00 -> -863.55",
+    "old": 0.65,
+    "new": 0.6567,
+    "kept": true
+   },
+   {
+    "iteration": 142,
+    "change": "Number 106: Giant Hand.keep 0.00 -> -1854.33",
+    "old": 0.6267,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 143,
+    "change": "Compulsory Evacuation Device.play 1.00 -> 1.36",
+    "old": 0.6533,
+    "new": 0.6567,
+    "kept": true
+   },
+   {
+    "iteration": 144,
+    "change": "Uni-Zombie.pick 0.00 -> 547.88",
+    "old": 0.6667,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 145,
+    "change": "Gogogo Golem.pick 0.00 -> -357.41; attack_margin -8.57 -> -190.45",
+    "old": 0.6567,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 146,
+    "change": "Gogogo Golem.keep 0.00 -> 536.13; chain_on_own 0.15 -> 0.00; Dark Rebellion Xyz Dragon.chain 1.00 -> 1.04",
+    "old": 0.68,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 147,
+    "change": "Book of Life.chain 1.00 -> 0.37; attack_margin -8.57 -> -61.05; Dark Rebellion Xyz Dragon.play 1.00 -> 1.31",
+    "old": 0.63,
+    "new": 0.63,
+    "kept": false
+   },
+   {
+    "iteration": 148,
+    "change": "Dark Hole.keep 97.96 -> 1962.16",
+    "old": 0.66,
+    "new": 0.6633,
+    "kept": true
+   },
+   {
+    "iteration": 149,
+    "change": "Burial from a Different Dimension.keep 0.00 -> 172.23; Plaguespreader Zombie.keep 0.00 -> 557.77",
+    "old": 0.6533,
+    "new": 0.6967,
+    "kept": true
+   },
+   {
+    "iteration": 150,
+    "change": "Dark Hole.chain 1.00 -> 0.43; Compulsory Evacuation Device.pick -371.37 -> -498.19; chain_vs_summon 0.75 -> 0.76",
+    "old": 0.64,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 151,
+    "change": "Gogogo Ghost.keep 0.00 -> 40.30; chain_on_own 0.15 -> 0.02; Blue-Blooded Oni.chain 1.00 -> 1.36",
+    "old": 0.6767,
+    "new": 0.6833,
+    "kept": true
+   },
+   {
+    "iteration": 152,
+    "change": "Dark Rebellion Xyz Dragon.keep 0.00 -> 999.47",
+    "old": 0.69,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 153,
+    "change": "Abyss Dweller.play 0.40 -> 0.68; Heavy Storm.chain 1.00 -> 0.40; Mystical Space Typhoon.chain 1.00 -> 0.78",
+    "old": 0.7533,
+    "new": 0.74,
+    "kept": false
+   },
+   {
+    "iteration": 154,
+    "change": "Abyss Dweller.keep 0.00 -> 2434.60; Castel, the Skyblaster Musketeer.pick 0.00 -> -1019.59; Zombie Master.chain 1.00 -> 1.34",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 155,
+    "change": "Uni-Zombie.keep 0.00 -> -786.58",
+    "old": 0.6633,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 156,
+    "change": "Bottomless Trap Hole.keep 0.00 -> 1048.12; Number 101: Silent Honor ARK.chain 1.00 -> 2.13; Dododo Buster.pick 0.00 -> 324.79",
+    "old": 0.67,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 157,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.59",
+    "old": 0.6367,
+    "new": 0.6033,
+    "kept": false
+   },
+   {
+    "iteration": 158,
+    "change": "Uni-Zombie.chain 1.00 -> 0.70",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 159,
+    "change": "Kagetokage.keep 2375.85 -> 2042.78; Onomatopaira.chain 1.00 -> 0.59",
+    "old": 0.67,
+    "new": 0.6667,
+    "kept": false
+   },
+   {
+    "iteration": 160,
+    "change": "Monster Reborn.play 1.00 -> 0.58; Constellar Ptolemy M7.keep 0.00 -> 1174.28",
+    "old": 0.6833,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 161,
+    "change": "chain_vs_opponent 0.43 -> 0.72; Dark Rebellion Xyz Dragon.play 1.00 -> 0.24; Mezuki.pick 0.00 -> -1162.59",
+    "old": 0.6567,
+    "new": 0.69,
+    "kept": true
+   },
+   {
+    "iteration": 162,
+    "change": "Compulsory Evacuation Device.pick -371.37 -> 882.34",
+    "old": 0.63,
+    "new": 0.6333,
+    "kept": true
+   },
+   {
+    "iteration": 163,
+    "change": "Monster Reborn.play 1.00 -> 0.95; Gagaga Cowboy.chain 1.00 -> 3.08; Gogogo Ghost.chain 1.00 -> 1.92",
+    "old": 0.7033,
+    "new": 0.7033,
+    "kept": false
+   },
+   {
+    "iteration": 164,
+    "change": "Lightning Chidori.chain 1.00 -> 0.97; chain_own_turn 0.41 -> 0.59; Gagaga Cowboy.chain 1.00 -> 2.40",
+    "old": 0.6533,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 165,
+    "change": "Gogogo Golem.keep 0.00 -> 560.16",
+    "old": 0.66,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 166,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 0.51",
+    "old": 0.6433,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 167,
+    "change": "Mezuki.chain 1.00 -> 0.97; Number 66: Master Key Beetle.pick 0.00 -> -89.21",
+    "old": 0.66,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 168,
+    "change": "Constellar Ptolemy M7.keep 0.00 -> -1366.53",
+    "old": 0.6733,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 169,
+    "change": "Compulsory Evacuation Device.keep -488.02 -> -205.77; chain_on_own 0.02 -> 0.28; Dark Hole.pick 0.00 -> 487.54",
+    "old": 0.64,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 170,
+    "change": "Compulsory Evacuation Device.pick 882.34 -> 878.91; Gagaga Cowboy.keep 0.00 -> 1227.98",
+    "old": 0.6367,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 171,
+    "change": "Heavy Storm.play 1.65 -> 2.17; Number 106: Giant Hand.play 1.00 -> 0.18; Dark Rebellion Xyz Dragon.chain 1.00 -> 1.45",
+    "old": 0.6867,
+    "new": 0.7033,
+    "kept": false
+   },
+   {
+    "iteration": 172,
+    "change": "Dark Rebellion Xyz Dragon.play 0.24 -> 0.10; chain_on_own 0.02 -> 0.03",
+    "old": 0.65,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 173,
+    "change": "attack_margin -8.57 -> -297.42; Gogogo Golem.pick 0.00 -> 1720.63",
+    "old": 0.6633,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 174,
+    "change": "Gogogo Ghost.play 1.00 -> 0.70; Lightning Chidori.play 1.00 -> 3.57",
+    "old": 0.7233,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 175,
+    "change": "Constellar Ptolemy M7.chain 1.00 -> 4.93; chain_vs_attack 0.60 -> 0.66; Gogogo Giant.pick 0.00 -> 751.88",
+    "old": 0.71,
+    "new": 0.7067,
+    "kept": false
+   },
+   {
+    "iteration": 176,
+    "change": "chain_vs_summon 0.75 -> 0.70; chain_vs_attack 0.60 -> 0.56",
+    "old": 0.6767,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 177,
+    "change": "Constellar Ptolemy M7.pick 0.00 -> 469.21",
+    "old": 0.67,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 178,
+    "change": "Kagetokage.play 1.00 -> 1.00",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 179,
+    "change": "Number 106: Giant Hand.play 1.00 -> 1.05",
+    "old": 0.66,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 180,
+    "change": "chain_own_turn 0.41 -> 0.32; Kagetokage.keep 2375.85 -> 2001.29",
+    "old": 0.6567,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 181,
+    "change": "Dark Rebellion Xyz Dragon.chain 1.00 -> 0.82; chain_on_own 0.02 -> 0.00; Diamond Dire Wolf.keep 0.00 -> -1000.43",
+    "old": 0.6533,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 182,
+    "change": "Dododo Buster.keep 0.00 -> 1379.02; attack_margin -8.57 -> 180.78",
+    "old": 0.6567,
+    "new": 0.6167,
+    "kept": false
+   },
+   {
+    "iteration": 183,
+    "change": "Doomkaiser Dragon.keep 0.00 -> 874.18",
+    "old": 0.6567,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 184,
+    "change": "Dark Rebellion Xyz Dragon.chain 1.00 -> 1.11",
+    "old": 0.6633,
+    "new": 0.6633,
+    "kept": false
+   },
+   {
+    "iteration": 185,
+    "change": "Dark Rebellion Xyz Dragon.keep 0.00 -> 15.40; Lightning Chidori.play 1.00 -> 0.73",
+    "old": 0.6367,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 186,
+    "change": "battle_eagerness 1.00 -> 0.67; Number 101: Silent Honor ARK.pick 0.00 -> 1503.68; Compulsory Evacuation Device.play 1.36 -> 0.90",
+    "old": 0.6267,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 187,
+    "change": "Doomkaiser Dragon.play 1.00 -> 0.58",
+    "old": 0.64,
+    "new": 0.6433,
+    "kept": false
+   },
+   {
+    "iteration": 188,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> -29.38",
+    "old": 0.6067,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 189,
+    "change": "Lightning Chidori.play 1.00 -> 0.64; Plaguespreader Zombie.pick 0.00 -> 175.00; set_below_atk 1202.38 -> 1283.11",
+    "old": 0.6233,
+    "new": 0.6267,
+    "kept": true
+   },
+   {
+    "iteration": 190,
+    "change": "Solemn Judgment.pick 1592.42 -> 3439.49; Gagaga Cowboy.play 1.00 -> 0.77; Solemn Warning.chain 1.00 -> 0.41",
+    "old": 0.6467,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 191,
+    "change": "Number 66: Master Key Beetle.play 1.00 -> 2.36; Solemn Warning.play 1.75 -> 1.96",
+    "old": 0.63,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 192,
+    "change": "chain_on_own 0.02 -> 0.12",
+    "old": 0.6333,
+    "new": 0.64,
+    "kept": true
+   },
+   {
+    "iteration": 193,
+    "change": "Plaguespreader Zombie.keep 557.77 -> 504.62; Lightning Chidori.pick 0.00 -> 893.43",
+    "old": 0.6233,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 194,
+    "change": "chain_on_own 0.12 -> 0.37; Heavy Storm.chain 1.00 -> 3.41; Uni-Zombie.play 1.00 -> 0.91",
+    "old": 0.6633,
+    "new": 0.6667,
+    "kept": true
+   },
+   {
+    "iteration": 195,
+    "change": "Gogogo Giant.play 1.00 -> 0.49",
+    "old": 0.6667,
+    "new": 0.67,
+    "kept": true
+   },
+   {
+    "iteration": 196,
+    "change": "Compulsory Evacuation Device.chain 1.00 -> 0.30; Number 106: Giant Hand.keep 0.00 -> -550.30",
+    "old": 0.63,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 197,
+    "change": "battle_eagerness 1.00 -> 0.89; Onomatopaira.chain 1.00 -> 0.90; chain_vs_opponent 0.72 -> 0.65",
+    "old": 0.6233,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 198,
+    "change": "Number 106: Giant Hand.pick 0.00 -> -1866.91",
+    "old": 0.6467,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 199,
+    "change": "Solemn Warning.chain 1.00 -> 0.69; Book of Life.keep 0.00 -> 603.00",
+    "old": 0.65,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 200,
+    "change": "battle_eagerness 1.00 -> 1.27",
+    "old": 0.63,
+    "new": 0.64,
+    "kept": true
+   },
+   {
+    "iteration": 201,
+    "change": "Gogogo Ghost.pick 0.00 -> 646.78",
+    "old": 0.62,
+    "new": 0.6233,
+    "kept": true
+   },
+   {
+    "iteration": 202,
+    "change": "Gagaga Cowboy.pick 0.00 -> -910.94; Diamond Dire Wolf.pick 0.00 -> -1102.28",
+    "old": 0.6967,
+    "new": 0.6967,
+    "kept": false
+   },
+   {
+    "iteration": 203,
+    "change": "Kagetokage.chain 1.00 -> 2.11",
+    "old": 0.7067,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 204,
+    "change": "Doomkaiser Dragon.chain 1.00 -> 1.28",
+    "old": 0.66,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 205,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> 233.45",
+    "old": 0.6633,
+    "new": 0.6633,
+    "kept": false
+   },
+   {
+    "iteration": 206,
+    "change": "Lightning Chidori.pick 0.00 -> -193.85",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 207,
+    "change": "battle_eagerness 1.27 -> 1.47",
+    "old": 0.66,
+    "new": 0.6633,
+    "kept": false
+   },
+   {
+    "iteration": 208,
+    "change": "chain_vs_summon 0.75 -> 0.92; Constellar Ptolemy M7.keep 0.00 -> -1255.59; chain_vs_attack 0.60 -> 0.54",
+    "old": 0.66,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 209,
+    "change": "Heavy Storm.pick 987.38 -> 2971.35; Dark Hole.keep 1962.16 -> 2295.48",
+    "old": 0.7067,
+    "new": 0.7033,
+    "kept": false
+   },
+   {
+    "iteration": 210,
+    "change": "Abyss Dweller.keep 0.00 -> 262.60",
+    "old": 0.6633,
+    "new": 0.6633,
+    "kept": false
+   },
+   {
+    "iteration": 211,
+    "change": "Mezuki.keep -905.99 -> -1444.05; Gogogo Golem.keep 0.00 -> -1367.29; chain_vs_opponent 0.72 -> 0.77",
+    "old": 0.6967,
+    "new": 0.6867,
+    "kept": false
+   },
+   {
+    "iteration": 212,
+    "change": "chain_own_turn 0.41 -> 0.27; Castel, the Skyblaster Musketeer.chain 0.71 -> 1.00",
+    "old": 0.66,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 213,
+    "change": "Compulsory Evacuation Device.play 1.36 -> 1.51; Dark Hole.pick 0.00 -> 500.00; Abyss Dweller.play 0.40 -> 1.37",
+    "old": 0.6567,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 214,
+    "change": "Gogogo Ghost.chain 1.00 -> 3.25",
+    "old": 0.7033,
+    "new": 0.7033,
+    "kept": false
+   },
+   {
+    "iteration": 215,
+    "change": "battle_eagerness 1.27 -> 3.64; Mezuki.play 1.00 -> 1.08; chain_vs_attack 0.60 -> 0.70",
+    "old": 0.6767,
+    "new": 0.6933,
+    "kept": true
+   },
+   {
+    "iteration": 216,
+    "change": "Mystical Space Typhoon.keep 0.00 -> -297.10; Kagetokage.pick -42.30 -> -262.59",
+    "old": 0.6933,
+    "new": 0.7,
+    "kept": true
+   },
+   {
+    "iteration": 217,
+    "change": "chain_opp_turn 0.47 -> 0.65",
+    "old": 0.6767,
+    "new": 0.6767,
+    "kept": false
+   },
+   {
+    "iteration": 218,
+    "change": "Book of Life.chain 1.00 -> 0.54; chain_vs_attack 0.70 -> 0.72; Heavy Storm.chain 3.41 -> 2.90",
+    "old": 0.6933,
+    "new": 0.6933,
+    "kept": false
+   },
+   {
+    "iteration": 219,
+    "change": "Solemn Judgment.keep 0.00 -> -100.13",
+    "old": 0.6367,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 220,
+    "change": "Heavy Storm.keep -2539.53 -> -3045.83; Kagetokage.pick -262.59 -> -2387.36",
+    "old": 0.7133,
+    "new": 0.7167,
+    "kept": true
+   },
+   {
+    "iteration": 221,
+    "change": "Abyss Dweller.pick 0.00 -> -123.58",
+    "old": 0.6367,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 222,
+    "change": "Solemn Warning.keep 0.00 -> -203.54",
+    "old": 0.66,
+    "new": 0.6633,
+    "kept": true
+   },
+   {
+    "iteration": 223,
+    "change": "Gogogo Golem.keep 0.00 -> -517.74",
+    "old": 0.69,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 224,
+    "change": "Dark Hole.play 1.00 -> 0.37",
+    "old": 0.6867,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 225,
+    "change": "chain_own_turn 0.41 -> 0.49",
+    "old": 0.6567,
+    "new": 0.66,
+    "kept": true
+   },
+   {
+    "iteration": 226,
+    "change": "battle_eagerness 3.64 -> 2.91; Diamond Dire Wolf.keep 0.00 -> -210.17; chain_own_turn 0.49 -> 0.44",
+    "old": 0.6433,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 227,
+    "change": "attack_margin -8.57 -> -245.43; Heavy Storm.play 1.65 -> 1.89; Constellar Ptolemy M7.pick 0.00 -> 568.96",
+    "old": 0.6533,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 228,
+    "change": "chain_on_own 0.37 -> 0.37",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 229,
+    "change": "Solemn Judgment.play 1.00 -> 4.63",
+    "old": 0.65,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 230,
+    "change": "Mystical Space Typhoon.pick 0.00 -> 117.31; Gogogo Giant.play 0.49 -> 0.95; battle_eagerness 3.64 -> 3.67",
+    "old": 0.7067,
+    "new": 0.6967,
+    "kept": false
+   },
+   {
+    "iteration": 231,
+    "change": "Solemn Warning.pick 0.00 -> 1835.20; Book of Life.keep 0.00 -> -966.47; Number 101: Silent Honor ARK.chain 1.00 -> 0.84",
+    "old": 0.7,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 232,
+    "change": "Kagetokage.pick -2387.36 -> -1829.26; chain_vs_attack 0.70 -> 0.88; Gagaga Cowboy.play 1.00 -> 3.27",
+    "old": 0.6833,
+    "new": 0.5833,
+    "kept": false
+   },
+   {
+    "iteration": 233,
+    "change": "Bottomless Trap Hole.play 1.00 -> 0.77; Doomkaiser Dragon.chain 1.00 -> 0.91; Blue-Blooded Oni.keep 0.00 -> -129.30",
+    "old": 0.6333,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 234,
+    "change": "Solemn Judgment.pick 1592.42 -> 3854.61; Burial from a Different Dimension.play 1.00 -> 0.49; Plaguespreader Zombie.keep 557.77 -> 555.56",
+    "old": 0.6467,
+    "new": 0.65,
+    "kept": true
+   },
+   {
+    "iteration": 235,
+    "change": "Doomkaiser Dragon.chain 1.00 -> 0.80; Dark Hole.chain 1.00 -> 2.36; set_below_atk 1283.11 -> 1276.47",
+    "old": 0.64,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 236,
+    "change": "Book of Life.keep 0.00 -> -28.23",
+    "old": 0.66,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 237,
+    "change": "Gagaga Cowboy.pick 0.00 -> 390.43",
+    "old": 0.6767,
+    "new": 0.6767,
+    "kept": false
+   },
+   {
+    "iteration": 238,
+    "change": "Dododo Buster.chain 1.00 -> 0.98; Mystical Space Typhoon.play 1.24 -> 1.05",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 239,
+    "change": "Mystical Space Typhoon.keep -297.10 -> -376.93; Compulsory Evacuation Device.play 1.36 -> 1.15",
+    "old": 0.6367,
+    "new": 0.6433,
+    "kept": true
+   },
+   {
+    "iteration": 240,
+    "change": "Number 103: Ragnazero.play 0.91 -> 2.40; Number 101: Silent Honor ARK.pick 0.00 -> 1616.81",
+    "old": 0.63,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 241,
+    "change": "Dododo Buster.play 0.22 -> 0.33",
+    "old": 0.6567,
+    "new": 0.6633,
+    "kept": false
+   },
+   {
+    "iteration": 242,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> 385.72",
+    "old": 0.6233,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 243,
+    "change": "Dark Hole.pick 0.00 -> -1275.97",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 244,
+    "change": "Dododo Buster.chain 1.00 -> 0.74",
+    "old": 0.6933,
+    "new": 0.6933,
+    "kept": false
+   },
+   {
+    "iteration": 245,
+    "change": "Dark Rebellion Xyz Dragon.chain 1.00 -> 0.44; Solemn Warning.pick 0.00 -> -582.02",
+    "old": 0.6867,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 246,
+    "change": "Diamond Dire Wolf.pick 0.00 -> 384.27",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 247,
+    "change": "Number 66: Master Key Beetle.keep 0.00 -> -659.44; chain_on_own 0.37 -> 0.52",
+    "old": 0.6433,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 248,
+    "change": "Solemn Judgment.play 1.00 -> 0.83; battle_eagerness 3.64 -> 6.34",
+    "old": 0.6567,
+    "new": 0.6167,
+    "kept": false
+   },
+   {
+    "iteration": 249,
+    "change": "chain_opp_turn 0.47 -> 0.26",
+    "old": 0.6133,
+    "new": 0.6167,
+    "kept": true
+   },
+   {
+    "iteration": 250,
+    "change": "Book of Life.keep 0.00 -> 581.15",
+    "old": 0.6233,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 251,
+    "change": "Gagaga Cowboy.pick 0.00 -> -796.68; Book of Life.keep 0.00 -> -1165.50; Constellar Ptolemy M7.play 1.00 -> 2.35",
+    "old": 0.6533,
+    "new": 0.6567,
+    "kept": true
+   },
+   {
+    "iteration": 252,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 0.57",
+    "old": 0.66,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 253,
+    "change": "Book of Life.play 1.00 -> 0.55",
+    "old": 0.7,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 254,
+    "change": "attack_margin -8.57 -> -334.68",
+    "old": 0.6967,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 255,
+    "change": "Abyss Dweller.pick 0.00 -> 360.12",
+    "old": 0.6867,
+    "new": 0.6867,
+    "kept": false
+   },
+   {
+    "iteration": 256,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 1.32; Kagetokage.chain 1.00 -> 0.65",
+    "old": 0.6833,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 257,
+    "change": "set_below_atk 1283.11 -> 772.56",
+    "old": 0.7,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 258,
+    "change": "Solemn Judgment.play 1.00 -> 0.62",
+    "old": 0.6667,
+    "new": 0.6667,
+    "kept": false
+   },
+   {
+    "iteration": 259,
+    "change": "Monster Reborn.play 1.00 -> 1.48; Abyss Dweller.play 0.40 -> 0.28; Zombie Master.chain 1.00 -> 0.77",
+    "old": 0.64,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 260,
+    "change": "Book of Life.chain 1.00 -> 0.64; Number 103: Ragnazero.keep 0.00 -> -297.58; chain_opp_turn 0.26 -> 0.04",
+    "old": 0.7067,
+    "new": 0.7067,
+    "kept": false
+   },
+   {
+    "iteration": 261,
+    "change": "Bottomless Trap Hole.play 1.00 -> 3.30",
+    "old": 0.6633,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 262,
+    "change": "battle_eagerness 3.64 -> 6.03",
+    "old": 0.6533,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 263,
+    "change": "Blue-Blooded Oni.keep 0.00 -> 374.44",
+    "old": 0.6767,
+    "new": 0.6633,
+    "kept": false
+   },
+   {
+    "iteration": 264,
+    "change": "Plaguespreader Zombie.chain 1.00 -> 2.38; Blue-Blooded Oni.chain 1.36 -> 1.33",
+    "old": 0.6233,
+    "new": 0.6233,
+    "kept": false
+   },
+   {
+    "iteration": 265,
+    "change": "Number 103: Ragnazero.keep 0.00 -> 847.86",
+    "old": 0.66,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 266,
+    "change": "Blue-Blooded Oni.play 1.00 -> 0.80; Solemn Judgment.play 1.00 -> 1.86; Heavy Storm.play 1.65 -> 1.94",
+    "old": 0.67,
+    "new": 0.68,
+    "kept": true
+   },
+   {
+    "iteration": 267,
+    "change": "Onomatopaira.pick 977.53 -> 1146.64",
+    "old": 0.66,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 268,
+    "change": "Number 66: Master Key Beetle.keep 0.00 -> -992.36",
+    "old": 0.67,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 269,
+    "change": "Number 106: Giant Hand.chain 1.00 -> 0.80",
+    "old": 0.6833,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 270,
+    "change": "Plaguespreader Zombie.chain 1.00 -> 1.18; Kagetokage.chain 1.00 -> 1.83; Blue-Blooded Oni.pick 0.00 -> -905.44",
+    "old": 0.65,
+    "new": 0.66,
+    "kept": true
+   },
+   {
+    "iteration": 271,
+    "change": "Abyss Dweller.keep 0.00 -> 1000.52; chain_on_own 0.37 -> 0.12; Number 66: Master Key Beetle.pick 0.00 -> -28.97",
+    "old": 0.6733,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 272,
+    "change": "Number 106: Giant Hand.pick 0.00 -> 375.44; Gogogo Golem.keep 0.00 -> 573.87; Diamond Dire Wolf.keep 0.00 -> -453.67",
+    "old": 0.68,
+    "new": 0.6767,
+    "kept": false
+   },
+   {
+    "iteration": 273,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.17",
+    "old": 0.65,
+    "new": 0.5567,
+    "kept": false
+   },
+   {
+    "iteration": 274,
+    "change": "Plaguespreader Zombie.chain 1.18 -> 1.39",
+    "old": 0.69,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 275,
+    "change": "chain_on_own 0.37 -> 0.36; chain_own_turn 0.49 -> 0.42",
+    "old": 0.6267,
+    "new": 0.6333,
+    "kept": true
+   },
+   {
+    "iteration": 276,
+    "change": "Abyss Dweller.chain 1.00 -> 0.95",
+    "old": 0.7133,
+    "new": 0.7133,
+    "kept": false
+   },
+   {
+    "iteration": 277,
+    "change": "chain_opp_turn 0.26 -> 0.52; chain_vs_summon 0.75 -> 0.83",
+    "old": 0.68,
+    "new": 0.6967,
+    "kept": false
+   },
+   {
+    "iteration": 278,
+    "change": "Blue-Blooded Oni.chain 1.36 -> 1.82",
+    "old": 0.6467,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 279,
+    "change": "Gogogo Giant.pick 0.00 -> 457.07",
+    "old": 0.6567,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 280,
+    "change": "Dark Rebellion Xyz Dragon.play 0.24 -> 0.51",
+    "old": 0.7033,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 281,
+    "change": "Onomatopaira.play 1.74 -> 2.16",
+    "old": 0.6733,
+    "new": 0.6667,
+    "kept": false
+   },
+   {
+    "iteration": 282,
+    "change": "Abyss Dweller.play 0.40 -> 0.84",
+    "old": 0.66,
+    "new": 0.6633,
+    "kept": true
+   },
+   {
+    "iteration": 283,
+    "change": "Onomatopaira.keep -1219.49 -> -1048.82; Book of Life.pick -863.55 -> 353.43; Solemn Judgment.keep 0.00 -> -1355.41",
+    "old": 0.6933,
+    "new": 0.6933,
+    "kept": false
+   },
+   {
+    "iteration": 284,
+    "change": "Number 66: Master Key Beetle.keep 0.00 -> 1556.24; attack_margin -8.57 -> 214.52",
+    "old": 0.64,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 285,
+    "change": "Plaguespreader Zombie.keep 555.56 -> 1988.90",
+    "old": 0.6767,
+    "new": 0.6867,
+    "kept": false
+   },
+   {
+    "iteration": 286,
+    "change": "Lightning Chidori.play 0.64 -> 0.79; Number 103: Ragnazero.pick 0.00 -> 448.14",
+    "old": 0.6367,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 287,
+    "change": "Burial from a Different Dimension.chain 1.00 -> 1.06; battle_eagerness 3.64 -> 3.33; Plaguespreader Zombie.chain 1.18 -> 3.82",
+    "old": 0.7067,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 288,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.40",
+    "old": 0.6867,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 289,
+    "change": "Onomatopaira.keep -1219.49 -> -1728.15; Number 66: Master Key Beetle.play 1.00 -> 0.74; Lightning Chidori.chain 1.00 -> 0.49",
+    "old": 0.72,
+    "new": 0.7167,
+    "kept": false
+   },
+   {
+    "iteration": 290,
+    "change": "Burial from a Different Dimension.play 0.49 -> 0.48; Heavy Storm.keep -3045.83 -> -3598.58",
+    "old": 0.67,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 291,
+    "change": "chain_opp_turn 0.26 -> 0.48; chain_opp_turn 0.47 -> 0.49; Gogogo Golem.chain 1.00 -> 0.18",
+    "old": 0.68,
+    "new": 0.6867,
+    "kept": true
+   },
+   {
+    "iteration": 292,
+    "change": "Uni-Zombie.pick 0.00 -> 204.69; Dododo Buster.chain 1.00 -> 1.07",
+    "old": 0.6533,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 293,
+    "change": "Gagaga Cowboy.pick -796.68 -> -431.75",
+    "old": 0.6733,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 294,
+    "change": "Constellar Ptolemy M7.keep 0.00 -> -803.57",
+    "old": 0.6533,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 295,
+    "change": "Castel, the Skyblaster Musketeer.chain 0.71 -> 0.70; battle_eagerness 3.64 -> 9.91",
+    "old": 0.6433,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 296,
+    "change": "Doomkaiser Dragon.chain 1.00 -> 0.69",
+    "old": 0.66,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 297,
+    "change": "Monster Reborn.keep 0.00 -> -1835.13",
+    "old": 0.6467,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 298,
+    "change": "Dark Rebellion Xyz Dragon.chain 1.00 -> 1.64",
+    "old": 0.6733,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 299,
+    "change": "Solemn Judgment.keep 0.00 -> 196.79; chain_vs_opponent 0.72 -> 0.77; Onomatopaira.pick 977.53 -> 1488.09",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 300,
+    "change": "Uni-Zombie.chain 1.00 -> 0.59",
+    "old": 0.6267,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 301,
+    "change": "Zombie Master.play 1.00 -> 1.49",
+    "old": 0.71,
+    "new": 0.7133,
+    "kept": false
+   },
+   {
+    "iteration": 302,
+    "change": "Diamond Dire Wolf.play 0.96 -> 0.79",
+    "old": 0.6667,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 303,
+    "change": "Lightning Chidori.play 0.64 -> 0.63; chain_vs_summon 0.75 -> 0.80",
+    "old": 0.6933,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 304,
+    "change": "Abyss Dweller.pick 0.00 -> -341.64; Number 106: Giant Hand.chain 1.00 -> 2.29",
+    "old": 0.6533,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 305,
+    "change": "Dark Hole.keep 1962.16 -> 2170.45; Zombie Master.keep 0.00 -> -373.61",
+    "old": 0.6767,
+    "new": 0.6767,
+    "kept": false
+   },
+   {
+    "iteration": 306,
+    "change": "Gogogo Ghost.chain 1.00 -> 1.16",
+    "old": 0.6833,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 307,
+    "change": "Gogogo Golem.play 1.00 -> 0.38; chain_vs_summon 0.75 -> 0.71",
+    "old": 0.7,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 308,
+    "change": "attack_margin -8.57 -> -332.54; Dark Rebellion Xyz Dragon.play 0.24 -> 0.21; Number 103: Ragnazero.chain 1.00 -> 0.99",
+    "old": 0.6667,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 309,
+    "change": "Mezuki.chain 1.00 -> 1.33",
+    "old": 0.63,
+    "new": 0.63,
+    "kept": false
+   },
+   {
+    "iteration": 310,
+    "change": "Dark Rebellion Xyz Dragon.play 0.24 -> 0.17",
+    "old": 0.67,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 311,
+    "change": "Kagetokage.chain 1.83 -> 1.33; Burial from a Different Dimension.chain 1.00 -> 1.35",
+    "old": 0.6933,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 312,
+    "change": "Number 106: Giant Hand.keep 0.00 -> 577.05; Solemn Judgment.play 1.86 -> 1.80; chain_own_turn 0.42 -> 0.40",
+    "old": 0.7067,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 313,
+    "change": "Gogogo Giant.play 0.49 -> 0.70; Plaguespreader Zombie.pick 175.00 -> 68.60; Number 106: Giant Hand.play 1.00 -> 0.71",
+    "old": 0.6667,
+    "new": 0.6933,
+    "kept": true
+   },
+   {
+    "iteration": 314,
+    "change": "Burial from a Different Dimension.pick -902.08 -> -2026.44; Number 106: Giant Hand.play 0.70 -> 0.59; chain_on_own 0.36 -> 0.58",
+    "old": 0.6867,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 315,
+    "change": "Gogogo Giant.play 0.70 -> 0.82; Number 103: Ragnazero.chain 1.00 -> 3.45",
+    "old": 0.67,
+    "new": 0.6833,
+    "kept": true
+   },
+   {
+    "iteration": 316,
+    "change": "Diamond Dire Wolf.chain 1.00 -> 0.78",
+    "old": 0.6833,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 317,
+    "change": "Bottomless Trap Hole.pick 0.00 -> -250.56; Zombie Master.chain 1.00 -> 0.20; Onomatopaira.chain 1.00 -> 0.76",
+    "old": 0.68,
+    "new": 0.6767,
+    "kept": false
+   },
+   {
+    "iteration": 318,
+    "change": "set_below_atk 1283.11 -> 1532.82",
+    "old": 0.6667,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 319,
+    "change": "Doomkaiser Dragon.pick 0.00 -> -1356.02",
+    "old": 0.6767,
+    "new": 0.6767,
+    "kept": false
+   },
+   {
+    "iteration": 320,
+    "change": "Kagetokage.pick -2387.36 -> -3215.24",
+    "old": 0.6967,
+    "new": 0.6867,
+    "kept": false
+   },
+   {
+    "iteration": 321,
+    "change": "Plaguespreader Zombie.pick 68.59 -> 361.04",
+    "old": 0.6633,
+    "new": 0.6667,
+    "kept": false
+   },
+   {
+    "iteration": 322,
+    "change": "Mezuki.chain 1.00 -> 3.17; Number 101: Silent Honor ARK.chain 1.00 -> 2.25",
+    "old": 0.7067,
+    "new": 0.7067,
+    "kept": false
+   },
+   {
+    "iteration": 323,
+    "change": "Abyss Dweller.pick 0.00 -> 1154.60; Dododo Buster.keep 0.00 -> -214.23; Dark Rebellion Xyz Dragon.keep 0.00 -> 307.56",
+    "old": 0.64,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 324,
+    "change": "battle_eagerness 3.64 -> 3.62; Gogogo Giant.play 0.82 -> 0.66",
+    "old": 0.6867,
+    "new": 0.6667,
+    "kept": false
+   },
+   {
+    "iteration": 325,
+    "change": "Uni-Zombie.chain 1.00 -> 1.15",
+    "old": 0.6367,
+    "new": 0.6367,
+    "kept": false
+   },
+   {
+    "iteration": 326,
+    "change": "Dododo Buster.chain 1.00 -> 2.03",
+    "old": 0.7033,
+    "new": 0.7033,
+    "kept": false
+   },
+   {
+    "iteration": 327,
+    "change": "Lightning Chidori.keep 0.00 -> 220.47; Dark Rebellion Xyz Dragon.chain 1.00 -> 3.00",
+    "old": 0.6667,
+    "new": 0.6667,
+    "kept": false
+   },
+   {
+    "iteration": 328,
+    "change": "Gagaga Cowboy.play 1.00 -> 0.60; Number 103: Ragnazero.chain 3.45 -> 2.58",
+    "old": 0.6733,
+    "new": 0.6767,
+    "kept": true
+   },
+   {
+    "iteration": 329,
+    "change": "Number 103: Ragnazero.play 0.91 -> 1.08",
+    "old": 0.66,
+    "new": 0.6633,
+    "kept": false
+   },
+   {
+    "iteration": 330,
+    "change": "Monster Reborn.keep 0.00 -> -358.91; Burial from a Different Dimension.pick -902.08 -> -1378.69",
+    "old": 0.6767,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 331,
+    "change": "attack_margin -8.57 -> -220.93; Dark Rebellion Xyz Dragon.play 0.24 -> 0.74; Solemn Warning.chain 1.00 -> 0.57",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 332,
+    "change": "Monster Reborn.pick 0.00 -> -844.98",
+    "old": 0.6433,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 333,
+    "change": "Burial from a Different Dimension.pick -902.08 -> -542.62; Gogogo Giant.keep 0.00 -> -1001.91; Kagetokage.pick -2387.36 -> -2606.07",
+    "old": 0.64,
+    "new": 0.63,
+    "kept": false
+   },
+   {
+    "iteration": 334,
+    "change": "chain_vs_summon 0.75 -> 0.85; chain_vs_attack 0.70 -> 0.60; Doomkaiser Dragon.keep 0.00 -> 1901.63",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 335,
+    "change": "chain_own_turn 0.42 -> 0.54",
+    "old": 0.6733,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 336,
+    "change": "Abyss Dweller.chain 1.00 -> 0.92; Book of Life.pick -863.55 -> -1647.04",
+    "old": 0.69,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 337,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 0.36; set_below_atk 1283.11 -> 1316.48; Gogogo Giant.chain 1.00 -> 0.68",
+    "old": 0.66,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 338,
+    "change": "Gagaga Cowboy.keep 0.00 -> -447.71; Mystical Space Typhoon.pick 0.00 -> -551.63",
+    "old": 0.6767,
+    "new": 0.6767,
+    "kept": false
+   },
+   {
+    "iteration": 339,
+    "change": "chain_vs_attack 0.70 -> 0.65",
+    "old": 0.6733,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 340,
+    "change": "Blue-Blooded Oni.pick -905.44 -> 157.00; Mystical Space Typhoon.play 1.24 -> 0.84; chain_own_turn 0.42 -> 0.52",
+    "old": 0.7133,
+    "new": 0.73,
+    "kept": true
+   },
+   {
+    "iteration": 341,
+    "change": "Number 66: Master Key Beetle.keep 0.00 -> -645.85",
+    "old": 0.72,
+    "new": 0.72,
+    "kept": false
+   },
+   {
+    "iteration": 342,
+    "change": "Lightning Chidori.pick 0.00 -> -499.48",
+    "old": 0.71,
+    "new": 0.71,
+    "kept": false
+   },
+   {
+    "iteration": 343,
+    "change": "Gogogo Golem.keep 0.00 -> 101.98; set_below_atk 1283.11 -> 1616.00; Number 103: Ragnazero.play 0.91 -> 1.50",
+    "old": 0.6633,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 344,
+    "change": "Gogogo Golem.keep 0.00 -> 1181.16; Kagetokage.keep 2375.85 -> 815.24",
+    "old": 0.72,
+    "new": 0.7033,
+    "kept": false
+   },
+   {
+    "iteration": 345,
+    "change": "Castel, the Skyblaster Musketeer.keep 0.00 -> 336.75",
+    "old": 0.66,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 346,
+    "change": "Heavy Storm.keep -3045.83 -> -3472.29",
+    "old": 0.6967,
+    "new": 0.6967,
+    "kept": false
+   },
+   {
+    "iteration": 347,
+    "change": "Dododo Buster.pick 0.00 -> -1088.65",
+    "old": 0.66,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 348,
+    "change": "Diamond Dire Wolf.chain 1.00 -> 0.99",
+    "old": 0.6967,
+    "new": 0.6967,
+    "kept": false
+   },
+   {
+    "iteration": 349,
+    "change": "Heavy Storm.play 1.94 -> 0.91",
+    "old": 0.65,
+    "new": 0.6533,
+    "kept": true
+   },
+   {
+    "iteration": 350,
+    "change": "Dododo Buster.play 0.22 -> 0.19",
+    "old": 0.65,
+    "new": 0.63,
+    "kept": false
+   },
+   {
+    "iteration": 351,
+    "change": "Dark Hole.chain 1.00 -> 1.73",
+    "old": 0.7033,
+    "new": 0.7033,
+    "kept": false
+   },
+   {
+    "iteration": 352,
+    "change": "Abyss Dweller.pick 0.00 -> 2189.52",
+    "old": 0.6133,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 353,
+    "change": "Zombie Master.keep 0.00 -> 340.03",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 354,
+    "change": "chain_opp_turn 0.49 -> 0.38; Lightning Chidori.play 0.64 -> 0.29; Blue-Blooded Oni.keep 0.00 -> 1929.84",
+    "old": 0.6867,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 355,
+    "change": "Mezuki.play 1.08 -> 1.22",
+    "old": 0.7467,
+    "new": 0.74,
+    "kept": false
+   },
+   {
+    "iteration": 356,
+    "change": "Dark Hole.pick 0.00 -> 741.45",
+    "old": 0.6733,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 357,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 0.46",
+    "old": 0.66,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 358,
+    "change": "Blue-Blooded Oni.play 0.80 -> 0.48; Solemn Judgment.play 1.86 -> 1.56; Lightning Chidori.keep 0.00 -> 594.08",
+    "old": 0.6867,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 359,
+    "change": "Diamond Dire Wolf.pick 0.00 -> 276.46",
+    "old": 0.6833,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 360,
+    "change": "Blue-Blooded Oni.keep 0.00 -> 317.35; set_below_atk 1283.11 -> 678.48",
+    "old": 0.6633,
+    "new": 0.68,
+    "kept": true
+   },
+   {
+    "iteration": 361,
+    "change": "chain_opp_turn 0.49 -> 0.26; Doomkaiser Dragon.keep 0.00 -> 877.95",
+    "old": 0.6867,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 362,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> -580.87; Gogogo Golem.chain 0.18 -> 0.15",
+    "old": 0.6633,
+    "new": 0.67,
+    "kept": true
+   },
+   {
+    "iteration": 363,
+    "change": "Number 66: Master Key Beetle.pick 0.00 -> 749.77; attack_margin -8.57 -> 473.05",
+    "old": 0.7033,
+    "new": 0.63,
+    "kept": false
+   },
+   {
+    "iteration": 364,
+    "change": "Plaguespreader Zombie.play 0.64 -> 0.48",
+    "old": 0.6667,
+    "new": 0.6767,
+    "kept": true
+   },
+   {
+    "iteration": 365,
+    "change": "Castel, the Skyblaster Musketeer.pick 0.00 -> -86.88; Dododo Buster.keep 0.00 -> 262.35",
+    "old": 0.6733,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 366,
+    "change": "Number 103: Ragnazero.play 0.91 -> 1.51; Onomatopaira.keep -1219.49 -> 549.36; Compulsory Evacuation Device.chain 1.00 -> 0.89",
+    "old": 0.6333,
+    "new": 0.6433,
+    "kept": false
+   },
+   {
+    "iteration": 367,
+    "change": "Constellar Ptolemy M7.keep 0.00 -> 847.77",
+    "old": 0.6733,
+    "new": 0.6733,
+    "kept": false
+   },
+   {
+    "iteration": 368,
+    "change": "Gogogo Ghost.play 1.00 -> 5.33; Gogogo Golem.play 1.00 -> 1.06",
+    "old": 0.6633,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 369,
+    "change": "Bottomless Trap Hole.keep 0.00 -> -1069.98; Number 66: Master Key Beetle.pick 0.00 -> 5.22",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 370,
+    "change": "Zombie Master.chain 1.00 -> 2.07; Number 101: Silent Honor ARK.keep -580.87 -> 1047.41",
+    "old": 0.6933,
+    "new": 0.6967,
+    "kept": true
+   },
+   {
+    "iteration": 371,
+    "change": "Plaguespreader Zombie.pick 68.59 -> 53.08",
+    "old": 0.6567,
+    "new": 0.6567,
+    "kept": false
+   },
+   {
+    "iteration": 372,
+    "change": "chain_vs_opponent 0.72 -> 0.54; Burial from a Different Dimension.keep 172.23 -> -79.69; battle_eagerness 3.64 -> 3.16",
+    "old": 0.6833,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 373,
+    "change": "Doomkaiser Dragon.keep 0.00 -> -301.19; Number 66: Master Key Beetle.pick 0.00 -> 46.87",
+    "old": 0.65,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 374,
+    "change": "Gogogo Golem.play 1.00 -> 0.75; Number 66: Master Key Beetle.play 1.00 -> 1.21",
+    "old": 0.7233,
+    "new": 0.7067,
+    "kept": false
+   },
+   {
+    "iteration": 375,
+    "change": "Abyss Dweller.play 0.84 -> 1.22",
+    "old": 0.7067,
+    "new": 0.52,
+    "kept": false
+   },
+   {
+    "iteration": 376,
+    "change": "Gogogo Golem.chain 0.15 -> 0.18; Dododo Buster.play 0.22 -> 0.08; Doomkaiser Dragon.play 1.00 -> 1.17",
+    "old": 0.6667,
+    "new": 0.6767,
+    "kept": false
+   },
+   {
+    "iteration": 377,
+    "change": "Dark Rebellion Xyz Dragon.pick 1079.42 -> 931.84",
+    "old": 0.6833,
+    "new": 0.6833,
+    "kept": false
+   },
+   {
+    "iteration": 378,
+    "change": "Solemn Warning.chain 1.00 -> 0.64; Uni-Zombie.chain 1.00 -> 0.45",
+    "old": 0.6667,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 379,
+    "change": "Book of Life.chain 1.00 -> 3.08",
+    "old": 0.63,
+    "new": 0.63,
+    "kept": false
+   },
+   {
+    "iteration": 380,
+    "change": "chain_vs_attack 0.70 -> 0.66; Mystical Space Typhoon.keep -376.93 -> -287.99; chain_own_turn 0.52 -> 0.70",
+    "old": 0.7367,
+    "new": 0.7233,
+    "kept": false
+   },
+   {
+    "iteration": 381,
+    "change": "Doomkaiser Dragon.play 1.00 -> 0.57; Kagetokage.keep 2375.85 -> 1934.74; Book of Life.keep -1165.50 -> -837.78",
+    "old": 0.6833,
+    "new": 0.6767,
+    "kept": false
+   },
+   {
+    "iteration": 382,
+    "change": "chain_own_turn 0.52 -> 0.34; set_below_atk 678.48 -> 1060.31",
+    "old": 0.64,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 383,
+    "change": "Burial from a Different Dimension.play 0.49 -> 0.25",
+    "old": 0.6833,
+    "new": 0.68,
+    "kept": false
+   }
+  ]
+ }
+}
