@@ -1,0 +1,875 @@
+{
+ "deck": "hat",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0.15,
+  "chain_vs_attack": 0.6,
+  "chain_opp_turn": 0.133,
+  "chain_own_turn": 0,
+  "chain_vs_summon": 0.75,
+  "set_below_atk": 1708.457
+ },
+ "cards": {
+  "51735257": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -1195.306,
+   "keep": 0.0,
+   "name": "Number 50: Blackship of Corn"
+  },
+  "94192409": {
+   "play": 2.449,
+   "chain": 1.0,
+   "pick": -376.2,
+   "keep": 0.0,
+   "name": "Compulsory Evacuation Device"
+  },
+  "68535320": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -311.082,
+   "name": "Fire Hand"
+  },
+  "5318639": {
+   "play": 4.042,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 632.538,
+   "name": "Mystical Space Typhoon"
+  },
+  "29401950": {
+   "play": 1.859,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Bottomless Trap Hole"
+  },
+  "50078509": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -1217.424,
+   "keep": 0.0,
+   "name": "Fiendish Chain"
+  },
+  "70342110": {
+   "play": 1.0,
+   "chain": 1.768,
+   "pick": 0.0,
+   "keep": 645.771,
+   "name": "Dimensional Prison"
+  },
+  "98645731": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 345.32,
+   "keep": 0.0,
+   "name": "Pot of Duality"
+  },
+  "91812341": {
+   "play": 1.0,
+   "chain": 0.719,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Traptrix Myrmeleo"
+  },
+  "12444060": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 287.539,
+   "keep": 0.0,
+   "name": "Artifact Sanctum"
+  },
+  "12014404": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -1411.019,
+   "name": "Gagaga Cowboy"
+  },
+  "95169481": {
+   "play": 1.0,
+   "chain": 0.975,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Diamond Dire Wolf"
+  },
+  "34507039": {
+   "play": 3.278,
+   "chain": 1.126,
+   "pick": 0.0,
+   "keep": 1593.308,
+   "name": "Wiretap"
+  },
+  "85103922": {
+   "play": 0.938,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Artifact Moralltach"
+  },
+  "53129443": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 368.792,
+   "keep": 0.0,
+   "name": "Dark Hole"
+  },
+  "82633039": {
+   "play": 0.27,
+   "chain": 7.493,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Castel, the Skyblaster Musketeer"
+  },
+  "84749824": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -708.383,
+   "name": "Solemn Warning"
+  },
+  "29616929": {
+   "play": 0.349,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Traptrix Trap Hole Nightmare"
+  },
+  "95929069": {
+   "play": 1.223,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Ice Hand"
+  }
+ },
+ "training": {
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "geargia",
+   "hand-worm",
+   "hero-volcanic",
+   "hyperion-agents",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "satellarknight",
+   "scrap",
+   "shaddoll",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 30,
+  "iterations": 99,
+  "kept_changes": 16,
+  "minutes": 181.6,
+  "validation": {
+   "games": 6000,
+   "win_rate_before": 0.6203,
+   "win_rate_after": 0.6427,
+   "margin95": 0.0123
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Pot of Duality.chain 1.00 -> 1.03",
+    "old": 0.6089,
+    "new": 0.6089,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Artifact Beagalltach.play 1.00 -> 0.75",
+    "old": 0.6111,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "set_below_atk 1500.00 -> 1903.82",
+    "old": 0.6222,
+    "new": 0.6044,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Number 50: Blackship of Corn.pick 0.00 -> -1195.31; Compulsory Evacuation Device.pick 0.00 -> -376.20; Fire Hand.keep 0.00 -> -87.32",
+    "old": 0.6156,
+    "new": 0.6222,
+    "kept": true
+   },
+   {
+    "iteration": 5,
+    "change": "Mystical Space Typhoon.play 1.00 -> 4.04",
+    "old": 0.6022,
+    "new": 0.6133,
+    "kept": true
+   },
+   {
+    "iteration": 6,
+    "change": "Bottomless Trap Hole.play 1.00 -> 1.86",
+    "old": 0.6133,
+    "new": 0.6178,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "Fiendish Chain.pick 0.00 -> -1217.42",
+    "old": 0.6667,
+    "new": 0.6756,
+    "kept": true
+   },
+   {
+    "iteration": 8,
+    "change": "Fiendish Chain.keep 0.00 -> -674.91; Solemn Warning.pick 0.00 -> -1593.33; Constellar Omega.keep 0.00 -> -1656.97",
+    "old": 0.6422,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Artifact Sanctum.play 1.00 -> 0.76",
+    "old": 0.6267,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Mystical Space Typhoon.pick 0.00 -> -669.86; Traptrix Trap Hole Nightmare.pick 0.00 -> 847.07",
+    "old": 0.6156,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "chain_on_own 0.15 -> 0.01",
+    "old": 0.6444,
+    "new": 0.6444,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Breakthrough Skill.chain 1.00 -> 2.75",
+    "old": 0.6044,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Constellar Omega.chain 1.00 -> 0.63; Abyss Dweller.pick 0.00 -> 1452.56",
+    "old": 0.64,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 0.47; Ghostrick Alucard.play 1.00 -> 0.56",
+    "old": 0.6022,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Gagaga Cowboy.keep 0.00 -> 1270.58",
+    "old": 0.5778,
+    "new": 0.5778,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Dimensional Prison.chain 1.00 -> 1.77",
+    "old": 0.6444,
+    "new": 0.6511,
+    "kept": true
+   },
+   {
+    "iteration": 17,
+    "change": "Wiretap.keep 0.00 -> -2352.28",
+    "old": 0.6333,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Artifact Lancea.pick 0.00 -> 1171.01",
+    "old": 0.6178,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Ghostrick Alucard.play 1.00 -> 2.08",
+    "old": 0.6222,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Fiendish Chain.play 1.00 -> 0.13; Artifact Lancea.keep 0.00 -> 1673.32",
+    "old": 0.6333,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Artifact Sanctum.chain 1.00 -> 2.50",
+    "old": 0.6333,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Mystical Space Typhoon.pick 0.00 -> -829.74",
+    "old": 0.6178,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "chain_on_own 0.15 -> 0.29; Artifact Beagalltach.pick 0.00 -> -1829.31; chain_vs_attack 0.60 -> 0.40",
+    "old": 0.6644,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "chain_own_turn 0.25 -> 0.03",
+    "old": 0.6289,
+    "new": 0.6089,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Artifact Lancea.keep 0.00 -> -1024.65; Ghostrick Alucard.chain 1.00 -> 0.70",
+    "old": 0.5933,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "chain_vs_summon 0.75 -> 0.74",
+    "old": 0.6578,
+    "new": 0.6578,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Solemn Warning.pick 0.00 -> -1150.04; Number 101: Silent Honor ARK.pick 0.00 -> -370.31; Abyss Dweller.pick 0.00 -> 770.31",
+    "old": 0.5578,
+    "new": 0.56,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "chain_vs_opponent 0.65 -> 0.49",
+    "old": 0.6511,
+    "new": 0.6378,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "chain_vs_attack 0.60 -> 0.79; Artifact Lancea.keep 0.00 -> -1204.40",
+    "old": 0.6356,
+    "new": 0.6378,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "attack_margin 0.00 -> 143.50; chain_vs_summon 0.75 -> 0.77",
+    "old": 0.6,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "chain_on_own 0.15 -> 0.08; Gagaga Cowboy.pick 0.00 -> 388.04",
+    "old": 0.6333,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "chain_own_turn 0.25 -> 0.35",
+    "old": 0.6533,
+    "new": 0.6578,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Pot of Duality.pick 0.00 -> 345.32; Traptrix Myrmeleo.chain 1.00 -> 0.72; Artifact Sanctum.pick 0.00 -> 287.54",
+    "old": 0.6511,
+    "new": 0.66,
+    "kept": true
+   },
+   {
+    "iteration": 34,
+    "change": "Number 106: Giant Hand.keep 0.00 -> 952.90",
+    "old": 0.6244,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Gagaga Cowboy.keep 0.00 -> -1411.02; chain_opp_turn 0.15 -> 0.13",
+    "old": 0.6244,
+    "new": 0.6356,
+    "kept": true
+   },
+   {
+    "iteration": 36,
+    "change": "Traptrix Dionaea.play 1.00 -> 1.25; Number 66: Master Key Beetle.keep 0.00 -> 678.96",
+    "old": 0.6244,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Abyss Dweller.pick 0.00 -> -758.81",
+    "old": 0.6422,
+    "new": 0.6422,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Traptrix Myrmeleo.keep 0.00 -> -753.91",
+    "old": 0.6156,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "chain_vs_attack 0.60 -> 0.62",
+    "old": 0.6222,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Diamond Dire Wolf.chain 1.00 -> 0.95; Wiretap.play 1.00 -> 3.28",
+    "old": 0.6422,
+    "new": 0.6556,
+    "kept": true
+   },
+   {
+    "iteration": 41,
+    "change": "Ice Hand.chain 1.00 -> 2.68",
+    "old": 0.66,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Dark Hole.chain 1.00 -> 0.33; Artifact Lancea.play 1.00 -> 1.46",
+    "old": 0.6422,
+    "new": 0.6422,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "attack_margin 0.00 -> -337.49",
+    "old": 0.6356,
+    "new": 0.6111,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Traptrix Dionaea.pick 0.00 -> -1116.94",
+    "old": 0.6489,
+    "new": 0.6489,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Daigusto Emeral.keep 0.00 -> 1301.58; Compulsory Evacuation Device.keep 0.00 -> 376.10",
+    "old": 0.6311,
+    "new": 0.6311,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Daigusto Emeral.pick 0.00 -> 907.58; Ghostrick Alucard.keep 0.00 -> 141.57",
+    "old": 0.6511,
+    "new": 0.6511,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "chain_opp_turn 0.13 -> 0.00",
+    "old": 0.5933,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "chain_on_own 0.15 -> 0.37",
+    "old": 0.6222,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Constellar Omega.keep 0.00 -> -1813.45",
+    "old": 0.64,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Wiretap.chain 1.00 -> 2.38",
+    "old": 0.6333,
+    "new": 0.6311,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Number 61: Volcasaurus.chain 1.00 -> 2.93; Number 101: Silent Honor ARK.chain 1.00 -> 0.65; Dimensional Prison.chain 1.77 -> 2.00",
+    "old": 0.6467,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Diamond Dire Wolf.play 1.00 -> 0.79; Ice Hand.chain 1.00 -> 2.48",
+    "old": 0.5933,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Torrential Tribute.pick 0.00 -> 1106.17",
+    "old": 0.6244,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Breakthrough Skill.pick 0.00 -> -2009.90",
+    "old": 0.6333,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Artifact Moralltach.play 1.00 -> 0.94; Dimensional Prison.keep 0.00 -> 645.77; Dark Hole.pick 0.00 -> 368.79",
+    "old": 0.6467,
+    "new": 0.6511,
+    "kept": true
+   },
+   {
+    "iteration": 56,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 0.65",
+    "old": 0.6133,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> 445.55; Artifact Moralltach.keep 0.00 -> -1461.11",
+    "old": 0.6556,
+    "new": 0.6556,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Ice Hand.pick 0.00 -> 652.75; Bottomless Trap Hole.play 1.86 -> 0.73; chain_vs_summon 0.75 -> 0.82",
+    "old": 0.6289,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Wiretap.chain 1.00 -> 0.47",
+    "old": 0.6444,
+    "new": 0.6511,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Ghostrick Alucard.keep 0.00 -> 226.84",
+    "old": 0.6689,
+    "new": 0.6689,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Number 66: Master Key Beetle.play 1.00 -> 0.88",
+    "old": 0.6467,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 5.23; Mystical Space Typhoon.keep 0.00 -> 632.54",
+    "old": 0.6244,
+    "new": 0.6267,
+    "kept": true
+   },
+   {
+    "iteration": 63,
+    "change": "Castel, the Skyblaster Musketeer.chain 5.23 -> 2.58; Compulsory Evacuation Device.play 1.00 -> 0.78; Castel, the Skyblaster Musketeer.chain 2.58 -> 2.75",
+    "old": 0.6533,
+    "new": 0.6422,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "chain_vs_summon 0.75 -> 0.70",
+    "old": 0.6822,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Bottomless Trap Hole.pick 0.00 -> -911.74; chain_vs_summon 0.75 -> 0.68",
+    "old": 0.5911,
+    "new": 0.5778,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Ice Hand.chain 1.00 -> 1.06",
+    "old": 0.6267,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Constellar Omega.pick 0.00 -> 1208.96",
+    "old": 0.6489,
+    "new": 0.6489,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Dimensional Prison.keep 645.77 -> 585.64; Pot of Duality.play 1.00 -> 0.59; Traptrix Trap Hole Nightmare.chain 1.00 -> 1.12",
+    "old": 0.6489,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Stardust Dragon.keep 0.00 -> -1211.56",
+    "old": 0.6178,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Wiretap.keep 0.00 -> 1593.31; set_below_atk 1500.00 -> 1708.46; Fire Hand.keep -87.32 -> -311.08",
+    "old": 0.6111,
+    "new": 0.6178,
+    "kept": true
+   },
+   {
+    "iteration": 71,
+    "change": "Artifact Sanctum.chain 1.00 -> 2.19; Constellar Omega.keep 0.00 -> -340.80",
+    "old": 0.5956,
+    "new": 0.6044,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Stardust Dragon.pick 0.00 -> -948.63; Number 61: Volcasaurus.keep 0.00 -> 581.13",
+    "old": 0.6289,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Artifact Moralltach.keep 0.00 -> 215.18",
+    "old": 0.6156,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Traptrix Trap Hole Nightmare.pick 0.00 -> -724.59; Number 50: Blackship of Corn.pick -1195.31 -> -2070.89",
+    "old": 0.6244,
+    "new": 0.6378,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Fire Hand.chain 1.00 -> 1.59",
+    "old": 0.6067,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Diamond Dire Wolf.chain 0.95 -> 0.98; Compulsory Evacuation Device.play 1.00 -> 2.45",
+    "old": 0.64,
+    "new": 0.6444,
+    "kept": true
+   },
+   {
+    "iteration": 77,
+    "change": "Lightning Chidori.play 1.00 -> 0.64; Traptrix Myrmeleo.pick 0.00 -> 1076.70; Artifact Lancea.play 1.00 -> 1.56",
+    "old": 0.6067,
+    "new": 0.6044,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Constellar Omega.pick 0.00 -> 660.93",
+    "old": 0.64,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "set_below_atk 1708.46 -> 1580.16",
+    "old": 0.64,
+    "new": 0.6556,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Wiretap.chain 1.00 -> 2.52; Daigusto Emeral.pick 0.00 -> 328.31",
+    "old": 0.5867,
+    "new": 0.5733,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "chain_own_turn 0.25 -> 0.12",
+    "old": 0.6178,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "chain_vs_attack 0.60 -> 0.42",
+    "old": 0.6378,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "battle_eagerness 1.00 -> 0.49; Number 61: Volcasaurus.play 1.00 -> 0.69; battle_eagerness 0.49 -> 0.34",
+    "old": 0.6178,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "set_below_atk 1708.46 -> 1696.13; Constellar Omega.chain 1.00 -> 0.71",
+    "old": 0.6556,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Compulsory Evacuation Device.keep 0.00 -> -1524.45; attack_margin 0.00 -> -37.81; Solemn Warning.chain 1.00 -> 1.88",
+    "old": 0.66,
+    "new": 0.6556,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "Bottomless Trap Hole.play 1.86 -> 1.05",
+    "old": 0.5911,
+    "new": 0.5911,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Breakthrough Skill.chain 1.00 -> 2.74",
+    "old": 0.6044,
+    "new": 0.6311,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "Stardust Dragon.keep 0.00 -> -36.38; Constellar Omega.play 1.00 -> 1.35; Dimensional Prison.chain 1.77 -> 1.19",
+    "old": 0.6,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "chain_own_turn 0.25 -> 0.00",
+    "old": 0.5978,
+    "new": 0.6044,
+    "kept": true
+   },
+   {
+    "iteration": 90,
+    "change": "Solemn Warning.keep 0.00 -> -708.38; Wiretap.chain 1.00 -> 1.13; Castel, the Skyblaster Musketeer.chain 5.23 -> 7.49",
+    "old": 0.68,
+    "new": 0.6844,
+    "kept": true
+   },
+   {
+    "iteration": 91,
+    "change": "Daigusto Emeral.play 1.00 -> 0.64; Number 66: Master Key Beetle.play 1.00 -> 1.01; Traptrix Trap Hole Nightmare.play 1.00 -> 0.42",
+    "old": 0.6422,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "chain_vs_attack 0.60 -> 0.69",
+    "old": 0.6244,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "Artifact Beagalltach.pick 0.00 -> 877.66",
+    "old": 0.6756,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "Dark Hole.chain 1.00 -> 1.54",
+    "old": 0.6467,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 95,
+    "change": "Castel, the Skyblaster Musketeer.play 1.00 -> 0.27",
+    "old": 0.6489,
+    "new": 0.6533,
+    "kept": true
+   },
+   {
+    "iteration": 96,
+    "change": "Mystical Space Typhoon.keep 632.54 -> 1089.20",
+    "old": 0.6156,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "attack_margin 0.00 -> -197.30",
+    "old": 0.6911,
+    "new": 0.6822,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "Ice Hand.keep 0.00 -> 863.65; Fire Hand.keep -311.08 -> 2368.32",
+    "old": 0.6178,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "Traptrix Trap Hole Nightmare.play 1.00 -> 0.35; Ice Hand.play 1.00 -> 1.22",
+    "old": 0.6333,
+    "new": 0.6489,
+    "kept": true
+   }
+  ]
+ }
+}
