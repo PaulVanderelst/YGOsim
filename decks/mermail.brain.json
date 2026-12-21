@@ -1,0 +1,1274 @@
+{
+ "deck": "mermail",
+ "global": {
+  "attack_margin": -111.788,
+  "battle_eagerness": 3.862,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0.074,
+  "chain_vs_attack": 0.85,
+  "chain_opp_turn": 0.052,
+  "chain_own_turn": 0.065,
+  "chain_vs_summon": 0.868,
+  "set_below_atk": 1290.644
+ },
+ "cards": {
+  "78474168": {
+   "play": 2.125,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Breakthrough Skill"
+  },
+  "78868119": {
+   "play": 5.122,
+   "chain": 1.0,
+   "pick": -1098.184,
+   "keep": -49.031,
+   "name": "Deep Sea Diva"
+  },
+  "48739166": {
+   "play": 0.564,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 101: Silent Honor ARK"
+  },
+  "5318639": {
+   "play": 1.0,
+   "chain": 1.375,
+   "pick": 899.866,
+   "keep": 0.0,
+   "name": "Mystical Space Typhoon"
+  },
+  "706925": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -512.757,
+   "keep": 0.0,
+   "name": "Atlantean Marksman"
+  },
+  "69293721": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -729.923,
+   "name": "Mermail Abyssgunde"
+  },
+  "29401950": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 1167.591,
+   "keep": 0.0,
+   "name": "Bottomless Trap Hole"
+  },
+  "12014404": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -639.614,
+   "keep": 1996.407,
+   "name": "Gagaga Cowboy"
+  },
+  "27415516": {
+   "play": 2.159,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -1469.003,
+   "name": "Stream, Dragon Ruler of Droplets"
+  },
+  "440556": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 2341.936,
+   "name": "Bahamut Shark"
+  },
+  "22076135": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -222.762,
+   "keep": 0.0,
+   "name": "Mermail Abyssturge"
+  },
+  "84749824": {
+   "play": 1.0,
+   "chain": 1.462,
+   "pick": 0.0,
+   "keep": 667.107,
+   "name": "Solemn Warning"
+  },
+  "74371660": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -178.768,
+   "name": "Mermail Abyssgaios"
+  },
+  "21044178": {
+   "play": 1.0,
+   "chain": 0.861,
+   "pick": 0.0,
+   "keep": -370.432,
+   "name": "Abyss Dweller"
+  },
+  "83764718": {
+   "play": 0.484,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Monster Reborn"
+  },
+  "21954587": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 213.609,
+   "name": "Mermail Abyssmegalo"
+  },
+  "70342110": {
+   "play": 0.32,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1357.214,
+   "name": "Dimensional Prison"
+  },
+  "22446869": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -813.487,
+   "keep": 0.0,
+   "name": "Mermail Abyssteus"
+  },
+  "51735257": {
+   "play": 0.584,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 50: Blackship of Corn"
+  },
+  "53582587": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 152.992,
+   "keep": 0.0,
+   "name": "Torrential Tribute"
+  },
+  "60202749": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 566.307,
+   "keep": 0.0,
+   "name": "Abyss-sphere"
+  },
+  "22110647": {
+   "play": 1.0,
+   "chain": 0.701,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Mecha Phantom Beast Dracossack"
+  },
+  "80117527": {
+   "play": 1.68,
+   "chain": 1.21,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 11: Big Eye"
+  },
+  "74311226": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -21.899,
+   "keep": 0.0,
+   "name": "Atlantean Dragoons"
+  },
+  "76372778": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -645.06,
+   "name": "Evigishki Merrowgeist"
+  }
+ },
+ "training": {
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "nekroz",
+   "qliphort",
+   "satellarknight",
+   "scrap",
+   "shaddoll",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 30,
+  "iterations": 150,
+  "kept_changes": 28,
+  "minutes": 177.3,
+  "validation": {
+   "games": 6000,
+   "win_rate_before": 0.6135,
+   "win_rate_after": 0.6395,
+   "margin95": 0.0123
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Breakthrough Skill.play 1.00 -> 1.86; Breakthrough Skill.play 1.86 -> 2.13; attack_margin 0.00 -> -111.79",
+    "old": 0.6489,
+    "new": 0.6578,
+    "kept": true
+   },
+   {
+    "iteration": 2,
+    "change": "battle_eagerness 1.00 -> 2.81",
+    "old": 0.5578,
+    "new": 0.5756,
+    "kept": true
+   },
+   {
+    "iteration": 3,
+    "change": "Stream, Dragon Ruler of Droplets.pick 0.00 -> -589.62",
+    "old": 0.6089,
+    "new": 0.6089,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Black Rose Dragon.play 1.00 -> 2.68",
+    "old": 0.5956,
+    "new": 0.5956,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Black Rose Dragon.keep 0.00 -> 757.17; Moulinglacia the Elemental Lord.chain 1.00 -> 0.99",
+    "old": 0.5867,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Deep Sea Diva.play 1.00 -> 0.68",
+    "old": 0.6178,
+    "new": 0.62,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "Abyss-sphere.chain 1.00 -> 0.90; Diamond Dire Wolf.pick 0.00 -> -140.83",
+    "old": 0.6311,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Black Rose Dragon.pick 0.00 -> -1129.04; Diamond Dire Wolf.play 1.00 -> 1.94; chain_vs_opponent 0.65 -> 0.77",
+    "old": 0.5667,
+    "new": 0.56,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Breakthrough Skill.play 2.12 -> 1.00",
+    "old": 0.5644,
+    "new": 0.5489,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -1263.55; Dark Hole.chain 1.00 -> 0.23; chain_opp_turn 0.15 -> 0.14",
+    "old": 0.6067,
+    "new": 0.6044,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Tidal, Dragon Ruler of Waterfalls.chain 1.00 -> 1.16",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Mermail Abyssmegalo.keep 0.00 -> -732.00; Mermail Abyssteus.pick 0.00 -> -23.12",
+    "old": 0.6178,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Mermail Abyssturge.play 1.00 -> 1.01; chain_own_turn 0.25 -> 0.28",
+    "old": 0.5911,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Mermail Abyssgunde.keep 0.00 -> -1529.10; Black Rose Dragon.play 1.00 -> 1.38; Number 11: Big Eye.play 1.00 -> 0.15",
+    "old": 0.6156,
+    "new": 0.6089,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Number 50: Blackship of Corn.pick 0.00 -> -1214.50; Dark Hole.chain 1.00 -> 0.56",
+    "old": 0.6222,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.56; chain_own_turn 0.25 -> 0.06; Mystical Space Typhoon.pick 0.00 -> 899.87",
+    "old": 0.58,
+    "new": 0.5844,
+    "kept": true
+   },
+   {
+    "iteration": 17,
+    "change": "Mecha Phantom Beast Dracossack.keep 0.00 -> -516.00",
+    "old": 0.6178,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Deep Sea Diva.keep 0.00 -> -1063.02",
+    "old": 0.5933,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Atlantean Heavy Infantry.pick 0.00 -> 1683.71",
+    "old": 0.5756,
+    "new": 0.5667,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "set_below_atk 1500.00 -> 1566.62",
+    "old": 0.6311,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Mecha Phantom Beast Dracossack.pick 0.00 -> -1274.74; battle_eagerness 2.81 -> 2.76",
+    "old": 0.5978,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Atlantean Marksman.pick 0.00 -> -512.76",
+    "old": 0.5844,
+    "new": 0.5867,
+    "kept": true
+   },
+   {
+    "iteration": 23,
+    "change": "attack_margin -111.79 -> -608.37; Atlantean Dragoons.pick 0.00 -> -879.07; Number 103: Ragnazero.play 1.00 -> 0.51",
+    "old": 0.5956,
+    "new": 0.5778,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Bahamut Shark.play 1.00 -> 0.54",
+    "old": 0.6044,
+    "new": 0.5978,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Abyss Dweller.keep 0.00 -> -1783.14",
+    "old": 0.6178,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "attack_margin -111.79 -> -107.72",
+    "old": 0.6267,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Moulinglacia the Elemental Lord.play 1.00 -> 0.56; Mecha Phantom Beast Dracossack.keep 0.00 -> -641.46; Number 50: Blackship of Corn.keep 0.00 -> 1682.23",
+    "old": 0.5556,
+    "new": 0.5533,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Number 103: Ragnazero.play 1.00 -> 1.15; Gagaga Cowboy.keep 0.00 -> -558.27",
+    "old": 0.6222,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> 375.56; Number 11: Big Eye.chain 1.00 -> 0.33; Mermail Abyssmegalo.play 1.00 -> 1.15",
+    "old": 0.6022,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Tidal, Dragon Ruler of Waterfalls.keep 0.00 -> -293.32; Evigishki Merrowgeist.pick 0.00 -> 529.76; Mermail Abyssturge.chain 1.00 -> 0.42",
+    "old": 0.6133,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 1.44; Monster Reborn.chain 1.00 -> 1.86; Atlantean Dragoons.pick 0.00 -> 387.25",
+    "old": 0.6333,
+    "new": 0.6311,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "chain_vs_summon 0.75 -> 0.92",
+    "old": 0.6244,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "chain_vs_attack 0.60 -> 0.90",
+    "old": 0.6,
+    "new": 0.6044,
+    "kept": true
+   },
+   {
+    "iteration": 34,
+    "change": "Mermail Abyssgaios.chain 1.00 -> 0.50",
+    "old": 0.5956,
+    "new": 0.5978,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Dimensional Prison.pick 0.00 -> 606.85; Abyss Dweller.play 1.00 -> 0.51",
+    "old": 0.6467,
+    "new": 0.6444,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Mermail Abyssturge.play 1.00 -> 1.34; Breakthrough Skill.pick 0.00 -> -330.30",
+    "old": 0.6311,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Abyss Dweller.play 1.00 -> 1.62; Atlantean Heavy Infantry.chain 1.00 -> 3.17; Moulinglacia the Elemental Lord.chain 1.00 -> 3.23",
+    "old": 0.6,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Abyss Dweller.pick 0.00 -> -539.98; attack_margin -111.79 -> -137.75; Stream, Dragon Ruler of Droplets.play 1.00 -> 1.60",
+    "old": 0.6178,
+    "new": 0.6089,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Moulinglacia the Elemental Lord.keep 0.00 -> -1699.19",
+    "old": 0.62,
+    "new": 0.6111,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "chain_own_turn 0.07 -> 0.00; Moulinglacia the Elemental Lord.pick 0.00 -> 484.65",
+    "old": 0.6244,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Dimensional Prison.keep 0.00 -> -1289.30; Deep Sea Diva.pick 0.00 -> 917.51",
+    "old": 0.6067,
+    "new": 0.5844,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Black Rose Dragon.play 1.00 -> 1.15",
+    "old": 0.6111,
+    "new": 0.6044,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Atlantean Dragoons.play 1.00 -> 2.55",
+    "old": 0.6244,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 0.11; Torrential Tribute.play 1.00 -> 1.01",
+    "old": 0.6133,
+    "new": 0.6111,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Stream, Dragon Ruler of Droplets.chain 1.00 -> 2.28; Salvage.pick 0.00 -> 424.32; Salvage.chain 1.00 -> 3.04",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "chain_vs_summon 0.75 -> 0.76",
+    "old": 0.6356,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "chain_vs_attack 0.90 -> 0.79; Mermail Abyssgunde.keep 0.00 -> -729.92",
+    "old": 0.6111,
+    "new": 0.6133,
+    "kept": true
+   },
+   {
+    "iteration": 48,
+    "change": "Breakthrough Skill.keep 0.00 -> -1109.00; Mermail Abyssteus.play 1.00 -> 1.66",
+    "old": 0.64,
+    "new": 0.6422,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Mermail Abyssgaios.pick 0.00 -> 164.41",
+    "old": 0.6267,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Bottomless Trap Hole.pick 0.00 -> 1167.59",
+    "old": 0.6378,
+    "new": 0.64,
+    "kept": true
+   },
+   {
+    "iteration": 51,
+    "change": "Black Rose Dragon.chain 1.00 -> 4.99",
+    "old": 0.6289,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Torrential Tribute.play 1.00 -> 0.67",
+    "old": 0.62,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Bahamut Shark.chain 1.00 -> 0.89; Stardust Dragon.pick 0.00 -> 786.66; Atlantean Heavy Infantry.chain 1.00 -> 0.46",
+    "old": 0.6156,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Deep Sea Diva.play 0.68 -> 5.12",
+    "old": 0.5956,
+    "new": 0.6022,
+    "kept": true
+   },
+   {
+    "iteration": 55,
+    "change": "Mermail Abysspike.keep 0.00 -> 768.03",
+    "old": 0.6267,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Breakthrough Skill.play 2.12 -> 1.40",
+    "old": 0.6089,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Atlantean Marksman.keep 0.00 -> -469.37; chain_on_own 0.15 -> 0.12; Atlantean Marksman.chain 1.00 -> 0.28",
+    "old": 0.6333,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Torrential Tribute.chain 1.00 -> 0.48; Black Rose Dragon.chain 1.00 -> 0.76; Castel, the Skyblaster Musketeer.play 1.00 -> 2.51",
+    "old": 0.6356,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Gagaga Cowboy.pick 0.00 -> -639.61; Stream, Dragon Ruler of Droplets.play 1.00 -> 3.21",
+    "old": 0.6,
+    "new": 0.6067,
+    "kept": true
+   },
+   {
+    "iteration": 60,
+    "change": "Abyss-sphere.pick 0.00 -> -268.00; Abyss-sphere.keep 0.00 -> -116.26; Bahamut Shark.play 1.00 -> 0.59",
+    "old": 0.6067,
+    "new": 0.6044,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Dark Hole.pick 0.00 -> 926.12",
+    "old": 0.6289,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Dark Hole.pick 0.00 -> 717.04",
+    "old": 0.6489,
+    "new": 0.6489,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Bahamut Shark.keep 0.00 -> 2341.94; Gagaga Cowboy.keep 0.00 -> 1996.41; Mermail Abyssturge.pick 0.00 -> -222.76",
+    "old": 0.6,
+    "new": 0.6067,
+    "kept": true
+   },
+   {
+    "iteration": 64,
+    "change": "Stream, Dragon Ruler of Droplets.keep 0.00 -> 1377.93",
+    "old": 0.6267,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Bottomless Trap Hole.keep 0.00 -> -718.47; Evigishki Merrowgeist.pick 0.00 -> -79.14; Mystical Space Typhoon.keep 0.00 -> 3046.36",
+    "old": 0.58,
+    "new": 0.5778,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Deep Sea Diva.pick 0.00 -> -780.39; Solemn Warning.keep 0.00 -> 667.11; Mermail Abyssgaios.keep 0.00 -> -178.77",
+    "old": 0.6422,
+    "new": 0.6444,
+    "kept": true
+   },
+   {
+    "iteration": 67,
+    "change": "chain_vs_opponent 0.65 -> 0.29",
+    "old": 0.58,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Breakthrough Skill.play 2.12 -> 1.40; Number 103: Ragnazero.play 1.00 -> 1.29; Diamond Dire Wolf.keep 0.00 -> 675.87",
+    "old": 0.6644,
+    "new": 0.6644,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 1.23; Mermail Abyssgaios.pick 0.00 -> -667.41; Number 50: Blackship of Corn.chain 1.00 -> 1.02",
+    "old": 0.6533,
+    "new": 0.6511,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Mermail Abyssmegalo.pick 0.00 -> 697.29",
+    "old": 0.6178,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Number 50: Blackship of Corn.chain 1.00 -> 0.84; Evigishki Merrowgeist.chain 1.00 -> 2.74",
+    "old": 0.6178,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Abyss Dweller.keep 0.00 -> -370.43; Abyss Dweller.chain 1.00 -> 1.24; Solemn Warning.chain 1.00 -> 1.46",
+    "old": 0.6244,
+    "new": 0.6311,
+    "kept": true
+   },
+   {
+    "iteration": 73,
+    "change": "Dimensional Prison.pick 0.00 -> -620.50; Deep Sea Diva.play 5.12 -> 5.72; Mermail Abyssturge.chain 1.00 -> 0.98",
+    "old": 0.5622,
+    "new": 0.5622,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Atlantean Marksman.pick -512.76 -> -1721.29; Atlantean Dragoons.play 1.00 -> 0.71",
+    "old": 0.5956,
+    "new": 0.5644,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Mermail Abyssturge.play 1.00 -> 0.48",
+    "old": 0.6311,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Mermail Abyssturge.pick -222.76 -> 2.52; Bottomless Trap Hole.pick 1167.59 -> 235.87; Black Rose Dragon.chain 1.00 -> 0.43",
+    "old": 0.5933,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Mermail Abyssgunde.play 1.00 -> 6.18; Atlantean Dragoons.chain 1.00 -> 4.09; Atlantean Heavy Infantry.play 1.00 -> 1.04",
+    "old": 0.6156,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "set_below_atk 1500.00 -> 1525.92; Mermail Abyssturge.play 1.00 -> 1.52",
+    "old": 0.6222,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "Atlantean Heavy Infantry.pick 0.00 -> 250.45",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Dark Hole.keep 0.00 -> 1030.84; Black Rose Dragon.play 1.00 -> 0.35; Monster Reborn.pick 0.00 -> 664.63",
+    "old": 0.6133,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Gagaga Cowboy.pick -639.61 -> -2294.33",
+    "old": 0.6378,
+    "new": 0.6378,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "Bahamut Shark.chain 1.00 -> 0.32; Torrential Tribute.play 1.00 -> 2.85; Mermail Abyssturge.play 1.00 -> 1.91",
+    "old": 0.64,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "chain_opp_turn 0.15 -> 0.14",
+    "old": 0.6467,
+    "new": 0.6444,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "Deep Sea Diva.keep 0.00 -> -813.99; Tidal, Dragon Ruler of Waterfalls.play 1.00 -> 4.04",
+    "old": 0.6289,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "chain_vs_summon 0.75 -> 0.87",
+    "old": 0.6378,
+    "new": 0.6444,
+    "kept": true
+   },
+   {
+    "iteration": 86,
+    "change": "chain_vs_summon 0.87 -> 0.83; chain_vs_summon 0.83 -> 0.86; Monster Reborn.chain 1.00 -> 0.98",
+    "old": 0.6244,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Solemn Warning.keep 667.11 -> 2905.23; chain_own_turn 0.07 -> 0.00",
+    "old": 0.6444,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "Monster Reborn.play 1.00 -> 0.48",
+    "old": 0.6111,
+    "new": 0.6156,
+    "kept": true
+   },
+   {
+    "iteration": 89,
+    "change": "Mermail Abyssmegalo.keep 0.00 -> 213.61",
+    "old": 0.5822,
+    "new": 0.5844,
+    "kept": true
+   },
+   {
+    "iteration": 90,
+    "change": "chain_vs_attack 0.79 -> 0.89; Number 50: Blackship of Corn.chain 1.00 -> 1.36; Gagaga Cowboy.play 1.00 -> 0.52",
+    "old": 0.6244,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "Monster Reborn.chain 1.00 -> 1.80; Black Rose Dragon.play 1.00 -> 3.41",
+    "old": 0.5733,
+    "new": 0.5711,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "chain_opp_turn 0.15 -> 0.05",
+    "old": 0.6289,
+    "new": 0.6311,
+    "kept": true
+   },
+   {
+    "iteration": 93,
+    "change": "chain_on_own 0.15 -> 0.24; Dark Hole.play 1.00 -> 1.23; chain_vs_attack 0.79 -> 0.69",
+    "old": 0.5978,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "Diamond Dire Wolf.chain 1.00 -> 1.09; Number 103: Ragnazero.chain 1.00 -> 1.76; Mermail Abyssmegalo.pick 0.00 -> -522.09",
+    "old": 0.6,
+    "new": 0.6022,
+    "kept": false
+   },
+   {
+    "iteration": 95,
+    "change": "Stardust Dragon.play 1.00 -> 0.73; Dark Hole.keep 0.00 -> 1836.20",
+    "old": 0.6533,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 96,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 1.07; Dimensional Prison.chain 1.00 -> 0.79",
+    "old": 0.6089,
+    "new": 0.6044,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "Dimensional Prison.keep 0.00 -> 1357.21; Abyss Dweller.chain 1.24 -> 0.86",
+    "old": 0.6733,
+    "new": 0.6756,
+    "kept": true
+   },
+   {
+    "iteration": 98,
+    "change": "Torrential Tribute.pick 0.00 -> -1521.84; Atlantean Marksman.keep 0.00 -> 1067.15; chain_on_own 0.15 -> 0.00",
+    "old": 0.6178,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "Solemn Warning.keep 667.11 -> -758.60",
+    "old": 0.6267,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 100,
+    "change": "set_below_atk 1500.00 -> 1565.01; Moulinglacia the Elemental Lord.keep 0.00 -> 323.33",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "Mermail Abyssteus.pick 0.00 -> -813.49",
+    "old": 0.6356,
+    "new": 0.6489,
+    "kept": true
+   },
+   {
+    "iteration": 102,
+    "change": "Tidal, Dragon Ruler of Waterfalls.pick 0.00 -> -866.87; Diamond Dire Wolf.chain 1.00 -> 0.44",
+    "old": 0.6644,
+    "new": 0.6667,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "Breakthrough Skill.pick 0.00 -> 1169.59",
+    "old": 0.5822,
+    "new": 0.5822,
+    "kept": false
+   },
+   {
+    "iteration": 104,
+    "change": "Black Rose Dragon.chain 1.00 -> 0.77; Abyss Dweller.play 1.00 -> 0.89",
+    "old": 0.6356,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 105,
+    "change": "Number 11: Big Eye.pick 0.00 -> -1295.52",
+    "old": 0.6156,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 106,
+    "change": "Mermail Abyssturge.play 1.00 -> 1.77; Breakthrough Skill.pick 0.00 -> -773.74; Atlantean Heavy Infantry.chain 1.00 -> 0.36",
+    "old": 0.6333,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "Mecha Phantom Beast Dracossack.play 1.00 -> 1.62; Diamond Dire Wolf.keep 0.00 -> 552.28; Gagaga Cowboy.keep 1996.41 -> 1911.74",
+    "old": 0.6378,
+    "new": 0.6378,
+    "kept": false
+   },
+   {
+    "iteration": 108,
+    "change": "Stardust Dragon.play 1.00 -> 1.79; Monster Reborn.play 0.48 -> 0.56",
+    "old": 0.6689,
+    "new": 0.6667,
+    "kept": false
+   },
+   {
+    "iteration": 109,
+    "change": "Number 11: Big Eye.chain 1.00 -> 2.02; Number 50: Blackship of Corn.pick 0.00 -> 203.65; Solemn Warning.pick 0.00 -> 444.14",
+    "old": 0.6089,
+    "new": 0.6089,
+    "kept": false
+   },
+   {
+    "iteration": 110,
+    "change": "Dark Hole.keep 0.00 -> 761.68",
+    "old": 0.6222,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 111,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 0.68; Mermail Abyssmegalo.chain 1.00 -> 0.79",
+    "old": 0.6511,
+    "new": 0.6511,
+    "kept": false
+   },
+   {
+    "iteration": 112,
+    "change": "Gagaga Cowboy.play 1.00 -> 0.98",
+    "old": 0.5822,
+    "new": 0.5822,
+    "kept": false
+   },
+   {
+    "iteration": 113,
+    "change": "Number 50: Blackship of Corn.play 1.00 -> 0.58; chain_on_own 0.15 -> 0.13; battle_eagerness 2.81 -> 3.86",
+    "old": 0.5844,
+    "new": 0.5889,
+    "kept": true
+   },
+   {
+    "iteration": 114,
+    "change": "Bottomless Trap Hole.keep 0.00 -> -647.21; Deep Sea Diva.chain 1.00 -> 1.42; Moulinglacia the Elemental Lord.keep 0.00 -> 1702.66",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 115,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 1.41",
+    "old": 0.6089,
+    "new": 0.6044,
+    "kept": false
+   },
+   {
+    "iteration": 116,
+    "change": "Dark Hole.pick 0.00 -> -1570.07",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 117,
+    "change": "Torrential Tribute.pick 0.00 -> 152.99",
+    "old": 0.58,
+    "new": 0.5822,
+    "kept": true
+   },
+   {
+    "iteration": 118,
+    "change": "Stardust Dragon.keep 0.00 -> -450.10; Gagaga Cowboy.chain 1.00 -> 2.14; Abyss-sphere.chain 1.00 -> 0.28",
+    "old": 0.6044,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 119,
+    "change": "Mermail Abyssteus.play 1.00 -> 1.97",
+    "old": 0.6,
+    "new": 0.6022,
+    "kept": false
+   },
+   {
+    "iteration": 120,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 4.06; Atlantean Dragoons.chain 1.00 -> 0.37; Atlantean Marksman.keep 0.00 -> 598.96",
+    "old": 0.6178,
+    "new": 0.6089,
+    "kept": false
+   },
+   {
+    "iteration": 121,
+    "change": "Abyss-sphere.pick 0.00 -> 566.31; Stream, Dragon Ruler of Droplets.keep 0.00 -> -1469.00",
+    "old": 0.6089,
+    "new": 0.6111,
+    "kept": true
+   },
+   {
+    "iteration": 122,
+    "change": "Deep Sea Diva.pick -780.39 -> -1098.18; Dimensional Prison.play 1.00 -> 0.32; chain_vs_attack 0.79 -> 0.85",
+    "old": 0.5889,
+    "new": 0.5933,
+    "kept": true
+   },
+   {
+    "iteration": 123,
+    "change": "set_below_atk 1500.00 -> 1290.64; Mecha Phantom Beast Dracossack.chain 1.00 -> 0.70",
+    "old": 0.6178,
+    "new": 0.6422,
+    "kept": true
+   },
+   {
+    "iteration": 124,
+    "change": "Bahamut Shark.chain 1.00 -> 0.54; Abyss Dweller.keep -370.43 -> 1368.18",
+    "old": 0.6756,
+    "new": 0.6756,
+    "kept": false
+   },
+   {
+    "iteration": 125,
+    "change": "Abyss Dweller.chain 0.86 -> 0.97",
+    "old": 0.66,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 126,
+    "change": "Torrential Tribute.chain 1.00 -> 0.64",
+    "old": 0.5844,
+    "new": 0.5911,
+    "kept": false
+   },
+   {
+    "iteration": 127,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 1.38",
+    "old": 0.6422,
+    "new": 0.6467,
+    "kept": true
+   },
+   {
+    "iteration": 128,
+    "change": "Solemn Warning.chain 1.46 -> 1.76; Dimensional Prison.play 0.32 -> 0.19",
+    "old": 0.6156,
+    "new": 0.54,
+    "kept": false
+   },
+   {
+    "iteration": 129,
+    "change": "Mermail Abysspike.chain 1.00 -> 0.18",
+    "old": 0.5889,
+    "new": 0.5889,
+    "kept": false
+   },
+   {
+    "iteration": 130,
+    "change": "Atlantean Marksman.chain 1.00 -> 0.46",
+    "old": 0.6244,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 131,
+    "change": "Stream, Dragon Ruler of Droplets.pick 0.00 -> 99.28",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 132,
+    "change": "chain_vs_summon 0.87 -> 0.87",
+    "old": 0.6067,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 133,
+    "change": "set_below_atk 1290.64 -> 1684.18",
+    "old": 0.6489,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 134,
+    "change": "Gagaga Cowboy.keep 1996.41 -> 2647.56; chain_opp_turn 0.05 -> 0.18; Atlantean Heavy Infantry.keep 0.00 -> 497.71",
+    "old": 0.6844,
+    "new": 0.6689,
+    "kept": false
+   },
+   {
+    "iteration": 135,
+    "change": "Number 11: Big Eye.play 1.00 -> 1.68; Number 11: Big Eye.chain 1.00 -> 1.21",
+    "old": 0.6067,
+    "new": 0.6133,
+    "kept": true
+   },
+   {
+    "iteration": 136,
+    "change": "Diamond Dire Wolf.chain 1.00 -> 0.99; Stardust Dragon.chain 1.00 -> 4.02; Stream, Dragon Ruler of Droplets.chain 1.00 -> 1.29",
+    "old": 0.6089,
+    "new": 0.6089,
+    "kept": false
+   },
+   {
+    "iteration": 137,
+    "change": "Tidal, Dragon Ruler of Waterfalls.play 1.00 -> 0.43",
+    "old": 0.5889,
+    "new": 0.5889,
+    "kept": false
+   },
+   {
+    "iteration": 138,
+    "change": "Black Rose Dragon.chain 1.00 -> 1.30; Mermail Abysspike.keep 0.00 -> -440.37",
+    "old": 0.6133,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 139,
+    "change": "Mermail Abyssgaios.pick 0.00 -> 662.05",
+    "old": 0.6222,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 140,
+    "change": "Torrential Tribute.chain 1.00 -> 2.39",
+    "old": 0.6178,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 141,
+    "change": "Stream, Dragon Ruler of Droplets.play 3.21 -> 2.16; Deep Sea Diva.keep 0.00 -> -49.03",
+    "old": 0.6467,
+    "new": 0.6489,
+    "kept": true
+   },
+   {
+    "iteration": 142,
+    "change": "Evigishki Merrowgeist.play 1.00 -> 2.18",
+    "old": 0.6533,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 143,
+    "change": "Dark Hole.pick 0.00 -> 233.81; Bahamut Shark.pick 0.00 -> 150.97",
+    "old": 0.6533,
+    "new": 0.6533,
+    "kept": false
+   },
+   {
+    "iteration": 144,
+    "change": "Tidal, Dragon Ruler of Waterfalls.chain 1.00 -> 0.98; Gagaga Cowboy.keep 1996.41 -> 1508.96",
+    "old": 0.64,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 145,
+    "change": "Tidal, Dragon Ruler of Waterfalls.keep 0.00 -> -865.79",
+    "old": 0.6444,
+    "new": 0.6444,
+    "kept": false
+   },
+   {
+    "iteration": 146,
+    "change": "Mermail Abyssteus.chain 1.00 -> 3.85",
+    "old": 0.5933,
+    "new": 0.5933,
+    "kept": false
+   },
+   {
+    "iteration": 147,
+    "change": "Bahamut Shark.pick 0.00 -> -824.47; Mermail Abyssteus.play 1.00 -> 0.87; Castel, the Skyblaster Musketeer.pick 0.00 -> -716.56",
+    "old": 0.5911,
+    "new": 0.5889,
+    "kept": false
+   },
+   {
+    "iteration": 148,
+    "change": "Dimensional Prison.chain 1.00 -> 0.93",
+    "old": 0.6644,
+    "new": 0.6644,
+    "kept": false
+   },
+   {
+    "iteration": 149,
+    "change": "chain_on_own 0.13 -> 0.07; Atlantean Dragoons.pick 0.00 -> -21.90; Evigishki Merrowgeist.keep 0.00 -> -645.06",
+    "old": 0.6289,
+    "new": 0.6311,
+    "kept": true
+   },
+   {
+    "iteration": 150,
+    "change": "attack_margin -111.79 -> -554.28; Monster Reborn.play 0.48 -> 1.52",
+    "old": 0.68,
+    "new": 0.6889,
+    "kept": false
+   }
+  ]
+ }
+}
