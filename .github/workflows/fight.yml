@@ -32,7 +32,7 @@ on:
         type: boolean
         default: true
       rules:
-        description: 'Rules: mr2 (before 2014), mr3 (2014-2017), mr4, mr5'
+        description: 'Rules: mr2 (before 2014), mr3 (2014-2017), mr4, mr5; mr3-draw = MR3 with first player drawing'
         default: 'mr3'
       seed:
         description: 'Seed (same seed = same games)'

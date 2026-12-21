@@ -261,3 +261,8 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
   .builder { gap: 10px; }
   table { font-size: 13px; }
 }
+.bangroups { display: flex; flex-direction: column; gap: 8px; }
+.banzone { border-radius: 8px; padding: 6px; }
+.banzone h4 { margin: 0 0 4px; color: #fff; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.banzone.forb { background: #b3261e; } .banzone.lim { background: #d9781c; } .banzone.semi { background: #c9a227; } .banzone.free { background: #2e8b57; }
+.banzone .empty { padding: 6px; color: rgba(255,255,255,.8); font-size: 12px; text-align: left; }

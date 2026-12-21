@@ -647,7 +647,7 @@ async function brainPanel(el, d) {
     <div class="form"><label class="field">Opponents<select id="topp"><option value="all">All other decks</option>${decks.map(x => `<option>${esc(x.name)}</option>`).join("")}</select></label>
       <label class="field">Minutes (max 300)<input id="tmin" type="number" value="60" min="5" max="300"></label>
       <label class="field">Games per test<input id="tgames" type="number" value="80" min="20" max="500"></label>
-      <label class="field">Rules<select id="trules">${["mr2", "mr3", "mr4", "mr5"].map(r => `<option ${r === (formatOf(d)?.rules || "mr3") ? "selected" : ""}>${r}</option>`).join("")}</select></label>
+      <label class="field">Rules<select id="trules">${["mr2", "mr3", "mr3-draw", "mr4", "mr5"].map(r => `<option ${r === (formatOf(d)?.rules || "mr3") ? "selected" : ""}>${r}</option>`).join("")}</select></label>
       <label class="check" style="align-self:end">${brain ? '<input id="tfresh" type="checkbox"> start fresh' : ""}</label></div>
     <div class="row" style="margin-top:10px"><button class="btn primary" id="train">🧠 Start training</button></div>`;
   if (!brain) { el.innerHTML = `<h2>Learned player</h2><p class="muted">This deck has no trained player yet: it plays with the default rules.</p>${form}`; }
@@ -692,7 +692,7 @@ pages.fight = async (app, _, params) => {
         <label class="field">Name<input id="fname" type="text" placeholder="e.g. scrap vs field"></label>
         <label class="field">Games per matchup<input id="games" type="number" value="500" min="20" max="20000"></label>
         <label class="field">Player<select id="agent"><option value="heuristic">rule-based (heuristic)</option><option value="random">random</option></select></label>
-        <label class="field">Rules<select id="rules">${["mr2", "mr3", "mr4", "mr5"].map(r => `<option ${r === ((firstFmt && firstFmt.rules) || "mr3") ? "selected" : ""}>${r}</option>`).join("")}</select></label>
+        <label class="field">Rules<select id="rules">${["mr2", "mr3", "mr3-draw", "mr4", "mr5"].map(r => `<option ${r === ((firstFmt && firstFmt.rules) || "mr3") ? "selected" : ""}>${r}</option>`).join("")}</select></label>
         <label class="field">Seed<input id="seed" type="number" value="${Math.floor(Math.random() * 100000)}"></label>
         <label class="check" style="align-self:end"><input id="brains" type="checkbox" checked> use trained players</label>
       </div>
@@ -789,63 +789,103 @@ pages.run = async (app, id) => {
   const first = $("tr.link", app); if (first) pick(first, false);
 };
 
-pages.formats = async (app) => {
+pages.formats = async (app, arg, params) => {
   await Promise.all([loadCards(), loadFormats()]);
   const formats = Store.formats;
-  let cur = formats[0];
+  let cur = formats.find(f => f.id === (params.get("f") || "")) || formats[0];
+  const defaultCompare = f => {
+    if (f.base && formats.some(x => x.id === f.base)) return f.base;
+    const i = formats.indexOf(f), older = formats.slice(i + 1).find(x => x.id !== f.id && !x.base);
+    return older ? older.id : (formats.find(x => x !== f) || {}).id;
+  };
+  let cmp = params.get("vs") || defaultCompare(cur);
+  const LIMN = ["Forbidden", "Limited", "Semi-limited", "Unlimited"];
+  const RULES = [["mr2", "MR2 (before 2014)"], ["mr3", "MR3 (2014–2017)"], ["mr3-draw", "MR3, first player draws"], ["mr4", "MR4 (2017–2020)"], ["mr5", "MR5 (2020+)"]];
+  const byName = (a, b) => card(a).name.localeCompare(card(b).name);
+  const editCard = id => {
+    const now = limitIn(cur, id), note = cur.comments && cur.comments[id];
+    showCard(id, { limit: now,
+      stats: `<p class="small" style="margin-top:10px">${esc(cur.name)}: <b>${LIMN[now]}</b>${note ? ` · <i>${esc(note)}</i>` : ""}</p>`,
+      actions: [0, 1, 2, 3].map(v => `<button class="btn ${v === now ? "primary" : ""}" data-act="${v}">${LIMN[v]}</button>`).join(""),
+      onAction: a => { const v = +a; v === 3 ? cur.limits.delete(id) : cur.limits.set(id, v); cur.dirty = true; draw(); } });
+  };
   const draw = () => {
-    app.innerHTML = `<div class="head"><div><h1>Formats</h1><div class="muted">Rules and forbidden/limited list used to check decks and run fights.</div></div>
-      <div class="row"><select id="fsel">${formats.map(f => `<option value="${esc(f.id)}" ${cur && f.id === cur.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select><button class="btn" id="newf">+ New format</button></div></div>
-      ${cur ? `<div class="panel">
-        <div class="form"><label class="field">Name<input id="fn" type="text" value="${esc(cur.name)}"></label>
-        <label class="field">Rules<select id="fr">${[["mr2", "MR2 (before 2014)"], ["mr3", "MR3 (2014–2017)"], ["mr4", "MR4 (2017–2020)"], ["mr5", "MR5 (2020+)"]].map(([v, n]) => `<option value="${v}" ${v === cur.rules ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
-        ${cur.notes ? `<p class="small muted">${esc(cur.notes)}</p>` : ""}
+    const other = formats.find(f => f.id === cmp);
+    // changes: every card restricted in either list whose limit differs
+    const ids = new Set([...cur.limits.keys(), ...(other ? other.limits.keys() : [])]);
+    const groups = [[], [], [], []];
+    for (const id of ids) { const a = limitIn(other, id), b = limitIn(cur, id); if (a !== b) groups[b].push({ id, a, b }); }
+    const changes = groups.reduce((n, g) => n + g.length, 0);
+    const zoneCls = ["forb", "lim", "semi", "free"];
+    app.innerHTML = `<div class="head" style="margin-bottom:10px"><div><h1>Formats</h1><div class="muted small">Forbidden &amp; limited lists used to check decks and run fights.</div></div>
+      <div class="row"><select id="fsel">${formats.map(f => `<option value="${esc(f.id)}" ${f === cur ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select>
+      <button class="btn" id="newf">+ New</button><button class="btn" id="importb">Import list</button><button class="btn primary" id="fsave">${cur.dirty ? "Save changes" : "Save"}</button></div></div>
+      <div class="panel"><div class="row">
+        <label class="field">Name<input id="fn" type="text" value="${esc(cur.name)}"></label>
+        <label class="field">Rules<select id="fr">${RULES.map(([v, n]) => `<option value="${v}" ${v === cur.rules ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+        <div class="small muted" style="flex:1;min-width:240px">${esc(cur.notes || "")}</div>
+        <div class="stats"><div class="stat"><b>${[...cur.limits.values()].filter(v => v === 0).length}</b><span>forbidden</span></div>
+          <div class="stat"><b>${[...cur.limits.values()].filter(v => v === 1).length}</b><span>limited</span></div>
+          <div class="stat"><b>${[...cur.limits.values()].filter(v => v === 2).length}</b><span>semi-limited</span></div></div></div></div>
+      <div id="importbox" class="panel" hidden><p class="small muted" style="margin-top:0">Paste an EDOPro <code>.lflist.conf</code> (lines like <code>12345678 1 --Card name</code>) or lines like <code>Pot of Greed 0</code> / <code>Card name: limited</code>. This replaces the list.</p>
+        <textarea id="paste"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="dopaste">Replace list</button><button class="btn" id="cancelpaste">Cancel</button></div></div>
+      <div class="panel section"><div class="row spread"><h2 style="margin:0">Changes compared with
+        <select id="csel">${formats.filter(f => f !== cur).map(f => `<option value="${esc(f.id)}" ${f.id === cmp ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></h2>
+        <span class="small muted">${changes} change${changes === 1 ? "" : "s"}</span></div>
+        ${changes ? `<div class="bangroups">${groups.map((g, v) => g.length ? `<div class="banzone ${zoneCls[v]}"><h4>Now ${LIMN[v].toLowerCase()} (${g.length})</h4><div class="dgrid x12">${g.sort((x, y) => byName(x.id, y.id)).map(x => tile(x.id, { limit: x.b, badge: `${["0", "1", "2", "3"][x.a]} → ${["0", "1", "2", "3"][x.b]}`, badgeCls: x.b < x.a ? "neg" : "pos" })).join("")}</div></div>` : "").join("")}</div>`
+          : '<p class="muted">No differences.</p>'}
       </div>
-      <div class="grid2 section">
-        <div class="panel"><h2>Forbidden &amp; limited (${cur.limits.size})</h2>
-          <input id="bq" type="text" placeholder="Add a card…" style="width:100%"><div id="bres"></div>
-          <table class="section"><tbody>${[...cur.limits].sort((a, b) => a[1] - b[1] || card(a[0]).name.localeCompare(card(b[0]).name)).map(([id, n]) => `<tr><td>${esc(card(id).name)}</td><td><select data-lim="${id}">${[[0, "forbidden"], [1, "limited"], [2, "semi-limited"], [3, "unlimited (remove)"]].map(([v, l]) => `<option value="${v}" ${v === n ? "selected" : ""}>${l}</option>`).join("")}</select></td></tr>`).join("") || '<tr><td class="muted">No restrictions yet: every card can be played at 3.</td></tr>'}</tbody></table></div>
-        <div class="panel"><h2>Paste a list</h2><p class="small muted">Paste an EDOPro/YGOPro <code>.lflist.conf</code> (lines like <code>12345678 1 --Card name</code>) or lines like <code>Pot of Greed 0</code> / <code>Card name: limited</code>. This replaces the list.</p>
-          <textarea id="paste"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="dopaste">Replace list</button><span id="pmsg" class="small"></span></div></div>
-      </div>
-      <div class="row section"><button class="btn primary" id="fsave">Save format</button></div>` : '<div class="panel empty">No formats yet.</div>'}`;
-    $("#fsel") && ($("#fsel").onchange = e => { cur = formats.find(f => f.id === e.target.value); draw(); });
-    if (cur) { $("#fn").oninput = e => { cur.name = e.target.value; cur.dirty = true; }; $("#fr").onchange = e => { cur.rules = e.target.value; cur.dirty = true; }; }
-    $("#newf").onclick = () => { const n = prompt("Format name (e.g. 2014-04 TCG):"); if (!n) return; const f = { id: slug(n), name: n, rules: "mr3", banlist: `formats/${slug(n)}.lflist.conf`, limits: new Map(), isNew: true }; formats.push(f); cur = f; draw(); };
-    if (!cur) return;
-    $$("select[data-lim]").forEach(s => s.onchange = () => { const id = +s.dataset.lim, v = +s.value; v === 3 ? cur.limits.delete(id) : cur.limits.set(id, v); cur.dirty = true; draw(); });
+      <details class="panel section" id="full" ${LS.get("fullopen", "") ? "open" : ""}><summary class="row spread" style="cursor:pointer"><h2 style="margin:0;display:inline">Full list (${cur.limits.size} cards)</h2>
+        <span class="small muted">click to show or hide</span></summary>
+        <div style="margin-top:10px"><input id="bq" type="text" placeholder="Add or find a card…" style="min-width:240px"></div><div id="bres"></div>
+        <div class="bangroups" style="margin-top:10px">${[0, 1, 2].map(v => { const list = [...cur.limits].filter(([, n]) => n === v).map(([id]) => id).sort(byName);
+          return `<div class="banzone ${zoneCls[v]}"><h4>${LIMN[v]} (${list.length})</h4>${list.length ? `<div class="dgrid x12">${list.map(id => tile(id, { limit: v })).join("")}</div>` : '<div class="empty">None</div>'}</div>`; }).join("")}</div>
+        <p class="small muted">Click a card to read it or change its limit. Cards not listed can be played at 3.</p></details>`;
+    $("#full").ontoggle = e => LS.set("fullopen", e.target.open ? "1" : "");
+    $("#fsel").onchange = e => { if (cur.dirty && !confirm("Leave without saving your changes to this list?")) { e.target.value = cur.id; return; } cur = formats.find(f => f.id === e.target.value); cmp = defaultCompare(cur); draw(); };
+    $("#csel").onchange = e => { cmp = e.target.value; draw(); };
+    $("#fn").oninput = e => { cur.name = e.target.value; cur.dirty = true; };
+    $("#fr").onchange = e => { cur.rules = e.target.value; cur.dirty = true; };
+    $$(".bangroups .tile", app).forEach(t => t.onclick = () => editCard(+t.dataset.id));
+    $("#newf").onclick = () => {
+      const n = prompt("Name of the new list (it starts as a copy of " + cur.name + "):"); if (!n) return;
+      const f = { id: slug(n), name: n, rules: cur.rules, banlist: `formats/${slug(n)}.lflist.conf`, base: cur.id, limits: new Map(cur.limits), comments: {}, dirty: true };
+      formats.unshift(f); cur = f; cmp = f.base; draw();
+    };
+    $("#importb").onclick = () => { $("#importbox").hidden = false; $("#paste").focus(); };
+    $("#cancelpaste").onclick = () => $("#importbox").hidden = true;
     $("#bq").oninput = e => {
       const q = e.target.value.toLowerCase().trim();
-      $("#bres").innerHTML = q.length < 2 ? "" : DB.list.filter(c => c.lname.includes(q)).slice(0, 8).map(c => `<div class="cardrow" data-id="${c.id}"><span class="meta"><span class="dot ${kind(c)}"></span>${esc(c.name)}</span>${[0, 1, 2].map(v => `<button class="btn sm" data-set="${v}" data-id="${c.id}">${["forbid", "limit", "semi"][v]}</button>`).join("")}</div>`).join("");
-      $$("[data-set]", $("#bres")).forEach(b => b.onclick = () => { cur.limits.set(+b.dataset.id, +b.dataset.set); cur.dirty = true; draw(); });
+      $("#bres").innerHTML = q.length < 2 ? "" : `<div class="searchgrid" style="grid-template-columns:repeat(8,minmax(0,1fr));padding:10px 0">${DB.list.filter(c => c.lname.includes(q)).slice(0, 16).map(c => `<div>${tile(c.id, { limit: limitIn(cur, c.id) })}<div class="cap">${esc(c.name)}</div></div>`).join("")}</div>`;
+      $$("#bres .tile").forEach(t => t.onclick = () => editCard(+t.dataset.id));
     };
     $("#dopaste").onclick = () => {
       const lim = new Map(), bad = [];
-      const byName = new Map(DB.list.map(c => [c.lname, c]));
+      const byN = new Map(DB.list.map(c => [c.lname, c]));
       for (let line of $("#paste").value.split(/\r?\n/)) {
         line = line.trim(); if (!line || /^[#!$]/.test(line)) continue;
         let m = line.match(/^(\d{4,})\s+(\d)/);
         if (m) { lim.set(+m[1], +m[2]); continue; }
         m = line.match(/^(.+?)\s*[:\t,-]?\s*(0|1|2|forbidden|banned|limited|semi-limited|semi)\s*$/i);
         if (!m) { bad.push(line); continue; }
-        const c = byName.get(m[1].trim().toLowerCase()); if (!c) { bad.push(m[1]); continue; }
+        const c = byN.get(m[1].trim().toLowerCase()); if (!c) { bad.push(m[1]); continue; }
         const w = m[2].toLowerCase(); lim.set(c.id, /^\d$/.test(w) ? +w : w.startsWith("semi") ? 2 : w === "limited" ? 1 : 0);
       }
-      if (!lim.size) { $("#pmsg").innerHTML = '<span class="neg">Nothing recognised.</span>'; return; }
+      if (!lim.size) { toast("Nothing recognised", true); return; }
       cur.limits = lim; cur.dirty = true; draw();
       toast(`${lim.size} cards read${bad.length ? `, ${bad.length} lines not understood: ${bad.slice(0, 3).join("; ")}` : ""}`, bad.length > 0);
     };
     $("#fsave").onclick = async () => {
       if (needToken()) return;
-      cur.name = $("#fn").value.trim() || cur.name; cur.rules = $("#fr").value;
-      const groups = [[0, "Forbidden"], [1, "Limited"], [2, "Semi-limited"]];
-      const text = [`#[${cur.name}]`, `!${cur.name}`, ...groups.flatMap(([v, h]) => [`#${h}`, ...[...cur.limits].filter(([, n]) => n === v).map(([id]) => `${id} ${v} --${card(id).name}`)])].join("\n") + "\n";
+      const groupsOut = [[0, "Forbidden"], [1, "Limited"], [2, "Semi-limited"]];
+      const text = [`#[${cur.name}]`, `!${cur.name}`, ...groupsOut.flatMap(([v, h]) => [`#${h}`, ...[...cur.limits].filter(([, n]) => n === v).sort((a, b) => byName(a[0], b[0])).map(([id]) => `${id} ${v} --${card(id).name}`)])].join("\n") + "\n";
       try {
+        $("#fsave").disabled = true;
         await putFile(cur.banlist, text, `Update banlist ${cur.name}`);
-        const out = { formats: formats.map(({ id, name, rules, banlist, notes }) => ({ id, name, rules, banlist, ...(notes ? { notes } : {}) })) };
+        const out = { formats: formats.map(({ id, name, rules, banlist, notes, base, comments }) => ({ id, name, rules, banlist, ...(notes ? { notes } : {}), ...(base ? { base } : {}), ...(comments && Object.keys(comments).length ? { comments } : {}) })) };
         await putFile("formats/formats.json", JSON.stringify(out, null, 1) + "\n", `Update format ${cur.name}`);
-        cur.dirty = false; cur.isNew = false; toast("Format saved");
-      } catch (e) { toast("Save failed: " + e.message, true); }
+        cur.dirty = false; toast("Format saved"); draw();
+      } catch (e) { toast("Save failed: " + e.message, true); $("#fsave").disabled = false; }
     };
   };
   draw();

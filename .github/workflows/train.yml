@@ -18,7 +18,7 @@ on:
         description: 'Games per opponent per test (more = slower but surer)'
         default: '80'
       rules:
-        description: 'Rules: mr2, mr3, mr4, mr5'
+        description: 'Rules: mr2, mr3, mr4, mr5, mr3-draw (first player draws)'
         default: 'mr3'
       fresh:
         description: 'Start from scratch instead of continuing the current brain'

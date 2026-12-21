@@ -9,7 +9,7 @@
 //   --agent-b KIND     random | heuristic (default heuristic)
 //   --threads T        games in parallel (default: all cores)
 //   --turn-limit N     a game still going after N turns is a draw (default 100)
-//   --rules R          mr2 | mr3 | mr4 | mr5 (default mr3)
+//   --rules R          mr2 | mr3 | mr4 | mr5 (default mr3); add -draw (mr3-draw) for "first player draws"
 //   --brain-a FILE     learned values for deck A's heuristic player (decks/<deck>.brain.json)
 //   --brain-b FILE     same for deck B
 //   --out DIR          output folder (default results)
@@ -624,9 +624,10 @@ int main(int argc, char** argv) {
 	if (const char* tp = std::getenv("YGOSIM_TRACE")) { g_trace_path = tp; g_diag = true; }
 	if (const char* tg = std::getenv("YGOSIM_TRACE_GAME")) g_trace_game = std::atoi(tg);
 	const std::map<std::string, uint64_t> rules = {
-		{"mr2", DUEL_MODE_MR2}, {"mr3", DUEL_MODE_MR3}, {"mr4", DUEL_MODE_MR4}, {"mr5", DUEL_MODE_MR5}};
+		{"mr2", DUEL_MODE_MR2}, {"mr3", DUEL_MODE_MR3}, {"mr4", DUEL_MODE_MR4}, {"mr5", DUEL_MODE_MR5},
+		{"mr3-draw", DUEL_MODE_MR3 | DUEL_1ST_TURN_DRAW}, {"mr5-draw", DUEL_MODE_MR5 | DUEL_1ST_TURN_DRAW}};
 	g_rules_name = a["--rules"];
-	if (!rules.count(g_rules_name)) { fprintf(stderr, "unknown rules '%s' (mr2, mr3, mr4, mr5)\n", g_rules_name.c_str()); return 2; }
+	if (!rules.count(g_rules_name)) { fprintf(stderr, "unknown rules '%s' (mr2, mr3, mr4, mr5, mr3-draw, mr5-draw)\n", g_rules_name.c_str()); return 2; }
 	g_rules = rules.at(g_rules_name);
 	Brain brains[2];
 	for (int sd = 0; sd < 2; sd++) {
