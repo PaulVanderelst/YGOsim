@@ -37,6 +37,27 @@ attack margin, response rates, set threshold), replays **the same games** with t
 opponents, keeps the change only if it wins more on two different sets of games, and at the end checks on fresh games
 that the new brain is not worse. Every deck has its own brain; opponents use theirs.
 
+### Training session of 21 Dec 2026
+
+16 decks trained in parallel on GitHub (2.5-3 h each, against all other decks). Validation on fresh games, brain vs
+default player:
+
+| Deck | Before | After | Deck | Before | After |
+|---|---|---|---|---|---|
+| Geargia | 40.1% | 51.2% | Satellarknight | 56.0% | 60.9% |
+| Nekroz | 16.4% | 25.9% | Qliphort | 62.0% | 65.4% |
+| Scrap | 26.6% | 34.3% | Bujin | 65.5% | 68.1% |
+| Hand-Worm | 65.5% | 72.5% | Mermail | 61.4% | 63.9% |
+| Zombie-Gogogo | 61.9% | 68.0% | HAT | 62.0% | 64.3% |
+| Fire Fist | 52.0% | 54.2% | Burning Abyss | 30.0% | 31.9% |
+| Hero-Volcanic | 48.0% | 49.9% | Dragon Rulers | 54.1% | 55.4% |
+| Shaddoll | 55.6% | 56.8% | Hyperion-Agents | 58.4% | 56.1% (not saved) |
+
+Brains rediscovered several of search's lessons on their own (Geargia: Pot of Duality much later; HAT and Burning
+Abyss: no traps on their own turn, no stacking on their own chain) and most became more aggressive (battle eagerness
+x2-4). Round robin of all 16 decks before vs after (results/runs): Geargia +8.8, Nekroz +6.3, Scrap +6.1 points; the
+average is 50% by construction, so decks that learned less than their opponents went down.
+
 ## Known limits
 
 1. **Look-ahead and hidden cards.** In each copied game both decks are reshuffled (future draws unknown) and, in fair
