@@ -560,7 +560,7 @@ async function brainPanel(el, d) {
     const learned = [];
     for (const [code, c] of Object.entries(brain.cards || {})) for (const k of Object.keys(DEF)) if (c[k] !== undefined && Math.abs(c[k] - DEF[k]) > (k === "play" || k === "chain" ? 0.05 : 50)) learned.push({ name: c.name || card(code).name, k, x: c[k], size: k === "play" || k === "chain" ? Math.abs(Math.log(Math.max(c[k], 0.01))) : Math.abs(c[k]) / 1500 });
     learned.sort((a, b) => b.size - a.size);
-    const G = { attack_margin: 0, battle_eagerness: 1, chain_vs_opponent: 0.65, chain_on_own: 0.15, chain_vs_attack: 0.6, chain_opp_turn: 0.15, chain_own_turn: 0.25, set_below_atk: 1500 };
+    const G = { attack_margin: 0, battle_eagerness: 1, chain_vs_opponent: 0.65, chain_on_own: 0.15, chain_vs_attack: 0.6, chain_opp_turn: 0.15, chain_own_turn: 0.25, chain_vs_summon: 0.75, set_below_atk: 1500 };
     const gl = Object.entries(brain.global || {}).filter(([k, x]) => G[k] !== undefined && Math.abs(x - G[k]) > 1e-6);
     el.innerHTML = `<h2>Learned player 🧠</h2>
       <div class="stats"><div class="stat"><b>${pct(v.win_rate_before)} → ${pct(v.win_rate_after)}</b><span>last session, checked on ${v.games || "?"} new games (±${pct(v.margin95)})</span></div>

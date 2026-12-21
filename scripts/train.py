@@ -64,7 +64,7 @@ except Exception:
 
 GLOBAL_DEFAULTS = {
     "attack_margin": 0.0, "battle_eagerness": 1.0, "chain_vs_opponent": 0.65, "chain_on_own": 0.15,
-    "chain_vs_attack": 0.6, "chain_opp_turn": 0.15, "chain_own_turn": 0.25, "set_below_atk": 1500.0,
+    "chain_vs_attack": 0.6, "chain_opp_turn": 0.15, "chain_own_turn": 0.25, "chain_vs_summon": 0.75, "set_below_atk": 1500.0,
 }
 CARD_DEFAULTS = {"play": 1.0, "chain": 1.0, "pick": 0.0, "keep": 0.0}
 

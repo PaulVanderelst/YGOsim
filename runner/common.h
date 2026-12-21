@@ -329,4 +329,9 @@ inline std::vector<FieldCard> query_monsters(OCG_Duel duel, uint8_t player) {
 	return out;
 }
 
+// Number of cards a player has in a location (e.g. LOCATION_SZONE).
+inline int count_cards(OCG_Duel duel, uint8_t player, uint32_t loc) {
+	return (int)OCG_DuelQueryCount(duel, player, loc);
+}
+
 } // namespace ygosim
