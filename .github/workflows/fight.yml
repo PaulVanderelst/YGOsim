@@ -23,9 +23,9 @@ on:
         description: 'Games per matchup'
         default: '500'
       agent:
-        description: 'Player: heuristic or random'
+        description: 'Player: heuristic (fast), search (thinks ahead, ~50x slower), random'
         type: choice
-        options: [heuristic, random]
+        options: [heuristic, search, random]
         default: heuristic
       brains:
         description: 'Use each deck''s learned brain when it has one'
@@ -66,7 +66,7 @@ jobs:
   play:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -89,7 +89,7 @@ jobs:
           SEED: ${{ inputs.seed }}
         run: |
           extra=()
-          if [ "$BRAINS" = "true" ] && [ "$AGENT" = "heuristic" ]; then
+          if [ "$BRAINS" = "true" ] && [ "$AGENT" != "random" ]; then
             [ -f "decks/$A.brain.json" ] && extra+=(--brain-a "decks/$A.brain.json")
             [ -f "decks/$B.brain.json" ] && extra+=(--brain-b "decks/$B.brain.json")
           fi

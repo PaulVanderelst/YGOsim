@@ -691,7 +691,7 @@ pages.fight = async (app, _, params) => {
       <div class="form section">
         <label class="field">Name<input id="fname" type="text" placeholder="e.g. scrap vs field"></label>
         <label class="field">Games per matchup<input id="games" type="number" value="500" min="20" max="20000"></label>
-        <label class="field">Player<select id="agent"><option value="heuristic">rule-based (heuristic)</option><option value="random">random</option></select></label>
+        <label class="field">Player<select id="agent"><option value="heuristic">rule-based (fast)</option><option value="search">thinks ahead (strongest, ~50× slower)</option><option value="random">random</option></select></label>
         <label class="field">Rules<select id="rules">${["mr2", "mr3", "mr3-draw", "mr4", "mr5"].map(r => `<option ${r === ((firstFmt && firstFmt.rules) || "mr3") ? "selected" : ""}>${r}</option>`).join("")}</select></label>
         <label class="field">Seed<input id="seed" type="number" value="${Math.floor(Math.random() * 100000)}"></label>
         <label class="check" style="align-self:end"><input id="brains" type="checkbox" checked> use trained players</label>
@@ -712,11 +712,14 @@ pages.fight = async (app, _, params) => {
     else { const seen = new Set(); for (const a of state.tested) for (const b of state.opps) if (a !== b) seen.add([a, b].sort().join("|")); pairs = seen.size; }
     const g = +$("#games").value || 0;
     state.pairs = pairs;
-    $("#summary").innerHTML = pairs ? `<b>${pairs}</b> matchup${pairs > 1 ? "s" : ""} × ${g} games = <b>${(pairs * g).toLocaleString()}</b> games · roughly ${Math.max(3, Math.round(4 + g / 400 * 1.5))} minutes` : "Pick at least two different decks.";
+    const slow = $("#agent").value === "search";
+    const mins = slow ? Math.round(4 + g * 6 / 60) : Math.max(3, Math.round(4 + g / 400 * 1.5));
+    $("#summary").innerHTML = pairs ? `<b>${pairs}</b> matchup${pairs > 1 ? "s" : ""} × ${g} games = <b>${(pairs * g).toLocaleString()}</b> games · roughly ${mins} minutes${slow && g > 200 ? ' · <span class="neg">for the thinking player, 50–100 games per matchup is plenty</span>' : ""}` : "Pick at least two different decks.";
     $("#go").disabled = !pairs || pairs > 256;
   };
   $$("input[name=mode]").forEach(r => r.onchange = () => { state.mode = r.value; draw(); });
   $("#games").oninput = draw;
+  $("#agent").onchange = draw;
   $("#allopp").onclick = e => { e.preventDefault(); decks.forEach(d => state.opps.add(d.name)); draw(); };
   $("#noopp").onclick = e => { e.preventDefault(); state.opps.clear(); draw(); };
   $("#go").onclick = async () => {

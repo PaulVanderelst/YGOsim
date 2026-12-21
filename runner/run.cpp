@@ -634,6 +634,7 @@ int main(int argc, char** argv) {
 	if (a.count("--search-options")) g_search.max_options = std::max(2, std::atoi(a["--search-options"].c_str()));
 	if (a.count("--search-chains")) g_search.chains = a["--search-chains"] != "0";
 	if (a.count("--search-fair")) g_search.fair = a["--search-fair"] != "0";
+	if (const char* sl = std::getenv("YGOSIM_SEARCH_LOG")) g_search_log = std::fopen(sl, "a");
 	g_search.procs = a.count("--search-procs") ? std::max(1, std::atoi(a["--search-procs"].c_str())) : (int)std::max(1u, std::thread::hardware_concurrency());
 	if (any_search) a["--threads"] = "1"; // copying the game with fork() needs a single-threaded program
 	load_cards(a["--cdb"] + "/cards.cdb");

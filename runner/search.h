@@ -26,6 +26,31 @@ struct SearchConfig {
 	bool fair = true;     // re-deal the opponent's hidden hand in every copy (needs the patched engine)
 };
 inline SearchConfig g_search;
+inline FILE* g_search_log = nullptr; // YGOSIM_SEARCH_LOG: where the search player disagreed with the rules
+inline std::mutex g_search_log_mutex;
+
+// Card behind an option of a question (0 if none), e.g. the card an idle-command option plays.
+inline uint32_t option_card(uint8_t type, const uint8_t* p, size_t n, const std::vector<uint8_t>& resp) {
+	if (resp.size() < 4) return 0;
+	int32_t v; std::memcpy(&v, resp.data(), 4);
+	Rd r(p, n);
+	if (type == MSG_SELECT_IDLECMD) {
+		int t = v & 0xffff, idx = v >> 16;
+		if (t > 5) return 0;
+		r.get<uint8_t>();
+		size_t extra[6] = {6, 6, 3, 6, 6, 15};
+		for (int k = 0; k < 6; k++) {
+			uint32_t c = r.get<uint32_t>();
+			for (uint32_t i = 0; i < c && r.ok; i++) { uint32_t code = r.get<uint32_t>(); r.skip(extra[k]); if (k == t && (int)i == idx) return code; }
+		}
+	} else if (type == MSG_SELECT_CHAIN) {
+		if (v < 0) return 0;
+		r.skip(11);
+		uint32_t c = r.get<uint32_t>();
+		for (uint32_t i = 0; i < c && r.ok; i++) { uint32_t code = r.get<uint32_t>(); r.skip(19); if ((int)i == v) return code; }
+	}
+	return 0;
+}
 
 // Score of a position for player `me`, between 0 (lost) and 1 (won).
 inline double position_value(OCG_Duel duel, uint8_t me, const int lp[2]) {
@@ -185,12 +210,9 @@ struct SearchAgent : HeuristicAgent {
 		std::vector<double> score(opts.size(), 0);
 		std::vector<int> count(opts.size(), 0);
 		struct Job { size_t opt; int k; };
-		std::vector<Job> jobs;
-		for (int k = 0; k < g_search.rollouts; k++)
-			for (size_t o = 0; o < opts.size(); o++) jobs.push_back({o, k});
-		size_t next = 0;
 		struct Run { pid_t pid; int fd; size_t opt; };
 		std::vector<Run> running;
+		int salt = 0;
 		auto start = [&](const Job& j) {
 			int fds[2];
 			if (pipe(fds) != 0) return false;
@@ -199,7 +221,7 @@ struct SearchAgent : HeuristicAgent {
 			if (pid < 0) { close(fds[0]); close(fds[1]); return false; }
 			if (pid == 0) {
 				close(fds[0]);
-				double val = rollout(v.duel, v, me, opts[j.opt], rng() ^ (uint64_t)(j.k * 7919 + j.opt), brains, lp[0], lp[1], (int)(j.k * 13 + j.opt));
+				double val = rollout(v.duel, v, me, opts[j.opt], rng() ^ (uint64_t)(j.k * 7919 + j.opt), brains, lp[0], lp[1], j.k);
 				ssize_t w = write(fds[1], &val, sizeof val);
 				(void)w;
 				_exit(0);
@@ -216,22 +238,53 @@ struct SearchAgent : HeuristicAgent {
 			if (val >= 0) { score[running[idx].opt] += val; count[running[idx].opt]++; rollouts_run++; }
 			running.erase(running.begin() + (long)idx);
 		};
-		while (next < jobs.size() || !running.empty()) {
-			while (next < jobs.size() && (int)running.size() < g_search.procs) {
-				if (!start(jobs[next])) break;
-				next++;
+		auto run_jobs = [&](const std::vector<Job>& jobs) {
+			size_t next = 0;
+			while (next < jobs.size() || !running.empty()) {
+				while (next < jobs.size() && (int)running.size() < g_search.procs) {
+					if (!start(jobs[next])) { next = jobs.size(); break; }
+					next++;
+				}
+				if (!running.empty()) finish(0);
 			}
-			if (!running.empty()) finish(0);
-			else if (next < jobs.size()) { next = jobs.size(); } // fork failed: stop searching
+		};
+		auto mean = [&](size_t o) { return count[o] ? score[o] / count[o] + (opts[o] == base ? 0.02 : 0.0) : -1.0; };
+		// Successive halving: everyone gets a few play-outs, the better half gets more, and so on,
+		// until the budget (rollouts x options) is spent.
+		long budget = (long)g_search.rollouts * (long)opts.size();
+		std::vector<size_t> alive(opts.size());
+		std::iota(alive.begin(), alive.end(), (size_t)0);
+		int per = 2;
+		while (budget > 0 && !alive.empty()) {
+			std::vector<Job> jobs;
+			for (int k = 0; k < per; k++)
+				for (size_t o : alive) jobs.push_back({o, salt + k});
+			salt += per;
+			if ((long)jobs.size() > budget) jobs.resize((size_t)budget);
+			budget -= (long)jobs.size();
+			run_jobs(jobs);
+			if (alive.size() <= 2) { if (budget > 0) { per = (int)std::max<long>(1, budget / (long)alive.size()); continue; } break; }
+			std::sort(alive.begin(), alive.end(), [&](size_t x, size_t y) { return mean(x) > mean(y); });
+			alive.resize((alive.size() + 1) / 2);
+			per *= 2;
 		}
 		int best = -1;
 		double best_v = -1;
 		for (size_t o = 0; o < opts.size(); o++) {
 			if (!count[o]) continue;
-			double m = score[o] / count[o] + (opts[o] == base ? 0.02 : 0.0);
+			double m = mean(o);
 			if (m > best_v) { best_v = m; best = (int)o; }
 		}
 		if (best < 0) return base;
+		if (g_search_log && opts[best] != base && (type == MSG_SELECT_IDLECMD || type == MSG_SELECT_CHAIN)) {
+			uint32_t chosen = option_card(type, p, n, opts[best]), dropped = option_card(type, p, n, base);
+			std::lock_guard<std::mutex> lock(g_search_log_mutex);
+			// type, card the search played (0 = pass/phase), card the rules wanted (0 = pass/phase), score gap
+			size_t bi = (size_t)(std::find(opts.begin(), opts.end(), base) - opts.begin());
+			double gap = bi < opts.size() ? best_v - mean(bi) : 0.0;
+			fprintf(g_search_log, "%d %u %u %.3f\n", type, chosen, dropped, gap);
+			fflush(g_search_log);
+		}
 		// remember choices the rule-based player relies on (activation counts etc.)
 		if (opts[best] == base) return base;
 		if (type == MSG_SELECT_BATTLECMD) {
