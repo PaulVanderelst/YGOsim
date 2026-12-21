@@ -22,17 +22,17 @@
 2 Torrential Tribute
 2 Wiretap
 # extra
+1 Abyss Dweller
+1 Ancient Fairy Dragon
+1 Castel, the Skyblaster Musketeer
 1 Clear Wing Synchro Dragon
 1 Crimson Blader
+1 Diamond Dire Wolf
+2 Gear Gigant X
 2 Karakuri Shogun mdl 00 "Burei"
 2 Karakuri Steel Shogun mdl 00X "Bureido"
-1 Ancient Fairy Dragon
-1 Abyss Dweller
-1 Castel, the Skyblaster Musketeer
-2 Gear Gigant X
 1 Number 101: Silent Honor ARK
-1 Diamond Dire Wolf
-1 Number 106: Giant Hand
 1 Number 103: Ragnazero
+1 Number 106: Giant Hand
 # side
 2 Trap Stun
