@@ -21,6 +21,11 @@ Search vs heuristic, same deck on both sides, fair mode (21 Dec 2026):
 | Mermail | 8-0 | Bujin | 7-1 |
 | Fire Fist | 6-2 | Qliphort | 5-3 |
 
+Against the *trained* fast players (both sides with the deck's brain, GitHub, 10 games per deck): search wins
+137 of 160 (85.6%, 95% range 80-91%) and every deck is above 50%: Burning Abyss, Hero-Volcanic, Satellarknight, Scrap,
+Shaddoll 10-0; Hand-Worm, HAT, Mermail, Zombie-Gogogo 9-1; Bujin, Dragon Rulers, Geargia 8-2; Fire Fist, Hyperion,
+Qliphort 7-3; Nekroz 6-4.
+
 Rule improvements found by reading where search disagrees with the rules (each kept only if the mirror benchmark
 against v1 improved): play "cannot Special Summon this turn" cards last, use board wipes only when the opponent loses
 more, attack before setting Spells/Traps (v2 vs v1: 65.1% -> 67.6%). Tried and dropped: springing Traps less in our own
