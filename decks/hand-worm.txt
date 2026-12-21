@@ -1,0 +1,33 @@
+# format 2013-2014
+# main
+3 Fire Hand
+3 Ice Hand
+2 Traptrix Myrmeleo
+2 Worm Cartaros
+1 Worm King
+3 Worm Xex
+3 Worm Yagan
+1 Pot of Dichotomy
+3 Pot of Duality
+2 Bottomless Trap Hole
+3 Compulsory Evacuation Device
+1 Solemn Judgment
+2 Solemn Strike
+2 Solemn Warning
+1 Starlight Road
+2 Torrential Tribute
+1 Traptrix Trap Hole Nightmare
+3 W Nebula Meteorite
+2 Wiretap
+# extra
+1 Stardust Dragon
+1 Abyss Dweller
+1 Starliege Paladynamo
+1 Castel, the Skyblaster Musketeer
+1 Constellar Omega
+1 Lavalval Chain
+2 Number 101: Silent Honor ARK
+1 Number 103: Ragnazero
+1 Number 50: Blackship of Corn
+1 Number 66: Master Key Beetle
+1 Number 87: Queen of the Night
