@@ -616,4 +616,71 @@ static std::string base_name(const std::string& path) {
 	auto s = path.find_last_of('/');
 	std::string n = (s == std::string::npos) ? path : path.substr(s + 1);
 	auto d = n.rfind('.');
-	return d ==
+	return d == std::string::npos ? n : n.substr(0, d);
+}
+
+int main(int argc, char** argv) {
+	if (argc < 8) {
+		fprintf(stderr, "usage: run <cdb_dir> <scripts_dir> <deckA.ydk> <deckB.ydk> <games> <seed> <out.json>\n");
+		return 2;
+	}
+	load_cards(std::string(argv[1]) + "/cards.cdb");
+	index_scripts(argv[2]);
+	Deck A = read_ydk(argv[3]), B = read_ydk(argv[4]);
+	int games = std::atoi(argv[5]);
+	uint64_t base_seed = std::strtoull(argv[6], nullptr, 10);
+	std::string out_path = argv[7];
+	printf("cards: %zu, scripts: %zu, games: %d\n", g_cards.size(), g_script_paths.size(), games);
+
+	int winsA = 0, winsB = 0, draws = 0, timeouts = 0, errors = 0;
+	int a_first_games = 0, a_first_wins = 0, a_second_games = 0, a_second_wins = 0;
+	long total_turns = 0;
+	int shown_errors = 0;
+	auto t0 = std::chrono::steady_clock::now();
+
+	for (int g = 0; g < games; g++) {
+		bool a_first = (g % 2 == 0);
+		GameResult res = play_game(a_first ? A : B, a_first ? B : A, base_seed * 1000003ULL + (uint64_t)g);
+		if (res.error) {
+			errors++;
+			if (shown_errors++ < 5) printf("game %d error: %s\n", g, res.err.c_str());
+			continue;
+		}
+		(a_first ? a_first_games : a_second_games)++;
+		total_turns += res.turns;
+		if (res.winner == -3) { timeouts++; draws++; }
+		else if (res.winner == -1) draws++;
+		else {
+			bool a_wins = (res.winner == 0) ? a_first : !a_first;
+			if (a_wins) { winsA++; (a_first ? a_first_wins : a_second_wins)++; }
+			else winsB++;
+		}
+		if ((g + 1) % 10 == 0) printf("... %d games played\n", g + 1);
+	}
+
+	double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+	int played = games - errors;
+	FILE* f = std::fopen(out_path.c_str(), "w");
+	if (f) {
+		fprintf(f,
+			"{\n"
+			"  \"deck_a\": \"%s\",\n  \"deck_b\": \"%s\",\n"
+			"  \"games_requested\": %d,\n  \"games_played\": %d,\n"
+			"  \"wins_a\": %d,\n  \"wins_b\": %d,\n  \"draws\": %d,\n"
+			"  \"turn_limit_draws\": %d,\n  \"errors\": %d,\n"
+			"  \"a_first_games\": %d,\n  \"a_first_wins\": %d,\n"
+			"  \"a_second_games\": %d,\n  \"a_second_wins\": %d,\n"
+			"  \"avg_turns\": %.1f,\n"
+			"  \"rules\": \"MR3\",\n  \"agent\": \"random-v0\",\n  \"engine_api\": \"11.0\",\n"
+			"  \"seed\": %llu,\n  \"seconds\": %.1f\n}\n",
+			base_name(argv[3]).c_str(), base_name(argv[4]).c_str(), games, played,
+			winsA, winsB, draws, timeouts, errors,
+			a_first_games, a_first_wins, a_second_games, a_second_wins,
+			played ? (double)total_turns / played : 0.0,
+			(unsigned long long)base_seed, secs);
+		std::fclose(f);
+	}
+	printf("done: A wins %d, B wins %d, draws %d (turn limit %d), errors %d, %.1f s (%.2f games/s)\n",
+		winsA, winsB, draws, timeouts, errors, secs, secs > 0 ? games / secs : 0.0);
+	return 0;
+}
