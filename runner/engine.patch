@@ -1,5 +1,5 @@
 diff --git a/ocgapi.cpp b/ocgapi.cpp
-index 26dc09c..c2eeef8 100644
+index 26dc09c..3e2a88e 100644
 --- a/ocgapi.cpp
 +++ b/ocgapi.cpp
 @@ -7,11 +7,14 @@
@@ -17,7 +17,7 @@ index 26dc09c..c2eeef8 100644
  
  void OCG_GetVersion(int* major, int* minor) {
  	if(major)
-@@ -137,6 +140,43 @@ int OCG_LoadScript(OCG_Duel ocg_duel, const char* buffer, uint32_t length, const
+@@ -137,6 +140,75 @@ int OCG_LoadScript(OCG_Duel ocg_duel, const char* buffer, uint32_t length, const
  	return pduel->lua->load_script(buffer, length, name);
  }
  
@@ -56,21 +56,53 @@ index 26dc09c..c2eeef8 100644
 +	}
 +	pduel->game_field->reset_sequence(team, LOCATION_HAND);
 +	pduel->game_field->reset_sequence(team, LOCATION_DECK);
++	/* face-down cards on the field: swap each with a random deck card of the same kind */
++	auto swap_in = [&](card_vector& zone, size_t slots, bool monsters) {
++		for(size_t i = 0; i < slots && i < zone.size(); ++i) {
++			card* c = zone[i];
++			if(!c || !hidden(c))
++				continue;
++			std::vector<size_t> cand;
++			for(size_t j = 0; j < pl.list_main.size(); ++j) {
++				uint32_t t = pl.list_main[j]->data.type;
++				bool ok = monsters ? ((t & TYPE_MONSTER) && !(t & (TYPE_FUSION | TYPE_SYNCHRO | TYPE_XYZ | TYPE_LINK)))
++				                   : ((t & (TYPE_SPELL | TYPE_TRAP)) && !(t & TYPE_FIELD) && !(t & TYPE_MONSTER));
++				if(ok)
++					cand.push_back(j);
++			}
++			if(cand.empty())
++				continue;
++			size_t j = cand[std::uniform_int_distribution<size_t>(0, cand.size() - 1)(rng)];
++			card* d = pl.list_main[j];
++			zone[i] = d;
++			pl.list_main[j] = c;
++			std::swap(c->current.location, d->current.location);
++			std::swap(c->current.sequence, d->current.sequence);
++			std::swap(c->current.position, d->current.position);
++			std::swap(c->status, d->status);
++			std::swap(c->turnid, d->turnid);
++			std::swap(c->fieldid, d->fieldid);
++			std::swap(c->fieldid_r, d->fieldid_r);
++		}
++	};
++	swap_in(pl.list_mzone, 5, true);
++	swap_in(pl.list_szone, 5, false);
++	pduel->game_field->reset_sequence(team, LOCATION_DECK);
 +}
 +
  uint32_t OCG_DuelQueryCount(OCG_Duel ocg_duel, uint8_t team, uint32_t loc) {
  	auto* pduel = static_cast<duel*>(ocg_duel);
  	if(team > 1)
 diff --git a/ocgapi.h b/ocgapi.h
-index b95a2cf..d79dd7f 100644
+index b95a2cf..c04d4e0 100644
 --- a/ocgapi.h
 +++ b/ocgapi.h
 @@ -40,6 +40,9 @@ OCGAPI void OCG_DuelSetResponse(OCG_Duel ocg_duel, const void* buffer, uint32_t
  OCGAPI int OCG_LoadScript(OCG_Duel ocg_duel, const char* buffer, uint32_t length, const char* name);
  
  OCGAPI uint32_t OCG_DuelQueryCount(OCG_Duel ocg_duel, uint8_t team, uint32_t loc);
-+/* YGOsim: replace a player's hidden hand cards with random cards from their own deck (and the other
-+   way round), for look-ahead copies of a game. Public cards (revealed, face-up, in a chain) stay. */
++/* YGOsim: replace a player's hidden hand cards and face-down field cards with random cards from their
++   own deck (same kind for field cards), for look-ahead copies of a game. Public cards stay. */
 +OCGAPI void OCG_DuelResampleHidden(OCG_Duel ocg_duel, uint8_t team, uint64_t seed);
  OCGAPI void* OCG_DuelQuery(OCG_Duel ocg_duel, uint32_t* length, const OCG_QueryInfo* info_ptr);
  OCGAPI void* OCG_DuelQueryLocation(OCG_Duel ocg_duel, uint32_t* length, const OCG_QueryInfo* info_ptr);

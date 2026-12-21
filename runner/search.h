@@ -6,9 +6,8 @@
 // times; the option with the best average result is chosen.
 //
 // Hidden information: in each copy both decks are reshuffled (different order per copy), so future
-// draws are not known, and (fair mode, default) the opponent's hidden hand is re-dealt at random
-// from their hand + deck, so the look-ahead cannot see it. Face-down cards on the field are still the
-// real ones; see docs/agents.md.
+// draws are not known, and (fair mode, default) the opponent's hidden hand and face-down field cards
+// are re-dealt at random from their deck, so the look-ahead cannot see them; see docs/agents.md.
 #pragma once
 #include <sys/wait.h>
 #include <unistd.h>
@@ -23,7 +22,7 @@ struct SearchConfig {
 	int max_options = 12; // options considered per decision
 	int procs = 2;        // play-outs run at the same time
 	bool chains = true;   // also search chain responses
-	bool fair = true;     // re-deal the opponent's hidden hand in every copy (needs the patched engine)
+	bool fair = true;     // re-deal the opponent's hidden cards in every copy (needs the patched engine)
 };
 inline SearchConfig g_search;
 inline FILE* g_search_log = nullptr; // YGOSIM_SEARCH_LOG: where the search player disagreed with the rules

@@ -45,8 +45,8 @@ Everything you do there is saved in this repository, and fights and training run
 - **search**: thinks ahead. At every main-phase action, battle action, chain response and yes/no effect it copies the
   game (`fork`), plays each option forward 2 turns several times with the heuristic player (and the decks' brains), and
   keeps the best option (successive halving spends the budget on the promising options). Fair mode (default): in every
-  copy the opponent's hidden hand is re-dealt at random and both decks are reshuffled, so it cannot see your hand or the
-  next draws (engine addition in `runner/engine.patch`). ~5-15 s per game. Mirror matches vs heuristic: Hand-Worm 12-0,
+  copy the opponent's hidden hand and face-down cards are re-dealt at random and both decks are reshuffled, so it cannot
+  see your hand, your set cards or the next draws (engine addition in `runner/engine.patch`). ~5-15 s per game. Mirror matches vs heuristic: Hand-Worm 12-0,
   Zombie-Gogogo 9-3.
 - **heuristic-v1**, **random**: for comparison.
 

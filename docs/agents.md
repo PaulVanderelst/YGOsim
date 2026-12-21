@@ -42,7 +42,9 @@ that the new brain is not worse. Every deck has its own brain; opponents use the
 1. **Look-ahead and hidden cards.** In each copied game both decks are reshuffled (future draws unknown) and, in fair
    mode (default), the opponent's hidden hand is re-dealt at random from their hand + deck by a small addition to the
    engine (`runner/engine.patch`, function `OCG_DuelResampleHidden`). The look-ahead therefore reasons about what the
-   opponent *could* hold. Still visible: the identity of the opponent's face-down cards on the field.
+   opponent *could* hold. Face-down cards on the opponent's field are swapped too (with a random card of the same kind
+   from their deck, keeping the zone's "set this turn" status), so the look-ahead knows only what a human would know,
+   apart from information a human would remember from earlier in the game (cards seen and returned to the deck).
    `--search-fair 0` turns re-dealing off (stronger but peeks; only for experiments).
 2. Rules and brains don't plan combos; search plans only as far as its horizon (2 turns by default) and only as well as
    the play-out player plays.
@@ -52,9 +54,9 @@ that the new brain is not worse. Every deck has its own brain; opponents use the
 
 In order of value for effort:
 
-1. **Determinization, step 2 (face-down cards).** Hands are already re-dealt in every play-out (fair mode). Next: also
-   swap the opponent's face-down Spell/Trap and monster cards with plausible cards from their remaining pool, weighted by
-   what was seen in earlier games against that deck. Then the look-ahead knows exactly what a human would know.
+1. **Smarter guesses of hidden cards.** Hands and face-down cards are already re-dealt at random in every play-out
+   (fair mode). Next: weight the guesses by what is likely (cards seen earlier in the game, what that deck usually sets),
+   as a strong human does, instead of uniformly.
 2. **Learned position score.** Every game already produces positions and a final result. Log a few million
    positions (life points, cards per zone, monster stats, turn) from fights on GitHub Actions, fit a small model
    (gradient boosting or a tiny neural network) that predicts the winner, and use it in place of the hand-written score.
@@ -84,5 +86,4 @@ The simulator has no human interface yet. Two ways to play against it:
 - **Web duel page**: a page on the site that shows the board and asks you the engine's questions, with the engine
   running on a small server (or compiled to WebAssembly in the browser).
 
-The fair look-ahead already hides your hand from the agent; hiding your face-down cards (roadmap point 1) should come
-before a serious human challenge.
+The fair look-ahead already hides your hand and face-down cards from the agent.
