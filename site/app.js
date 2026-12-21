@@ -427,7 +427,7 @@ pages.decks = async (app) => {
   const latest = new Map();
   app.innerHTML = `
     <div class="head"><div><h1>Decks</h1><div class="muted">${decks.length} decks in <code>${esc(cfg.owner)}/${esc(cfg.repo)}</code></div></div>
-      <div class="row"><a class="btn" href="#/fight">⚔ Fight</a><a class="btn primary" href="#/edit/">+ New deck</a></div></div>
+      <div class="row"><button class="btn" id="trainall" title="Start a training session for every deck on GitHub">🧠 Train all</button><a class="btn" href="#/fight">⚔ Fight</a><a class="btn primary" href="#/edit/">+ New deck</a></div></div>
     ${decks.length ? `<div class="decks">${decks.map(d => {
       const issues = validate(d), l = latest.get(d.name);
       const faces = sortCards([...new Set(d.main)]).slice(0, 7);
@@ -440,6 +440,19 @@ pages.decks = async (app) => {
       </div>`;
     }).join("")}</div>` : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
   $$(".deckcard", app).forEach(el => el.onclick = () => location.hash = "#/deck/" + encodeURIComponent(el.dataset.deck));
+  $("#trainall").onclick = async () => {
+    if (needToken()) return;
+    const mins = prompt(`Train all ${decks.length} decks in parallel on GitHub. Minutes per deck (max 300)?\nGitHub runs about 20 jobs at once; the rest wait in line.`, "120");
+    if (!mins) return;
+    const fmt = Store.formats && Store.formats[0];
+    let ok = 0;
+    for (const d of decks) {
+      const rules = (formatOf(d) || fmt || {}).rules || "mr3";
+      try { await dispatch("train.yml", { deck: d.name, opponents: "all", minutes: String(Math.min(300, +mins || 120)), games: "40", rules, fresh: "false" }); ok++; }
+      catch (e) { toast(`Could not start ${d.name}: ${e.message}`, true); }
+    }
+    toast(`Training started for ${ok} decks`); location.hash = "#/runs";
+  };
   // latest result per deck, filled in once the newest fights have loaded
   const runs = await loadRunList().catch(() => []);
   const loaded = (await Promise.all(runs.slice(0, 6).map(id => loadRun(id).catch(() => null)))).filter(Boolean);
