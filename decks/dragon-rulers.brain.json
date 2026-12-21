@@ -1,0 +1,1141 @@
+{
+ "deck": "dragon-rulers",
+ "global": {
+  "attack_margin": -197.781,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0.191,
+  "chain_vs_attack": 0.6,
+  "chain_opp_turn": 0.176,
+  "chain_own_turn": 0.134,
+  "chain_vs_summon": 0.728,
+  "set_below_atk": 1543.549
+ },
+ "cards": {
+  "50078509": {
+   "play": 0.627,
+   "chain": 2.062,
+   "pick": -282.648,
+   "keep": 0.0,
+   "name": "Fiendish Chain"
+  },
+  "41620959": {
+   "play": 1.0,
+   "chain": 1.629,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dragon Shrine"
+  },
+  "44508094": {
+   "play": 1.165,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Stardust Dragon"
+  },
+  "80321197": {
+   "play": 5.51,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Crimson Blader"
+  },
+  "83764718": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -337.063,
+   "keep": -838.627,
+   "name": "Monster Reborn"
+  },
+  "37520316": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -226.474,
+   "keep": 0.0,
+   "name": "Mind Control"
+  },
+  "29401950": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -204.918,
+   "name": "Bottomless Trap Hole"
+  },
+  "25824484": {
+   "play": 0.748,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Sylvan Hermitree"
+  },
+  "89399912": {
+   "play": 0.724,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 314.54,
+   "name": "Tempest, Dragon Ruler of Storms"
+  },
+  "51735257": {
+   "play": 0.319,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 50: Blackship of Corn"
+  },
+  "27415516": {
+   "play": 2.212,
+   "chain": 0.34,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Stream, Dragon Ruler of Droplets"
+  },
+  "53129443": {
+   "play": 1.261,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dark Hole"
+  },
+  "26400609": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1014.812,
+   "name": "Tidal, Dragon Ruler of Waterfalls"
+  },
+  "76067258": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 1307.81,
+   "keep": 0.0,
+   "name": "Number 66: Master Key Beetle"
+  },
+  "91020571": {
+   "play": 1.0,
+   "chain": 0.201,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Reactan, Dragon Ruler of Pebbles"
+  },
+  "82633039": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -1325.953,
+   "name": "Castel, the Skyblaster Musketeer"
+  },
+  "34507039": {
+   "play": 1.0,
+   "chain": 0.3,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Wiretap"
+  },
+  "5318639": {
+   "play": 2.859,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Mystical Space Typhoon"
+  },
+  "91949988": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -292.549,
+   "name": "Gaia Dragon, the Thunder Charger"
+  },
+  "90411554": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1139.851,
+   "name": "Redox, Dragon Ruler of Boulders"
+  },
+  "80117527": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -975.617,
+   "name": "Number 11: Big Eye"
+  }
+ },
+ "training": {
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "fire-fist",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "satellarknight",
+   "scrap",
+   "shaddoll",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 30,
+  "iterations": 135,
+  "kept_changes": 22,
+  "minutes": 176.7,
+  "validation": {
+   "games": 6000,
+   "win_rate_before": 0.5413,
+   "win_rate_after": 0.5535,
+   "margin95": 0.0126
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "chain_vs_opponent 0.65 -> 0.63; Dimensional Prison.chain 1.00 -> 1.21",
+    "old": 0.5111,
+    "new": 0.52,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "chain_vs_summon 0.75 -> 0.57",
+    "old": 0.56,
+    "new": 0.5489,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Number 66: Master Key Beetle.play 1.00 -> 0.85",
+    "old": 0.5222,
+    "new": 0.5222,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Black Rose Dragon.pick 0.00 -> 447.77",
+    "old": 0.5578,
+    "new": 0.5578,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Fiendish Chain.pick 0.00 -> -282.65",
+    "old": 0.5667,
+    "new": 0.5711,
+    "kept": true
+   },
+   {
+    "iteration": 6,
+    "change": "Wiretap.keep 0.00 -> -786.61; chain_opp_turn 0.15 -> 0.34",
+    "old": 0.5422,
+    "new": 0.5422,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Burner, Dragon Ruler of Sparks.chain 1.00 -> 3.72",
+    "old": 0.5289,
+    "new": 0.5289,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Mind Control.chain 1.00 -> 0.26; Mecha Phantom Beast Dracossack.keep 0.00 -> 35.29",
+    "old": 0.5511,
+    "new": 0.5511,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Abyss Dweller.play 1.00 -> 1.20",
+    "old": 0.5311,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Number 50: Blackship of Corn.play 1.00 -> 0.30",
+    "old": 0.5556,
+    "new": 0.5556,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "chain_on_own 0.15 -> 0.37",
+    "old": 0.52,
+    "new": 0.52,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Gaia Dragon, the Thunder Charger.play 1.00 -> 1.26",
+    "old": 0.5422,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Crimson Blader.pick 0.00 -> 1060.69",
+    "old": 0.5267,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Scrap Dragon.play 1.00 -> 0.84",
+    "old": 0.5222,
+    "new": 0.5222,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Breakthrough Skill.keep 0.00 -> -265.63",
+    "old": 0.4933,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Dark Hole.chain 1.00 -> 0.61; Number 11: Big Eye.chain 1.00 -> 1.21; Breakthrough Skill.pick 0.00 -> -561.22",
+    "old": 0.5267,
+    "new": 0.5311,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Dragon Shrine.chain 1.00 -> 1.63; Stardust Dragon.play 1.00 -> 1.17",
+    "old": 0.5333,
+    "new": 0.5356,
+    "kept": true
+   },
+   {
+    "iteration": 18,
+    "change": "Fiendish Chain.play 1.00 -> 1.20; Crimson Blader.play 1.00 -> 5.51",
+    "old": 0.5489,
+    "new": 0.5511,
+    "kept": true
+   },
+   {
+    "iteration": 19,
+    "change": "chain_own_turn 0.25 -> 0.06",
+    "old": 0.5556,
+    "new": 0.56,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Monster Reborn.chain 1.00 -> 0.51",
+    "old": 0.5267,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Monster Reborn.pick 0.00 -> -337.06",
+    "old": 0.54,
+    "new": 0.5422,
+    "kept": true
+   },
+   {
+    "iteration": 22,
+    "change": "Blaster, Dragon Ruler of Infernos.keep 0.00 -> 983.34; Abyss Dweller.pick 0.00 -> 2443.48; Sylvan Hermitree.pick 0.00 -> 882.93",
+    "old": 0.5667,
+    "new": 0.5667,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Number 11: Big Eye.chain 1.00 -> 0.54",
+    "old": 0.5444,
+    "new": 0.5444,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "chain_vs_attack 0.60 -> 0.43",
+    "old": 0.5311,
+    "new": 0.5022,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Abyss Dweller.chain 1.00 -> 1.10; Mystical Space Typhoon.play 1.00 -> 2.71; battle_eagerness 1.00 -> 0.74",
+    "old": 0.5467,
+    "new": 0.5422,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Mind Control.pick 0.00 -> -226.47",
+    "old": 0.5422,
+    "new": 0.5444,
+    "kept": true
+   },
+   {
+    "iteration": 27,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 1.21; Burner, Dragon Ruler of Sparks.keep 0.00 -> -1030.78; set_below_atk 1500.00 -> 2165.66",
+    "old": 0.5578,
+    "new": 0.4978,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Mystical Space Typhoon.pick 0.00 -> 289.63",
+    "old": 0.5044,
+    "new": 0.5044,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Breakthrough Skill.chain 1.00 -> 0.42",
+    "old": 0.5867,
+    "new": 0.5511,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Gaia Dragon, the Thunder Charger.pick 0.00 -> -1383.20",
+    "old": 0.5756,
+    "new": 0.5756,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Abyss Dweller.play 1.00 -> 1.54",
+    "old": 0.5244,
+    "new": 0.5222,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Mind Control.play 1.00 -> 0.94",
+    "old": 0.5467,
+    "new": 0.5378,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Dark Hole.pick 0.00 -> -948.54",
+    "old": 0.5244,
+    "new": 0.52,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "set_below_atk 1500.00 -> 1380.59; Blaster, Dragon Ruler of Infernos.chain 1.00 -> 2.38",
+    "old": 0.5222,
+    "new": 0.52,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Bottomless Trap Hole.keep 0.00 -> -204.92",
+    "old": 0.5289,
+    "new": 0.5311,
+    "kept": true
+   },
+   {
+    "iteration": 36,
+    "change": "Thunder End Dragon.play 1.00 -> 0.96; Mystical Space Typhoon.pick 0.00 -> -159.35",
+    "old": 0.5156,
+    "new": 0.5156,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "chain_vs_attack 0.60 -> 0.67; chain_vs_opponent 0.65 -> 0.71",
+    "old": 0.5711,
+    "new": 0.5644,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Stream, Dragon Ruler of Droplets.chain 1.00 -> 2.63",
+    "old": 0.5333,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "chain_on_own 0.15 -> 0.53",
+    "old": 0.5,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Black Rose Dragon.keep 0.00 -> 999.33",
+    "old": 0.5,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Lightning, Dragon Ruler of Drafts.pick 0.00 -> -299.46",
+    "old": 0.5267,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Diamond Dire Wolf.play 1.00 -> 1.46",
+    "old": 0.5244,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Sylvan Hermitree.play 1.00 -> 0.75; Tempest, Dragon Ruler of Storms.play 1.00 -> 0.72; Tempest, Dragon Ruler of Storms.keep 0.00 -> 314.54",
+    "old": 0.5822,
+    "new": 0.5867,
+    "kept": true
+   },
+   {
+    "iteration": 44,
+    "change": "Thunder End Dragon.keep 0.00 -> -486.30",
+    "old": 0.5267,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Scrap Dragon.pick 0.00 -> 760.41; chain_own_turn 0.25 -> 0.52",
+    "old": 0.5,
+    "new": 0.5222,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Lightning, Dragon Ruler of Drafts.pick 0.00 -> 1.82; Mind Crush.pick 0.00 -> 1027.54; set_below_atk 1500.00 -> 1379.83",
+    "old": 0.5467,
+    "new": 0.5467,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Number 50: Blackship of Corn.play 1.00 -> 0.32",
+    "old": 0.5178,
+    "new": 0.52,
+    "kept": true
+   },
+   {
+    "iteration": 48,
+    "change": "Lightning, Dragon Ruler of Drafts.pick 0.00 -> 2298.79; Diamond Dire Wolf.pick 0.00 -> -1823.40",
+    "old": 0.5178,
+    "new": 0.4844,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Breakthrough Skill.chain 1.00 -> 1.50",
+    "old": 0.4933,
+    "new": 0.4956,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Bottomless Trap Hole.keep -204.92 -> -294.34; Tidal, Dragon Ruler of Waterfalls.pick 0.00 -> -1390.34",
+    "old": 0.5533,
+    "new": 0.5489,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "attack_margin 0.00 -> 463.90; Number 11: Big Eye.pick 0.00 -> 398.39",
+    "old": 0.5356,
+    "new": 0.4889,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Lightning, Dragon Ruler of Drafts.chain 1.00 -> 1.13; Wiretap.play 1.00 -> 1.35",
+    "old": 0.52,
+    "new": 0.52,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Tidal, Dragon Ruler of Waterfalls.keep 0.00 -> 233.09; Breakthrough Skill.chain 1.00 -> 0.40; chain_vs_summon 0.75 -> 0.61",
+    "old": 0.4933,
+    "new": 0.5022,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Fiendish Chain.play 1.20 -> 0.49; Sylvan Hermitree.keep 0.00 -> 1805.71",
+    "old": 0.5689,
+    "new": 0.5533,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Mecha Phantom Beast Dracossack.chain 1.00 -> 0.67",
+    "old": 0.5689,
+    "new": 0.5689,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "chain_on_own 0.15 -> 0.19; Stream, Dragon Ruler of Droplets.play 1.00 -> 2.21; Dark Hole.play 1.00 -> 1.26",
+    "old": 0.5778,
+    "new": 0.5978,
+    "kept": true
+   },
+   {
+    "iteration": 57,
+    "change": "Tempest, Dragon Ruler of Storms.play 0.72 -> 0.66; Torrential Tribute.chain 1.00 -> 0.52",
+    "old": 0.5156,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Diamond Dire Wolf.chain 1.00 -> 0.54; Monster Reborn.pick -337.06 -> 1023.22; Crimson Blader.keep 0.00 -> -1061.40",
+    "old": 0.5511,
+    "new": 0.5511,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Mecha Phantom Beast Dracossack.pick 0.00 -> 479.59",
+    "old": 0.5111,
+    "new": 0.5111,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Tidal, Dragon Ruler of Waterfalls.keep 0.00 -> 1014.81",
+    "old": 0.5244,
+    "new": 0.5267,
+    "kept": true
+   },
+   {
+    "iteration": 61,
+    "change": "chain_vs_summon 0.75 -> 0.80; Number 66: Master Key Beetle.pick 0.00 -> 1307.81; Reactan, Dragon Ruler of Pebbles.chain 1.00 -> 0.20",
+    "old": 0.5422,
+    "new": 0.5444,
+    "kept": true
+   },
+   {
+    "iteration": 62,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 0.53; Abyss Dweller.pick 0.00 -> 3.98; Reactan, Dragon Ruler of Pebbles.play 1.00 -> 1.97",
+    "old": 0.5422,
+    "new": 0.5378,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "chain_own_turn 0.25 -> 0.10; battle_eagerness 1.00 -> 1.48",
+    "old": 0.5089,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Mecha Phantom Beast Dracossack.chain 1.00 -> 1.22",
+    "old": 0.5,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Ancient Fairy Dragon.pick 0.00 -> 917.97; Stardust Dragon.keep 0.00 -> 552.88",
+    "old": 0.5622,
+    "new": 0.5622,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "battle_eagerness 1.00 -> 0.91",
+    "old": 0.54,
+    "new": 0.5311,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "chain_own_turn 0.25 -> 0.13",
+    "old": 0.54,
+    "new": 0.5667,
+    "kept": true
+   },
+   {
+    "iteration": 68,
+    "change": "Dragon Shrine.chain 1.63 -> 0.91; Mecha Phantom Beast Dracossack.chain 1.00 -> 2.14; Tidal, Dragon Ruler of Waterfalls.chain 1.00 -> 0.32",
+    "old": 0.5089,
+    "new": 0.5089,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Number 11: Big Eye.pick 0.00 -> -293.86; Tidal, Dragon Ruler of Waterfalls.chain 1.00 -> 5.01",
+    "old": 0.58,
+    "new": 0.58,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Castel, the Skyblaster Musketeer.keep 0.00 -> -1325.95; Wiretap.chain 1.00 -> 0.30",
+    "old": 0.5467,
+    "new": 0.5689,
+    "kept": true
+   },
+   {
+    "iteration": 71,
+    "change": "chain_own_turn 0.13 -> 0.00; Castel, the Skyblaster Musketeer.chain 1.00 -> 0.29; Number 66: Master Key Beetle.play 1.00 -> 0.40",
+    "old": 0.5556,
+    "new": 0.5556,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "chain_opp_turn 0.15 -> 0.18",
+    "old": 0.5467,
+    "new": 0.5489,
+    "kept": true
+   },
+   {
+    "iteration": 73,
+    "change": "Sylvan Hermitree.chain 1.00 -> 2.03",
+    "old": 0.5733,
+    "new": 0.5733,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Tempest, Dragon Ruler of Storms.keep 314.54 -> 82.61",
+    "old": 0.5422,
+    "new": 0.5422,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Reactan, Dragon Ruler of Pebbles.pick 0.00 -> -872.67; Gold Sarcophagus.play 1.00 -> 1.25; Bottomless Trap Hole.pick 0.00 -> 505.59",
+    "old": 0.5578,
+    "new": 0.5511,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Lightning, Dragon Ruler of Drafts.keep 0.00 -> -395.49; Gold Sarcophagus.keep 0.00 -> -128.13",
+    "old": 0.5644,
+    "new": 0.5644,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Breakthrough Skill.pick 0.00 -> 1322.68; Breakthrough Skill.play 1.00 -> 2.47",
+    "old": 0.5467,
+    "new": 0.5489,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "chain_own_turn 0.13 -> 0.25; Crimson Blader.play 5.51 -> 1.02",
+    "old": 0.4667,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "Mystical Space Typhoon.play 1.00 -> 2.86",
+    "old": 0.5111,
+    "new": 0.5267,
+    "kept": true
+   },
+   {
+    "iteration": 80,
+    "change": "Gold Sarcophagus.keep 0.00 -> -311.14; Bottomless Trap Hole.play 1.00 -> 2.64; chain_vs_summon 0.80 -> 0.92",
+    "old": 0.5556,
+    "new": 0.5644,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Mystical Space Typhoon.pick 0.00 -> 1274.86; Number 50: Blackship of Corn.play 0.32 -> 0.16",
+    "old": 0.5089,
+    "new": 0.5089,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "Gaia Dragon, the Thunder Charger.chain 1.00 -> 0.63",
+    "old": 0.5244,
+    "new": 0.5244,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "Fiendish Chain.play 1.20 -> 0.63",
+    "old": 0.5267,
+    "new": 0.5311,
+    "kept": true
+   },
+   {
+    "iteration": 84,
+    "change": "Number 66: Master Key Beetle.play 1.00 -> 1.24",
+    "old": 0.5244,
+    "new": 0.5244,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "chain_on_own 0.19 -> 0.26",
+    "old": 0.56,
+    "new": 0.5556,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "attack_margin 0.00 -> 7.51; Reactan, Dragon Ruler of Pebbles.pick 0.00 -> 2005.02",
+    "old": 0.5756,
+    "new": 0.58,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Ancient Fairy Dragon.pick 0.00 -> 150.48",
+    "old": 0.5333,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "Gold Sarcophagus.keep 0.00 -> -100.47",
+    "old": 0.5333,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "Bottomless Trap Hole.play 1.00 -> 1.67",
+    "old": 0.5578,
+    "new": 0.5489,
+    "kept": false
+   },
+   {
+    "iteration": 90,
+    "change": "chain_vs_summon 0.80 -> 0.97; Castel, the Skyblaster Musketeer.play 1.00 -> 1.14; Gold Sarcophagus.play 1.00 -> 1.54",
+    "old": 0.52,
+    "new": 0.5222,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "chain_vs_attack 0.60 -> 0.63; Redox, Dragon Ruler of Boulders.play 1.00 -> 1.06",
+    "old": 0.5756,
+    "new": 0.5556,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "chain_vs_attack 0.60 -> 0.59; Thunder End Dragon.chain 1.00 -> 2.42",
+    "old": 0.4867,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "Ancient Fairy Dragon.chain 1.00 -> 0.26",
+    "old": 0.5733,
+    "new": 0.5733,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "Number 50: Blackship of Corn.play 0.32 -> 0.62; Crimson Blader.keep 0.00 -> -1108.67",
+    "old": 0.5489,
+    "new": 0.5467,
+    "kept": false
+   },
+   {
+    "iteration": 95,
+    "change": "Abyss Dweller.keep 0.00 -> -1281.85; Diamond Dire Wolf.pick 0.00 -> 1360.17; chain_on_own 0.19 -> 0.46",
+    "old": 0.5511,
+    "new": 0.5489,
+    "kept": false
+   },
+   {
+    "iteration": 96,
+    "change": "Torrential Tribute.pick 0.00 -> -194.44; chain_on_own 0.19 -> 0.29",
+    "old": 0.5511,
+    "new": 0.5467,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "Crimson Blader.chain 1.00 -> 0.34",
+    "old": 0.5489,
+    "new": 0.5489,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "chain_own_turn 0.13 -> 0.09",
+    "old": 0.5467,
+    "new": 0.5689,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "Monster Reborn.keep 0.00 -> -838.63; Stream, Dragon Ruler of Droplets.chain 1.00 -> 0.34; Gaia Dragon, the Thunder Charger.keep 0.00 -> -292.55",
+    "old": 0.52,
+    "new": 0.5311,
+    "kept": true
+   },
+   {
+    "iteration": 100,
+    "change": "Mecha Phantom Beast Dracossack.chain 1.00 -> 1.07",
+    "old": 0.5244,
+    "new": 0.5244,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "Thunder End Dragon.keep 0.00 -> 1271.62",
+    "old": 0.5511,
+    "new": 0.5511,
+    "kept": false
+   },
+   {
+    "iteration": 102,
+    "change": "chain_vs_opponent 0.65 -> 0.49",
+    "old": 0.5622,
+    "new": 0.5556,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "Redox, Dragon Ruler of Boulders.keep 0.00 -> 1139.85; attack_margin 0.00 -> 72.56",
+    "old": 0.5133,
+    "new": 0.5156,
+    "kept": true
+   },
+   {
+    "iteration": 104,
+    "change": "Wiretap.keep 0.00 -> -650.79; Stream, Dragon Ruler of Droplets.pick 0.00 -> -1700.64; Ancient Fairy Dragon.chain 1.00 -> 1.14",
+    "old": 0.5822,
+    "new": 0.5556,
+    "kept": false
+   },
+   {
+    "iteration": 105,
+    "change": "Number 11: Big Eye.keep 0.00 -> -975.62",
+    "old": 0.5867,
+    "new": 0.5889,
+    "kept": true
+   },
+   {
+    "iteration": 106,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 1.78",
+    "old": 0.5178,
+    "new": 0.5178,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "Stream, Dragon Ruler of Droplets.pick 0.00 -> -491.02",
+    "old": 0.6067,
+    "new": 0.6089,
+    "kept": false
+   },
+   {
+    "iteration": 108,
+    "change": "Ancient Fairy Dragon.keep 0.00 -> 654.61; Lightning, Dragon Ruler of Drafts.play 1.00 -> 0.92; Ancient Fairy Dragon.chain 1.00 -> 0.88",
+    "old": 0.5422,
+    "new": 0.5311,
+    "kept": false
+   },
+   {
+    "iteration": 109,
+    "change": "Lightning, Dragon Ruler of Drafts.pick 0.00 -> 1268.07; Tidal, Dragon Ruler of Waterfalls.keep 1014.81 -> 816.57; Mecha Phantom Beast Dracossack.play 1.00 -> 0.40",
+    "old": 0.5733,
+    "new": 0.56,
+    "kept": false
+   },
+   {
+    "iteration": 110,
+    "change": "Breakthrough Skill.chain 1.00 -> 3.21",
+    "old": 0.5778,
+    "new": 0.5644,
+    "kept": false
+   },
+   {
+    "iteration": 111,
+    "change": "Lightning, Dragon Ruler of Drafts.chain 1.00 -> 1.03",
+    "old": 0.5756,
+    "new": 0.5756,
+    "kept": false
+   },
+   {
+    "iteration": 112,
+    "change": "Diamond Dire Wolf.play 1.00 -> 3.21; Number 66: Master Key Beetle.keep 0.00 -> -514.07; Mind Control.play 1.00 -> 1.27",
+    "old": 0.52,
+    "new": 0.4889,
+    "kept": false
+   },
+   {
+    "iteration": 113,
+    "change": "battle_eagerness 1.00 -> 1.64",
+    "old": 0.5289,
+    "new": 0.5356,
+    "kept": false
+   },
+   {
+    "iteration": 114,
+    "change": "Fiendish Chain.pick -282.65 -> -1374.16; Stardust Dragon.pick 0.00 -> -1146.75; chain_own_turn 0.13 -> 0.12",
+    "old": 0.5467,
+    "new": 0.5422,
+    "kept": false
+   },
+   {
+    "iteration": 115,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 1.84; Torrential Tribute.keep 0.00 -> -1473.89",
+    "old": 0.5022,
+    "new": 0.52,
+    "kept": false
+   },
+   {
+    "iteration": 116,
+    "change": "chain_vs_summon 0.80 -> 0.73",
+    "old": 0.5533,
+    "new": 0.5556,
+    "kept": true
+   },
+   {
+    "iteration": 117,
+    "change": "Redox, Dragon Ruler of Boulders.keep 1139.85 -> 220.61",
+    "old": 0.5778,
+    "new": 0.5756,
+    "kept": false
+   },
+   {
+    "iteration": 118,
+    "change": "chain_vs_summon 0.73 -> 0.84",
+    "old": 0.5444,
+    "new": 0.5444,
+    "kept": false
+   },
+   {
+    "iteration": 119,
+    "change": "battle_eagerness 1.00 -> 1.53",
+    "old": 0.5533,
+    "new": 0.56,
+    "kept": false
+   },
+   {
+    "iteration": 120,
+    "change": "Stream, Dragon Ruler of Droplets.chain 0.34 -> 0.63",
+    "old": 0.5511,
+    "new": 0.5511,
+    "kept": false
+   },
+   {
+    "iteration": 121,
+    "change": "Torrential Tribute.chain 1.00 -> 1.19; Scrap Dragon.chain 1.00 -> 3.31",
+    "old": 0.5267,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 122,
+    "change": "Fiendish Chain.chain 1.00 -> 2.06; set_below_atk 1500.00 -> 1543.55",
+    "old": 0.5356,
+    "new": 0.5489,
+    "kept": true
+   },
+   {
+    "iteration": 123,
+    "change": "Bottomless Trap Hole.keep -204.92 -> -347.45",
+    "old": 0.5533,
+    "new": 0.5489,
+    "kept": false
+   },
+   {
+    "iteration": 124,
+    "change": "attack_margin 72.56 -> -197.78",
+    "old": 0.5556,
+    "new": 0.5578,
+    "kept": true
+   },
+   {
+    "iteration": 125,
+    "change": "Abyss Dweller.chain 1.00 -> 0.74",
+    "old": 0.5644,
+    "new": 0.5644,
+    "kept": false
+   },
+   {
+    "iteration": 126,
+    "change": "Sylvan Hermitree.pick 0.00 -> 1317.46; Black Rose Dragon.pick 0.00 -> -496.65",
+    "old": 0.5289,
+    "new": 0.5289,
+    "kept": false
+   },
+   {
+    "iteration": 127,
+    "change": "Breakthrough Skill.play 1.00 -> 0.28",
+    "old": 0.5489,
+    "new": 0.52,
+    "kept": false
+   },
+   {
+    "iteration": 128,
+    "change": "attack_margin -197.78 -> -630.32; Tempest, Dragon Ruler of Storms.play 0.72 -> 0.35; Dragon Shrine.pick 0.00 -> -17.59",
+    "old": 0.54,
+    "new": 0.5489,
+    "kept": false
+   },
+   {
+    "iteration": 129,
+    "change": "Mecha Phantom Beast Dracossack.chain 1.00 -> 0.33",
+    "old": 0.5378,
+    "new": 0.5378,
+    "kept": false
+   },
+   {
+    "iteration": 130,
+    "change": "chain_vs_summon 0.73 -> 0.88",
+    "old": 0.5267,
+    "new": 0.5289,
+    "kept": false
+   },
+   {
+    "iteration": 131,
+    "change": "chain_vs_attack 0.60 -> 0.66",
+    "old": 0.52,
+    "new": 0.5178,
+    "kept": false
+   },
+   {
+    "iteration": 132,
+    "change": "Tidal, Dragon Ruler of Waterfalls.pick 0.00 -> 258.08; battle_eagerness 1.00 -> 1.80",
+    "old": 0.56,
+    "new": 0.5556,
+    "kept": false
+   },
+   {
+    "iteration": 133,
+    "change": "Dragon Shrine.pick 0.00 -> 292.64",
+    "old": 0.4956,
+    "new": 0.4956,
+    "kept": false
+   },
+   {
+    "iteration": 134,
+    "change": "Diamond Dire Wolf.play 1.00 -> 2.46",
+    "old": 0.5622,
+    "new": 0.5378,
+    "kept": false
+   },
+   {
+    "iteration": 135,
+    "change": "Number 50: Blackship of Corn.keep 0.00 -> 2004.96",
+    "old": 0.5911,
+    "new": 0.5911,
+    "kept": false
+   }
+  ]
+ }
+}
