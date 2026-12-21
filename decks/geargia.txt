@@ -1,0 +1,35 @@
+# format 2013-2014
+# main
+3 Geargiaccelerator
+1 Geargiano
+3 Geargiano Mk-II
+3 Geargiarmor
+3 Geargiarsenal
+1 Genex Ally Birdman
+1 Karakuri Strategist mdl 248 "Nishipachi"
+2 Karakuri Watchdog mdl 313 "Saizan"
+1 Dark Hole
+1 Heavy Storm
+1 Monster Reborn
+2 Pot of Duality
+2 Twin Twisters
+3 Breakthrough Skill
+1 Compulsory Evacuation Device
+3 Geargiagear
+1 Solemn Judgment
+2 Solemn Strike
+2 Solemn Warning
+2 Torrential Tribute
+2 Wiretap
+# extra
+1 Clear Wing Synchro Dragon
+1 Crimson Blader
+2 Karakuri Shogun mdl 00 "Burei"
+2 Karakuri Steel Shogun mdl 00X "Bureido"
+1 Ancient Fairy Dragon
+1 Abyss Dweller
+1 Castel, the Skyblaster Musketeer
+2 Gear Gigant X
+1 Number 101: Silent Honor ARK
+# side
+2 Trap Stun
