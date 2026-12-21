@@ -31,5 +31,8 @@
 1 Castel, the Skyblaster Musketeer
 2 Gear Gigant X
 1 Number 101: Silent Honor ARK
+1 Diamond Dire Wolf
+1 Number 106: Giant Hand
+1 Number 103: Ragnazero
 # side
 2 Trap Stun
