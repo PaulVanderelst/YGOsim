@@ -51,12 +51,15 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
     section = "main"
     zones = {"main": [], "extra": [], "side": []}
     problems = []
+    fmt = None
     for raw in open(txt, encoding="utf-8"):
         line = raw.strip()
         if not line:
             continue
         if line.startswith("#"):
             word = line.lstrip("#").strip().lower()
+            if word.startswith("format"):
+                fmt = line.lstrip("#").strip()[6:].strip(" :=")
             if word in zones:
                 section = word
             continue
@@ -91,7 +94,10 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
         print("- NOT written (fix the errors above)")
         continue
     with open(os.path.join(deck_dir, base + ".ydk"), "w") as f:
-        f.write("#created by YGOsim\n#main\n")
+        f.write("#created by YGOsim\n")
+        if fmt:
+            f.write("#format %s\n" % fmt)
+        f.write("#main\n")
         f.writelines("%d\n" % cid for cid, _ in zones["main"])
         f.write("#extra\n")
         f.writelines("%d\n" % cid for cid, _ in zones["extra"])

@@ -9,6 +9,9 @@
 //   --agent-b KIND     random | heuristic (default heuristic)
 //   --threads T        games in parallel (default: all cores)
 //   --turn-limit N     a game still going after N turns is a draw (default 100)
+//   --rules R          mr2 | mr3 | mr4 | mr5 (default mr3)
+//   --brain-a FILE     learned values for deck A's heuristic player (decks/<deck>.brain.json)
+//   --brain-b FILE     same for deck B
 //   --out DIR          output folder (default results)
 //
 // Output in DIR:
@@ -44,6 +47,9 @@ struct GameResult {
 };
 
 static int g_turn_limit = 100;
+static uint64_t g_rules = DUEL_MODE_MR3;
+static std::string g_rules_name = "mr3";
+static const Brain* g_brain[2] = {nullptr, nullptr}; // by deck side
 
 static GameResult play_game(const Deck& A, const Deck& B, const std::string& kindA, const std::string& kindB,
                             int game, uint64_t seed) {
@@ -54,11 +60,11 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 	int side_of[2] = {res.a_first ? 0 : 1, res.a_first ? 1 : 0};
 	const Deck* decks[2] = {res.a_first ? &A : &B, res.a_first ? &B : &A};
 	std::unique_ptr<Agent> agents[2] = {
-		make_agent(side_of[0] == 0 ? kindA : kindB, seed * 7919 + 13),
-		make_agent(side_of[1] == 0 ? kindA : kindB, seed * 7919 + 101),
+		make_agent(side_of[0] == 0 ? kindA : kindB, seed * 7919 + 13, g_brain[side_of[0]]),
+		make_agent(side_of[1] == 0 ? kindA : kindB, seed * 7919 + 101, g_brain[side_of[1]]),
 	};
 
-	OCG_Duel duel = create_duel(decks, seed);
+	OCG_Duel duel = create_duel(decks, seed, g_rules);
 	if (!duel) {
 		res.error = true;
 		res.err = "duel creation failed";
@@ -364,8 +370,9 @@ static void write_outputs(const std::string& dir, const Deck& A, const Deck& B, 
 	fprintf(f, "{\n");
 	fprintf(f, "  \"deck_a\": %s,\n  \"deck_b\": %s,\n", jstr(A.name).c_str(), jstr(B.name).c_str());
 	fprintf(f, "  \"agent_a\": %s,\n  \"agent_b\": %s,\n", jstr(kindA).c_str(), jstr(kindB).c_str());
-	fprintf(f, "  \"rules\": \"MR3\",\n  \"engine_api\": \"11.0\",\n  \"seed\": %llu,\n  \"turn_limit\": %d,\n",
-		(unsigned long long)seed, g_turn_limit);
+	fprintf(f, "  \"brain_a\": %s,\n  \"brain_b\": %s,\n", g_brain[0] ? "true" : "false", g_brain[1] ? "true" : "false");
+	fprintf(f, "  \"rules\": %s,\n  \"engine_api\": \"11.0\",\n  \"seed\": %llu,\n  \"turn_limit\": %d,\n",
+		jstr(g_rules_name).c_str(), (unsigned long long)seed, g_turn_limit);
 	fprintf(f, "  \"games_requested\": %zu,\n  \"games_played\": %d,\n  \"errors\": %d,\n", games.size(), played, errors);
 	fprintf(f, "  \"wins_a\": %d,\n  \"wins_b\": %d,\n  \"draws\": %d,\n  \"turn_limit_draws\": %d,\n", wa, wb, draws, limit);
 	fprintf(f, "  \"win_rate_a\": {\"rate\": %.4f, \"ci95\": [%.4f, %.4f]},\n", ia.rate, ia.lo, ia.hi);
@@ -430,14 +437,14 @@ int main(int argc, char** argv) {
 	std::map<std::string, std::string> a = {
 		{"--games", "100"}, {"--seed", "1"}, {"--agent-a", "heuristic"}, {"--agent-b", "heuristic"},
 		{"--threads", std::to_string(std::max(1u, std::thread::hardware_concurrency()))},
-		{"--turn-limit", "100"}, {"--out", "results"},
+		{"--turn-limit", "100"}, {"--out", "results"}, {"--rules", "mr3"},
 	};
 	for (int i = 1; i + 1 < argc; i += 2) a[argv[i]] = argv[i + 1];
 	for (const char* req : {"--cdb", "--scripts", "--deck-a", "--deck-b"}) {
 		if (!a.count(req)) {
 			fprintf(stderr, "usage: run --cdb DIR --scripts DIR --deck-a A.ydk --deck-b B.ydk [--games N] [--seed S]\n"
 			                "           [--agent-a random|heuristic] [--agent-b random|heuristic] [--threads T]\n"
-			                "           [--turn-limit N] [--out DIR]\n");
+			                "           [--turn-limit N] [--rules mr2|mr3|mr4|mr5] [--brain-a FILE] [--brain-b FILE] [--out DIR]\n");
 			return 2;
 		}
 	}
@@ -451,6 +458,16 @@ int main(int argc, char** argv) {
 	uint64_t seed = std::strtoull(a["--seed"].c_str(), nullptr, 10);
 	int threads = std::max(1, std::atoi(a["--threads"].c_str()));
 	g_turn_limit = std::atoi(a["--turn-limit"].c_str());
+	const std::map<std::string, uint64_t> rules = {
+		{"mr2", DUEL_MODE_MR2}, {"mr3", DUEL_MODE_MR3}, {"mr4", DUEL_MODE_MR4}, {"mr5", DUEL_MODE_MR5}};
+	g_rules_name = a["--rules"];
+	if (!rules.count(g_rules_name)) { fprintf(stderr, "unknown rules '%s' (mr2, mr3, mr4, mr5)\n", g_rules_name.c_str()); return 2; }
+	g_rules = rules.at(g_rules_name);
+	Brain brains[2];
+	for (int sd = 0; sd < 2; sd++) {
+		std::string k = sd == 0 ? "--brain-a" : "--brain-b";
+		if (a.count(k) && !a[k].empty()) { brains[sd] = Brain::load(a[k]); g_brain[sd] = &brains[sd]; }
+	}
 	printf("cards: %zu, scripts: %zu, games: %d, threads: %d, %s (%s) vs %s (%s)\n", g_cards.size(),
 		g_script_paths.size(), games, threads, A.name.c_str(), a["--agent-a"].c_str(), B.name.c_str(), a["--agent-b"].c_str());
 	fflush(stdout);

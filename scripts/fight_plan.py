@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Work out which matchups a fight needs. Prints JSON for the workflow matrix.
+
+Usage: fight_plan.py <mode> <decks> <opponents> [decks_dir]
+  mode       gauntlet (each deck vs each opponent) or round-robin (all decks vs each other)
+  decks      comma separated deck names, or 'all'
+  opponents  comma separated deck names, or 'all' (ignored for round-robin)
+"""
+import itertools
+import json
+import os
+import sys
+
+mode, decks_arg = sys.argv[1], sys.argv[2]
+opp_arg = sys.argv[3] if len(sys.argv) > 3 else ""
+decks_dir = sys.argv[4] if len(sys.argv) > 4 else "decks"
+available = sorted(f[:-4] for f in os.listdir(decks_dir) if f.endswith(".ydk"))
+
+
+def names(arg):
+    if arg.strip().lower() in ("all", "*"):
+        return list(available)
+    out = []
+    for n in arg.split(","):
+        n = n.strip()
+        if n.endswith(".ydk"):
+            n = n[:-4]
+        if not n:
+            continue
+        if n not in available:
+            sys.exit("unknown deck: %s (have: %s)" % (n, ", ".join(available)))
+        if n not in out:
+            out.append(n)
+    return out
+
+
+decks = names(decks_arg)
+pairs = []
+if mode == "round-robin":
+    pairs = [list(p) for p in itertools.combinations(decks, 2)]
+elif mode == "gauntlet":
+    opps = names(opp_arg)
+    seen = set()
+    for d in decks:
+        for o in opps:
+            key = tuple(sorted((d, o)))
+            if d != o and key not in seen:
+                seen.add(key)
+                pairs.append([d, o])
+else:
+    sys.exit("mode must be gauntlet or round-robin")
+if not pairs:
+    sys.exit("no matchups: pick at least two different decks")
+if len(pairs) > 256:
+    sys.exit("too many matchups (%d, max 256)" % len(pairs))
+print(json.dumps([{"a": a, "b": b, "i": i} for i, (a, b) in enumerate(pairs)]))

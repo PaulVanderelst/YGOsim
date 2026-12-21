@@ -1,0 +1,71 @@
+name: Train deck
+
+run-name: "Train: ${{ inputs.deck }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      deck:
+        description: 'Deck to train (name from decks/)'
+        required: true
+      opponents:
+        description: 'Opponents to train against (comma separated, or all)'
+        default: 'all'
+      minutes:
+        description: 'Training time in minutes (max 300)'
+        default: '60'
+      games:
+        description: 'Games per opponent per test (more = slower but surer)'
+        default: '80'
+      rules:
+        description: 'Rules: mr2, mr3, mr4, mr5'
+        default: 'mr3'
+      fresh:
+        description: 'Start from scratch instead of continuing the current brain'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: train-${{ inputs.deck }}
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-sim
+      - name: Train
+        shell: bash
+        env:
+          DECK: ${{ inputs.deck }}
+          OPPONENTS: ${{ inputs.opponents }}
+          MINUTES: ${{ inputs.minutes }}
+          GAMES: ${{ inputs.games }}
+          RULES: ${{ inputs.rules }}
+          FRESH: ${{ inputs.fresh }}
+        run: |
+          m=${MINUTES%.*}; [ -z "$m" ] && m=60; [ "$m" -gt 300 ] && m=300
+          flags=(); [ "$FRESH" = "true" ] && flags+=(--fresh)
+          python3 scripts/train.py --deck "$DECK" --opponents "$OPPONENTS" --minutes "$m" \
+            --games "$GAMES" --rules "$RULES" --seed "$GITHUB_RUN_ID" "${flags[@]}" | tee train.log
+          { echo '## Training log (last 60 lines)'; echo '```'; tail -n 60 train.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save brain
+        shell: bash
+        env:
+          DECK: ${{ inputs.deck }}
+        run: |
+          git config user.name "ygosim-bot"
+          git config user.email "ygosim-bot@users.noreply.github.com"
+          git add "decks/$DECK.brain.json" 2>/dev/null || true
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -q -m "Train $DECK"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase && git push -q && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

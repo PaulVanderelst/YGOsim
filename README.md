@@ -5,20 +5,44 @@ Duels run on the real rules engine used by EDOPro ([edo9300/ygopro-core](https:/
 with the official card scripts ([ProjectIgnis/CardScripts](https://github.com/ProjectIgnis/CardScripts))
 and card database ([ProjectIgnis/BabelCDB](https://github.com/ProjectIgnis/BabelCDB)).
 
-## Running a match on GitHub
+## The interface
 
-1. Add a decklist as text in `decks/`, e.g. `decks/my-deck.txt`:
-   ```
-   # main
-   3 Scrap Golem
-   2 Call of the Haunted
-   # extra
-   1 Scrap Dragon
-   ```
-   The **Convert decklists** workflow runs on push and writes `decks/my-deck.ydk` (it reports unknown card names).
-2. Actions → **Play games** → Run workflow. Choose the two decks, number of games, players and seed.
-3. The run summary shows the report. The full results (`summary.json`, `games.csv`, `games.jsonl`, `report.md`)
-   are attached to the run as an artifact.
+A web app on GitHub Pages (`site/`), at `https://paulvanderelst.github.io/ygosim/` once Pages is on.
+Everything you do there is saved in this repository, and fights and training run as GitHub Actions.
+
+- **Decks**: build decks with card search, import a text list, check against the format's banlist, duplicate, delete.
+- **Fight**: *gauntlet* (one or more decks against a chosen set of opponents) or *round robin* (everyone vs everyone).
+  Each matchup runs on its own GitHub machine in parallel; results land in `results/runs/<id>/`.
+- **Results**: running jobs, finished fights, ranking and matchup table, and per deck: win rate going first/second,
+  game length, how games end, and per-card statistics.
+- **Deck page**: all fights of a deck, its card statistics, what its trained player learned, and a button to train it.
+- **Formats**: rules (MR2–MR5) and the forbidden/limited list; paste an EDOPro `.lflist.conf` or edit cards one by one.
+
+### One-time setup
+
+1. Install the workflows by pushing this repository (Actions must be enabled).
+2. Settings → Pages → Build and deployment → Source: **GitHub Actions**. Then run the **Publish interface** workflow once
+   (it also runs on every change to `site/`).
+3. Create a fine-grained token (only this repository; *Contents* and *Actions*: read and write) and paste it in the
+   interface's Settings page. It is stored only in your browser.
+
+## Workflows
+
+| Workflow | What it does |
+|---|---|
+| Fight | Gauntlet or round robin; commits `results/runs/<id>/run.json` and one file per matchup |
+| Train deck | Teaches one deck's player against opponents; commits `decks/<deck>.brain.json` |
+| Play games | One matchup, report in the run summary (results as an artifact, not committed) |
+| Convert decklists | `decks/*.txt` → `decks/*.ydk` on push |
+| Publish interface | Builds the card list and deploys `site/` to GitHub Pages |
+
+## Trained players (brains)
+
+`scripts/train.py` changes a few values at a time (how eagerly the deck plays, chains, searches and protects each card,
+plus attack margin and how often it responds), replays the same games with the old and new values, and keeps a change
+only when it wins more on two different sets of games. At the end it checks old vs new on fresh games and refuses to
+save a brain that got worse. Opponents use their own brains when they have one. The result is
+`decks/<deck>.brain.json`, which the Fight workflow uses when "use trained players" is on.
 
 ## Running locally
 
@@ -36,7 +60,8 @@ g++ -std=c++17 -O2 -Ivendor/core runner/run.cpp -o run -Lvendor/core/build -locg
 python3 scripts/report.py results > results/report.md
 ```
 
-Options: `--games N`, `--seed S`, `--agent-a/--agent-b random|heuristic`, `--threads T`, `--turn-limit N`, `--out DIR`.
+Options: `--games N`, `--seed S`, `--agent-a/--agent-b random|heuristic`, `--brain-a/--brain-b FILE`, `--rules mr2|mr3|mr4|mr5`,
+`--threads T`, `--turn-limit N`, `--out DIR`. The runner also needs `nlohmann-json3-dev` (`apt install nlohmann-json3-dev`).
 Deck A goes first in even-numbered games, so both decks go first equally often. The same seed always gives the same games.
 
 ## Players
@@ -70,5 +95,10 @@ are underrated until the player gets smarter.
 - `runner/agent.h` – the players
 - `runner/run.cpp` – plays many games in parallel and writes statistics
 - `runner/smoke.cpp` – prints the first engine messages of one duel (debugging)
+- `site/` – the web interface (plain HTML/JS, no build step)
+- `formats/` – formats and banlists
+- `scripts/fight_plan.py`, `scripts/fight_collect.py` – matchups for a fight, and merging their results
+- `scripts/train.py` – trains a deck's brain
+- `scripts/build_site_data.py` – card list for the interface
 - `scripts/txt2ydk.py` – text decklist → `.ydk`
 - `scripts/report.py` – `summary.json` → markdown report

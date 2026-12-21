@@ -5,6 +5,7 @@
 #pragma once
 #include <memory>
 #include <numeric>
+#include <nlohmann/json.hpp>
 #include "common.h"
 
 namespace ygosim {
@@ -68,6 +69,59 @@ inline bool sum_valid(uint8_t mode, int32_t acc, uint32_t mn, uint32_t mx,
 	if (o.empty() || mxs < acc || sum - mns >= acc) return false;
 	return true;
 }
+
+// ---------------------------------------------------------------- brain: what a deck has learned
+// A brain is a JSON file (decks/<deck>.brain.json) with per-card values and a few global settings.
+// Missing values keep the default heuristic behaviour, so an empty brain = plain heuristic player.
+struct CardBrain {
+	double play = 1.0;   // eagerness to summon/set/activate this card (multiplier)
+	double chain = 1.0;  // eagerness to chain/respond with this card (multiplier)
+	double pick = 0;     // bonus when choosing it from deck/hand/graveyard (searches, revives)
+	double keep = 0;     // bonus to protect it from being used as cost or tribute
+};
+
+struct Brain {
+	std::map<uint32_t, CardBrain> cards;
+	double attack_margin = 0;   // attack only if our ATK beats theirs by more than this
+	double battle_eagerness = 1;// multiplier on going to battle phase
+	double chain_vs_opponent = 0.65, chain_on_own = 0.15, chain_vs_attack = 0.6;
+	double chain_opp_turn = 0.15, chain_own_turn = 0.25;
+	double set_below_atk = 1500;// set monsters weaker than this
+
+	const CardBrain& card(uint32_t code) const {
+		static const CardBrain def;
+		auto it = cards.find(code);
+		return it == cards.end() ? def : it->second;
+	}
+
+	static Brain load(const std::string& path) {
+		Brain b;
+		std::ifstream f(path);
+		if (!f) { fprintf(stderr, "cannot open brain %s\n", path.c_str()); exit(2); }
+		nlohmann::json j;
+		try { f >> j; } catch (std::exception& e) { fprintf(stderr, "bad brain %s: %s\n", path.c_str(), e.what()); exit(2); }
+		auto g = j.value("global", nlohmann::json::object());
+		b.attack_margin = g.value("attack_margin", b.attack_margin);
+		b.battle_eagerness = g.value("battle_eagerness", b.battle_eagerness);
+		b.chain_vs_opponent = g.value("chain_vs_opponent", b.chain_vs_opponent);
+		b.chain_on_own = g.value("chain_on_own", b.chain_on_own);
+		b.chain_vs_attack = g.value("chain_vs_attack", b.chain_vs_attack);
+		b.chain_opp_turn = g.value("chain_opp_turn", b.chain_opp_turn);
+		b.chain_own_turn = g.value("chain_own_turn", b.chain_own_turn);
+		b.set_below_atk = g.value("set_below_atk", b.set_below_atk);
+		nlohmann::json cards = j.value("cards", nlohmann::json::object());
+		for (auto& [k, v] : cards.items()) {
+			if (!v.is_object()) continue;
+			CardBrain c;
+			c.play = v.value("play", 1.0);
+			c.chain = v.value("chain", 1.0);
+			c.pick = v.value("pick", 0.0);
+			c.keep = v.value("keep", 0.0);
+			b.cards[(uint32_t)std::stoul(k)] = c;
+		}
+		return b;
+	}
+};
 
 struct Act {
 	int32_t value;
@@ -347,7 +401,8 @@ struct Agent {
 
 // ---------------------------------------------------------------- rule-based player
 struct HeuristicAgent : Agent {
-	explicit HeuristicAgent(uint64_t s) : Agent(s) {}
+	Brain brain;
+	explicit HeuristicAgent(uint64_t s, Brain b = Brain()) : Agent(s), brain(std::move(b)) {}
 	const char* name() const override { return "heuristic"; }
 
 	int idle_decisions = 0;                 // decisions this turn, to stop endless loops
@@ -374,6 +429,7 @@ struct HeuristicAgent : Agent {
 			if (!c.present) continue;
 			b.their_count++;
 			if (c.pos & POS_FACEUP) b.their_max_atk = std::max(b.their_max_atk, c.atk);
+			else b.their_max_atk = std::max(b.their_max_atk, 1500);
 		}
 		return b;
 	}
@@ -429,7 +485,7 @@ struct HeuristicAgent : Agent {
 
 		bool can_attack_well = false;
 		for (auto& m : b.mine)
-			if (m.present && (m.pos & POS_ATTACK) && (b.their_count == 0 || m.atk > b.their_max_atk)) can_attack_well = true;
+			if (m.present && (m.pos & POS_ATTACK) && (b.their_count == 0 || m.atk > b.their_max_atk + brain.attack_margin)) can_attack_well = true;
 
 		for (size_t i = s0; i < s1; i++) { // normal summon: stronger monsters first
 			int32_t atk = base_atk(opts[i].code);
@@ -444,17 +500,18 @@ struct HeuristicAgent : Agent {
 		}
 		for (size_t i = s3; i < s4; i++) { // set weak monsters, summon strong ones
 			int32_t atk = base_atk(opts[i].code);
-			opts[i].w = (atk < 1500 || atk < b.their_max_atk) ? 6 : 1;
+			opts[i].w = (atk < brain.set_below_atk || atk < b.their_max_atk) ? 6 : 1;
 		}
 		for (size_t i = s4; i < s5; i++) opts[i].w = 3; // set spells/traps
 		for (size_t i = s5; i < s6; i++) {
 			int used = activations[opts[i].code];
 			opts[i].w = 8.0 / (1 + 3 * used); // repeated use of the same card gets less likely
 		}
+		for (size_t i = s0; i < s6; i++) if (i < s2 || i >= s3) opts[i].w *= brain.card(opts[i].code).play;
 
 		// Done playing? Move on.
 		double phase_w = (idle_decisions > 25) ? 1000 : 0.6;
-		if (bp && v.turn > 1) opts.push_back({0, 6, can_attack_well ? phase_w * 3 : phase_w});
+		if (bp && v.turn > 1) opts.push_back({0, 6, (can_attack_well ? phase_w * 3 : phase_w) * brain.battle_eagerness});
 		if (ep) opts.push_back({0, 7, phase_w * (bp && can_attack_well ? 0.1 : 1)});
 		if (opts.empty()) return i32(7);
 
@@ -502,7 +559,7 @@ struct HeuristicAgent : Agent {
 		int32_t best_atk = -1;
 		for (size_t i = 0; i < attackers.size(); i++) {
 			int32_t atk = (attackers[i].seq < b.mine.size()) ? b.mine[attackers[i].seq].atk : base_atk(attackers[i].code);
-			bool good = attackers[i].direct || b.their_count == 0 || atk > weakest;
+			bool good = attackers[i].direct || b.their_count == 0 || atk > weakest + brain.attack_margin;
 			if (good && atk > best_atk) { best = (int)i; best_atk = atk; }
 		}
 		if (best >= 0) {
@@ -528,14 +585,25 @@ struct HeuristicAgent : Agent {
 		r.skip(8);
 		uint32_t cnt = r.get<uint32_t>();
 		if (!r.ok || cnt == 0) return i32(-1);
-		if (forced) return i32((int32_t)rnd(cnt));
+		// each entry: code u32, loc_info, description u64, client mode u8
+		std::vector<uint32_t> codes;
+		for (uint32_t i = 0; i < cnt && r.ok; i++) { codes.push_back(r.get<uint32_t>()); r.skip(19); }
+		uint32_t best = rnd(cnt);
+		double best_v = -1;
+		if (r.ok) {
+			for (uint32_t i = 0; i < cnt; i++) {
+				double cv = brain.card(codes[i]).chain + 0.01 * rnd(100);
+				if (cv > best_v) { best_v = cv; best = i; }
+			}
+		} else best_v = 1;
+		if (forced) return i32((int32_t)best);
 		double pr;
-		if (!v.chain.empty() && v.chain.back() != me) pr = 0.65;          // answer the opponent
-		else if (!v.chain.empty()) pr = 0.15;                               // don't stack on ourselves much
-		else if (v.turn_player != me && v.attack_declared) pr = 0.6;        // opponent attacks
-		else if (v.turn_player != me) pr = 0.15;
-		else pr = 0.25;
-		return chance(pr) ? i32((int32_t)rnd(cnt)) : i32(-1);
+		if (!v.chain.empty() && v.chain.back() != me) pr = brain.chain_vs_opponent;   // answer the opponent
+		else if (!v.chain.empty()) pr = brain.chain_on_own;                          // don't stack on ourselves much
+		else if (v.turn_player != me && v.attack_declared) pr = brain.chain_vs_attack; // opponent attacks
+		else if (v.turn_player != me) pr = brain.chain_opp_turn;
+		else pr = brain.chain_own_turn;
+		return chance(pr * std::max(0.0, best_v)) ? i32((int32_t)best) : i32(-1);
 	}
 
 	std::vector<uint8_t> select_card(const uint8_t* p, size_t n, const GameView& v) {
@@ -597,8 +665,9 @@ struct HeuristicAgent : Agent {
 		// when cards leave the field, give up the weakest; from deck or hand take the strongest.
 		bool on_field = cs[0].l.loc & (LOCATION_MZONE | LOCATION_SZONE);
 		std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) {
-			int32_t ax = cur_atk(cs[x]), ay = cur_atk(cs[y]);
-			return on_field ? ax < ay : ax > ay;
+			const CardBrain &bx = brain.card(cs[x].code), &by = brain.card(cs[y].code);
+			if (on_field) return cur_atk(cs[x]) + bx.keep < cur_atk(cs[y]) + by.keep;
+			return cur_atk(cs[x]) + bx.pick > cur_atk(cs[y]) + by.pick;
 		});
 		order.resize(std::max<uint32_t>(mn, 1u) > mx ? mx : std::max<uint32_t>(mn, 1u));
 		return cards_resp(order);
@@ -618,7 +687,9 @@ struct HeuristicAgent : Agent {
 			ts.push_back({i, code, rp});
 		}
 		if (!r.ok) return respond_random(MSG_SELECT_TRIBUTE, p, n, 0);
-		std::stable_sort(ts.begin(), ts.end(), [](const T& a, const T& b) { return base_atk(a.code) < base_atk(b.code); });
+		std::stable_sort(ts.begin(), ts.end(), [&](const T& a, const T& b) {
+			return base_atk(a.code) + brain.card(a.code).keep < base_atk(b.code) + brain.card(b.code).keep;
+		});
 		std::vector<uint32_t> out;
 		int sum = 0;
 		for (auto& t : ts) {
@@ -636,7 +707,7 @@ struct HeuristicAgent : Agent {
 		uint8_t pos = r.get<uint8_t>();
 		Board b = board(v, me);
 		int32_t atk = base_atk(code);
-		bool attack = atk >= 1500 && atk >= b.their_max_atk;
+		bool attack = atk >= brain.set_below_atk && atk >= b.their_max_atk;
 		if (attack && (pos & POS_FACEUP_ATTACK)) return i32(POS_FACEUP_ATTACK);
 		if (!attack && (pos & POS_FACEUP_DEFENSE)) return i32(POS_FACEUP_DEFENSE);
 		if (!attack && (pos & POS_FACEDOWN_DEFENSE)) return i32(POS_FACEDOWN_DEFENSE);
@@ -646,8 +717,8 @@ struct HeuristicAgent : Agent {
 	}
 };
 
-inline std::unique_ptr<Agent> make_agent(const std::string& kind, uint64_t seed) {
-	if (kind == "heuristic") return std::make_unique<HeuristicAgent>(seed);
+inline std::unique_ptr<Agent> make_agent(const std::string& kind, uint64_t seed, const Brain* brain = nullptr) {
+	if (kind == "heuristic") return std::make_unique<HeuristicAgent>(seed, brain ? *brain : Brain());
 	if (kind == "random") return std::make_unique<Agent>(seed);
 	return nullptr;
 }

@@ -1,0 +1,11 @@
+{
+ "formats": [
+  {
+   "id": "2013-2014",
+   "name": "2013-2014 era",
+   "rules": "mr3",
+   "banlist": "formats/2013-2014.lflist.conf",
+   "notes": "The forbidden/limited list is still empty: paste the official list for the date you want, or add cards one by one. Use MR2 for lists before 2014, MR3 from 2014 on."
+  }
+ ]
+}
