@@ -1,0 +1,728 @@
+{
+ "deck": "burning-abyss",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0,
+  "chain_vs_attack": 0.6,
+  "chain_opp_turn": 0.15,
+  "chain_own_turn": 0.36,
+  "chain_vs_summon": 0.985,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "5318639": {
+   "play": 0.653,
+   "chain": 1.562,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Mystical Space Typhoon"
+  },
+  "71587526": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -618.547,
+   "name": "Karma Cut"
+  },
+  "63746411": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -35.526,
+   "keep": 0.0,
+   "name": "Number 106: Giant Hand"
+  },
+  "27243130": {
+   "play": 1.133,
+   "chain": 0.79,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Forbidden Lance"
+  },
+  "53129443": {
+   "play": 1.295,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dark Hole"
+  },
+  "20758643": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -308.596,
+   "keep": 0.0,
+   "name": "Graff, Malebranche of the Burning Abyss"
+  },
+  "21044178": {
+   "play": 0.818,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Abyss Dweller"
+  },
+  "26329679": {
+   "play": 0.338,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Constellar Omega"
+  },
+  "50078509": {
+   "play": 1.0,
+   "chain": 0.358,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Fiendish Chain"
+  },
+  "73213494": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 432.106,
+   "name": "Calcab, Malebranche of the Burning Abyss"
+  },
+  "601193": {
+   "play": 1.573,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Virgil, Rock Star of the Burning Abyss"
+  },
+  "84749824": {
+   "play": 1.0,
+   "chain": 2.499,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Solemn Warning"
+  },
+  "734741": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -120.818,
+   "name": "Rubic, Malebranche of the Burning Abyss"
+  },
+  "47728740": {
+   "play": 1.847,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Alich, Malebranche of the Burning Abyss"
+  },
+  "36553319": {
+   "play": 1.0,
+   "chain": 1.123,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Farfa, Malebranche of the Burning Abyss"
+  }
+ },
+ "training": {
+  "opponents": [
+   "bujin",
+   "dragon-rulers",
+   "fire-fist",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "satellarknight",
+   "scrap",
+   "shaddoll",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 30,
+  "iterations": 82,
+  "kept_changes": 10,
+  "minutes": 186.3,
+  "validation": {
+   "games": 6000,
+   "win_rate_before": 0.2998,
+   "win_rate_after": 0.319,
+   "margin95": 0.0118
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 0.93; Torrential Tribute.play 1.00 -> 4.80",
+    "old": 0.3089,
+    "new": 0.3044,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Gagaga Cowboy.play 1.00 -> 1.92",
+    "old": 0.2778,
+    "new": 0.2778,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Foolish Burial.play 1.00 -> 0.47",
+    "old": 0.2844,
+    "new": 0.2778,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Mystical Space Typhoon.play 1.00 -> 0.65; Karma Cut.keep 0.00 -> -618.55",
+    "old": 0.3111,
+    "new": 0.3178,
+    "kept": true
+   },
+   {
+    "iteration": 5,
+    "change": "Cir, Malebranche of the Burning Abyss.keep 0.00 -> 1513.45",
+    "old": 0.2844,
+    "new": 0.2844,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Number 106: Giant Hand.pick 0.00 -> -35.53; Forbidden Lance.chain 1.00 -> 0.79; Dark Hole.play 1.00 -> 1.30",
+    "old": 0.2911,
+    "new": 0.3111,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "Fiendish Rhino Warrior.keep 0.00 -> 1268.01",
+    "old": 0.3267,
+    "new": 0.3133,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "chain_own_turn 0.25 -> 0.11; Cir, Malebranche of the Burning Abyss.keep 0.00 -> 537.33; Scarm, Malebranche of the Burning Abyss.keep 0.00 -> 1067.33",
+    "old": 0.3244,
+    "new": 0.3022,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> 55.67; Castel, the Skyblaster Musketeer.keep 0.00 -> -683.68; Rubic, Malebranche of the Burning Abyss.chain 1.00 -> 1.32",
+    "old": 0.2911,
+    "new": 0.2911,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "attack_margin 0.00 -> 69.39; Constellar Omega.pick 0.00 -> -119.42",
+    "old": 0.2689,
+    "new": 0.2689,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Graff, Malebranche of the Burning Abyss.pick 0.00 -> -308.60; Abyss Dweller.play 1.00 -> 0.82",
+    "old": 0.2978,
+    "new": 0.3178,
+    "kept": true
+   },
+   {
+    "iteration": 12,
+    "change": "attack_margin 0.00 -> 385.09; Bottomless Trap Hole.keep 0.00 -> -1070.27; Constellar Omega.keep 0.00 -> 451.85",
+    "old": 0.3356,
+    "new": 0.3044,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Daigusto Emeral.keep 0.00 -> -1445.44",
+    "old": 0.3178,
+    "new": 0.3178,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Cir, Malebranche of the Burning Abyss.keep 0.00 -> 515.55",
+    "old": 0.3067,
+    "new": 0.3067,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Forbidden Lance.play 1.00 -> 1.29; Lightning Chidori.keep 0.00 -> -2341.32; Number 101: Silent Honor ARK.keep 0.00 -> 450.71",
+    "old": 0.2822,
+    "new": 0.2889,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Graff, Malebranche of the Burning Abyss.keep 0.00 -> -40.28; Forbidden Lance.keep 0.00 -> -1392.07",
+    "old": 0.3178,
+    "new": 0.3178,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Torrential Tribute.pick 0.00 -> -1705.73; Graff, Malebranche of the Burning Abyss.play 1.00 -> 1.54; Constellar Omega.play 1.00 -> 2.28",
+    "old": 0.3356,
+    "new": 0.3467,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Scarm, Malebranche of the Burning Abyss.chain 1.00 -> 3.53; Virgil, Rock Star of the Burning Abyss.keep 0.00 -> 168.64",
+    "old": 0.2844,
+    "new": 0.2778,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Fiendish Rhino Warrior.pick 0.00 -> 173.23; Karma Cut.chain 1.00 -> 0.98",
+    "old": 0.3067,
+    "new": 0.3,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Bottomless Trap Hole.pick 0.00 -> 1783.16",
+    "old": 0.3156,
+    "new": 0.3156,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "set_below_atk 1500.00 -> 1439.84; Number 101: Silent Honor ARK.play 1.00 -> 0.65",
+    "old": 0.3378,
+    "new": 0.3378,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "chain_vs_opponent 0.65 -> 0.47; Breakthrough Skill.chain 1.00 -> 0.80; Calcab, Malebranche of the Burning Abyss.keep 0.00 -> -1744.11",
+    "old": 0.3111,
+    "new": 0.3111,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 1.49; Constellar Omega.pick 0.00 -> 141.52",
+    "old": 0.3356,
+    "new": 0.3311,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Gagaga Cowboy.play 1.00 -> 1.07; Diamond Dire Wolf.chain 1.00 -> 1.57",
+    "old": 0.3333,
+    "new": 0.3333,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Number 106: Giant Hand.pick -35.53 -> 350.79",
+    "old": 0.3511,
+    "new": 0.3511,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Cir, Malebranche of the Burning Abyss.chain 1.00 -> 1.26; chain_vs_opponent 0.65 -> 0.96",
+    "old": 0.3444,
+    "new": 0.3356,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Constellar Omega.play 1.00 -> 0.34; Fiendish Chain.chain 1.00 -> 2.22",
+    "old": 0.3,
+    "new": 0.3044,
+    "kept": true
+   },
+   {
+    "iteration": 28,
+    "change": "attack_margin 0.00 -> 447.97",
+    "old": 0.3244,
+    "new": 0.2978,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Gagaga Cowboy.keep 0.00 -> 616.13; Breakthrough Skill.chain 1.00 -> 0.62; Dark Hole.chain 1.00 -> 1.96",
+    "old": 0.3111,
+    "new": 0.3178,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Torrential Tribute.keep 0.00 -> -104.93",
+    "old": 0.32,
+    "new": 0.32,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Cir, Malebranche of the Burning Abyss.play 1.00 -> 0.99",
+    "old": 0.3267,
+    "new": 0.32,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Pot of Duality.play 1.00 -> 0.42; Daigusto Emeral.chain 1.00 -> 0.64",
+    "old": 0.3467,
+    "new": 0.3489,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Scarm, Malebranche of the Burning Abyss.chain 1.00 -> 1.26; Mystical Space Typhoon.pick 0.00 -> 209.28",
+    "old": 0.3244,
+    "new": 0.3178,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "chain_opp_turn 0.15 -> 0.09",
+    "old": 0.32,
+    "new": 0.3311,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Dante, Traveler of the Burning Abyss.pick 0.00 -> -632.69; Constellar Omega.pick 0.00 -> -1419.20; Foolish Burial.pick 0.00 -> 497.38",
+    "old": 0.3067,
+    "new": 0.3089,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Daigusto Emeral.play 1.00 -> 1.23; Foolish Burial.chain 1.00 -> 0.46",
+    "old": 0.3178,
+    "new": 0.3178,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Karma Cut.keep -618.55 -> -1242.19",
+    "old": 0.3244,
+    "new": 0.3244,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Dark Hole.chain 1.00 -> 0.67",
+    "old": 0.3467,
+    "new": 0.3467,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "chain_vs_summon 0.75 -> 0.76; Daigusto Emeral.keep 0.00 -> 37.99; Fiendish Chain.keep 0.00 -> -711.41",
+    "old": 0.3044,
+    "new": 0.3044,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Number 106: Giant Hand.play 1.00 -> 0.72",
+    "old": 0.3133,
+    "new": 0.3133,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Diamond Dire Wolf.chain 1.00 -> 1.91; battle_eagerness 1.00 -> 2.65",
+    "old": 0.32,
+    "new": 0.3378,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "attack_margin 0.00 -> -81.70; Constellar Omega.chain 1.00 -> 0.77",
+    "old": 0.3244,
+    "new": 0.32,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Calcab, Malebranche of the Burning Abyss.keep 0.00 -> 432.11; Virgil, Rock Star of the Burning Abyss.play 1.00 -> 1.57",
+    "old": 0.3,
+    "new": 0.3022,
+    "kept": true
+   },
+   {
+    "iteration": 44,
+    "change": "Torrential Tribute.pick 0.00 -> 1260.45",
+    "old": 0.3044,
+    "new": 0.3067,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Breakthrough Skill.pick 0.00 -> 191.29",
+    "old": 0.3244,
+    "new": 0.3222,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Virgil, Rock Star of the Burning Abyss.keep 0.00 -> -1561.43",
+    "old": 0.3133,
+    "new": 0.3133,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "chain_vs_attack 0.60 -> 0.60",
+    "old": 0.34,
+    "new": 0.34,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Forbidden Lance.pick 0.00 -> 238.01",
+    "old": 0.2956,
+    "new": 0.2911,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Constellar Omega.play 0.34 -> 0.20; Graff, Malebranche of the Burning Abyss.chain 1.00 -> 1.50; Number 101: Silent Honor ARK.chain 1.00 -> 0.44",
+    "old": 0.3044,
+    "new": 0.3044,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Cir, Malebranche of the Burning Abyss.play 1.00 -> 1.24",
+    "old": 0.3022,
+    "new": 0.2911,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "chain_opp_turn 0.15 -> 0.14",
+    "old": 0.3578,
+    "new": 0.3578,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "chain_opp_turn 0.15 -> 0.10; Number 106: Giant Hand.keep 0.00 -> 1950.17",
+    "old": 0.3089,
+    "new": 0.3067,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Breakthrough Skill.keep 0.00 -> 532.25",
+    "old": 0.3111,
+    "new": 0.3111,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> -698.95",
+    "old": 0.2844,
+    "new": 0.2844,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "chain_on_own 0.15 -> 0.03",
+    "old": 0.3311,
+    "new": 0.3289,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Dante, Traveler of the Burning Abyss.chain 1.00 -> 1.97",
+    "old": 0.3089,
+    "new": 0.3089,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Breakthrough Skill.pick 0.00 -> -884.73; Ghostrick Alucard.pick 0.00 -> 891.96; Bottomless Trap Hole.keep 0.00 -> -876.80",
+    "old": 0.34,
+    "new": 0.34,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "chain_on_own 0.15 -> 0.00; Cir, Malebranche of the Burning Abyss.keep 0.00 -> 670.57",
+    "old": 0.3311,
+    "new": 0.3156,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Solemn Warning.chain 1.00 -> 2.50; Rubic, Malebranche of the Burning Abyss.keep 0.00 -> -120.82",
+    "old": 0.3044,
+    "new": 0.3089,
+    "kept": true
+   },
+   {
+    "iteration": 60,
+    "change": "Alich, Malebranche of the Burning Abyss.play 1.00 -> 1.86",
+    "old": 0.2844,
+    "new": 0.2756,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Dante, Traveler of the Burning Abyss.play 1.00 -> 1.27",
+    "old": 0.2956,
+    "new": 0.2933,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Solemn Warning.play 1.00 -> 1.29",
+    "old": 0.3156,
+    "new": 0.3111,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Solemn Warning.play 1.00 -> 1.59",
+    "old": 0.2933,
+    "new": 0.2911,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Dante, Traveler of the Burning Abyss.keep 0.00 -> 1524.46",
+    "old": 0.3356,
+    "new": 0.3289,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> 639.47; Breakthrough Skill.chain 1.00 -> 0.41; Pot of Duality.pick 0.00 -> 851.42",
+    "old": 0.3622,
+    "new": 0.3511,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Fiendish Chain.chain 2.22 -> 0.36",
+    "old": 0.2756,
+    "new": 0.28,
+    "kept": true
+   },
+   {
+    "iteration": 67,
+    "change": "Compulsory Evacuation Device.play 1.00 -> 0.91",
+    "old": 0.3267,
+    "new": 0.3267,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Scarm, Malebranche of the Burning Abyss.play 1.00 -> 0.66",
+    "old": 0.3533,
+    "new": 0.3267,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "chain_own_turn 0.25 -> 0.36",
+    "old": 0.3133,
+    "new": 0.3289,
+    "kept": true
+   },
+   {
+    "iteration": 70,
+    "change": "Number 103: Ragnazero.pick 0.00 -> 647.16; Number 106: Giant Hand.keep 0.00 -> -1967.24",
+    "old": 0.2778,
+    "new": 0.2778,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Pot of Duality.keep 0.00 -> -560.68",
+    "old": 0.26,
+    "new": 0.26,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Number 106: Giant Hand.keep 0.00 -> -1127.91",
+    "old": 0.2933,
+    "new": 0.2933,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Ghostrick Alucard.chain 1.00 -> 0.37; Dante, Traveler of the Burning Abyss.chain 1.00 -> 2.18",
+    "old": 0.3289,
+    "new": 0.3267,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Breakthrough Skill.play 1.00 -> 0.96",
+    "old": 0.3444,
+    "new": 0.3467,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Forbidden Lance.play 1.00 -> 1.13; Alich, Malebranche of the Burning Abyss.play 1.00 -> 1.85; Mystical Space Typhoon.chain 1.00 -> 1.56",
+    "old": 0.2933,
+    "new": 0.2978,
+    "kept": true
+   },
+   {
+    "iteration": 76,
+    "change": "chain_vs_opponent 0.65 -> 0.75",
+    "old": 0.3089,
+    "new": 0.3067,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Ghostrick Alucard.play 1.00 -> 0.58; Tour Guide From the Underworld.chain 1.00 -> 1.34; Forbidden Lance.keep 0.00 -> -1298.23",
+    "old": 0.3156,
+    "new": 0.2889,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Cir, Malebranche of the Burning Abyss.chain 1.00 -> 0.63",
+    "old": 0.3067,
+    "new": 0.3067,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "Solemn Warning.keep 0.00 -> -920.04",
+    "old": 0.3089,
+    "new": 0.3089,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Farfa, Malebranche of the Burning Abyss.chain 1.00 -> 1.12; chain_vs_summon 0.75 -> 0.98; chain_on_own 0.15 -> 0.00",
+    "old": 0.3111,
+    "new": 0.3156,
+    "kept": true
+   },
+   {
+    "iteration": 81,
+    "change": "Dante, Traveler of the Burning Abyss.chain 1.00 -> 0.38",
+    "old": 0.2911,
+    "new": 0.2911,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "chain_own_turn 0.36 -> 0.49",
+    "old": 0.2933,
+    "new": 0.2933,
+    "kept": false
+   }
+  ]
+ }
+}
