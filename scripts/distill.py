@@ -14,7 +14,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--run", default="./run"); ap.add_argument("--cdb", default="vendor/cdb"); ap.add_argument("--scripts", default="vendor/scripts")
 ap.add_argument("--deck", required=True); ap.add_argument("--opponents", default="all")
 ap.add_argument("--games", type=int, default=40, help="search games per opponent (slow)")
-ap.add_argument("--rules", default="mr3-draw"); ap.add_argument("--strength", type=float, default=0.15)
+ap.add_argument("--rules", default="mr3-draw"); ap.add_argument("--strength", type=float, default=0.10)
 ap.add_argument("--validate-games", type=int, default=300)
 a = ap.parse_args()
 decks = sorted(f[:-4] for f in os.listdir("decks") if f.endswith(".ydk"))
@@ -42,9 +42,13 @@ for i, o in enumerate(opps):
 play, chain = collections.Counter(), collections.Counter()
 for line in open(log) if os.path.exists(log) else []:
     t, chosen, dropped, gap = line.split(); chosen, dropped, t = int(chosen), int(dropped), int(t)
+    # Only card-versus-card choices teach a per-card value. "Pass / next phase instead of card X" depends
+    # on the moment, and turning it into "play X less" made the fast player too passive (tested).
+    if not (chosen and dropped) or chosen == dropped:
+        continue
     target = play if t == 11 else chain   # 11 = idle command, 16 = chain
-    if chosen: target[chosen] += 1
-    if dropped: target[dropped] -= 1
+    target[chosen] += 1
+    target[dropped] -= 1
 names = {}
 try:
     import sqlite3

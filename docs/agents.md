@@ -8,7 +8,7 @@
 | `heuristic-v1` | first rule set | very fast | comparison |
 | `heuristic` (v2) | rules that read the engine's hint for every selection (cost / search / removal / material), answer summons, don't stack on their own chains, name cards from the opponent's list, pick strong Xyz/Synchro | ~10 games/s per core | fights, training, play-outs |
 | `heuristic` + brain | the same rules with per-deck learned values (`decks/<deck>.brain.json`) | same | fights with "use trained players" |
-| `search` | at every main-phase action, battle action, chain response and yes/no effect it copies the game (`fork`), plays each option forward a few turns several times with `heuristic` + brains on both sides, and keeps the option with the best average result | ~0.15 games/s on 2 cores | the strongest play; challenges; checking what the rules get wrong |
+| `search` (fair) | at every main-phase action, battle action, chain response and yes/no effect it copies the game (`fork`), plays each option forward a few turns several times with `heuristic` + brains on both sides, and keeps the option with the best average result | ~0.1 games/s on 2 cores | the strongest play; challenges; checking what the rules get wrong. Mirror matches vs `heuristic` (fair mode, 12 games each): Hand-Worm 12-0, Shaddoll 12-0, Zombie-Gogogo 9-3, Nekroz 9-3 = 87.5% |
 
 Mirror-match results (same deck on both sides, only the player differs) are the only fair way to compare players:
 `python3 scripts/bench.py --new heuristic --old heuristic-v1 --games 300` locally, or the **Benchmark players**
@@ -43,9 +43,14 @@ In order of value for effort:
    positions (life points, cards per zone, monster stats, turn) from fights on GitHub Actions, fit a small model
    (gradient boosting or a tiny neural network) that predicts the winner, and use it in place of the hand-written score.
    Shorter play-outs become accurate, so search gets both faster and stronger.
-3. **Distil search into brains (expert iteration).** Run `search` games, record its choices, and train the fast player to
-   imitate them (per card / per situation values). The fast player improves, which makes play-outs better, which makes
-   search better: the AlphaZero loop, at a scale that fits free GitHub machines.
+3. **Distil search into the fast player (expert iteration).** Run `search` games, record its choices, and train the
+   fast player to imitate them. The fast player improves, which makes play-outs better, which makes search better: the
+   AlphaZero loop, at a scale that fits free GitHub machines.
+   *Tested 21 Dec 2026* (`scripts/distill.py`, Hand-Worm, 12 search games): turning search's choices into one value per
+   card made the fast player **worse** (53.7% -> 37.7%; card-vs-card choices only: 53.7% -> 44.0%, 300 validation games),
+   and the safety check refused to save it. Search's choices depend on the situation (board, hand, phase), so the
+   imitation needs a situation-aware model: features of the position + the option, e.g. a small gradient-boosted model
+   or linear policy trained on thousands of logged decisions (`YGOSIM_SEARCH_LOG` already records them).
 4. **Training league.** Train each deck against a pool of opponents with *different* brains (older and newer), not just
    the current ones, so a brain cannot over-fit one opponent's habits.
 5. **Neural policy (long term).** A network that reads the board and the engine's question and outputs an answer, trained
