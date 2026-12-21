@@ -1,0 +1,69 @@
+name: Distill search into brains
+
+run-name: "Distill: ${{ inputs.decks }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      decks:
+        description: 'Decks (comma separated, or all)'
+        default: 'all'
+      games:
+        description: 'Search games per opponent (slow: ~5 s each)'
+        default: '4'
+      rules:
+        description: 'Rules'
+        default: 'mr3-draw'
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      decks: ${{ steps.p.outputs.decks }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          DECKS: ${{ inputs.decks }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, json
+          d = os.environ["DECKS"].strip()
+          names = sorted(f[:-4] for f in os.listdir("decks") if f.endswith(".ydk")) if d in ("all", "*") else [x.strip() for x in d.split(",") if x.strip()]
+          print("decks=" + json.dumps(names))
+          PY
+  distill:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        deck: ${{ fromJSON(needs.plan.outputs.decks) }}
+    name: ${{ matrix.deck }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-sim
+      - name: Distill
+        env:
+          D: ${{ matrix.deck }}
+          GAMES: ${{ inputs.games }}
+          RULES: ${{ inputs.rules }}
+        run: |
+          python3 scripts/distill.py --deck "$D" --games "$GAMES" --rules "$RULES" | tee distill.log
+          { echo "## $D"; echo '```'; tail -n 40 distill.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save brain
+        env:
+          D: ${{ matrix.deck }}
+        run: |
+          git config user.name "ygosim-bot"
+          git config user.email "ygosim-bot@users.noreply.github.com"
+          git add "decks/$D.brain.json" 2>/dev/null || true
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -q -m "Distill search into $D brain"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 7)); done
+          exit 1
