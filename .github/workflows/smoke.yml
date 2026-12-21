@@ -1,0 +1,79 @@
+name: Smoke test and engine spec
+
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git pkg-config libsqlite3-dev
+          python3 -m pip install --break-system-packages meson ninja
+
+      - name: Fetch engine, scripts, card database
+        run: |
+          mkdir -p vendor
+          cd vendor
+          git clone --depth 1 --recurse-submodules https://github.com/edo9300/ygopro-core core
+          git clone --depth 1 https://github.com/ProjectIgnis/CardScripts scripts
+          git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB cdb
+
+      - name: Build engine
+        run: |
+          cd vendor/core
+          meson setup build
+          meson compile -C build
+
+      - name: Compile runner
+        shell: bash
+        run: |
+          g++ -std=c++17 -O2 -Ivendor/core runner/smoke.cpp -o smoke \
+            -Lvendor/core/build -locgcore -lsqlite3 \
+            -Wl,-rpath,"$PWD/vendor/core/build" 2>&1 | tee compile.log
+
+      - name: Run duel setup
+        shell: bash
+        run: ./smoke vendor/cdb vendor/scripts decks/scrap.ydk decks/hero-volcanic.ydk 2>&1 | tee smoke.log
+
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo "## Compile log"
+            echo '```'
+            tail -n 40 compile.log 2>/dev/null || echo "no compile log"
+            echo '```'
+            echo "## Smoke run"
+            echo '```'
+            head -c 20000 smoke.log 2>/dev/null || echo "no run log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  spec:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch engine source
+        run: git clone --depth 1 https://github.com/edo9300/ygopro-core core
+
+      - name: Print what the player code needs
+        run: |
+          cd core
+          {
+            echo "## Constants"
+            echo '```'
+            grep -nE '^#define (LOCATION_|POS_|PHASE_|QUERY_|TYPE_)' ocgapi_constants.h
+            echo '```'
+            echo "## Message buffer code"
+            echo '```'
+            grep -n -A28 'OCG_DuelGetMessage\|OCG_DuelSetResponse' ocgapi.cpp
+            echo '```'
+            echo "## playerop.cpp, comments removed ($(wc -l < playerop.cpp) lines)"
+            echo '```'
+            sed -e 's://.*$::' -e 's/^[ \t]*//' playerop.cpp | grep -v '^$'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
