@@ -867,6 +867,9 @@ struct HeuristicAgent : Agent {
 			opts[i].w = 8.0 / (1 + 3 * used); // repeated use of the same card gets less likely
 		}
 		for (size_t i = s0; i < s6; i++) if (i < s2 || i >= s3) opts[i].w *= brain.card(opts[i].code).play;
+		// "You cannot Special Summon the turn you activate this": only once no Special Summon is on offer.
+		if (s2 > s1)
+			for (size_t i = s5; i < s6; i++) if (g_locks_special.count(opts[i].code)) opts[i].w *= 0.05;
 
 		// Done playing? Move on.
 		double phase_w = (idle_decisions > 25) ? 1000 : 0.6;

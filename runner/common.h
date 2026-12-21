@@ -12,6 +12,7 @@
 #include <map>
 #include <mutex>
 #include <random>
+#include <set>
 #include <sstream>
 #include <string>
 #include <unordered_map>
@@ -32,6 +33,8 @@ struct Card {
 };
 
 inline std::map<uint32_t, Card> g_cards;
+// Cards whose text forbids Special Summoning for the rest of the turn (Pot of Duality, ...): play them last.
+inline std::set<uint32_t> g_locks_special;
 inline std::vector<uint32_t> g_codes; // cards that can be declared (Mind Crush etc.)
 
 inline void load_cards(const std::string& path) {
@@ -42,7 +45,7 @@ inline void load_cards(const std::string& path) {
 	}
 	sqlite3_stmt* st = nullptr;
 	sqlite3_prepare_v2(db,
-		"select d.id, d.alias, d.setcode, d.type, d.atk, d.def, d.level, d.race, d.attribute, t.name "
+		"select d.id, d.alias, d.setcode, d.type, d.atk, d.def, d.level, d.race, d.attribute, t.name, t.desc "
 		"from datas d left join texts t on t.id = d.id",
 		-1, &st, nullptr);
 	while (sqlite3_step(st) == SQLITE_ROW) {
@@ -69,6 +72,12 @@ inline void load_cards(const std::string& path) {
 		c.data.attribute = (uint32_t)sqlite3_column_int64(st, 8);
 		const unsigned char* nm = sqlite3_column_text(st, 9);
 		c.name = nm ? (const char*)nm : std::to_string(id);
+		if (const unsigned char* ds = sqlite3_column_text(st, 10)) {
+			std::string d = (const char*)ds;
+			std::transform(d.begin(), d.end(), d.begin(), [](unsigned char ch) { return (char)std::tolower(ch); });
+			if (d.find("cannot special summon") != std::string::npos && d.find("the turn you activate this card") != std::string::npos)
+				g_locks_special.insert(id);
+		}
 		if (c.data.type & TYPE_LINK) {
 			c.data.link_marker = (uint32_t)c.data.defense;
 			c.data.defense = 0;
