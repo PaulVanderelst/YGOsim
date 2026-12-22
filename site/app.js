@@ -328,7 +328,8 @@ function pickCover(d, onPick) {
 // Save only the image choice: one line in the .ydk, and in the .txt because the .ydk is rebuilt from it.
 async function saveCover(d, id) {
   await repoTree(true);
-  for (const [ext, line] of [["ydk", `#cover ${id}`], ["txt", `# cover ${id} ${card(id).name}`]]) {
+  // the text list first: the convert workflow rebuilds the .ydk from it
+  for (const [ext, line] of [["txt", `# cover ${id} ${card(id).name}`], ["ydk", `#cover ${id}`]]) {
     const path = `decks/${d.name}.${ext}`, f = await getFile(path);
     if (!f) continue;
     const lines = f.text.split(/\r?\n/).filter(l => !/^#\s*cover\b/.test(l));

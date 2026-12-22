@@ -92,6 +92,18 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
         problems.append("extra deck has %d cards (max 15)" % len(zones["extra"]))
 
     base = os.path.splitext(os.path.basename(txt))[0]
+    # Keep the deck image and version labels already in the .ydk when the text list doesn't give them
+    # (the interface may have saved them in the .ydk only).
+    old_ydk = os.path.join(deck_dir, base + ".ydk")
+    if os.path.exists(old_ydk):
+        for raw in open(old_ydk, encoding="utf-8"):
+            m = re.match(r"#(cover|family|era|variant|tweak|parent)\s+(.+)", raw.strip())
+            if not m:
+                continue
+            if m.group(1) == "cover":
+                cover = cover or m.group(2).strip()
+            else:
+                version.setdefault(m.group(1), m.group(2).strip())
     print("### %s: main %d, extra %d, side %d" % (
         base, len(zones["main"]), len(zones["extra"]), len(zones["side"])))
     hard = [p for p in problems if p.startswith(("unknown", "cannot"))]
