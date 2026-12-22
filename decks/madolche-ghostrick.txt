@@ -1,0 +1,38 @@
+# format personal
+# family Madolche
+# variant Ghostrick
+# cover 37164373 Madolche Queen Tiaramisu
+# main
+3 Madolche Anjelly
+3 Madolche Hootcake
+3 Madolche Magileine
+3 Madolche Messengelato
+1 Madolche Mewfeuille
+3 Ghostrick Jackfrost
+2 Ghostrick Lantern
+1 Ghostrick Specter
+3 Madolche Chateau
+1 Madolche Ticket
+1 Monster Reborn
+1 Dark Hole
+2 Mystical Space Typhoon
+3 Compulsory Evacuation Device
+1 Solemn Judgment
+2 Solemn Warning
+2 Bottomless Trap Hole
+1 Torrential Tribute
+3 Dimensional Prison
+1 Raigeki
+# extra
+3 Madolche Queen Tiaramisu
+1 Madolche Puddingcess Chocolat-a-la-Mode
+2 Ghostrick Alucard
+1 Ghostrick Angel of Mischief
+1 Ghostrick Dullahan
+1 Leviair the Sea Dragon
+1 Abyss Dweller
+1 Castel, the Skyblaster Musketeer
+1 Number 101: Silent Honor ARK
+1 Dark Rebellion Xyz Dragon
+1 Number 47: Nightmare Shark
+1 M-X-Saber Invoker
