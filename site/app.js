@@ -764,6 +764,8 @@ function deckMatch(d, query) {
 const deckArt = d => { const id = d && coverOf(d); return id ? artTag(id) : '<span class="art"></span>'; };
 const deckThumb = name => { const d = deckByName(name); return d ? `<span class="dthumb">${deckArt(d)}</span>` : ""; };
 const deckSub = d => (versionsOf(d).length > 1 ? versionLabel(d) : "") || formatOf(d)?.name || d.format || `${d.main.length} cards`;
+// The format most decks use: the deck list only names a deck's format when it is a different one.
+const usualFormat = () => { const n = {}; for (const d of Store.decks || []) n[d.format] = (n[d.format] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
 const deckFlags = d => `${d.mine ? '<span title="In my crate">📦</span>' : ""}${d.hasBrain ? '<span title="Has a trained player">🧠</span>' : ""}${validate(d).length ? '<span class="neg" title="Not legal in its format">⚠</span>' : ""}`;
 // Button showing the chosen deck; tapping it should open pickDecks
 const deckButton = (id, d, label) => `<button type="button" class="deckbtn" id="${id}">${deckArt(d)}<span class="info"><small>${esc(label)}</small><b>${esc(d ? d.name : "Choose a deck")}</b><small>${d ? `${esc(deckSub(d))} ${deckFlags(d)}` : ""}</small></span><span class="chg">Change</span></button>`;
@@ -905,7 +907,7 @@ pages.decks = async (app) => {
         ${id ? artTag(id) : '<span class="art"></span>'}
         <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>
           <span class="res"><span data-latest="${esc(d.name)}"><span class="muted">…</span></span>${myScore(d)}</span>
-          <span class="meta">${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format ? formatOf(d)?.name || d.format : `${d.main.length} + ${d.extra.length} cards`)}</span></span></span>
+          <span class="meta">${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format && d.format !== usualFormat() ? formatOf(d)?.name || d.format : "")}</span></span></span>
       </a>${several ? versionTabs(d) + "</div>" : ""}`;
   }
   // place in the meta, filled in once the tests have loaded
