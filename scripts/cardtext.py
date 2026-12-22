@@ -56,6 +56,26 @@ def summon_flags(desc, monster):
         1024 if "choose a number from 1 to 3" in d and "gains 500 atk for each card" in d else 0)
 
 
+def float_flags(desc, monster):
+    """8192 = pays us when destroyed / sent to the GY / leaving the field (Yang Zing, Scrap, Shaddoll): always take it.
+    16384 = destroys one of our cards together with the opponent's (Scrap Dragon).
+    Same rules as is_floater / g_trades_own in runner/common.h."""
+    d = (desc or "").lower()
+    flags = 16384 if monster and ("target 1 card you control and" in d or "select 1 card you control and" in d) else 0
+    for k in ("destroyed", "sent to the gy", "sent to your gy", "sent to the graveyard", "sent to your graveyard", "leaves the field"):
+        a = d.find(k)
+        while a >= 0:
+            y, end = d.find("you can ", a), d.find(".", a)
+            if y >= 0 and y - a <= 130 and not 0 <= end < y:
+                stop = d.find(". you can only", y)
+                gain = d[y:y + (220 if stop < 0 else min(220, stop - y))].split(". ")[0]
+                if not any(x in gain for x in ("discard", "tribute", "banish this", "pay ")) and any(
+                        x in gain for x in ("special summon", "to your hand", "draw ")):
+                    return flags | 8192
+            a = d.find(k, a + 1)
+    return flags
+
+
 def play_first_flag(desc, type_):
     """4096 = a Spell to play before anything else (Scrap Factory, Supply Squad, Terraforming).
     Same rules as is_play_first in runner/common.h."""
