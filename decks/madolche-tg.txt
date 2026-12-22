@@ -1,0 +1,44 @@
+# format personal
+# cover 34680482 Madolche Anjelly
+# family Madolche
+# variant T.G.
+# main
+3 Madolche Anjelly
+2 Madolche Hootcake
+3 Madolche Magileine
+2 Madolche Messengelato
+1 Madolche Mewfeuille
+2 T.G. Striker
+3 T.G. Warwolf
+2 Fire Formation - Tenki
+2 Madolche Chateau
+1 Madolche Ticket
+2 Twin Twisters
+2 Breakthrough Skill
+3 Compulsory Evacuation Device
+1 Madolchepalooza
+1 Solemn Judgment
+1 Solemn Strike
+2 Solemn Warning
+1 Starlight Road
+3 Threatening Roar
+2 Torrential Tribute
+1 Ultimate Offering
+# extra
+1 Naturia Barkion
+1 Naturia Beast
+1 Stardust Dragon
+1 T.G. Wonder Magician
+1 Abyss Dweller
+1 Ghostrick Alucard
+1 Heroic Champion - Excalibur
+2 Leviair the Sea Dragon
+1 M-X-Saber Invoker
+2 Madolche Queen Tiaramisu
+1 Number 47: Nightmare Shark
+1 Number 80: Rhapsody in Berserk
+1 Number 82: Heartlandraco
+# side
+1 Madolche Mewfeuille
+2 Maxx "C"
+1 Wiretap

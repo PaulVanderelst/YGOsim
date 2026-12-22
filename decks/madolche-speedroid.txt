@@ -1,0 +1,40 @@
+# format personal
+# cover 37164373 Madolche Queen Tiaramisu
+# family Madolche
+# variant Speedroid
+# main
+3 Madolche Anjelly
+2 Madolche Hootcake
+3 Madolche Magileine
+2 Madolche Messengelato
+1 Madolche Mewfeuille
+1 Speedroid Taketomborg
+3 Speedroid Terrortop
+2 Madolche Chateau
+1 Madolche Ticket
+2 Twin Twisters
+3 Upstart Goblin
+2 Breakthrough Skill
+1 Compulsory Evacuation Device
+1 Madolchepalooza
+1 Solemn Judgment
+3 Solemn Strike
+2 Solemn Warning
+1 Starlight Road
+3 Threatening Roar
+1 Ultimate Offering
+2 Wiretap
+# extra
+1 Stardust Dragon
+1 Abyss Dweller
+1 Cairngorgon, Antiluminescent Knight
+1 Ghostrick Alucard
+1 Heroic Champion - Excalibur
+1 Heroic Champion - Gandiva
+2 Leviair the Sea Dragon
+1 M-X-Saber Invoker
+1 Madolche Puddingcess Chocolat-a-la-Mode
+2 Madolche Queen Tiaramisu
+1 Number 47: Nightmare Shark
+1 Number 80: Rhapsody in Berserk
+1 Number 82: Heartlandraco

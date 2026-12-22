@@ -1,0 +1,46 @@
+# format personal
+# cover 30100551 Minerva, the Exalted Lightsworn
+# family Lightsworn
+# variant Performage
+# main
+1 Blackwing - Zephyros the Elite
+3 Felis, Lightsworn Archer
+1 Glow-Up Bulb
+3 Goblindbergh
+1 Heroic Challenger - Thousand Blades
+2 Lyla, Lightsworn Sorceress
+3 Performage Hat Tricker
+3 Performage Trick Clown
+2 Photon Thrasher
+3 Raiden, Hand of the Lightsworn
+3 Wulf, Lightsworn Beast
+1 Charge of the Light Brigade
+1 Dark Hole
+1 Foolish Burial
+1 Heavy Storm
+1 Monster Reborn
+1 Pot of Avarice
+2 Reinforcement of the Army
+3 Solar Recharge
+3 Twin Twisters
+1 Treacherous Trap Hole
+# extra
+1 Crimson Blader
+1 Michael, the Arch-Lightsworn
+1 Naturia Beast
+1 PSY-Framelord Omega
+1 Scarlight Red Dragon Archfiend
+1 Abyss Dweller
+1 Bujintei Tsukuyomi
+1 Castel, the Skyblaster Musketeer
+1 Daigusto Emeral
+1 Lavalval Chain
+2 Minerva, the Exalted Lightsworn
+2 Number 101: Silent Honor ARK
+1 Performage Trapeze Magician
+# side
+1 Honest
+2 Lumina, Lightsworn Summoner
+3 Performage Damage Juggler
+1 Black Rose Dragon
+1 One for One

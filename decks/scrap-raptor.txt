@@ -1,0 +1,47 @@
+# format personal
+# cover 80529459 Scrap Raptor
+# family scrap
+# variant Raptor
+# parent scrap
+# main
+1 Grandsoil the Elemental Lord
+1 Redox, Dragon Ruler of Boulders
+2 Scrap Beast
+3 Scrap Chimera
+1 Scrap Goblin
+2 Scrap Golem
+3 Scrap Raptor
+1 Dark Hole
+1 Mind Control
+1 Monster Reborn
+2 Mystical Space Typhoon
+3 Scrap Factory
+3 Scrapstorm
+3 Scrapyard
+3 Supply Squad
+2 Terraforming
+3 Fiendish Chain
+1 Solemn Judgment
+2 Solemn Warning
+1 Compulsory Evacuation Device
+1 Torrential Tribute
+# extra
+1 Clear Wing Synchro Dragon
+1 Crimson Blader
+1 Naturia Landoise
+1 PSY-Framelord Omega
+1 Scarlight Red Dragon Archfiend
+1 Scrap Archfiend
+3 Scrap Dragon
+2 Scrap Twin Dragon
+1 XX-Saber Gottoms
+1 Abyss Dweller
+1 Castel, the Skyblaster Musketeer
+1 Number 101: Silent Honor ARK
+# side
+1 Scrap Orthros
+3 Upstart Goblin
+1 Terraforming
+2 Scrap Shark
+1 Scrap Beast
+1 Pot of Avarice

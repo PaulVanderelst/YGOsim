@@ -1,0 +1,44 @@
+# format personal
+# cover 57774843 Judgment Dragon
+# family Lightsworn
+# variant Dragon Rulers
+# main
+1 Blaster, Dragon Ruler of Infernos
+3 Eclipse Wyvern
+1 Ehren, Lightsworn Monk
+1 Garoth, Lightsworn Warrior
+1 Honest
+1 Jain, Lightsworn Paladin
+3 Judgment Dragon
+2 Kuribandit
+2 Lightray Diabolos
+3 Lumina, Lightsworn Summoner
+2 Lyla, Lightsworn Sorceress
+1 Minerva, Lightsworn Maiden
+2 Raiden, Hand of the Lightsworn
+2 Rainbow Kuriboh
+1 Redox, Dragon Ruler of Boulders
+1 Tempest, Dragon Ruler of Storms
+1 Tidal, Dragon Ruler of Waterfalls
+1 Charge of the Light Brigade
+2 Forbidden Lance
+1 Heavy Storm
+1 Monster Reborn
+3 Solar Recharge
+2 Needlebug Nest
+2 Phoenix Wing Wind Blast
+# extra
+1 Black Rose Dragon
+1 Crimson Blader
+1 Leo, the Keeper of the Sacred Tree
+1 Michael, the Arch-Lightsworn
+1 PSY-Framelord Omega
+1 Star Eater
+1 Abyss Dweller
+1 Castel, the Skyblaster Musketeer
+1 Lavalval Chain
+1 Leviair the Sea Dragon
+1 Mecha Phantom Beast Dracossack
+1 Minerva, the Exalted Lightsworn
+2 Number 101: Silent Honor ARK
+1 Number 11: Big Eye

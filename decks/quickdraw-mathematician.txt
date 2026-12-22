@@ -1,0 +1,43 @@
+# format personal
+# cover 74860293 Junk Destroyer
+# family quickdraw
+# variant Mathematician
+# parent quickdraw
+# main
+1 Dandylion
+3 Doppelwarrior
+1 Glow-Up Bulb
+3 Jet Synchron
+3 Junk Synchron
+3 Level Eater
+3 Mathematician
+3 Quickdraw Synchron
+3 Quillbolt Hedgehog
+2 Ryko, Lightsworn Hunter
+1 Unknown Synchron
+2 Allure of Darkness
+1 Charge of the Light Brigade
+1 Foolish Burial
+1 Monster Reborn
+3 Mystical Space Typhoon
+1 One for One
+1 Reinforcement of the Army
+3 Tuning
+1 Pot of Avarice
+# extra
+1 Accel Synchron
+1 Black Rose Dragon
+1 Brionac, Dragon of the Ice Barrier
+1 Drill Warrior
+1 Formula Synchron
+1 Herald of the Arc Light
+1 Jet Warrior
+1 Junk Archer
+1 Junk Destroyer
+1 Junk Gardna
+1 Shooting Quasar Dragon
+2 T.G. Hyper Librarian
+1 Tatsunoko
+1 Trishula, Dragon of the Ice Barrier
+# side
+1 Road Warrior
