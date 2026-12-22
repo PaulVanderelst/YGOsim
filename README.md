@@ -11,6 +11,8 @@ A web app on GitHub Pages (`site/`), at `https://paulvanderelst.github.io/ygosim
 Everything you do there is saved in this repository, and fights and training run as GitHub Actions.
 
 - **Decks**: build decks with card search, import a text list, check against the format's banlist, duplicate, delete.
+  Each deck is shown with the artwork of one of its cards; tap the image on the deck's page or in the editor to change it
+  (stored as a `#cover <card id>` line in the deck file).
 - **Fight**: *gauntlet* (one or more decks against a chosen set of opponents) or *round robin* (everyone vs everyone).
   Each matchup runs on its own GitHub machine in parallel; results land in `results/runs/<id>/`.
 - **Results**: running jobs, finished fights, ranking and matchup table, and per deck: win rate going first/second,

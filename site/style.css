@@ -105,13 +105,30 @@ tr.link:hover td { background: #faf9f6; }
 .toast.err { background: var(--bad); }
 
 /* deck list */
-.decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-.deckcard { display: flex; flex-direction: column; gap: 8px; cursor: pointer; transition: border-color .15s; }
-.deckcard:hover { border-color: var(--accent); }
+.decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.deckcard { display: flex; height: 84px; overflow: hidden; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.deckcard:hover { border-color: var(--accent); text-decoration: none; }
+.deckcard .art { height: 100%; }
+.deckcard .info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 10px; }
+.deckcard .name, .deckcard .res, .deckcard .fmt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .deckcard .name { font-weight: 700; font-size: 15px; }
-.deckcard .faces { display: flex; gap: 3px; height: 50px; overflow: hidden; }
-.deckcard .faces .tile { height: 58px; flex: none; pointer-events: none; }
-.deckcard .faces { height: 58px; }
+.deckcard .res { font-size: 13px; }
+.deckcard .meta { display: flex; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.deckcard .meta .neg { color: var(--bad); }
+/* square artwork of one card */
+.art { position: relative; display: block; flex: none; aspect-ratio: 1; overflow: hidden; background: #c98b3a; }
+.art.k-spell { background: #1d8a7a; } .art.k-trap { background: #b0407a; } .art.k-extra { background: #6a4fc2; }
+.art .tname { position: absolute; inset: 0; padding: 5px; font-size: 10px; line-height: 1.15; color: #fff; font-weight: 600; text-align: left; overflow: hidden; }
+.art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.art img.full { inset: auto; width: 131%; height: auto; left: -16%; top: -35%; }
+.deckhead { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.coverbtn { position: relative; width: 64px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; cursor: pointer; flex: none; display: block; background: none; }
+.coverbtn i { position: absolute; right: 3px; bottom: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; font: 12px/20px system-ui; }
+.coverbtn:hover, .artgrid button:hover { outline: 2px solid var(--accent); }
+.coverbtn:disabled { opacity: .5; }
+.artgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.artgrid button { padding: 0; border: 0; border-radius: 6px; overflow: hidden; cursor: pointer; background: none; }
+.artgrid button.on { outline: 3px solid var(--accent); outline-offset: 1px; }
 
 /* builder */
 .builder { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
@@ -200,6 +217,7 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .modal { position: fixed; inset: 0; background: rgba(20, 16, 40, .55); display: flex; align-items: center; justify-content: center; z-index: 40; padding: 20px; }
 .modal .box { background: var(--panel); border-radius: 12px; max-width: 640px; width: 100%; display: grid; grid-template-columns: 220px 1fr; gap: 18px;
   padding: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.3); max-height: 90vh; overflow: auto; }
+.modal .box.one { grid-template-columns: minmax(0, 1fr); }
 .modal .box .tile { cursor: default; }
 .modal .txt { white-space: pre-wrap; font-size: 13px; }
 @media (max-width: 640px) { .modal .box { grid-template-columns: 1fr; } }
@@ -236,7 +254,13 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
   .head { margin-bottom: 10px; }
   .head .row { width: 100%; }
   .panel { padding: 12px; }
-  .decks { grid-template-columns: 1fr; }
+  .decks { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .deckcard { height: 68px; }
+  .deckcard .art { width: 60px; }
+  .deckcard .art img.full { width: 148%; left: -24%; }
+  .deckcard .info { padding: 4px 8px; gap: 0; }
+  .deckcard .name { font-size: 13px; }
+  .deckcard .res, .deckcard .meta { font-size: 11px; }
   .form { grid-template-columns: 1fr 1fr; }
   .stats { gap: 14px 20px; }
   .stat b { font-size: 18px; }
@@ -258,6 +282,7 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
   .modal { padding: 10px; align-items: flex-end; }
   .modal .box { grid-template-columns: 110px 1fr; gap: 12px; padding: 14px; max-height: 85vh; }
   .modal .box h2 { font-size: 16px; }
+  .modal .box.one { grid-template-columns: minmax(0, 1fr); }
   .builder { gap: 10px; }
   table { font-size: 13px; }
 }

@@ -32,6 +32,12 @@ const fmtDate = s => { try { return new Date(s).toLocaleString(undefined, { date
 const slug = s => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
 const img = id => `https://images.ygoprodeck.com/images/cards_small/${id}.jpg`;
 const imgTag = (id, cls = "") => `<img class="${cls}" loading="lazy" src="${img(id)}" alt="" onerror="this.style.visibility='hidden'">`;
+// Artwork only (square). If the cropped picture is missing, the artwork is cut out of the full card picture.
+const artTag = id => `<span class="art k-${kind(card(id))}"><span class="tname">${esc(card(id).name)}</span><img loading="lazy" src="https://images.ygoprodeck.com/images/cards_cropped/${+id}.jpg" alt="" onerror="artFail(this,${+id})"></span>`;
+function artFail(el, id) {
+  if (el.classList.contains("full")) { el.remove(); return; }
+  el.classList.add("full"); el.src = img(id);
+}
 function toast(msg, err = false) {
   const t = $("#toast");
   t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.hidden = false;
@@ -203,7 +209,7 @@ function sortCards(ids) {
 
 // ------------------------------------------------------------------ decks
 function parseYdk(text, name) {
-  const d = { name, format: "", main: [], extra: [], side: [] };
+  const d = { name, format: "", cover: 0, main: [], extra: [], side: [] };
   let zone = "main";
   for (let line of text.split(/\r?\n/)) {
     line = line.trim();
@@ -212,17 +218,19 @@ function parseYdk(text, name) {
     if (line === "#extra") { zone = "extra"; continue; }
     if (line === "!side") { zone = "side"; continue; }
     if (line.startsWith("#format")) { d.format = line.slice(7).trim(); continue; }
+    if (line.startsWith("#cover")) { d.cover = parseInt(line.slice(6), 10) || 0; continue; }
     if (line[0] === "#" || line[0] === "!") continue;
     if (/^\d+$/.test(line)) d[zone].push(+line);
   }
   return d;
 }
 function toYdk(d) {
-  return ["#created by YGOsim", ...(d.format ? ["#format " + d.format] : []), "#main", ...d.main, "#extra", ...d.extra, "!side", ...d.side].join("\n") + "\n";
+  return ["#created by YGOsim", ...(d.format ? ["#format " + d.format] : []), ...(d.cover ? ["#cover " + d.cover] : []), "#main", ...d.main, "#extra", ...d.extra, "!side", ...d.side].join("\n") + "\n";
 }
 function toTxt(d) {
   const out = [];
   if (d.format) out.push("# format " + d.format);
+  if (d.cover) out.push(`# cover ${d.cover} ${card(d.cover).name}`);
   for (const z of ["main", "extra", "side"]) {
     if (!d[z].length && z === "side") continue;
     out.push("# " + z);
@@ -250,6 +258,55 @@ function parseTextList(text) {
     for (let i = 0; i < +m[1]; i++) d[z].push(c.id);
   }
   return { deck: d, problems };
+}
+// The card whose artwork stands for the deck: the one the user chose, else a monster that shares its name
+// with the deck, else the monster with the most copies (highest ATK first).
+const hasCard = (d, id) => d.main.includes(id) || d.extra.includes(id) || d.side.includes(id);
+function autoCover(d) {
+  const words = d.name.toLowerCase().split(/[^a-z0-9]+/).map(w => w.length > 4 ? w.replace(/s$/, "") : w).filter(w => w.length > 2);
+  const all = [...d.main, ...d.extra];
+  let best = all[0] || 0, top = -1;
+  for (const id of new Set(all)) {
+    const c = card(id);
+    if (!(c.type & T.MONSTER)) continue;
+    const hits = words.filter(w => (" " + c.lname.replace(/[^a-z0-9]+/g, " ")).includes(" " + w)).length;
+    const score = hits * 100000 + all.filter(x => x === id).length * 10000 + Math.max(0, c.atk);
+    if (score > top) { top = score; best = id; }
+  }
+  return best;
+}
+const coverOf = d => d.cover && hasCard(d, d.cover) ? d.cover : autoCover(d);
+const coverButton = d => `<button class="coverbtn" id="cover" title="Change the deck image" aria-label="Change the deck image">${coverOf(d) ? artTag(coverOf(d)) : '<span class="art"></span>'}<i>✎</i></button>`;
+// Popup to choose the deck image among the deck's own cards; onPick gets a card id, or 0 for automatic.
+function pickCover(d, onPick) {
+  const ids = [...new Set([...sortCards(d.extra), ...sortCards(d.main), ...sortCards(d.side)])];
+  if (!ids.length) { toast("Add cards to the deck first", true); return; }
+  const m = document.createElement("div"), now = coverOf(d);
+  const close = () => { m.remove(); document.removeEventListener("keydown", key); };
+  const key = e => { if (e.key === "Escape") close(); };
+  m.className = "modal";
+  m.innerHTML = `<div class="box one"><div><h2>Deck image</h2><p class="small muted" style="margin:0 0 10px">Pick the card whose artwork represents this deck.</p>
+    <div class="artgrid">${ids.map(id => `<button data-cover="${id}" class="${id === now ? "on" : ""}" title="${esc(card(id).name)}" aria-label="${esc(card(id).name)}">${artTag(id)}</button>`).join("")}</div>
+    <div class="row" style="margin-top:12px"><button class="btn" data-cover="0">Choose automatically</button><button class="btn" data-close>Cancel</button></div></div></div>`;
+  m.onclick = e => {
+    const b = e.target.closest("[data-cover]");
+    if (b) { close(); onPick(+b.dataset.cover); } else if (e.target === m || e.target.closest("[data-close]")) close();
+  };
+  document.addEventListener("keydown", key);
+  document.body.appendChild(m);
+}
+// Save only the image choice: one line in the .ydk, and in the .txt because the .ydk is rebuilt from it.
+async function saveCover(d, id) {
+  await repoTree(true);
+  for (const [ext, line] of [["ydk", `#cover ${id}`], ["txt", `# cover ${id} ${card(id).name}`]]) {
+    const path = `decks/${d.name}.${ext}`, f = await getFile(path);
+    if (!f) continue;
+    const lines = f.text.split(/\r?\n/).filter(l => !/^#\s*cover\b/.test(l));
+    if (id) lines.splice(Math.max(0, lines.findIndex(l => /^#\s*main\b/.test(l))), 0, line);
+    const text = lines.join("\n");
+    if (text !== f.text) await putFile(path, text, `Set image of deck ${d.name}`, f.sha);
+  }
+  d.cover = id;
 }
 const Store = { decks: null, formats: null, runs: null, runCache: new Map(), brains: new Map() };
 async function loadDecks(force = false) {
@@ -426,20 +483,17 @@ pages.decks = async (app) => {
   const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const latest = new Map();
   app.innerHTML = `
-    <div class="head"><div><h1>Decks</h1><div class="muted">${decks.length} decks in <code>${esc(cfg.owner)}/${esc(cfg.repo)}</code></div></div>
+    <div class="head"><div><h1>Decks</h1><div class="muted">${decks.length} decks · win rate and rank from each deck's latest fight</div></div>
       <div class="row"><button class="btn" id="trainall" title="Start a training session for every deck on GitHub">🧠 Train all</button><a class="btn" href="#/fight">⚔ Fight</a><a class="btn primary" href="#/edit/">+ New deck</a></div></div>
     ${decks.length ? `<div class="decks">${decks.map(d => {
-      const issues = validate(d), l = latest.get(d.name);
-      const faces = sortCards([...new Set(d.main)]).slice(0, 7);
-      return `<div class="panel deckcard" data-deck="${esc(d.name)}">
-        <div class="row spread"><span class="name">${esc(d.name)}</span>${d.hasBrain ? '<span class="tag" title="This deck has a trained player">🧠 trained</span>' : ""}</div>
-        <div class="faces">${faces.map(id => tile(id)).join("")}</div>
-        <div class="row small muted"><span>${d.main.length} main · ${d.extra.length} extra</span>${d.format ? `<span class="tag grey">${esc(formatOf(d)?.name || d.format)}</span>` : ""}
-          ${issues.length ? `<span class="tag bad" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : ""}</div>
-        <div class="small" data-latest="${esc(d.name)}"><span class="muted">…</span></div>
-      </div>`;
+      const issues = validate(d), id = coverOf(d);
+      return `<a class="deckcard" href="#/deck/${encodeURIComponent(d.name)}">
+        ${id ? artTag(id) : '<span class="art"></span>'}
+        <span class="info"><span class="name" title="${esc(d.name)}">${esc(d.name)}</span>
+          <span class="res" data-latest="${esc(d.name)}"><span class="muted">…</span></span>
+          <span class="meta">${d.hasBrain ? '<span title="This deck has a trained player">🧠</span>' : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(d.format ? formatOf(d)?.name || d.format : `${d.main.length} + ${d.extra.length} cards`)}</span></span></span>
+      </a>`;
     }).join("")}</div>` : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
-  $$(".deckcard", app).forEach(el => el.onclick = () => location.hash = "#/deck/" + encodeURIComponent(el.dataset.deck));
   $("#trainall").onclick = async () => {
     if (needToken()) return;
     const mins = prompt(`Train all ${decks.length} decks in parallel on GitHub. Minutes per deck (max 300)?\nGitHub runs about 20 jobs at once; the rest wait in line.`, "120");
@@ -459,7 +513,8 @@ pages.decks = async (app) => {
   for (const r of loaded) for (const rk of r.ranking || []) if (!latest.has(rk.deck)) latest.set(rk.deck, { ...rk, run: r });
   $$("[data-latest]", app).forEach(el => {
     const l = latest.get(el.dataset.latest);
-    el.innerHTML = l ? `Latest: <b>${pct(l.win_rate)}</b> win rate in “${esc(l.run.name)}” (#${l.rank} of ${l.run.ranking.length})` : '<span class="muted">No results yet</span>';
+    el.innerHTML = l ? `<b>${pct(l.win_rate)}</b> <span class="muted">#${l.rank} of ${l.run.ranking.length}</span>` : '<span class="muted">No results yet</span>';
+    if (l) el.title = `Win rate in the latest fight: ${l.run.name}`;
   });
 };
 
@@ -473,7 +528,7 @@ pages.edit = async (app, name) => {
 
   app.innerHTML = `
     <div class="head" style="margin-bottom:10px">
-      <div class="row">
+      <div class="row"><span id="coverbox"></span>
         <label class="field">Deck name<input id="dname" type="text" value="${esc(d.name)}" placeholder="my-deck" ${existing ? "disabled" : ""}></label>
         <label class="field">Format<select id="dformat"><option value="">(none)</option>${Store.formats.map(f => `<option value="${esc(f.id)}" ${f.id === d.format ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
       </div>
@@ -538,6 +593,8 @@ pages.edit = async (app, name) => {
     const issues = validate(d);
     $("#issues").innerHTML = issues.length ? issues.map(i => `<span class="tag bad">${esc(i)}</span>`).join("") : `<span class="tag good">✓ Legal${fm() ? " in " + esc(fm().name) : ""}</span>`;
     $("#decklist").innerHTML = deckGrid(d, { editable: true });
+    $("#coverbox").innerHTML = coverButton(d);
+    $("#cover").onclick = () => pickCover(d, id => { d.cover = id; dirty = true; drawDeck(); });
   };
   app.onclick = e => {
     const add_ = e.target.closest("[data-add]"), rm = e.target.closest("[data-rm]"), t = e.target.closest(".tile");
@@ -565,6 +622,7 @@ pages.edit = async (app, name) => {
     const btn = $("#save"); btn.disabled = true; btn.textContent = "Saving…";
     try {
       d.name = nm;
+      if (d.cover && !hasCard(d, d.cover)) d.cover = 0;
       await putFile(`decks/${nm}.ydk`, toYdk(d), `${existing ? "Update" : "Add"} deck ${nm}`, existing && existing.sha);
       await putFile(`decks/${nm}.txt`, toTxt(d), `Update decklist ${nm}`);
       dirty = false; Store.decks = null;
@@ -603,11 +661,22 @@ pages.deck = async (app, name, params) => {
   const tab = params.get("tab") || "deck";
   const link = t => `#/deck/${encodeURIComponent(name)}${t === "deck" ? "" : "?tab=" + t}`;
   const issues = validate(d);
-  app.innerHTML = `<div class="head" style="margin-bottom:8px"><div><h1>${esc(d.name)}${d.hasBrain ? ' <span class="tag" title="Has a trained player">🧠 trained</span>' : ""}</h1>
-      <div class="muted small">${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div></div>
+  app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}${d.hasBrain ? ' <span class="tag" title="Has a trained player">🧠 trained</span>' : ""}</h1>
+      <div class="muted small">${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div></div></div>
     <div class="row"><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><a class="btn primary" href="#/fight?deck=${encodeURIComponent(d.name)}">⚔ Fight</a></div></div>
     <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Stats</a><a href="${link("brain")}" class="${tab === "brain" ? "on" : ""}">Learned player</a></nav>
     <div id="tab"></div>`;
+  $("#cover").onclick = () => {
+    if (needToken()) return;
+    pickCover(d, async id => {
+      const btn = $("#cover"); btn.disabled = true;
+      try {
+        await saveCover(d, id);
+        $(".art", btn).outerHTML = artTag(coverOf(d)); toast("Deck image saved");
+      } catch (e) { toast("Could not save the image: " + e.message, true); }
+      btn.disabled = false;
+    });
+  };
   const el = $("#tab");
   if (tab === "deck") {
     el.innerHTML = deckGrid(d) + (issues.length ? `<div class="issuebar" style="margin-top:10px">${issues.map(i => `<span class="tag bad">${esc(i)}</span>`).join("")}</div>` : "");
