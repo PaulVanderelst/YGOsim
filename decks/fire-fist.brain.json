@@ -4,10 +4,10 @@
   "attack_margin": -75.957,
   "battle_eagerness": 2.07,
   "chain_vs_opponent": 0.713,
-  "chain_on_own": 0.359,
+  "chain_on_own": 0.269,
   "chain_vs_attack": 0.6,
-  "chain_opp_turn": 0.327,
-  "chain_own_turn": 0.206,
+  "chain_opp_turn": 0.022,
+  "chain_own_turn": 0.025,
   "chain_vs_summon": 0.761,
   "set_below_atk": 1417.752
  },
@@ -17,7 +17,8 @@
    "chain": 0.786,
    "pick": -241.858,
    "keep": -294.912,
-   "name": "Fire Formation - Gyokkou"
+   "name": "Fire Formation - Gyokkou",
+   "aim": -1
   },
   "1662004": {
    "play": 1.0,
@@ -27,7 +28,7 @@
    "name": "Brotherhood of the Fire Fist - Spirit"
   },
   "30929786": {
-   "play": 1.0,
+   "play": 1.705,
    "chain": 1.0,
    "pick": 907.232,
    "keep": -860.475,
@@ -36,7 +37,7 @@
   "581014": {
    "play": 1.0,
    "chain": 1.0,
-   "pick": 734.406,
+   "pick": -1598.145,
    "keep": 324.613,
    "name": "Daigusto Emeral"
   },
@@ -48,7 +49,7 @@
    "name": "Mystical Space Typhoon"
   },
   "29401950": {
-   "play": 0.74,
+   "play": 0.473,
    "chain": 2.144,
    "pick": 0.0,
    "keep": 76.575,
@@ -72,7 +73,7 @@
    "play": 1.888,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": -1154.071,
    "name": "Brotherhood of the Fire Fist - Gorilla"
   },
   "29669359": {
@@ -85,15 +86,16 @@
   "48739166": {
    "play": 1.677,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": 343.897,
    "keep": 0.0,
-   "name": "Number 101: Silent Honor ARK"
+   "name": "Number 101: Silent Honor ARK",
+   "aim": -1
   },
   "70342110": {
    "play": 0.642,
    "chain": 5.958,
    "pick": 0.0,
-   "keep": 1181.546,
+   "keep": 2599.796,
    "name": "Dimensional Prison"
   },
   "22653490": {
@@ -132,10 +134,10 @@
    "name": "Torrential Tribute"
   },
   "10719350": {
-   "play": 1.425,
+   "play": 1.446,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": -261.504,
+   "keep": 703.935,
    "name": "Fire Formation - Tensu"
   },
   "50078509": {
@@ -146,7 +148,7 @@
    "name": "Fiendish Chain"
   },
   "21044178": {
-   "play": 1.0,
+   "play": 0.695,
    "chain": 1.0,
    "pick": 1096.355,
    "keep": 0.0,
@@ -198,7 +200,7 @@
    "play": 0.856,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": 523.285,
+   "keep": 512.546,
    "name": "Number 103: Ragnazero"
   },
   "94192409": {
@@ -230,16 +232,24 @@
    "name": "Dark Hole"
   },
   "82633039": {
-   "play": 0.615,
+   "play": 0.449,
    "chain": 1.0,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Castel, the Skyblaster Musketeer"
+  },
+  "33665663": {
+   "play": 1.0,
+   "chain": 0.773,
+   "pick": 386.664,
+   "keep": 0.0,
+   "name": "Fire Formation - Kaiyo"
   }
  },
  "training": {
   "list": "87d23077",
-  "finished": "2026-12-22T12:39:43Z",
+  "player": 3,
+  "finished": "2026-12-22T21:44:09+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -250,6 +260,8 @@
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
    "madolche-speedroid",
@@ -264,22 +276,39 @@
    "scrap-raptor",
    "shaddoll",
    "six-samurai",
-   "volcanic-2013-hero-more-traps",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 175,
-  "kept_changes": 25,
-  "minutes": 179.5,
+  "iterations": 57,
+  "kept_changes": 11,
+  "minutes": 217.7,
   "validation": {
-   "games": 10400,
-   "win_rate_before": 0.5387,
-   "win_rate_after": 0.5613,
-   "margin95": 0.0096
+   "games": 11600,
+   "win_rate_before": 0.5525,
+   "win_rate_after": 0.5734,
+   "margin95": 0.009
   },
-  "sessions": 2,
+  "sessions": 3,
+  "log": [
+   {
+    "at": "2026-12-22T12:39:43Z",
+    "before": 0.5387,
+    "after": 0.5613,
+    "minutes": 180,
+    "opponents": 26
+   },
+   {
+    "at": "2026-12-22T21:44:09+00:00",
+    "before": 0.5525,
+    "after": 0.5734,
+    "minutes": 218,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -2583,15 +2612,405 @@
     "old": 0.5577,
     "new": 0.5577,
     "kept": false
-   }
-  ],
-  "log": [
+   },
    {
-    "at": "2026-12-22T12:39:43Z",
-    "before": 0.5387,
-    "after": 0.5613,
-    "minutes": 180,
-    "opponents": 26
+    "iteration": 1,
+    "change": "Fire Formation - Kaiyo.keep 0.00 -> 300.91; Brotherhood of the Fire Fist - Cardinal.chain 1.00 -> 1.18; Number 101: Silent Honor ARK.chain 1.00 -> 3.42",
+    "old": 0.5259,
+    "new": 0.5259,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Fire Formation - Gyokkou.pick -241.86 -> 1549.07",
+    "old": 0.5897,
+    "new": 0.5534,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Gagaga Cowboy.chain 1.00 -> 3.21",
+    "old": 0.5414,
+    "new": 0.5414,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Forbidden Lance.aim +0 -> +1; Brotherhood of the Fire Fist - Bear.pick -828.35 -> -484.79",
+    "old": 0.5879,
+    "new": 0.5862,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Fire Formation - Domei.play 1.00 -> 0.28; Number 101: Silent Honor ARK.pick 0.00 -> -341.83",
+    "old": 0.5552,
+    "new": 0.5552,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Dimensional Prison.keep 1181.55 -> 2599.80; chain_on_own 0.36 -> 0.27; chain_opp_turn 0.33 -> 0.05",
+    "old": 0.5328,
+    "new": 0.5448,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "Fiendish Chain.pick 1281.10 -> 1202.17; Fire Formation - Domei.play 1.00 -> 1.20; Brotherhood of the Fire Fist - Rooster.pick 907.23 -> 1686.76",
+    "old": 0.531,
+    "new": 0.5224,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Gagaga Cowboy.chain 1.00 -> 1.98; Monster Reborn.keep 0.00 -> -1125.65",
+    "old": 0.5276,
+    "new": 0.5276,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Castel, the Skyblaster Musketeer.aim +1 -> -1",
+    "old": 0.5414,
+    "new": 0.5414,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Number 101: Silent Honor ARK.aim +1 -> -1",
+    "old": 0.5552,
+    "new": 0.5638,
+    "kept": true
+   },
+   {
+    "iteration": 11,
+    "change": "Abyss Dweller.chain 1.00 -> 1.30",
+    "old": 0.5724,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Fire Formation - Gyokkou.keep -294.91 -> -346.22; Daigusto Emeral.chain 1.00 -> 0.78",
+    "old": 0.5362,
+    "new": 0.5362,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Daigusto Emeral.pick 734.41 -> -235.12",
+    "old": 0.5586,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Breakthrough Skill.keep 0.00 -> -1246.94",
+    "old": 0.5828,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Brotherhood of the Fire Fist - Gorilla.aim +1 -> -1",
+    "old": 0.5655,
+    "new": 0.5448,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Fire Formation - Tenki.chain 1.00 -> 3.16",
+    "old": 0.5517,
+    "new": 0.5517,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "chain_vs_summon 0.76 -> 0.54",
+    "old": 0.5707,
+    "new": 0.569,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Monster Reborn.keep 0.00 -> 501.91",
+    "old": 0.569,
+    "new": 0.569,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Fire Formation - Kaiyo.pick 0.00 -> -525.13",
+    "old": 0.5724,
+    "new": 0.569,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Brotherhood of the Fire Fist - Gorilla.play 1.89 -> 0.42; Bottomless Trap Hole.keep 76.58 -> -242.41",
+    "old": 0.5793,
+    "new": 0.5793,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Coach Soldier Wolfbark.aim -1 -> +0",
+    "old": 0.5534,
+    "new": 0.5534,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Brotherhood of the Fire Fist - Horse Prince.pick 0.00 -> -893.50; chain_vs_attack 0.60 -> 0.71; Number 103: Ragnazero.play 0.86 -> 1.30",
+    "old": 0.55,
+    "new": 0.5448,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Compulsory Evacuation Device.chain 1.00 -> 0.74",
+    "old": 0.5793,
+    "new": 0.5741,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Fiendish Chain.aim +1 -> +0",
+    "old": 0.5466,
+    "new": 0.5414,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Castel, the Skyblaster Musketeer.aim +1 -> -1",
+    "old": 0.5741,
+    "new": 0.5741,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "chain_vs_attack 0.60 -> 0.56; Abyss Dweller.keep 0.00 -> 3056.32; Brotherhood of the Fire Fist - Rooster.pick 907.23 -> 434.28",
+    "old": 0.5414,
+    "new": 0.5362,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Brotherhood of the Fire Fist - Gorilla.chain 1.00 -> 2.20; Gagaga Cowboy.keep 850.48 -> 1321.33; Brotherhood of the Fire Fist - Gorilla.chain 2.20 -> 4.03",
+    "old": 0.55,
+    "new": 0.5483,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Daigusto Emeral.aim -1 -> +0",
+    "old": 0.5448,
+    "new": 0.5448,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Breakthrough Skill.keep 0.00 -> -1092.40; Number 106: Giant Hand.pick 0.00 -> 1506.01; Fire Formation - Tensu.chain 1.00 -> 1.54",
+    "old": 0.5448,
+    "new": 0.5448,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Fire Formation - Kaiyo.pick 0.00 -> 386.66; Brotherhood of the Fire Fist - Gorilla.keep 0.00 -> -1154.07",
+    "old": 0.5621,
+    "new": 0.5759,
+    "kept": true
+   },
+   {
+    "iteration": 31,
+    "change": "Brotherhood of the Fire Fist - Rooster.play 1.00 -> 1.70",
+    "old": 0.5828,
+    "new": 0.6034,
+    "kept": true
+   },
+   {
+    "iteration": 32,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 0.48",
+    "old": 0.5914,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Brotherhood of the Fire Fist - Bear.chain 1.00 -> 0.97; Number 61: Volcasaurus.keep 0.00 -> 778.19",
+    "old": 0.5793,
+    "new": 0.5793,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Fire Formation - Gyokkou.aim +1 -> -1; Fire Formation - Kaiyo.chain 1.00 -> 0.77",
+    "old": 0.5517,
+    "new": 0.5672,
+    "kept": true
+   },
+   {
+    "iteration": 35,
+    "change": "Number 61: Volcasaurus.play 1.00 -> 0.32; Fiendish Chain.pick 1281.10 -> 1271.87",
+    "old": 0.5879,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Castel, the Skyblaster Musketeer.play 0.61 -> 0.45; chain_own_turn 0.21 -> 0.03",
+    "old": 0.5724,
+    "new": 0.5759,
+    "kept": true
+   },
+   {
+    "iteration": 37,
+    "change": "Number 106: Giant Hand.play 1.00 -> 1.70; set_below_atk 1417.75 -> 1726.46",
+    "old": 0.5517,
+    "new": 0.5017,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> 32.85",
+    "old": 0.5569,
+    "new": 0.5569,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Brotherhood of the Fire Fist - Rooster.keep -860.48 -> -1399.84; Fire Formation - Gyokkou.keep -294.91 -> -4.27",
+    "old": 0.5414,
+    "new": 0.5397,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "chain_opp_turn 0.05 -> 0.02; Fire Formation - Tensu.play 1.43 -> 1.45; Abyss Dweller.play 1.00 -> 0.69",
+    "old": 0.5517,
+    "new": 0.5586,
+    "kept": true
+   },
+   {
+    "iteration": 41,
+    "change": "Fire Formation - Domei.chain 1.00 -> 0.29",
+    "old": 0.5759,
+    "new": 0.5759,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Castel, the Skyblaster Musketeer.pick 0.00 -> -421.42; Diamond Dire Wolf.aim -1 -> +1; Bottomless Trap Hole.play 0.74 -> 0.65",
+    "old": 0.5414,
+    "new": 0.5414,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "chain_vs_opponent 0.71 -> 0.81; Daigusto Emeral.play 1.00 -> 1.43; Fire Formation - Domei.chain 1.00 -> 0.19",
+    "old": 0.5897,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Dark Hole.keep 0.00 -> 1111.18; Bottomless Trap Hole.pick 0.00 -> 514.60; Mystical Space Typhoon.pick 0.00 -> -1745.14",
+    "old": 0.5948,
+    "new": 0.5966,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Fire Formation - Gyokkou.aim -1 -> +1",
+    "old": 0.5897,
+    "new": 0.5897,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Lightning Chidori.pick 0.00 -> -1275.51; Brotherhood of the Fire Fist - Rooster.play 1.71 -> 0.96",
+    "old": 0.569,
+    "new": 0.5328,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> 343.90",
+    "old": 0.55,
+    "new": 0.5517,
+    "kept": true
+   },
+   {
+    "iteration": 48,
+    "change": "Lightning Chidori.aim +1 -> +0",
+    "old": 0.5741,
+    "new": 0.5741,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Coach Soldier Wolfbark.keep 0.00 -> -1168.48",
+    "old": 0.5707,
+    "new": 0.5707,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Daigusto Emeral.pick 734.41 -> -1598.15; Number 103: Ragnazero.keep 523.28 -> 512.55",
+    "old": 0.5741,
+    "new": 0.5776,
+    "kept": true
+   },
+   {
+    "iteration": 51,
+    "change": "Number 61: Volcasaurus.chain 0.89 -> 0.90",
+    "old": 0.5879,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Fire Formation - Tensu.keep -261.50 -> 703.93",
+    "old": 0.5776,
+    "new": 0.5845,
+    "kept": true
+   },
+   {
+    "iteration": 53,
+    "change": "chain_vs_attack 0.60 -> 0.62",
+    "old": 0.5724,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Bottomless Trap Hole.play 0.74 -> 0.47",
+    "old": 0.5931,
+    "new": 0.5966,
+    "kept": true
+   },
+   {
+    "iteration": 55,
+    "change": "Lightning Chidori.play 1.00 -> 0.66",
+    "old": 0.5983,
+    "new": 0.5983,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Brotherhood of the Fire Fist - Lion Emperor.aim -1 -> +0",
+    "old": 0.5879,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Brotherhood of the Fire Fist - Horse Prince.chain 1.00 -> 1.57",
+    "old": 0.5603,
+    "new": 0.5603,
+    "kept": false
    }
   ]
  }
