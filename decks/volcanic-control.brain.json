@@ -1,0 +1,410 @@
+{
+ "deck": "volcanic-control",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0.15,
+  "chain_vs_attack": 0.6,
+  "chain_opp_turn": 0.15,
+  "chain_own_turn": 0.035,
+  "chain_vs_summon": 0.75,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "98645731": {
+   "play": 2.774,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Pot of Duality"
+  },
+  "53804307": {
+   "play": 0.193,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Blaster, Dragon Ruler of Infernos"
+  },
+  "41420027": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 658.957,
+   "keep": 0.0,
+   "name": "Solemn Judgment"
+  },
+  "21501505": {
+   "play": 2.719,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Cairngorgon, Antiluminescent Knight"
+  },
+  "43898403": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -710.068,
+   "name": "Twin Twisters"
+  },
+  "84749824": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -191.076,
+   "keep": 0.0,
+   "name": "Solemn Warning"
+  }
+ },
+ "training": {
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "volcanic-2013-hero-more-traps",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 40,
+  "iterations": 44,
+  "kept_changes": 5,
+  "minutes": 106.9,
+  "validation": {
+   "games": 10400,
+   "win_rate_before": 0.3656,
+   "win_rate_after": 0.4044,
+   "margin95": 0.0094
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Summoner Monk.chain 1.00 -> 1.10",
+    "old": 0.3577,
+    "new": 0.3577,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "chain_own_turn 0.25 -> 0.19",
+    "old": 0.3519,
+    "new": 0.3625,
+    "kept": true
+   },
+   {
+    "iteration": 3,
+    "change": "Pot of Duality.play 1.00 -> 2.77; Blaster, Dragon Ruler of Infernos.play 1.00 -> 0.19",
+    "old": 0.3702,
+    "new": 0.3779,
+    "kept": true
+   },
+   {
+    "iteration": 4,
+    "change": "Solemn Judgment.pick 0.00 -> -406.59; Reckless Greed.keep 0.00 -> 610.28; Cardcar D.pick 0.00 -> 771.30",
+    "old": 0.376,
+    "new": 0.3885,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Solemn Judgment.pick 0.00 -> 658.96; chain_own_turn 0.20 -> 0.02; chain_own_turn 0.02 -> 0.04",
+    "old": 0.3663,
+    "new": 0.4115,
+    "kept": true
+   },
+   {
+    "iteration": 6,
+    "change": "Cardcar D.play 1.00 -> 0.29; Magic Planter.chain 1.00 -> 0.97; Abyss Dweller.keep 0.00 -> 487.25",
+    "old": 0.4048,
+    "new": 0.3981,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "attack_margin 0.00 -> -455.12",
+    "old": 0.4048,
+    "new": 0.399,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Steelswarm Roach.keep 0.00 -> -2702.44; Phoenix Wing Wind Blast.keep 0.00 -> 352.65",
+    "old": 0.399,
+    "new": 0.3971,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Thunder King Rai-Oh.chain 1.00 -> 0.37",
+    "old": 0.3837,
+    "new": 0.374,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Cardcar D.play 1.00 -> 3.39; Solemn Warning.keep 0.00 -> 1559.95",
+    "old": 0.4106,
+    "new": 0.4029,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Abyss Dweller.play 1.00 -> 0.89",
+    "old": 0.3846,
+    "new": 0.3865,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Wild Fire.play 1.00 -> 0.33",
+    "old": 0.401,
+    "new": 0.401,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Pot of Duality.play 2.77 -> 4.14; Phoenix Wing Wind Blast.pick 0.00 -> 173.97",
+    "old": 0.399,
+    "new": 0.3942,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Phoenix Wing Wind Blast.keep 0.00 -> 1897.26",
+    "old": 0.3981,
+    "new": 0.3981,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Volcanic Shell.keep 0.00 -> 717.58; chain_on_own 0.15 -> 0.17",
+    "old": 0.3654,
+    "new": 0.3846,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Stardust Dragon.pick 0.00 -> -1078.32; Twin Twisters.pick 0.00 -> -156.29",
+    "old": 0.4058,
+    "new": 0.4019,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Lavalval Chain.play 1.00 -> 0.66",
+    "old": 0.4356,
+    "new": 0.4327,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Compulsory Evacuation Device.chain 1.00 -> 0.44; Solemn Judgment.play 1.00 -> 1.96",
+    "old": 0.3827,
+    "new": 0.3952,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Summoner Monk.pick 0.00 -> -248.00",
+    "old": 0.4067,
+    "new": 0.4067,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "chain_vs_opponent 0.65 -> 0.75; Lavalval Chain.chain 1.00 -> 2.38; Number 103: Ragnazero.keep 0.00 -> -1968.42",
+    "old": 0.3731,
+    "new": 0.3731,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Number 82: Heartlandraco.chain 1.00 -> 1.19",
+    "old": 0.3712,
+    "new": 0.3712,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Number 66: Master Key Beetle.pick 0.00 -> 66.75; Torrential Tribute.play 1.00 -> 2.05; Solemn Warning.chain 1.00 -> 0.99",
+    "old": 0.3817,
+    "new": 0.3769,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Number 103: Ragnazero.play 1.00 -> 1.71; Cardcar D.chain 1.00 -> 0.54",
+    "old": 0.3875,
+    "new": 0.3846,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Reckless Greed.keep 0.00 -> 277.30",
+    "old": 0.4019,
+    "new": 0.4019,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Thunder King Rai-Oh.chain 1.00 -> 0.63; attack_margin 0.00 -> 65.08",
+    "old": 0.4212,
+    "new": 0.4212,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Volcanic Rocket.chain 1.00 -> 1.29",
+    "old": 0.3827,
+    "new": 0.3827,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Soul Transition.keep 0.00 -> 1030.78; attack_margin 0.00 -> 392.15",
+    "old": 0.4038,
+    "new": 0.3615,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Fiendish Chain.keep 0.00 -> 1643.20; Volcanic Scattershot.chain 1.00 -> 0.60",
+    "old": 0.3779,
+    "new": 0.3721,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "chain_opp_turn 0.15 -> 0.26; Soul Transition.play 1.00 -> 0.47",
+    "old": 0.3933,
+    "new": 0.3837,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Compulsory Evacuation Device.pick 0.00 -> 1130.07; Soul Transition.pick 0.00 -> 532.40",
+    "old": 0.4077,
+    "new": 0.4058,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Cairngorgon, Antiluminescent Knight.play 1.00 -> 2.72; Twin Twisters.keep 0.00 -> -710.07",
+    "old": 0.3933,
+    "new": 0.3981,
+    "kept": true
+   },
+   {
+    "iteration": 32,
+    "change": "Pot of Duality.keep 0.00 -> 1251.24; Summoner Monk.play 1.00 -> 1.29; Reckless Greed.pick 0.00 -> 405.72",
+    "old": 0.3827,
+    "new": 0.3827,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Phoenix Wing Wind Blast.chain 1.00 -> 0.97; Volcanic Rocket.keep 0.00 -> -736.29",
+    "old": 0.4221,
+    "new": 0.4192,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Solemn Warning.pick 0.00 -> -191.08",
+    "old": 0.3894,
+    "new": 0.3981,
+    "kept": true
+   },
+   {
+    "iteration": 35,
+    "change": "battle_eagerness 1.00 -> 0.67",
+    "old": 0.3577,
+    "new": 0.3731,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Blaster, Dragon Ruler of Infernos.pick 0.00 -> 320.72",
+    "old": 0.3981,
+    "new": 0.3981,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Blaze Accelerator Reload.chain 1.00 -> 0.53",
+    "old": 0.4125,
+    "new": 0.4038,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Starlight Road.chain 1.00 -> 0.67; Phoenix Wing Wind Blast.pick 0.00 -> -1551.26",
+    "old": 0.3933,
+    "new": 0.3904,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Wild Fire.keep 0.00 -> -175.58",
+    "old": 0.3837,
+    "new": 0.3837,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "battle_eagerness 1.00 -> 0.33; Daigusto Emeral.pick 0.00 -> 464.53",
+    "old": 0.4048,
+    "new": 0.3471,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "chain_own_turn 0.04 -> 0.11",
+    "old": 0.3702,
+    "new": 0.3692,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Daigusto Emeral.keep 0.00 -> -525.06",
+    "old": 0.376,
+    "new": 0.376,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "battle_eagerness 1.00 -> 1.15; Number 66: Master Key Beetle.chain 1.00 -> 0.39",
+    "old": 0.3894,
+    "new": 0.401,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Daigusto Emeral.keep 0.00 -> 374.57",
+    "old": 0.4067,
+    "new": 0.4067,
+    "kept": false
+   }
+  ]
+ }
+}
