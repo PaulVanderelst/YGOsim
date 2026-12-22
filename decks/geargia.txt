@@ -1,4 +1,4 @@
-# format 2015-11-tcg
+# format personal
 # main
 3 Geargiaccelerator
 1 Geargiano
