@@ -314,6 +314,21 @@ function versionLabel(d) {
   if (d.tweak) parts.push(d.tweak);
   return parts.join(" · ") || d.name;
 }
+// Versions are equal; the one you used last stands for the deck (remembered on this device), else one from your crate.
+const activeVersion = (d, among = versionsOf(d)) => { const last = LS.get("version." + famOf(d), ""); return among.find(x => x.name === last) || among.find(x => x.mine) || among[0] || d; };
+const useVersion = d => { if (d && versionsOf(d).length > 1) LS.set("version." + famOf(d), d.name); };
+const deckTitle = d => versionsOf(d).length > 1 ? famOf(d) : d.name;
+// Label on the switch: just the variant when that tells the versions apart
+function shortLabel(d) {
+  const vs = versionsOf(d);
+  return new Set(vs.map(variantOf)).size === vs.length ? variantOf(d) : versionLabel(d).replace(/^no era( · )?/, "") || "base";
+}
+// Switch between the versions of a deck: buttons with data-ver, or links when `link` gives an address
+function versionTabs(d, link) {
+  const vs = versionsOf(d); if (vs.length < 2) return "";
+  return `<div class="vtabs" role="group" aria-label="Versions of ${esc(famOf(d))}">${vs.map(x => { const at = `class="${x === d ? "on" : ""}" title="${esc(x.name)}"`, on = x === d;
+    return link ? `<a ${at} href="${link(x)}" ${on ? 'aria-current="true"' : ""}>${esc(shortLabel(x))}</a>` : `<button type="button" ${at} data-ver="${esc(x.name)}" aria-pressed="${on}">${esc(shortLabel(x))}</button>`; }).join("")}</div>`;
+}
 // Card differences between two decks: [{id, n}] with n > 0 = more copies in a, n < 0 = fewer.
 function deckDiff(a, b) {
   const cnt = d => { const m = new Map(); for (const id of [...d.main, ...d.extra]) m.set(id, (m.get(id) || 0) + 1); return m; };
@@ -770,30 +785,37 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
       : random ? '<div class="pfoot"><button type="button" class="btn" data-random>🎲 Surprise me</button></div>' : ""}</div>`;
   const item = d => { const on = chosen.has(d.name), why = deckMatch(d, query);
     return `<button type="button" class="pitem ${on ? "on" : ""}" data-deck="${esc(d.name)}" aria-pressed="${on}" title="${esc(d.name)}">${deckArt(d)}<span class="flags">${deckFlags(d)}</span>${on ? '<span class="tick">✓</span>' : ""}<b>${esc(d.name)}</b><small>${esc(why ? "has " + why : deckSub(d))}</small></button>`; };
-  const group = (name, list, fam) => list.length ? `<div class="pgroup">${name ? `<h3>${esc(name)}${fam && multi ? ` <button type="button" class="link" data-fam="${esc(fam)}">select all ${list.length}</button>` : ""}</h3>` : ""}<div class="pgrid">${list.map(item).join("")}</div></div>` : "";
+  // one deck to pick: one picture per deck, with a switch for its versions
+  const one = d => versionsOf(d).filter(x => decks.includes(x)).length < 2 ? item(d) : `<div class="pfam">${item(d).replace(`<b>${esc(d.name)}</b>`, () => `<b>${esc(famOf(d))}</b>`)}${versionTabs(d)}</div>`;
+  const perDeck = list => [...groupBy(list, famOf).values()].map(v => activeVersion(v[0], v));
+  const group = (name, list, fam) => list.length ? `<div class="pgroup">${name ? `<h3>${esc(name)}${fam && multi ? ` <button type="button" class="link" data-fam="${esc(fam)}">select all ${list.length}</button>` : ""}</h3>` : ""}<div class="pgrid">${list.map(multi ? item : one).join("")}</div></div>` : "";
   const draw = () => {
     const f = DECK_FILTERS.find(x => x[0] === filter)[2];
     shown = decks.filter(d => f(d) && deckMatch(d, query) !== null);
     // decks whose own name matches come before decks that only contain a matching card
     if (query) shown.sort((a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0));
     let html;
-    if (query) html = group("", shown);
+    if (query) html = group("", multi ? shown : perDeck(shown));
+    else if (!multi) {
+      const recent = filter !== "all" ? [] : LS.get("recentDecks", "").split(",").map(n => decks.find(d => d.name === n)).filter(Boolean);
+      html = group("Recently used", perDeck(recent)) + group(recent.length ? "Decks" : "", perDeck(shown).sort((a, b) => deckTitle(a).localeCompare(deckTitle(b))));
+    }
     else {
-      const recent = multi || filter !== "all" ? [] : LS.get("recentDecks", "").split(",").map(n => decks.find(d => d.name === n)).filter(Boolean);
       const fams = [...new Set(shown.map(famOf))].filter(x => shown.filter(d => famOf(d) === x).length > 1).sort((a, b) => a.localeCompare(b));
       const single = shown.filter(d => !fams.includes(famOf(d)));
-      html = group("Recently used", recent) + group(fams.length || recent.length ? "Decks" : "", single) + fams.map(x => group(x + " versions", shown.filter(d => famOf(d) === x).sort(versionOrder), x)).join("");
+      html = group(fams.length ? "Decks" : "", single) + fams.map(x => group(x + " versions", shown.filter(d => famOf(d) === x).sort(versionOrder), x)).join("");
     }
     $(".pbody", m).innerHTML = html || '<div class="empty">No deck matches. Try another word or filter.</div>';
     $$("[data-filter]", m).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
     if (multi) $("[data-done]", m).textContent = `Done · ${chosen.size} deck${chosen.size === 1 ? "" : "s"}`;
   };
-  const choose = n => { rememberDeck(n); close(); onPick(n); };
+  const choose = n => { rememberDeck(n); useVersion(deckByName(n)); close(); onPick(n); };
   m.onclick = e => {
     const b = e.target.closest("button");
     if (!b) { if (e.target === m) close(); return; }
     const s = b.dataset;
     if ("close" in s) close();
+    else if (s.ver) { const top = $(".pbody", m).scrollTop; useVersion(deckByName(s.ver)); draw(); $(".pbody", m).scrollTop = top; }
     else if (s.filter) { filter = s.filter; draw(); }
     else if (s.deck && !multi) choose(s.deck);
     else if (s.deck) { chosen.has(s.deck) ? chosen.delete(s.deck) : chosen.add(s.deck); draw(); }
@@ -848,40 +870,37 @@ pages.decks = async (app) => {
     } });
   };
   if (decks.length) {
+    $("#dlist").onclick = e => { // switch the version shown on a tile, in place
+      const b = e.target.closest("[data-ver]"); if (!b) return;
+      const d = deckByName(b.dataset.ver), box = document.createElement("template");
+      useVersion(d); box.innerHTML = deckCardHtml(d).trim();
+      const tile = box.content.firstChild; b.closest(".deckcard").replaceWith(tile); $(".vtabs .on", tile).focus(); fillLatest();
+    };
     $("#dopt").onclick = e => { const box = $("#dopts"); box.hidden = !box.hidden; e.currentTarget.setAttribute("aria-expanded", !box.hidden); };
     $("#dq").oninput = e => { query = e.target.value; drawList(); };
     $("#dsort").onchange = e => { sort = e.target.value; drawList(); };
     $$("[data-filter]", app).forEach(b => b.onclick = () => { filter = b.dataset.filter; drawList(); });
   }
-  // One block per deck. A deck with several versions is one wider block holding a small block per version;
-  // it takes the place of its first version in the chosen order.
+  // One tile per deck. A deck with several versions shows one of them: the one used last, or one that matches the search or filter.
   function decksByFamily(list, order) {
-    const fams = new Map();
-    for (const d of list) { const f = famOf(d); if (!fams.has(f)) fams.set(f, []); fams.get(f).push(d); }
-    const blocks = [...fams].map(([f, v]) => ({ f: v.length > 1 ? f : v[0].name, v: v.sort((a, b) => order(a, b) || versionOrder(a, b)) }));
-    blocks.sort((a, b) => order(a.v[0], b.v[0]) || a.f.localeCompare(b.f));
-    const html = list => `<div class="decks">${list.map(({ f, v }) => v.length === 1 ? deckCardHtml(v[0]) : `<div class="famcard ${v.some(d => d.mine) ? "mine" : ""}">
-        <div class="famhead"><b title="${esc(f)}">${esc(f)}</b><span>${v.length} versions</span><a href="#/test?decks=${encodeURIComponent(v.map(d => d.name).join(","))}" title="Test these versions against the same opponents">⚔ compare</a></div>
-        <div class="vers">${v.map(versionHtml).join("")}</div></div>`).join("")}</div>`;
-    // the user's own decks first; a block with at least one version from the crate counts as theirs
+    const blocks = [...groupBy(list, famOf).values()].map(v => ({ v: versionsOf(v[0]), show: activeVersion(v[0], v) }));
+    blocks.sort((a, b) => order(a.show, b.show) || deckTitle(a.show).localeCompare(deckTitle(b.show)));
+    const html = list => `<div class="decks">${list.map(x => deckCardHtml(x.show)).join("")}</div>`;
+    // the user's own decks first; a deck with at least one version in the crate counts as theirs
     const own = blocks.filter(x => x.v.some(d => d.mine)), rest = blocks.filter(x => !own.includes(x));
     if (!own.length) return (decks.some(d => d.mine) || query ? "" : '<button class="btn cratehint" id="crate">📦 Choose which decks are yours</button>') + html(rest);
     return `<h3 class="group">📦 In my crate <button class="link" id="crate">change</button></h3>${html(own)}${rest.length ? `<h3 class="group">Training decks</h3>${html(rest)}` : ""}`;
   }
   const myScore = d => mine.has(d.name) ? ` · <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : "";
-  function versionHtml(d) {
-    const why = deckMatch(d, query);
-    return `<a class="ver" href="#/deck/${encodeURIComponent(d.name)}" title="${esc(d.name)}">${deckArt(d)}<span class="info"><b>${esc(versionLabel(d).replace(/^no era( · )?/, "") || "base")}</b>
-      <span class="res">${why ? esc("has " + why) : `<span data-latest="${esc(d.name)}"><span class="muted">…</span></span> ${deckFlags(d)}${myScore(d)}`}</span></span></a>`;
-  }
   function deckCardHtml(d) {
       const issues = validate(d), id = coverOf(d), why = deckMatch(d, query);
-      return `<a class="deckcard ${d.mine ? "mine" : ""}" href="#/deck/${encodeURIComponent(d.name)}">
+      const several = versionsOf(d).length > 1, own = d.mine ? "mine" : "", link = `href="#/deck/${encodeURIComponent(d.name)}"`;
+      return `${several ? `<div class="deckcard several ${own}"><a class="dmain" ${link}>` : `<a class="deckcard ${own}" ${link}>`}
         ${id ? artTag(id) : '<span class="art"></span>'}
-        <span class="info"><span class="name" title="${esc(d.name)}">${esc(d.name)}</span>
+        <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>
           <span class="res"><span data-latest="${esc(d.name)}"><span class="muted">…</span></span>${myScore(d)}</span>
           <span class="meta">${d.hasBrain ? '<span title="This deck has a trained player">🧠</span>' : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format ? formatOf(d)?.name || d.format : `${d.main.length} + ${d.extra.length} cards`)}</span></span></span>
-      </a>`;
+      </a>${several ? versionTabs(d) + "</div>" : ""}`;
   }
   // place in the meta, filled in once the tests have loaded
   function fillLatest() {
@@ -1125,12 +1144,14 @@ pages.deck = async (app, name, params) => {
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const d = Store.decks.find(x => x.name === name);
   if (!d) { app.innerHTML = `<div class="panel empty">Deck “${esc(name)}” not found.</div>`; return; }
+  useVersion(d);
   const tab = params.get("tab") || "deck";
   const link = t => `#/deck/${encodeURIComponent(name)}${t === "deck" ? "" : "?tab=" + t}`;
   const issues = validate(d);
   app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}${d.hasBrain ? ' <span class="tag" title="Has a trained player">🧠 trained</span>' : ""}</h1>
       <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div></div></div>
     <div class="row"><button class="btn" id="crate"></button><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">▶ Play</a></div></div>
+    ${versionTabs(d, x => `#/deck/${encodeURIComponent(x.name)}${tab === "deck" ? "" : "?tab=" + tab}`)}
     <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My duels</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("brain")}" class="${tab === "brain" ? "on" : ""}">Training</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
     <div id="tab"></div>`;
   const crateBtn = $("#crate");
