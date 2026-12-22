@@ -1,4 +1,4 @@
-# format 2015-11-tcg
+# format personal
 # main
 3 Fire Hand
 3 Ice Hand
@@ -20,17 +20,17 @@
 3 W Nebula Meteorite
 2 Wiretap
 # extra
-1 Stardust Dragon
 1 Abyss Dweller
-1 Starliege Paladynamo
 1 Castel, the Skyblaster Musketeer
 1 Constellar Omega
+1 Daigusto Emeral
+1 Diamond Dire Wolf
+1 Lightning Chidori
 2 Number 101: Silent Honor ARK
 1 Number 103: Ragnazero
+1 Number 106: Giant Hand
 1 Number 50: Blackship of Corn
 1 Number 66: Master Key Beetle
 1 Number 87: Queen of the Night
-1 Diamond Dire Wolf
-1 Number 106: Giant Hand
-1 Daigusto Emeral
-1 Lightning Chidori
+1 Stardust Dragon
+1 Starliege Paladynamo
