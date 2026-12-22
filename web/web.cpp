@@ -114,6 +114,8 @@ struct Game {
 	int reason = -1;
 	std::vector<uint32_t> deck_cards[2];
 	std::string events;     // JSON items collected since the last step
+	std::string cur;        // events since the last board snapshot
+	std::string frames;     // [{"e":[events],"b":board}] one per engine batch, to replay the opponent's moves step by step
 	int attempts = 0;
 };
 static Game G;
@@ -122,6 +124,8 @@ static std::string g_out;
 static void event(const std::string& json) {
 	if (!G.events.empty()) G.events += ",";
 	G.events += json;
+	if (!G.cur.empty()) G.cur += ",";
+	G.cur += json;
 }
 
 struct QCard { uint32_t code = 0, pos = 0; int32_t atk = 0, def = 0; int overlays = 0; bool present = false; };
@@ -295,6 +299,15 @@ static void handle_message(uint8_t t, const uint8_t* pl, size_t pln) {
 	}
 }
 
+static std::string board_json();
+// Board snapshot after each batch of engine messages (each batch ends at a decision), with the events that led to it.
+static void snapshot() {
+	if (G.cur.empty()) return;
+	if (!G.frames.empty()) G.frames += ",";
+	G.frames += "{\"e\":[" + G.cur + "],\"b\":" + board_json() + "}";
+	G.cur.clear();
+}
+
 static void run() {
 	if (!G.duel) return;
 	for (int iter = 0; iter < 100000 && G.winner < 0; iter++) {
@@ -315,6 +328,7 @@ static void run() {
 			pos += 4 + m;
 			if (G.winner >= 0) break;
 		}
+		snapshot();
 		if (G.winner >= 0 || st == OCG_DUEL_STATUS_END) break;
 		if (st == OCG_DUEL_STATUS_AWAITING) {
 			bool retry = lt == MSG_RETRY;
@@ -400,13 +414,15 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 
 EMSCRIPTEN_KEEPALIVE const char* ygs_step() {
 	G.events.clear();
+	G.frames.clear();
+	G.cur.clear();
 	G.waiting = false;
 	run();
 	std::string q = "null";
 	if (G.waiting && G.winner < 0)
 		q = "{\"t\":" + std::to_string(G.req_type) + ",\"p\":\"" + hex(G.req) + "\",\"retry\":" + (G.retry ? "true" : "false") +
 		    ",\"hint\":" + std::to_string(G.view.hint[G.human]) + "}";
-	g_out = "{\"events\":[" + G.events + "],\"q\":" + q + ",\"board\":" + (G.duel ? board_json() : "null") +
+	g_out = "{\"events\":[" + G.events + "],\"frames\":[" + G.frames + "],\"q\":" + q + ",\"board\":" + (G.duel ? board_json() : "null") +
 	        ",\"winner\":" + std::to_string(G.winner) + ",\"reason\":" + std::to_string(G.reason) +
 	        ",\"turn\":" + std::to_string(G.view.turn) + ",\"tp\":" + std::to_string(G.view.turn_player) +
 	        ",\"phase\":" + std::to_string(G.view.phase) + ",\"human\":" + std::to_string(G.human) + "}";
