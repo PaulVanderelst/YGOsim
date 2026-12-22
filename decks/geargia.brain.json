@@ -2,20 +2,20 @@
  "deck": "geargia",
  "global": {
   "attack_margin": 12.613,
-  "battle_eagerness": 0.362,
-  "chain_vs_opponent": 0.863,
-  "chain_on_own": 0.15,
+  "battle_eagerness": 0.203,
+  "chain_vs_opponent": 0.885,
+  "chain_on_own": 0.038,
   "chain_vs_attack": 0.86,
   "chain_opp_turn": 0,
   "chain_own_turn": 0,
   "chain_vs_summon": 0.895,
-  "set_below_atk": 1500.0
+  "set_below_atk": 1193.134
  },
  "cards": {
   "43898403": {
    "play": 0.793,
    "chain": 0.515,
-   "pick": -747.326,
+   "pick": -706.363,
    "keep": 0.0,
    "name": "Twin Twisters"
   },
@@ -37,7 +37,7 @@
    "play": 0.23,
    "chain": 1.0,
    "pick": 694.941,
-   "keep": 439.686,
+   "keep": -305.533,
    "name": "Pot of Duality"
   },
   "47030842": {
@@ -48,7 +48,7 @@
    "name": "Geargiaccelerator"
   },
   "94380860": {
-   "play": 0.676,
+   "play": 0.568,
    "chain": 1.0,
    "pick": 0.0,
    "keep": -400.285,
@@ -83,7 +83,7 @@
    "name": "Geargiano Mk-II"
   },
   "83764718": {
-   "play": 2.423,
+   "play": 1.233,
    "chain": 0.801,
    "pick": 550.969,
    "keep": -1921.458,
@@ -104,7 +104,7 @@
    "name": "Compulsory Evacuation Device"
   },
   "23874409": {
-   "play": 1.518,
+   "play": 2.942,
    "chain": 1.0,
    "pick": 0.0,
    "keep": 0.0,
@@ -128,11 +128,11 @@
    "play": 0.652,
    "chain": 0.512,
    "pick": 0.0,
-   "keep": -122.371,
+   "keep": -64.501,
    "name": "Breakthrough Skill"
   },
   "53129443": {
-   "play": 1.0,
+   "play": 1.065,
    "chain": 3.018,
    "pick": -1059.265,
    "keep": 3321.326,
@@ -174,7 +174,7 @@
    "name": "Ancient Fairy Dragon"
   },
   "82633039": {
-   "play": 1.0,
+   "play": 0.403,
    "chain": 1.0,
    "pick": 0.0,
    "keep": 1790.116,
@@ -182,7 +182,7 @@
   },
   "6148016": {
    "play": 1.0,
-   "chain": 1.0,
+   "chain": 0.937,
    "pick": 0.0,
    "keep": 483.593,
    "name": "Geargiagear"
@@ -193,28 +193,77 @@
    "pick": -178.828,
    "keep": 0.0,
    "name": "Solemn Warning"
+  },
+  "80321197": {
+   "play": 1.434,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 2171.294,
+   "name": "Crimson Blader"
+  },
+  "71786742": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -1638.754,
+   "name": "Geargiano"
+  },
+  "70271583": {
+   "play": 1.22,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Karakuri Watchdog mdl 313 \"Saizan\""
+  },
+  "28912357": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 47.622,
+   "keep": 0.0,
+   "name": "Gear Gigant X"
   }
  },
  "training": {
   "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
    "hand-worm",
+   "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
    "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "volcanic-2013-hero-more-traps",
+   "volcanic-control",
    "zombie-gogogo"
   ],
   "rules": "mr3",
-  "games_per_eval": 60,
-  "iterations": 271,
-  "kept_changes": 42,
-  "minutes": 183.7,
+  "games_per_eval": 20,
+  "iterations": 92,
+  "kept_changes": 13,
+  "minutes": 192.5,
   "validation": {
-   "games": 2000,
-   "win_rate_before": 0.4005,
-   "win_rate_after": 0.512,
-   "margin95": 0.0219
+   "games": 10400,
+   "win_rate_before": 0.4928,
+   "win_rate_after": 0.5094,
+   "margin95": 0.0096
   },
-  "sessions": 1,
+  "sessions": 2,
   "history": [
    {
     "iteration": 1,
@@ -2111,6 +2160,650 @@
     "change": "Geargiano.chain 1.00 -> 1.38",
     "old": 0.51,
     "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 1,
+    "change": "chain_on_own 0.15 -> 0.25",
+    "old": 0.5385,
+    "new": 0.5308,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Karakuri Watchdog mdl 313 \"Saizan\".chain 1.00 -> 1.34",
+    "old": 0.5288,
+    "new": 0.5288,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Geargiagear.chain 1.00 -> 0.94; Crimson Blader.keep 0.00 -> 2171.29; Crimson Blader.play 1.00 -> 1.10",
+    "old": 0.475,
+    "new": 0.4769,
+    "kept": true
+   },
+   {
+    "iteration": 4,
+    "change": "Geargiano.keep 0.00 -> -1450.90",
+    "old": 0.4865,
+    "new": 0.4846,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Geargiaccelerator.pick 391.14 -> 689.73",
+    "old": 0.4885,
+    "new": 0.4846,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Heavy Storm.keep -1371.19 -> -526.22; Geargiarsenal.pick 0.00 -> -459.20",
+    "old": 0.5096,
+    "new": 0.5077,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Pot of Duality.play 0.23 -> 0.43",
+    "old": 0.4654,
+    "new": 0.4769,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "chain_opp_turn 0.00 -> 0.00",
+    "old": 0.4827,
+    "new": 0.4827,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "chain_vs_opponent 0.86 -> 0.95",
+    "old": 0.4808,
+    "new": 0.4865,
+    "kept": true
+   },
+   {
+    "iteration": 10,
+    "change": "chain_own_turn 0.00 -> 0.00",
+    "old": 0.5058,
+    "new": 0.5058,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Number 106: Giant Hand.chain 1.00 -> 0.27",
+    "old": 0.5173,
+    "new": 0.5173,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "chain_opp_turn 0.00 -> 0.22; Karakuri Shogun mdl 00 \"Burei\".keep 0.00 -> 1858.97",
+    "old": 0.5192,
+    "new": 0.4692,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Heavy Storm.pick 0.00 -> -920.80",
+    "old": 0.4904,
+    "new": 0.4904,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Clear Wing Synchro Dragon.play 1.00 -> 0.56; Pot of Duality.pick 694.94 -> 950.66; Castel, the Skyblaster Musketeer.play 1.00 -> 0.30",
+    "old": 0.4885,
+    "new": 0.475,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "set_below_atk 1500.00 -> 1580.57",
+    "old": 0.5019,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Geargiano Mk-II.keep 0.00 -> 563.86; Breakthrough Skill.play 0.65 -> 1.13",
+    "old": 0.4615,
+    "new": 0.4731,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "set_below_atk 1500.00 -> 1193.13; chain_vs_opponent 0.95 -> 0.88",
+    "old": 0.4596,
+    "new": 0.4769,
+    "kept": true
+   },
+   {
+    "iteration": 18,
+    "change": "Heavy Storm.pick 0.00 -> 224.81; Karakuri Watchdog mdl 313 \"Saizan\".pick 0.00 -> 1049.10; chain_on_own 0.15 -> 0.04",
+    "old": 0.5038,
+    "new": 0.5019,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Solemn Warning.chain 1.00 -> 1.47; Geargiagear.play 1.00 -> 0.91; Number 103: Ragnazero.keep -400.29 -> -102.77",
+    "old": 0.4942,
+    "new": 0.4885,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "battle_eagerness 0.36 -> 0.14",
+    "old": 0.4769,
+    "new": 0.4865,
+    "kept": true
+   },
+   {
+    "iteration": 21,
+    "change": "Heavy Storm.keep -1371.19 -> -1257.63",
+    "old": 0.5058,
+    "new": 0.5058,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "chain_vs_attack 0.86 -> 0.78",
+    "old": 0.5192,
+    "new": 0.5173,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Castel, the Skyblaster Musketeer.play 1.00 -> 1.97; Breakthrough Skill.pick 0.00 -> -487.66",
+    "old": 0.5077,
+    "new": 0.3981,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Genex Ally Birdman.play 1.00 -> 1.23; Wiretap.pick 224.28 -> -175.57",
+    "old": 0.5096,
+    "new": 0.5077,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Geargiarmor.keep 0.00 -> 1700.80; Number 103: Ragnazero.keep -400.29 -> -775.23; Geargiarmor.chain 1.19 -> 1.41",
+    "old": 0.475,
+    "new": 0.4673,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Torrential Tribute.keep 0.00 -> 1334.44",
+    "old": 0.4846,
+    "new": 0.4865,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "battle_eagerness 0.14 -> 0.20",
+    "old": 0.4615,
+    "new": 0.4654,
+    "kept": true
+   },
+   {
+    "iteration": 28,
+    "change": "set_below_atk 1193.13 -> 1034.90; Geargiagear.chain 0.94 -> 2.01",
+    "old": 0.4942,
+    "new": 0.4962,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "battle_eagerness 0.20 -> 0.10",
+    "old": 0.4942,
+    "new": 0.4115,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Solemn Warning.pick -178.83 -> 552.28; Twin Twisters.play 0.79 -> 0.49; Trap Stun.play 1.00 -> 2.57",
+    "old": 0.4788,
+    "new": 0.4846,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Breakthrough Skill.keep -122.37 -> -64.50; Crimson Blader.play 1.10 -> 1.43; Pot of Duality.keep 439.69 -> -305.53",
+    "old": 0.4808,
+    "new": 0.4885,
+    "kept": true
+   },
+   {
+    "iteration": 32,
+    "change": "Geargiano.pick 0.00 -> 1107.63",
+    "old": 0.5019,
+    "new": 0.5038,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Geargiaccelerator.keep 0.00 -> -118.31; chain_vs_opponent 0.89 -> 0.94",
+    "old": 0.5212,
+    "new": 0.5173,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "chain_vs_attack 0.86 -> 1.00",
+    "old": 0.5,
+    "new": 0.4962,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Number 103: Ragnazero.play 0.68 -> 0.23",
+    "old": 0.4827,
+    "new": 0.4827,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Dark Hole.chain 3.02 -> 3.56; Number 101: Silent Honor ARK.chain 1.00 -> 0.70",
+    "old": 0.4712,
+    "new": 0.4712,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Geargiaccelerator.keep 0.00 -> 148.63",
+    "old": 0.4692,
+    "new": 0.4692,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Torrential Tribute.keep 0.00 -> 46.99; chain_on_own 0.15 -> 0.01; Geargiaccelerator.play 0.99 -> 1.50",
+    "old": 0.4981,
+    "new": 0.5019,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Solemn Warning.keep 0.00 -> -671.85; chain_opp_turn 0.00 -> 0.00",
+    "old": 0.4885,
+    "new": 0.4885,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "chain_vs_opponent 0.89 -> 0.81; Abyss Dweller.pick 0.00 -> -117.70; Number 106: Giant Hand.pick 0.00 -> 605.72",
+    "old": 0.5192,
+    "new": 0.5096,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "chain_on_own 0.15 -> 0.00; Number 101: Silent Honor ARK.pick 0.00 -> -1367.19; Karakuri Steel Shogun mdl 00X \"Bureido\".chain 1.00 -> 2.96",
+    "old": 0.5096,
+    "new": 0.5135,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Karakuri Shogun mdl 00 \"Burei\".pick 0.00 -> -977.37; Geargiaccelerator.play 0.99 -> 0.72",
+    "old": 0.4808,
+    "new": 0.475,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Heavy Storm.play 0.67 -> 0.39",
+    "old": 0.4827,
+    "new": 0.475,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "chain_vs_summon 0.90 -> 0.98; Ancient Fairy Dragon.play 1.00 -> 0.54",
+    "old": 0.5019,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Solemn Warning.pick -178.83 -> 1418.54",
+    "old": 0.4904,
+    "new": 0.4827,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Karakuri Strategist mdl 248 \"Nishipachi\".pick 0.00 -> -849.72",
+    "old": 0.4827,
+    "new": 0.4827,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Genex Ally Birdman.pick -148.81 -> -31.21; Abyss Dweller.keep -664.43 -> 219.27",
+    "old": 0.5231,
+    "new": 0.5231,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "chain_opp_turn 0.00 -> 0.00; Geargiano.play 1.00 -> 1.30",
+    "old": 0.4962,
+    "new": 0.4923,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Monster Reborn.keep -1921.46 -> -1247.51; Ancient Fairy Dragon.play 1.00 -> 2.21",
+    "old": 0.475,
+    "new": 0.4365,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "chain_on_own 0.15 -> 0.16",
+    "old": 0.4962,
+    "new": 0.4942,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Dark Hole.pick -1059.27 -> -352.10",
+    "old": 0.5269,
+    "new": 0.5269,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "chain_opp_turn 0.00 -> 0.08",
+    "old": 0.5096,
+    "new": 0.5288,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Karakuri Strategist mdl 248 \"Nishipachi\".keep 2352.41 -> 1196.37",
+    "old": 0.4635,
+    "new": 0.4596,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "chain_vs_attack 0.86 -> 0.92",
+    "old": 0.5481,
+    "new": 0.5481,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Karakuri Shogun mdl 00 \"Burei\".keep 0.00 -> -240.19; Solemn Strike.play 0.39 -> 0.61",
+    "old": 0.5269,
+    "new": 0.5269,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Solemn Warning.chain 1.00 -> 1.66; Solemn Judgment.play 1.00 -> 0.36",
+    "old": 0.4442,
+    "new": 0.4442,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Karakuri Steel Shogun mdl 00X \"Bureido\".pick -1633.03 -> -1918.15",
+    "old": 0.4788,
+    "new": 0.4788,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "chain_on_own 0.15 -> 0.13",
+    "old": 0.525,
+    "new": 0.5288,
+    "kept": true
+   },
+   {
+    "iteration": 59,
+    "change": "Solemn Warning.keep 0.00 -> -256.03",
+    "old": 0.4769,
+    "new": 0.4769,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "battle_eagerness 0.20 -> 0.17",
+    "old": 0.5115,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Clear Wing Synchro Dragon.pick 0.00 -> -1029.98; Wiretap.chain 1.00 -> 0.37",
+    "old": 0.5308,
+    "new": 0.5154,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Dark Hole.play 1.00 -> 1.06",
+    "old": 0.4673,
+    "new": 0.4788,
+    "kept": true
+   },
+   {
+    "iteration": 63,
+    "change": "Breakthrough Skill.play 0.65 -> 1.58; Karakuri Shogun mdl 00 \"Burei\".play 1.52 -> 0.94",
+    "old": 0.4942,
+    "new": 0.4942,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Geargiaccelerator.chain 1.00 -> 1.06",
+    "old": 0.4519,
+    "new": 0.4519,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Dark Hole.play 1.06 -> 1.58; chain_opp_turn 0.00 -> 0.20; Geargiaccelerator.pick 391.14 -> -1210.92",
+    "old": 0.4385,
+    "new": 0.3904,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "attack_margin 12.61 -> 169.08; Solemn Strike.pick 237.84 -> 956.38",
+    "old": 0.5,
+    "new": 0.4923,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "chain_own_turn 0.00 -> 0.00",
+    "old": 0.4885,
+    "new": 0.4885,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "chain_opp_turn 0.00 -> 0.01; Wiretap.pick 224.28 -> -32.98",
+    "old": 0.4923,
+    "new": 0.5077,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "set_below_atk 1193.13 -> 414.46",
+    "old": 0.475,
+    "new": 0.4712,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Karakuri Shogun mdl 00 \"Burei\".play 1.52 -> 2.94",
+    "old": 0.5365,
+    "new": 0.5442,
+    "kept": true
+   },
+   {
+    "iteration": 71,
+    "change": "Karakuri Steel Shogun mdl 00X \"Bureido\".play 1.64 -> 0.75",
+    "old": 0.4865,
+    "new": 0.4788,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Number 106: Giant Hand.chain 1.00 -> 0.46; Diamond Dire Wolf.chain 1.00 -> 2.78",
+    "old": 0.4885,
+    "new": 0.4885,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Monster Reborn.play 2.42 -> 1.23",
+    "old": 0.5154,
+    "new": 0.5269,
+    "kept": true
+   },
+   {
+    "iteration": 74,
+    "change": "Number 106: Giant Hand.keep 0.00 -> 1405.69; Geargiano Mk-II.play 1.00 -> 2.75; Number 101: Silent Honor ARK.pick 0.00 -> -305.84",
+    "old": 0.5115,
+    "new": 0.4942,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Karakuri Shogun mdl 00 \"Burei\".play 2.94 -> 2.84; Number 103: Ragnazero.play 0.68 -> 0.60; Solemn Strike.keep 0.00 -> 472.20",
+    "old": 0.4827,
+    "new": 0.4827,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Geargiano.keep 0.00 -> -1638.75",
+    "old": 0.5385,
+    "new": 0.5442,
+    "kept": true
+   },
+   {
+    "iteration": 77,
+    "change": "Crimson Blader.play 1.43 -> 0.47",
+    "old": 0.525,
+    "new": 0.525,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Twin Twisters.pick -747.33 -> -706.36; Karakuri Watchdog mdl 313 \"Saizan\".play 1.00 -> 1.22; Castel, the Skyblaster Musketeer.play 1.00 -> 0.40",
+    "old": 0.5058,
+    "new": 0.5212,
+    "kept": true
+   },
+   {
+    "iteration": 79,
+    "change": "Wiretap.keep 0.00 -> -661.83",
+    "old": 0.5269,
+    "new": 0.5346,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Genex Ally Birdman.play 1.00 -> 1.27; Solemn Warning.chain 1.00 -> 0.74; chain_own_turn 0.00 -> 0.04",
+    "old": 0.4885,
+    "new": 0.4808,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Crimson Blader.pick 0.00 -> 2001.70; chain_opp_turn 0.00 -> 0.25; Solemn Warning.chain 1.00 -> 2.14",
+    "old": 0.5019,
+    "new": 0.5038,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "Pot of Duality.chain 1.00 -> 1.04",
+    "old": 0.4923,
+    "new": 0.4923,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "Ancient Fairy Dragon.keep 0.00 -> -189.79; Karakuri Shogun mdl 00 \"Burei\".play 2.94 -> 4.08",
+    "old": 0.4885,
+    "new": 0.4923,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "Heavy Storm.pick 0.00 -> 78.54; chain_vs_summon 0.90 -> 0.94; Geargiarmor.keep 0.00 -> -524.61",
+    "old": 0.5212,
+    "new": 0.5192,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Karakuri Strategist mdl 248 \"Nishipachi\".chain 1.00 -> 1.51",
+    "old": 0.55,
+    "new": 0.55,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "Wiretap.chain 1.00 -> 3.02",
+    "old": 0.5192,
+    "new": 0.5154,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Wiretap.play 0.79 -> 0.65",
+    "old": 0.4615,
+    "new": 0.4596,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "chain_on_own 0.13 -> 0.04; Gear Gigant X.pick 0.00 -> 47.62; Number 103: Ragnazero.play 0.68 -> 0.57",
+    "old": 0.4635,
+    "new": 0.4712,
+    "kept": true
+   },
+   {
+    "iteration": 89,
+    "change": "Pot of Duality.play 0.23 -> 0.22; chain_opp_turn 0.00 -> 0.10",
+    "old": 0.5173,
+    "new": 0.5096,
+    "kept": false
+   },
+   {
+    "iteration": 90,
+    "change": "Geargiagear.play 1.00 -> 0.37",
+    "old": 0.5192,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "Geargiano.play 1.00 -> 0.41; Geargiarmor.keep 0.00 -> 1906.30",
+    "old": 0.5365,
+    "new": 0.5231,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "Karakuri Strategist mdl 248 \"Nishipachi\".play 1.00 -> 1.18; Karakuri Watchdog mdl 313 \"Saizan\".play 1.22 -> 1.81",
+    "old": 0.4942,
+    "new": 0.5019,
     "kept": false
    }
   ]
