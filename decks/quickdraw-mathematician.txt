@@ -1,8 +1,8 @@
 # format personal
-# cover 74860293 Junk Destroyer
 # family quickdraw
 # variant Mathematician
 # parent quickdraw
+# cover 9742784 Jet Synchron
 # main
 1 Dandylion
 3 Doppelwarrior
