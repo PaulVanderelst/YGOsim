@@ -1,15 +1,15 @@
-# format 2015-11-tcg
+# format personal
 # main
 2 Archlord Kristya
-1 Sacred Arch-Airknight Parshath
 3 Herald of Orange Light
 2 Honest
 3 Master Hyperion
+3 Mystical Shine Ball
+1 Sacred Arch-Airknight Parshath
 3 T.G. Striker
 3 T.G. Warwolf
 3 The Agent of Creation - Venus
 3 The Agent of Mystery - Earth
-3 Mystical Shine Ball
 1 Heavy Storm
 1 Mind Control
 1 Monster Reborn
@@ -20,18 +20,18 @@
 2 Solemn Warning
 2 TG1-EM1
 # extra
-1 Black Rose Dragon
-1 Clear Wing Synchro Dragon
-1 Herald of the Arc Light
-1 Herald of Pure Light
-1 Stardust Dragon
-1 Crimson Blader
-1 Ancient Fairy Dragon
-1 T.G. Hyper Librarian
-1 Armades, Keeper of Boundaries
-1 Ally of Justice Catastor
-1 Leviair the Sea Dragon
-1 Ghostrick Alucard
 1 Abyss Dweller
-1 Number 101: Silent Honor ARK
+1 Ally of Justice Catastor
+1 Ancient Fairy Dragon
+1 Armades, Keeper of Boundaries
+1 Black Rose Dragon
 1 Castel, the Skyblaster Musketeer
+1 Clear Wing Synchro Dragon
+1 Crimson Blader
+1 Ghostrick Alucard
+1 Herald of Pure Light
+1 Herald of the Arc Light
+1 Leviair the Sea Dragon
+1 Number 101: Silent Honor ARK
+1 Stardust Dragon
+1 T.G. Hyper Librarian
