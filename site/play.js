@@ -157,6 +157,8 @@ async function onState(st) {
   S.actKeys = S.pickKeys = S.picked = null; S.onCardClick = null;
   // replay the engine's steps: board after each one; stop on each opponent move until you tap
   for (const f of st.frames || []) {
+    S.nextBoard = f.b;
+    noteRecent(f.e);
     for (const e of f.e) {
       logEvent(e);
       if (e.t === "turn") { S.turn = e.n; S.tp = e.p; }
@@ -167,6 +169,7 @@ async function onState(st) {
     if (S.ack && !S.skip && !S.ended && f.e.some(e => OPP_MOVES.includes(e.t) && e.p !== S.human)) await acknowledge(f.e);
   }
   S.skip = false;
+  S.nextBoard = null;
   S.board = st.board; S.turn = st.turn; S.tp = st.tp; S.phase = st.phase;
   S.lastEvents = st.events;
   drawBoard();
@@ -207,7 +210,7 @@ async function saveDuel(duel) {
 function acknowledge(events) {
   return new Promise(done => {
     const main = events.find(e => OPP_MOVES.includes(e.t) && e.p !== S.human && e.c) || events.find(e => e.c);
-    const lines = events.map(eventText).filter(Boolean);
+    const lines = describe(events).map(x => x.t);
     const b = document.createElement("div");
     b.className = "oppmove";
     b.innerHTML = `<div class="ombox">${main && main.c ? `<img src="${img(shown(main.c))}" alt="" data-id="${shown(main.c)}" onerror="this.style.display='none'">` : ""}
@@ -243,6 +246,56 @@ function logEvent(e) {
     while (el.childElementCount > 300) el.lastElementChild.remove();
   }
 }
+// Name of the card at a place, from the board (the one before or after the current step)
+function cardAt(con, loc, seq, withOwner) {
+  const look = b => { if (!b || !b[con]) return undefined; const z = loc === L.MZONE ? b[con].m : loc === L.SZONE ? b[con].s : loc === L.HAND ? b[con].hand : loc === L.GRAVE ? b[con].gy : loc === L.REMOVED ? b[con].ban : null; return z ? z[seq] : undefined; };
+  const c = look(S.board) || look(S.nextBoard);
+  if (!c) return "";
+  const own = withOwner ? (con === S.human ? "your " : "opponent's ") : "";
+  return c.c ? `${own}<a class="lc" data-id="${shown(c.c)}">${esc(cname(c.c))}</a>` : `${own}set card`;
+}
+const MEANINGFUL = ["chain", "summon", "spsummon", "flip", "set", "attack", "target", "damage", "recover", "move"];
+// Field markers and "Last:" line for a batch of events
+function noteRecent(events) {
+  const ev = events.filter(e => MEANINGFUL.includes(e.t));
+  if (!ev.length) return;
+  S.lastKeys = new Set(); S.tgtKeys = new Set();
+  for (const e of ev) {
+    if (e.p === S.human && e.t !== "target") continue; // mark the opponent's moves; targets of anyone
+    if (e.t === "chain" && e.l) S.lastKeys.add(`${e.o}.${e.l}.${e.s}`);
+    if (["summon", "spsummon", "flip", "set"].includes(e.t) && e.l) S.lastKeys.add(`${e.p}.${e.l}.${e.s}`);
+    if (e.t === "attack") { S.lastKeys.add(`${e.p}.${L.MZONE}.${e.from}`); if (e.to >= 0) S.tgtKeys.add(`${e.tp ?? 1 - e.p}.${L.MZONE}.${e.to}`); }
+    if (e.t === "target") for (const [con, loc, seq] of e.x || []) S.tgtKeys.add(`${con}.${loc}.${seq}`);
+  }
+  const main = [...ev].reverse().find(e => ["chain", "summon", "spsummon", "flip", "attack", "set"].includes(e.t)) || ev[ev.length - 1];
+  S.lastLine = eventText(main);
+}
+// Lines for a batch of events: targets are joined to the activation they belong to
+function describe(events) {
+  const items = [];
+  for (const e of events) {
+    const t = eventText(e);
+    if (!t) continue;
+    if (e.t === "target") { const c = [...items].reverse().find(x => x.e.t === "chain"); if (c) { c.t += " → " + t; continue; } }
+    items.push({ e, t });
+  }
+  return items;
+}
+// "Just happened" box at the top of the action pane: what happened since your last decision
+function justHappened() {
+  const ev = (S.lastEvents || []).filter(e => MEANINGFUL.includes(e.t));
+  if (!ev.length) return "";
+  const items = describe(ev);
+  if (!items.length) return "";
+  // the latest activation (or move) first and in bold, then the rest, newest first
+  const key = [...items].reverse().find(x => x.e.t === "chain") || [...items].reverse().find(x => OPP_MOVES.includes(x.e.t)) || items[items.length - 1];
+  const lines = [[key.e, key.t], ...items.filter(x => x !== key).reverse().slice(0, 3).map(x => [x.e, x.t])];
+  const main = [...ev].reverse().find(e => e.t === "chain" && e.c) || [...ev].reverse().find(e => e.c);
+  const when = `${S.tp === S.human ? "your" : "opponent's"} ${PHASE[S.phase] || "turn"}`;
+  return `<div class="jh">${main ? `<img src="${img(shown(main.c))}" alt="" data-id="${shown(main.c)}" onerror="this.style.display='none'">` : ""}
+    <div><div class="jht">Just happened · ${esc(when)}</div>${lines.map(([e, t], i) => `<div class="${i ? "older" : "newest"}">${t}</div>`).join("")}</div></div>`;
+}
+
 function eventText(e) {
   const V = (p, v, v3) => (p === S.human ? "You " + v : "Opponent " + (v3 || v + "s")), c = code => code ? `<a class="lc" data-id="${shown(code)}">${esc(cname(code))}</a>` : "a card";
   let t = "";
@@ -254,7 +307,11 @@ function eventText(e) {
     case "flip": t = `${V(e.p, "Flip Summon", "Flip Summons")} ${c(e.c)}`; break;
     case "set": t = `${V(e.p, "set", "sets")} ${e.p === S.human ? c(e.c) : "a card"}`; break;
     case "chain": t = `${V(e.p, "activate")} ${c(e.c)}${descText(e.d) ? ` <span class="muted">– ${esc(descText(e.d))}</span>` : ""}`; break;
-    case "attack": t = `${V(e.p, "attack")}${e.to < 0 ? " directly" : ""}`; break;
+    case "attack": {
+      const a = cardAt(e.p, L.MZONE, e.from), d = e.to >= 0 ? cardAt(e.tp ?? 1 - e.p, L.MZONE, e.to) : null;
+      t = `${V(e.p, "attack")}${a ? " with " + a : ""}${e.to < 0 ? " directly" : d ? " → " + d : ""}`; break;
+    }
+    case "target": { const xs = (e.x || []).map(([con, loc, seq]) => cardAt(con, loc, seq, true)).filter(Boolean); if (xs.length) t = `<span class="muted">targeting</span> ${xs.join(", ")}`; break; }
     case "damage": t = `${V(e.p, "take")} <b class="neg">${e.v}</b> damage`; break;
     case "cost": t = `${V(e.p, "pay")} ${e.v} LP`; break;
     case "recover": t = `${V(e.p, "gain")} ${e.v} LP`; break;
@@ -279,6 +336,7 @@ function pile(list, label, key, faceDownBack) {
   const top = list && list.length ? list[list.length - 1] : null;
   return `<div class="pile" data-pile="${key}">${top && !faceDownBack ? cardEl(top, { flat: true }) : top || faceDownBack ? '<div class="fc back"></div>' : '<div class="fz"></div>'}<span class="pl">${label}${list ? " " + list.length : ""}</span></div>`;
 }
+const recentCls = key => (S.lastKeys && S.lastKeys.has(key) ? "last " : "") + (S.tgtKeys && S.tgtKeys.has(key) ? "tgt " : "");
 function drawBoard() {
   if (!S.board || !$("#dme")) return;
   const me = S.board[S.human], op = S.board[1 - S.human];
@@ -286,7 +344,7 @@ function drawBoard() {
   const k = (con, loc, seq) => `${con}.${loc}.${seq}`;
   const row = (p, b, loc, idxs, isMon) => idxs.map(i => {
     const key = k(p, loc, i);
-    return cardEl(b[isMon ? "m" : "s"][i], { stats: isMon, key, cls: (act.has(key) ? "act " : "") + (S.pickKeys && S.pickKeys.has(key) ? "pick " : "") + (S.picked && S.picked.has(key) ? "picked" : "") });
+    return cardEl(b[isMon ? "m" : "s"][i], { stats: isMon, key, cls: recentCls(key) + (act.has(key) ? "act " : "") + (S.pickKeys && S.pickKeys.has(key) ? "pick " : "") + (S.picked && S.picked.has(key) ? "picked" : "") });
   }).join("");
   const opP = 1 - S.human, meP = S.human;
   const fieldZone = (p, b) => { const key = k(p, L.SZONE, 5); return cardEl(b.s[5], { key, cls: "fieldz " + (act.has(key) ? "act" : ""), label: "Field" }); };
@@ -294,14 +352,16 @@ function drawBoard() {
   $("#dopp").innerHTML = `${info(op, "Opponent")}<div class="ohand">${op.hand.map(() => '<div class="fc back sm"></div>').join("")}</div>
     <div class="frow">${pile(op.extra, "Extra", "opextra", true)}${row(opP, op, L.SZONE, [4, 3, 2, 1, 0], false)}${pile(null, "Deck " + op.deck, "opdeck", op.deck > 0)}</div>
     <div class="frow">${pile(op.gy, "GY", "opgy")}${row(opP, op, L.MZONE, [4, 3, 2, 1, 0], true)}${fieldZone(opP, op)}</div>`;
-  $("#dmid").innerHTML = `<span>Turn ${S.turn} · ${S.tp === S.human ? "<b>your turn</b>" : "opponent's turn"} · ${PHASE[S.phase] || ""}</span>`;
+  $("#dmid").innerHTML = `<span>Turn ${S.turn} · ${S.tp === S.human ? "<b>your turn</b>" : "opponent's turn"} · ${PHASE[S.phase] || ""}</span>${S.lastLine ? `<div class="lastline" title="Open the log">Last: ${S.lastLine}</div>` : ""}`;
   $("#dme").innerHTML = `<div class="frow">${fieldZone(meP, me)}${row(meP, me, L.MZONE, [0, 1, 2, 3, 4], true)}${pile(me.gy, "GY", "megy")}</div>
     <div class="frow">${pile(me.extra, "Extra", "meextra")}${row(meP, me, L.SZONE, [0, 1, 2, 3, 4], false)}${pile(null, "Deck " + me.deck, "medeck", me.deck > 0)}</div>${info(me, "You")}`;
-  $("#dhand").innerHTML = me.hand.map((c, i) => { const key = k(meP, L.HAND, i); return cardEl(c, { key, flat: true, cls: (act.has(key) ? "act " : "") + (S.pickKeys && S.pickKeys.has(key) ? "pick " : "") + (S.picked && S.picked.has(key) ? "picked" : "") }); }).join("");
+  $("#dhand").innerHTML = me.hand.map((c, i) => { const key = k(meP, L.HAND, i); return cardEl(c, { key, flat: true, cls: recentCls(key) + (act.has(key) ? "act " : "") + (S.pickKeys && S.pickKeys.has(key) ? "pick " : "") + (S.picked && S.picked.has(key) ? "picked" : "") }); }).join("");
   // piles with something to do glow too
   const pileAct = (p, loc, sel) => { if ([...act].some(x => x.startsWith(`${p}.${loc}.`))) { const el = $(sel); if (el) el.classList.add("act"); } };
   pileAct(meP, L.GRAVE, '[data-pile="megy"]'); pileAct(meP, L.EXTRA, '[data-pile="meextra"]'); pileAct(meP, L.DECK, '[data-pile="medeck"]');
   $(".dfield").onclick = e => {
+    if (e.target.closest(".lastline") && !e.target.closest(".lc")) { $(".duel").classList.add("showlog"); $("#dlog").scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
+    const lc = e.target.closest(".lc"); if (lc) return; // handled by the document listener
     const v = e.target.closest("[data-view]");
     if (v) { e.preventDefault(); const b = v.dataset.view.endsWith("me") ? me : op; viewList("Banished", b.ban); return; }
     const pl = e.target.closest("[data-pile]");
@@ -344,7 +404,8 @@ function setQ(html, o = {}) {
   S.actKeys = o.actKeys || null; S.pickKeys = o.pickKeys || null; S.picked = o.picked || null; S.onCardClick = o.onCardClick || null;
   drawBoard();
   const dq = $("#dq");
-  dq.innerHTML = html;
+  dq.innerHTML = justHappened() + html;
+  $$(".jh img[data-id]", dq).forEach(i => i.onclick = e => { e.stopPropagation(); showCard(+i.dataset.id); });
   dq.classList.toggle("collapsed", !S.paneOpen);
   const hidden = $$(".chip[data-k], .cp[data-onfield]", dq).length;
   if (hidden) {
@@ -428,8 +489,6 @@ function ask(q) {
   S.q = q;
   const r = new Rd(q.p), t = q.t;
   const retry = q.retry ? '<div class="notice err small">That choice was not valid, try again.</div>' : "";
-  const opp = S.lastEvents.filter(e => ["chain", "summon", "spsummon", "flip", "attack"].includes(e.t) && e.p !== S.human).slice(-1)[0];
-  const ctx = opp ? `Opponent: ${opp.t === "attack" ? "attack declared" : opp.t === "chain" ? "activated " + esc(cname(opp.c)) : "summoned " + esc(cname(opp.c))}` : "";
   const loc10 = () => r.loc();
   switch (t) {
     case M.IDLECMD: {
@@ -474,12 +533,12 @@ function ask(q) {
       const interesting = S.lastEvents.some(e => (["chain", "summon", "spsummon", "flip", "attack"].includes(e.t) && e.p !== S.human)) ||
         (S.tp !== S.human && (S.phase === 0x200 || S.phase === 0x2 || S.phase === 0x8)) || (S.tp === S.human && S.lastEvents.some(e => e.t === "chain"));
       if (!forced && !S.askAll && !interesting) return send("respond", i32(-1));
-      return askOptions(`${retry}${forced ? "Activate an effect" : "Chain an effect?"}`, opts, forced ? [] : [{ label: "No", resp: i32(-1), primary: true }], ctx);
+      return askOptions(`${retry}${forced ? "Activate an effect" : "Chain an effect?"}`, opts, forced ? [] : [{ label: "No", resp: i32(-1), primary: true }]);
     }
     case M.EFFECTYN: {
       r.u8(); const code = r.u32(), l = loc10(), d = r.u64();
       const text = d ? descText(d, code) : `Activate the effect of ${cname(code)}?`;
-      return askOptions(`${retry}${esc(text)}`, [{ code, label: where(l), resp: i32(1) }], [{ label: "Yes", resp: i32(1), primary: true }, { label: "No", resp: i32(0) }], ctx);
+      return askOptions(`${retry}${esc(text)}`, [{ code, label: where(l), resp: i32(1) }], [{ label: "Yes", resp: i32(1), primary: true }, { label: "No", resp: i32(0) }]);
     }
     case M.YESNO: {
       r.u8(); const d = r.u64();

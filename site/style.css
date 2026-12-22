@@ -535,3 +535,15 @@ a.trow:hover { text-decoration: none; background: var(--accent-soft); }
   .prog .bar { flex: none; }
 }
 .panel:has(.vtable) { overflow-x: auto; }
+
+/* play: what just happened */
+.jh { display: flex; gap: 10px; align-items: flex-start; background: #fff6e8; border: 1px solid #f3d6a6; border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; font-size: 13px; }
+.jh img { width: 46px; border-radius: 3px; cursor: pointer; flex: none; }
+.jht { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #a86a12; font-weight: 700; }
+.jh .newest { font-weight: 600; }
+.jh .older { color: var(--muted); font-size: 12px; }
+.lastline { font-size: 12px; color: #ffe2b0; margin-top: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lastline .lc { color: #ffd76a; }
+.lastline .muted { color: #c9cfdf; }
+.fc.last, .fz.last { outline: 3px solid #ff9d2e; outline-offset: 1px; box-shadow: 0 0 14px #ff9d2e; }
+.fc.tgt, .fz.tgt { outline: 3px dashed #ff5a5a; outline-offset: 1px; }
