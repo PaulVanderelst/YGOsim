@@ -2,14 +2,14 @@
  "deck": "hand-worm",
  "global": {
   "attack_margin": 63.128,
-  "battle_eagerness": 1.403,
-  "chain_vs_opponent": 0.967,
+  "battle_eagerness": 2.041,
+  "chain_vs_opponent": 0.849,
   "chain_on_own": 0,
-  "chain_vs_attack": 0.597,
+  "chain_vs_attack": 0.721,
   "chain_opp_turn": 0.127,
   "chain_own_turn": 0,
-  "chain_vs_summon": 0.952,
-  "set_below_atk": 1679.789
+  "chain_vs_summon": 0.558,
+  "set_below_atk": 1269.465
  },
  "cards": {
   "47111934": {
@@ -31,7 +31,8 @@
    "chain": 1.0,
    "pick": 564.71,
    "keep": 0.0,
-   "name": "Diamond Dire Wolf"
+   "name": "Diamond Dire Wolf",
+   "aim": 1
   },
   "41420027": {
    "play": 0.29,
@@ -76,7 +77,7 @@
    "name": "Number 106: Giant Hand"
   },
   "26329679": {
-   "play": 1.479,
+   "play": 2.636,
    "chain": 1.0,
    "pick": 0.0,
    "keep": 0.0,
@@ -112,7 +113,7 @@
   },
   "29401950": {
    "play": 1.0,
-   "chain": 1.136,
+   "chain": 1.908,
    "pick": 662.229,
    "keep": 0.0,
    "name": "Bottomless Trap Hole"
@@ -134,8 +135,8 @@
   "98645731": {
    "play": 1.0,
    "chain": 1.042,
-   "pick": 1120.832,
-   "keep": 0.0,
+   "pick": 297.862,
+   "keep": 139.146,
    "name": "Pot of Duality"
   },
   "68535320": {
@@ -155,7 +156,7 @@
   "58120309": {
    "play": 1.08,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": -1353.968,
    "keep": 0.0,
    "name": "Starlight Road"
   },
@@ -221,11 +222,26 @@
    "pick": -982.802,
    "keep": 0.0,
    "name": "Traptrix Myrmeleo"
+  },
+  "82633039": {
+   "play": 1.586,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Castel, the Skyblaster Musketeer"
+  },
+  "95929069": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -441.205,
+   "name": "Ice Hand"
   }
  },
  "training": {
   "list": "18bcf37e",
-  "finished": "2026-12-22T12:48:30Z",
+  "player": 3,
+  "finished": "2026-12-22T21:25:59+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -236,6 +252,8 @@
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
    "madolche-speedroid",
@@ -250,22 +268,39 @@
    "scrap-raptor",
    "shaddoll",
    "six-samurai",
-   "volcanic-2013-hero-more-traps",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
-  "rules": "mr3",
+  "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 114,
-  "kept_changes": 9,
-  "minutes": 188.6,
+  "iterations": 63,
+  "kept_changes": 10,
+  "minutes": 197.3,
   "validation": {
-   "games": 10400,
-   "win_rate_before": 0.6242,
-   "win_rate_after": 0.6311,
-   "margin95": 0.0093
+   "games": 11600,
+   "win_rate_before": 0.5694,
+   "win_rate_after": 0.5854,
+   "margin95": 0.009
   },
-  "sessions": 2,
+  "sessions": 3,
+  "log": [
+   {
+    "at": "2026-12-22T12:48:30Z",
+    "before": 0.6242,
+    "after": 0.6311,
+    "minutes": 189,
+    "opponents": 26
+   },
+   {
+    "at": "2026-12-22T21:25:59+00:00",
+    "before": 0.5694,
+    "after": 0.5854,
+    "minutes": 197,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -3052,15 +3087,447 @@
     "old": 0.6423,
     "new": 0.6135,
     "kept": false
-   }
-  ],
-  "log": [
+   },
    {
-    "at": "2026-12-22T12:48:30Z",
-    "before": 0.6242,
-    "after": 0.6311,
-    "minutes": 189,
-    "opponents": 26
+    "iteration": 1,
+    "change": "Worm Cartaros.keep -654.07 -> -505.71; Starliege Paladynamo.keep -713.26 -> 707.15",
+    "old": 0.5724,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Number 50: Blackship of Corn.aim +1 -> -1",
+    "old": 0.581,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Constellar Omega.play 1.48 -> 1.68; Bottomless Trap Hole.play 1.00 -> 0.82",
+    "old": 0.5897,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Daigusto Emeral.keep 0.00 -> -1301.11",
+    "old": 0.5759,
+    "new": 0.5759,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Fire Hand.pick 2662.87 -> 2202.11",
+    "old": 0.5707,
+    "new": 0.5707,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Constellar Omega.play 1.48 -> 2.64; Bottomless Trap Hole.chain 1.14 -> 1.91; chain_vs_summon 0.95 -> 0.56",
+    "old": 0.5414,
+    "new": 0.5569,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "chain_vs_summon 0.56 -> 0.65",
+    "old": 0.569,
+    "new": 0.5776,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Number 106: Giant Hand.keep 0.00 -> 1672.13",
+    "old": 0.5828,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Solemn Judgment.play 0.29 -> 0.32",
+    "old": 0.5569,
+    "new": 0.5569,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "battle_eagerness 1.40 -> 2.25",
+    "old": 0.5724,
+    "new": 0.5793,
+    "kept": true
+   },
+   {
+    "iteration": 11,
+    "change": "Bottomless Trap Hole.play 1.00 -> 0.67",
+    "old": 0.5483,
+    "new": 0.5534,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Stardust Dragon.play 1.61 -> 2.22; Traptrix Myrmeleo.play 1.00 -> 1.03; Traptrix Myrmeleo.chain 1.00 -> 0.96",
+    "old": 0.5862,
+    "new": 0.5862,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Traptrix Trap Hole Nightmare.pick 523.04 -> 2733.08",
+    "old": 0.5741,
+    "new": 0.5621,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Pot of Duality.pick 1120.83 -> 297.86",
+    "old": 0.5828,
+    "new": 0.5845,
+    "kept": true
+   },
+   {
+    "iteration": 15,
+    "change": "Daigusto Emeral.aim -1 -> +0",
+    "old": 0.6069,
+    "new": 0.6069,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Ice Hand.chain 1.00 -> 0.40",
+    "old": 0.5672,
+    "new": 0.5672,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "chain_vs_attack 0.60 -> 0.58",
+    "old": 0.5914,
+    "new": 0.5897,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Starlight Road.pick 0.00 -> -1353.97; chain_vs_opponent 0.97 -> 0.85; Pot of Duality.keep 0.00 -> 139.15",
+    "old": 0.6086,
+    "new": 0.6121,
+    "kept": true
+   },
+   {
+    "iteration": 19,
+    "change": "set_below_atk 1679.79 -> 1269.46",
+    "old": 0.5914,
+    "new": 0.6,
+    "kept": true
+   },
+   {
+    "iteration": 20,
+    "change": "Fire Hand.pick 2662.87 -> 1949.73; Traptrix Myrmeleo.aim +1 -> -1; Number 87: Queen of the Night.chain 1.00 -> 1.29",
+    "old": 0.5948,
+    "new": 0.5948,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "battle_eagerness 2.25 -> 2.54",
+    "old": 0.5638,
+    "new": 0.5672,
+    "kept": true
+   },
+   {
+    "iteration": 22,
+    "change": "Pot of Duality.pick 297.86 -> -832.07; chain_on_own 0.00 -> 0.00; Worm Yagan.play 2.96 -> 2.10",
+    "old": 0.581,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Ice Hand.play 1.00 -> 0.50",
+    "old": 0.6086,
+    "new": 0.6017,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Constellar Omega.chain 1.00 -> 1.20; Diamond Dire Wolf.play 0.77 -> 3.10",
+    "old": 0.5759,
+    "new": 0.4172,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Fire Hand.keep 0.00 -> 1333.74; Number 106: Giant Hand.aim +1 -> +0; Solemn Warning.chain 1.00 -> 1.52",
+    "old": 0.631,
+    "new": 0.631,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Starliege Paladynamo.play 1.00 -> 0.47; Worm King.play 0.41 -> 0.77",
+    "old": 0.5983,
+    "new": 0.5793,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "set_below_atk 1269.46 -> 1439.62; battle_eagerness 2.54 -> 2.02",
+    "old": 0.5948,
+    "new": 0.5897,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "W Nebula Meteorite.chain 0.76 -> 0.36",
+    "old": 0.6,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Solemn Judgment.pick -796.43 -> -1194.29; Daigusto Emeral.chain 0.70 -> 0.28",
+    "old": 0.5879,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Worm Cartaros.keep -654.07 -> -1226.76; Worm King.pick 0.00 -> 654.07",
+    "old": 0.6,
+    "new": 0.5672,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "battle_eagerness 2.54 -> 1.56",
+    "old": 0.5897,
+    "new": 0.5862,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Starlight Road.keep 0.00 -> -157.08",
+    "old": 0.6155,
+    "new": 0.6155,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "set_below_atk 1269.46 -> 1645.94",
+    "old": 0.5552,
+    "new": 0.5397,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Solemn Judgment.play 0.29 -> 0.15",
+    "old": 0.5897,
+    "new": 0.5897,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Solemn Warning.play 0.87 -> 0.57",
+    "old": 0.5914,
+    "new": 0.5897,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Lightning Chidori.pick 758.71 -> 1803.44; Daigusto Emeral.chain 0.70 -> 0.63",
+    "old": 0.6155,
+    "new": 0.6155,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Traptrix Myrmeleo.aim +1 -> +0; Pot of Dichotomy.keep 0.00 -> 719.91",
+    "old": 0.5983,
+    "new": 0.5983,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "battle_eagerness 2.54 -> 2.04",
+    "old": 0.6138,
+    "new": 0.6155,
+    "kept": true
+   },
+   {
+    "iteration": 39,
+    "change": "Number 106: Giant Hand.aim +1 -> +0",
+    "old": 0.6052,
+    "new": 0.6052,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "chain_on_own 0.00 -> 0.02",
+    "old": 0.6293,
+    "new": 0.6276,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Pot of Dichotomy.play 1.62 -> 4.59",
+    "old": 0.5552,
+    "new": 0.5621,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Number 87: Queen of the Night.chain 1.00 -> 0.63; Pot of Duality.chain 1.04 -> 0.34; Number 106: Giant Hand.aim +1 -> +0",
+    "old": 0.5966,
+    "new": 0.5966,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Stardust Dragon.play 1.61 -> 5.29",
+    "old": 0.5931,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Fire Hand.pick 2662.87 -> 1803.49",
+    "old": 0.5862,
+    "new": 0.5862,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "chain_own_turn 0.00 -> 0.00; Castel, the Skyblaster Musketeer.play 1.00 -> 1.58; Abyss Dweller.keep 1803.16 -> 1360.30",
+    "old": 0.5914,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "set_below_atk 1269.46 -> 1338.35",
+    "old": 0.5776,
+    "new": 0.5776,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Stardust Dragon.keep -303.37 -> 2404.45; chain_vs_summon 0.56 -> 0.36; Traptrix Trap Hole Nightmare.play 2.04 -> 5.96",
+    "old": 0.5914,
+    "new": 0.5897,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Diamond Dire Wolf.aim -1 -> +1",
+    "old": 0.5879,
+    "new": 0.5897,
+    "kept": true
+   },
+   {
+    "iteration": 49,
+    "change": "Fire Hand.chain 1.00 -> 1.14",
+    "old": 0.5966,
+    "new": 0.5966,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 1.63",
+    "old": 0.6034,
+    "new": 0.6034,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "W Nebula Meteorite.chain 0.76 -> 0.54",
+    "old": 0.5879,
+    "new": 0.5862,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Stardust Dragon.chain 0.65 -> 0.78; Pot of Dichotomy.keep 0.00 -> -323.60; Worm Cartaros.keep -654.07 -> 1275.81",
+    "old": 0.5862,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Number 101: Silent Honor ARK.chain 1.93 -> 0.74",
+    "old": 0.5724,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Castel, the Skyblaster Musketeer.play 1.00 -> 1.59",
+    "old": 0.5621,
+    "new": 0.5638,
+    "kept": true
+   },
+   {
+    "iteration": 55,
+    "change": "Daigusto Emeral.pick 0.00 -> -1770.76; Solemn Strike.keep 0.00 -> 39.71; Pot of Dichotomy.pick 0.00 -> 243.77",
+    "old": 0.6241,
+    "new": 0.6241,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Worm King.pick 0.00 -> -714.91",
+    "old": 0.5966,
+    "new": 0.5966,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Ice Hand.play 1.00 -> 2.85; chain_vs_summon 0.56 -> 0.73",
+    "old": 0.6,
+    "new": 0.6034,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Traptrix Trap Hole Nightmare.pick 523.04 -> -938.69",
+    "old": 0.5586,
+    "new": 0.5552,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Compulsory Evacuation Device.play 1.29 -> 0.56",
+    "old": 0.5655,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Ice Hand.aim +0 -> -1; Number 103: Ragnazero.chain 1.00 -> 0.42; Number 50: Blackship of Corn.aim +1 -> -1",
+    "old": 0.5931,
+    "new": 0.5845,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Constellar Omega.chain 1.00 -> 1.20",
+    "old": 0.6103,
+    "new": 0.6103,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Ice Hand.keep 0.00 -> -441.20; chain_vs_attack 0.60 -> 0.72",
+    "old": 0.6086,
+    "new": 0.6103,
+    "kept": true
+   },
+   {
+    "iteration": 63,
+    "change": "Stardust Dragon.chain 0.65 -> 0.19",
+    "old": 0.6172,
+    "new": 0.6172,
+    "kept": false
    }
   ]
  }
