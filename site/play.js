@@ -68,6 +68,7 @@ window.playPage = async (app, _arg, params) => {
       <label class="field">Opponent's deck<select id="pai">${opt(pickAi, true)}</select></label>
       <label class="field">Who goes first<select id="pfirst"><option value="r">random</option><option value="me">you</option><option value="ai">the computer</option></select></label>
       <label class="field">Rules<select id="prules"></select></label>
+      <label class="check" style="align-self:end"><input id="pack" type="checkbox" ${LS.get("play.ack", "1") === "1" ? "checked" : ""}> show the opponent's moves one by one</label>
       <label class="check" style="align-self:end"><input id="pask" type="checkbox" ${LS.get("play.askAll", "0") === "1" ? "checked" : ""}> ask me at every chance to chain</label>
     </div>
     <div class="row" style="margin-top:12px"><div id="pdecks" class="pdecks"></div></div>
@@ -86,7 +87,7 @@ window.playPage = async (app, _arg, params) => {
   drawRules(); drawDecks();
   $("#pgo").onclick = async () => {
     const me = decks.find(x => x.name === $("#pme").value), ai = decks.find(x => x.name === $("#pai").value);
-    LS.set("play.me", me.name); LS.set("play.ai", ai.name); LS.set("play.askAll", $("#pask").checked ? "1" : "0");
+    LS.set("play.me", me.name); LS.set("play.ai", ai.name); LS.set("play.askAll", $("#pask").checked ? "1" : "0"); LS.set("play.ack", $("#pack").checked ? "1" : "0");
     const f = $("#pfirst").value, meFirst = f === "me" || (f === "r" && Math.random() < 0.5);
     $("#pgo").disabled = true;
     try { await startDuel(app, me, ai, meFirst, $("#prules").value, $("#pask").checked); }
@@ -107,16 +108,21 @@ async function startDuel(app, me, ai, meFirst, rules, askAll) {
   const human = meFirst ? 0 : 1;
   const decks = meFirst ? [me, ai] : [ai, me];
   const brain = brainKV(await loadBrain(ai.name));
-  S = { human, me, ai, rules, askAll, meFirst, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false };
+  S = { human, me, ai, rules, askAll, meFirst, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false,
+    ack: LS.get("play.ack", "1") === "1", paneOpen: LS.get("play.pane", "closed") === "open", skip: false };
   app.innerHTML = `<div class="duel">
     <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
     <div class="dpanel"><div id="dq" class="dq"><p class="muted">Starting…</p></div>
       <div class="row dctl"><button class="btn small" id="dauto" title="Let the computer answer this one for you">🤖 Decide for me</button>
-        <button class="btn small" id="dquit">⚑ Surrender</button><button class="btn small" id="dlogbtn">Log</button></div>
+        <button class="btn small" id="dquit">⚑ Surrender</button><button class="btn small" id="dlogbtn">Log</button>
+        <button class="btn small" id="dack" title="Show the opponent's moves one by one, or all at once"></button></div>
       <div id="dlog" class="dlog"></div></div></div>`;
   $("#dauto").onclick = () => { if (S.q && !S.busy) send("auto"); };
   $("#dquit").onclick = () => { if (!S.ended && confirm("Surrender this duel?")) finish(1 - S.human, 0); };
   $("#dlogbtn").onclick = () => $(".duel").classList.toggle("showlog");
+  const drawAck = () => { $("#dack").textContent = S.ack ? "👣 Opponent: step by step" : "⏩ Opponent: all at once"; };
+  $("#dack").onclick = () => { S.ack = !S.ack; LS.set("play.ack", S.ack ? "1" : "0"); drawAck(); };
+  drawAck();
   window.onbeforeunload = () => S.ended ? undefined : "The duel will be lost.";
   worker = new Worker("engine/worker.js");
   worker.onmessage = ev => {
@@ -139,10 +145,23 @@ function send(kind, bytes) {
   worker.postMessage(kind === "auto" ? { type: "auto" } : { type: "respond", bytes: [...bytes] });
 }
 
-function onState(st) {
+const OPP_MOVES = ["chain", "summon", "spsummon", "flip", "set", "attack"];
+async function onState(st) {
   S.busy = false;
+  S.actKeys = S.pickKeys = S.picked = null; S.onCardClick = null;
+  // replay the engine's steps: board after each one; stop on each opponent move until you tap
+  for (const f of st.frames || []) {
+    for (const e of f.e) {
+      logEvent(e);
+      if (e.t === "turn") { S.turn = e.n; S.tp = e.p; }
+      if (e.t === "phase") S.phase = e.ph;
+    }
+    S.board = f.b;
+    drawBoard();
+    if (S.ack && !S.skip && !S.ended && f.e.some(e => OPP_MOVES.includes(e.t) && e.p !== S.human)) await acknowledge(f.e);
+  }
+  S.skip = false;
   S.board = st.board; S.turn = st.turn; S.tp = st.tp; S.phase = st.phase;
-  for (const e of st.events) logEvent(e);
   S.lastEvents = st.events;
   drawBoard();
   if (st.winner >= 0) { finish(st.winner, st.reason); return; }
@@ -163,8 +182,47 @@ function finish(winner, reason) {
   $("#swap").onclick = () => startDuel($("#app"), S.me, S.ai, !S.meFirst, S.rules, S.askAll);
 }
 
+// One opponent move, shown over the field until you tap it.
+function acknowledge(events) {
+  return new Promise(done => {
+    const main = events.find(e => OPP_MOVES.includes(e.t) && e.p !== S.human && e.c) || events.find(e => e.c);
+    const lines = events.map(eventText).filter(Boolean);
+    const b = document.createElement("div");
+    b.className = "oppmove";
+    b.innerHTML = `<div class="ombox">${main && main.c ? `<img src="${img(shown(main.c))}" alt="" data-id="${shown(main.c)}" onerror="this.style.display='none'">` : ""}
+      <div class="omtxt">${lines.map(l => `<div>${l}</div>`).join("")}<div class="omhint">Tap to continue · <a href="#" class="omskip">skip to my move</a></div></div></div>`;
+    const field = $(".dfield");
+    if (!field) return done();
+    field.appendChild(b);
+    $("#dq").innerHTML = '<p class="muted">Opponent\'s move – tap the message on the field to continue.</p>';
+    const close = (skip) => { if (skip) S.skip = true; b.remove(); document.removeEventListener("keydown", key); done(); };
+    const key = e => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); close(e.key === "Escape"); } };
+    document.addEventListener("keydown", key);
+    b.onclick = e => {
+      e.stopPropagation();
+      if (e.target.closest(".omskip")) { e.preventDefault(); return close(true); }
+      if (e.target.closest(".lc")) { showCard(+e.target.closest(".lc").dataset.id); return; }
+      if (e.target.matches("img[data-id]")) { showCard(+e.target.dataset.id); return; }
+      close(false);
+    };
+  });
+}
+
 // ------------------------------------------------------------------ log
 function logEvent(e) {
+  const t = eventText(e);
+  if (!t) return;
+  S.log.push(t);
+  const el = $("#dlog");
+  if (el) {
+    const d = document.createElement("div");
+    d.className = "ll" + (e.t === "turn" ? " lt" : "");
+    d.innerHTML = t;
+    el.prepend(d);
+    while (el.childElementCount > 300) el.lastElementChild.remove();
+  }
+}
+function eventText(e) {
   const V = (p, v, v3) => (p === S.human ? "You " + v : "Opponent " + (v3 || v + "s")), c = code => code ? `<a class="lc" data-id="${shown(code)}">${esc(cname(code))}</a>` : "a card";
   let t = "";
   switch (e.t) {
@@ -183,16 +241,7 @@ function logEvent(e) {
     case "hint": if (e.h === 4 && e.p !== S.human) t = `Opponent chose: ${esc(descText(e.d))}`; else if (e.h === 8 && e.p !== S.human) t = `Opponent declared ${c(e.d)}`; else if (e.h === 9 && e.p !== S.human) t = `Opponent declared ${e.d}`; break;
     case "win": break;
   }
-  if (!t) return;
-  S.log.push(t);
-  const el = $("#dlog");
-  if (el) {
-    const d = document.createElement("div");
-    d.className = "ll" + (e.t === "turn" ? " lt" : "");
-    d.innerHTML = t;
-    el.prepend(d);
-    while (el.childElementCount > 300) el.lastElementChild.remove();
-  }
+  return t;
 }
 document.addEventListener("click", e => { const a = e.target.closest(".lc"); if (a && $(".duel")) showCard(+a.dataset.id); });
 
@@ -268,13 +317,25 @@ function viewList(title, list, owner, loc) {
 }
 
 // ------------------------------------------------------------------ questions
+// The action pane is closed by default: what you can tap on the field isn't repeated in it
+// (only the question, the buttons and choices that are not on the field).
 function setQ(html, o = {}) {
   S.actKeys = o.actKeys || null; S.pickKeys = o.pickKeys || null; S.picked = o.picked || null; S.onCardClick = o.onCardClick || null;
   drawBoard();
-  $("#dq").innerHTML = html;
+  const dq = $("#dq");
+  dq.innerHTML = html;
+  dq.classList.toggle("collapsed", !S.paneOpen);
+  const hidden = $$(".chip[data-k], .cp[data-onfield]", dq).length;
+  if (hidden) {
+    const t = document.createElement("button");
+    t.className = "qtog";
+    t.textContent = S.paneOpen ? "▴ hide what's on the field" : `▾ list all ${hidden} choices`;
+    t.onclick = e => { e.stopPropagation(); S.paneOpen = !S.paneOpen; LS.set("play.pane", S.paneOpen ? "open" : "closed"); dq.classList.toggle("collapsed", !S.paneOpen); t.textContent = S.paneOpen ? "▴ hide what's on the field" : `▾ list all ${hidden} choices`; };
+    dq.prepend(t);
+  }
   $("#dauto").disabled = false;
 }
-const optChip = (o, i) => `<button class="chip" data-i="${i}">${o.code ? `<img src="${img(shown(o.code))}" alt="" onerror="this.style.visibility='hidden'">` : ""}<span><b>${esc(o.code ? cname(o.code) : o.label)}</b>${o.code ? `<small>${esc(o.label)}${o.where ? " · " + esc(o.where) : ""}</small>` : ""}</span></button>`;
+const optChip = (o, i) => `<button class="chip" data-i="${i}" ${o.key ? `data-k="${o.key}"` : ""}>${o.code ? `<img src="${img(shown(o.code))}" alt="" onerror="this.style.visibility='hidden'">` : ""}<span><b>${esc(o.code ? cname(o.code) : o.label)}</b>${o.code ? `<small>${esc(o.label)}${o.where ? " · " + esc(o.where) : ""}</small>` : ""}</span></button>`;
 function cardMenuFor(prefix) {
   const opts = (S.opts || []).filter(o => o.key && (o.key === prefix || o.key.startsWith(prefix + ".")));
   if (!opts.length) return false;
@@ -314,7 +375,7 @@ function askCards(title, cands, o) {
   const draw = () => {
     S.opts = null;
     setQ(`<div class="qt">${title}</div><div class="muted small">${o.sub ? o.sub([...picked]) : `Choose ${o.min === o.max ? o.min : o.min + "–" + o.max}`}</div>
-      <div class="cpick">${cands.map((c, i) => `<div class="cp ${picked.has(i) ? "on" : ""}" data-c="${i}">${c.code ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}${c.extra ? " · " + esc(c.extra) : ""}</small></div>`).join("")}</div>
+      <div class="cpick">${cands.map((c, i) => `<div class="cp ${picked.has(i) ? "on" : ""}" data-c="${i}" ${keyOf(c) ? "data-onfield" : ""}>${c.code ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}${c.extra ? " · " + esc(c.extra) : ""}</small></div>`).join("")}</div>
       <div class="row qbtns"><button class="btn primary" id="qok" ${valid() ? "" : "disabled"}>Confirm${o.max > 1 ? ` (${picked.size})` : ""}</button>${o.cancel ? '<button class="btn" id="qcancel">Cancel</button>' : ""}</div>`, {
       pickKeys: new Set(cands.map(keyOf).filter(Boolean)),
       picked: new Set([...picked].map(i => keyOf(cands[i])).filter(Boolean)),
@@ -430,7 +491,7 @@ function ask(q) {
       S.opts = null;
       const keyOf = c => c.loc & (L.HAND | L.MZONE | L.SZONE) ? `${c.con}.${c.loc}.${c.seq}` : null;
       setQ(`${retry}<div class="qt">${hintText(q, "Select card(s)")}</div><div class="muted small">${b.length} chosen · need ${min}${max > min ? "–" + max : ""}. Tap a chosen card to remove it.</div>
-        <div class="cpick">${all.map((c, i) => `<div class="cp ${c.sel ? "on" : ""}" data-c="${i}">${c.code ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}</small></div>`).join("")}</div>
+        <div class="cpick">${all.map((c, i) => `<div class="cp ${c.sel ? "on" : ""}" data-c="${i}" ${keyOf(c) ? "data-onfield" : ""}>${c.code ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}</small></div>`).join("")}</div>
         <div class="row qbtns">${fin ? '<button class="btn primary" id="qfin">Done</button>' : ""}${cancel && !fin ? '<button class="btn" id="qfin">Cancel</button>' : ""}</div>`, {
         pickKeys: new Set(a.map(keyOf).filter(Boolean)), picked: new Set(b.map(keyOf).filter(Boolean)),
         onCardClick: key => { const c = all.find(x => keyOf(x) === key); if (!c) return false; send("respond", i32(1, c.idx)); return true; },
