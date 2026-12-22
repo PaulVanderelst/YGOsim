@@ -4,7 +4,7 @@
   "attack_margin": -162.151,
   "battle_eagerness": 1.0,
   "chain_vs_opponent": 0.65,
-  "chain_on_own": 0.027,
+  "chain_on_own": 0.05,
   "chain_vs_attack": 0.6,
   "chain_opp_turn": 0.105,
   "chain_own_turn": 0.25,
@@ -28,7 +28,7 @@
   },
   "293542": {
    "play": 1.0,
-   "chain": 1.0,
+   "chain": 3.206,
    "pick": 0.0,
    "keep": -133.749,
    "name": "T.G. Warwolf"
@@ -56,7 +56,7 @@
   },
   "44508094": {
    "play": 1.0,
-   "chain": 1.0,
+   "chain": 0.832,
    "pick": 1540.738,
    "keep": 0.0,
    "name": "Stardust Dragon"
@@ -70,7 +70,7 @@
   },
   "40605147": {
    "play": 1.0,
-   "chain": 1.0,
+   "chain": 0.936,
    "pick": -1318.62,
    "keep": 0.0,
    "name": "Solemn Strike"
@@ -84,9 +84,9 @@
   },
   "1315120": {
    "play": 1.0,
-   "chain": 1.0,
-   "pick": -475.56,
-   "keep": 0.0,
+   "chain": 0.781,
+   "pick": -1915.932,
+   "keep": 1942.432,
    "name": "T.G. Striker"
   },
   "95992081": {
@@ -97,7 +97,7 @@
    "name": "Leviair the Sea Dragon"
   },
   "94192409": {
-   "play": 1.0,
+   "play": 0.62,
    "chain": 1.0,
    "pick": -1650.182,
    "keep": 0.0,
@@ -125,7 +125,7 @@
    "name": "Number 82: Heartlandraco"
   },
   "12980373": {
-   "play": 2.124,
+   "play": 5.017,
    "chain": 1.0,
    "pick": 0.0,
    "keep": 0.0,
@@ -133,15 +133,59 @@
   },
   "23681456": {
    "play": 1.857,
-   "chain": 1.0,
+   "chain": 0.503,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Madolchepalooza"
+  },
+  "60645181": {
+   "play": 0.9,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Heroic Champion - Excalibur"
+  },
+  "91350799": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 775.048,
+   "keep": 0.0,
+   "name": "Madolche Hootcake",
+   "aim": 1
+  },
+  "2956282": {
+   "play": 0.942,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Naturia Barkion"
+  },
+  "43898403": {
+   "play": 1.0,
+   "chain": 1.338,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Twin Twisters"
+  },
+  "57103969": {
+   "play": 1.278,
+   "chain": 1.0,
+   "pick": 744.556,
+   "keep": 0.0,
+   "name": "Fire Formation - Tenki"
+  },
+  "34507039": {
+   "play": 2.254,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Wiretap"
   }
  },
  "training": {
   "list": "f3f33569",
-  "finished": "2026-12-22T12:51:38Z",
+  "player": 3,
+  "finished": "2026-12-22T22:00:50+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -153,6 +197,8 @@
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
    "madolche-speedroid",
@@ -166,22 +212,39 @@
    "scrap-raptor",
    "shaddoll",
    "six-samurai",
-   "volcanic-2013-hero-more-traps",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 89,
-  "kept_changes": 13,
-  "minutes": 192.0,
+  "iterations": 43,
+  "kept_changes": 12,
+  "minutes": 208.2,
   "validation": {
-   "games": 10400,
-   "win_rate_before": 0.4057,
-   "win_rate_after": 0.4162,
-   "margin95": 0.0095
+   "games": 11600,
+   "win_rate_before": 0.3773,
+   "win_rate_after": 0.4322,
+   "margin95": 0.009
   },
-  "sessions": 1,
+  "sessions": 2,
+  "log": [
+   {
+    "at": "2026-12-22T12:51:38Z",
+    "before": 0.4057,
+    "after": 0.4162,
+    "minutes": 192,
+    "opponents": 26
+   },
+   {
+    "at": "2026-12-22T22:00:50+00:00",
+    "before": 0.3773,
+    "after": 0.4322,
+    "minutes": 208,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -805,15 +868,307 @@
     "old": 0.4192,
     "new": 0.4058,
     "kept": false
-   }
-  ],
-  "log": [
+   },
    {
-    "at": "2026-12-22T12:51:38Z",
-    "before": 0.4057,
-    "after": 0.4162,
-    "minutes": 192,
-    "opponents": 26
+    "iteration": 1,
+    "change": "Heroic Champion - Excalibur.play 1.00 -> 1.42; Madolche Hootcake.pick 0.00 -> 775.05; T.G. Striker.chain 1.00 -> 0.78",
+    "old": 0.3655,
+    "new": 0.4,
+    "kept": true
+   },
+   {
+    "iteration": 2,
+    "change": "Stardust Dragon.chain 1.00 -> 0.83",
+    "old": 0.4155,
+    "new": 0.4172,
+    "kept": true
+   },
+   {
+    "iteration": 3,
+    "change": "Naturia Barkion.play 1.00 -> 1.71",
+    "old": 0.4224,
+    "new": 0.4241,
+    "kept": true
+   },
+   {
+    "iteration": 4,
+    "change": "Leviair the Sea Dragon.chain 1.00 -> 0.88; chain_own_turn 0.25 -> 0.35; Solemn Strike.pick -1318.62 -> -3300.44",
+    "old": 0.4121,
+    "new": 0.3966,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "T.G. Striker.chain 0.78 -> 0.56; Number 82: Heartlandraco.play 1.00 -> 0.55; M-X-Saber Invoker.pick 0.00 -> -539.85",
+    "old": 0.431,
+    "new": 0.4293,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "T.G. Striker.play 1.00 -> 1.10",
+    "old": 0.4569,
+    "new": 0.4655,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "battle_eagerness 1.00 -> 1.03; T.G. Wonder Magician.keep 0.00 -> -388.88",
+    "old": 0.3948,
+    "new": 0.3948,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Torrential Tribute.pick 0.00 -> -437.94; set_below_atk 1500.00 -> 1156.66",
+    "old": 0.4431,
+    "new": 0.4414,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Breakthrough Skill.aim +1 -> +0",
+    "old": 0.4207,
+    "new": 0.4207,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Madolche Hootcake.aim -1 -> +1; T.G. Warwolf.chain 1.00 -> 3.21; Compulsory Evacuation Device.play 1.00 -> 0.62",
+    "old": 0.3931,
+    "new": 0.3983,
+    "kept": true
+   },
+   {
+    "iteration": 11,
+    "change": "T.G. Striker.pick -475.56 -> 883.72",
+    "old": 0.419,
+    "new": 0.4103,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "T.G. Striker.pick -475.56 -> -1915.93",
+    "old": 0.4155,
+    "new": 0.4172,
+    "kept": true
+   },
+   {
+    "iteration": 13,
+    "change": "T.G. Warwolf.chain 3.21 -> 3.20; Stardust Dragon.pick 1540.74 -> 1807.99",
+    "old": 0.3966,
+    "new": 0.3966,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Heroic Champion - Excalibur.pick 0.00 -> -31.50",
+    "old": 0.4276,
+    "new": 0.4276,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Twin Twisters.play 1.00 -> 0.56; Heroic Champion - Excalibur.chain 1.00 -> 2.91; Compulsory Evacuation Device.aim +1 -> -1",
+    "old": 0.4397,
+    "new": 0.4224,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Madolche Mewfeuille.play 2.12 -> 5.02",
+    "old": 0.4259,
+    "new": 0.4276,
+    "kept": true
+   },
+   {
+    "iteration": 17,
+    "change": "Naturia Barkion.chain 1.00 -> 0.73",
+    "old": 0.4069,
+    "new": 0.4034,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Number 80: Rhapsody in Berserk.aim -1 -> +1; T.G. Warwolf.keep -133.75 -> 1202.59",
+    "old": 0.4414,
+    "new": 0.4414,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "T.G. Striker.keep 0.00 -> 1942.43; Twin Twisters.chain 1.00 -> 1.34; Madolchepalooza.chain 1.00 -> 0.55",
+    "old": 0.4034,
+    "new": 0.4207,
+    "kept": true
+   },
+   {
+    "iteration": 20,
+    "change": "Madolche Queen Tiaramisu.play 1.00 -> 0.24",
+    "old": 0.4431,
+    "new": 0.381,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Naturia Barkion.keep 0.00 -> -899.12; Ultimate Offering.chain 1.00 -> 0.89",
+    "old": 0.4448,
+    "new": 0.4431,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Torrential Tribute.keep 0.00 -> -1574.01",
+    "old": 0.4397,
+    "new": 0.4345,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Number 80: Rhapsody in Berserk.aim -1 -> +1; Breakthrough Skill.pick 0.00 -> -591.69",
+    "old": 0.4017,
+    "new": 0.3983,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "chain_vs_summon 0.75 -> 0.92",
+    "old": 0.4172,
+    "new": 0.4259,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Madolche Mewfeuille.chain 1.00 -> 2.17",
+    "old": 0.4138,
+    "new": 0.4138,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "attack_margin -162.15 -> 286.27",
+    "old": 0.4034,
+    "new": 0.3931,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "chain_vs_attack 0.60 -> 0.41; Twin Twisters.aim +1 -> -1; T.G. Wonder Magician.aim +1 -> -1",
+    "old": 0.4155,
+    "new": 0.3897,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "T.G. Striker.keep 1942.43 -> 1182.37; chain_vs_opponent 0.65 -> 0.78; Number 47: Nightmare Shark.aim -1 -> +0",
+    "old": 0.4362,
+    "new": 0.4207,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Stardust Dragon.keep 0.00 -> 899.36; Madolche Queen Tiaramisu.keep 0.00 -> -1389.63",
+    "old": 0.4431,
+    "new": 0.4431,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Fire Formation - Tenki.pick 0.00 -> 744.56",
+    "old": 0.3914,
+    "new": 0.3931,
+    "kept": true
+   },
+   {
+    "iteration": 31,
+    "change": "Fire Formation - Tenki.chain 1.00 -> 5.79",
+    "old": 0.4086,
+    "new": 0.4086,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Naturia Beast.pick 0.00 -> 117.91; Breakthrough Skill.play 1.00 -> 1.39",
+    "old": 0.45,
+    "new": 0.4448,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Stardust Dragon.keep 0.00 -> 1512.29",
+    "old": 0.4052,
+    "new": 0.4052,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "M-X-Saber Invoker.play 1.00 -> 0.35; chain_vs_opponent 0.65 -> 0.62",
+    "old": 0.4345,
+    "new": 0.4328,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Starlight Road.chain 1.00 -> 1.06",
+    "old": 0.4466,
+    "new": 0.4466,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Solemn Strike.chain 1.00 -> 0.94; Wiretap.play 1.00 -> 2.25; Naturia Barkion.play 1.71 -> 0.94",
+    "old": 0.4431,
+    "new": 0.4448,
+    "kept": true
+   },
+   {
+    "iteration": 37,
+    "change": "Madolche Queen Tiaramisu.aim -1 -> +1",
+    "old": 0.4172,
+    "new": 0.4172,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "chain_on_own 0.03 -> 0.05",
+    "old": 0.4397,
+    "new": 0.4414,
+    "kept": true
+   },
+   {
+    "iteration": 39,
+    "change": "Solemn Warning.pick 0.00 -> 1311.22",
+    "old": 0.4328,
+    "new": 0.431,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Number 80: Rhapsody in Berserk.chain 1.00 -> 1.27",
+    "old": 0.4155,
+    "new": 0.4155,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Fire Formation - Tenki.play 1.00 -> 1.28",
+    "old": 0.4345,
+    "new": 0.4448,
+    "kept": true
+   },
+   {
+    "iteration": 42,
+    "change": "Number 47: Nightmare Shark.aim -1 -> +1",
+    "old": 0.4293,
+    "new": 0.4293,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Madolchepalooza.chain 0.55 -> 0.50; Heroic Champion - Excalibur.play 1.42 -> 0.90",
+    "old": 0.4224,
+    "new": 0.4379,
+    "kept": true
    }
   ]
  }
