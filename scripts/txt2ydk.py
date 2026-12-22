@@ -52,6 +52,7 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
     zones = {"main": [], "extra": [], "side": []}
     problems = []
     fmt = None
+    cover = None
     for raw in open(txt, encoding="utf-8"):
         line = raw.strip()
         if not line:
@@ -60,6 +61,9 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
             word = line.lstrip("#").strip().lower()
             if word.startswith("format"):
                 fmt = line.lstrip("#").strip()[6:].strip(" :=")
+            m = re.match(r"cover\s+(\d+)", word)  # card whose artwork represents the deck in the interface
+            if m:
+                cover = m.group(1)
             if word in zones:
                 section = word
             continue
@@ -97,6 +101,8 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
         f.write("#created by YGOsim\n")
         if fmt:
             f.write("#format %s\n" % fmt)
+        if cover:
+            f.write("#cover %s\n" % cover)
         f.write("#main\n")
         f.writelines("%d\n" % cid for cid, _ in zones["main"])
         f.write("#extra\n")
