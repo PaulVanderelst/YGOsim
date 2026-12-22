@@ -9,8 +9,10 @@
 // draws are not known, and (fair mode, default) the opponent's hidden hand and face-down field cards
 // are re-dealt at random from their deck, so the look-ahead cannot see them; see docs/agents.md.
 #pragma once
+#ifndef YGOSIM_WEB // the browser build copies the engine's memory instead of forking (web/web.cpp, site/engine/worker.js)
 #include <sys/wait.h>
 #include <unistd.h>
+#endif
 #include <cmath>
 #include "agent.h"
 
@@ -193,6 +195,7 @@ inline std::vector<std::vector<uint8_t>> search_options(uint8_t type, const uint
 	return out;
 }
 
+#ifndef YGOSIM_WEB
 struct SearchAgent : HeuristicAgent {
 	const Brain* brains[2] = {nullptr, nullptr}; // brains of engine players 0 and 1 (for play-outs)
 	int lp[2] = {8000, 8000};                    // kept up to date by the runner
@@ -295,5 +298,6 @@ struct SearchAgent : HeuristicAgent {
 		return opts[best];
 	}
 };
+#endif
 
 } // namespace ygosim

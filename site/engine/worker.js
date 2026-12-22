@@ -1,7 +1,11 @@
 // Runs the duel engine (ygosim.wasm) off the page's main thread.
 // Messages in:  {type:"start", cfg, scriptBase}  {type:"respond", bytes}  {type:"auto"}
 // Messages out: {type:"progress", text}  {type:"state", state}  {type:"error", text}
+//   A state with `partial` holds the opponent's moves so far; it is still thinking about the next one.
+// Think-ahead opponent: every option of a decision is played out several times on copies of the duel (a copy = the
+// engine's memory). Helper workers (this same file) do play-outs at the same time: {type:"helper"} {type:"load"} {type:"try"}.
 "use strict";
+const VERSION = self.location.search; // ?v=..., so the engine's files always belong together
 
 const ROOT_SCRIPTS = ["constant.lua", "utility.lua", "archetype_setcode_constants.lua", "card_counter_constants.lua",
   "cards_specific_functions.lua", "chain.lua", "debug_utility.lua", "deprecated_functions.lua", "proc_equip.lua",
@@ -46,10 +50,10 @@ function scriptSync(name) { // a script nobody fetched in advance (rare: a card 
 
 async function loadEngine() {
   if (M) return;
-  post("progress", { text: "Loading the engine…" });
-  importScripts("ygosim.js");
+  if (!self.isHelper) post("progress", { text: "Loading the engine…" });
+  importScripts("ygosim.js" + VERSION);
   M = await YGOsimEngine({
-    locateFile: (f) => f,
+    locateFile: (f) => f + VERSION,
     ygsCard(code, out) {
       const c = cards[code];
       if (!c) return false;
@@ -71,16 +75,108 @@ function heap32() { // memory can grow: refresh the view
   if (!M.HEAP32 || M.HEAP32.buffer !== M.HEAPU8.buffer) M.HEAP32 = new Int32Array(M.HEAPU8.buffer);
 }
 
-function step() {
+async function step() {
+  for (;;) {
+    heap32();
+    const st = JSON.parse(M.UTF8ToString(M._ygs_step()));
+    if (!st.think) return post("state", { state: st });
+    post("state", { state: Object.assign(st, { partial: true }) });
+    const best = await think(st.think);
+    M._ygs_choose(best);
+  }
+}
+
+// ------------------------------------------------------------------ thinking ahead
+const PLAYOUTS = 6;     // per option, on average
+const MAX_MS = 6000;    // longest think about one decision; the best option so far is played
+let helpers = [];
+let memory = null;      // the duel at the decision being thought about
+
+const saveMemory = () => M.HEAPU8.slice(0, M._ygs_heap_end());
+function loadMemory(m) {
+  if (M.HEAPU8.length < m.length) M._malloc(m.length); // makes the memory grow; what malloc noted is overwritten below
+  M.HEAPU8.set(m);
   heap32();
-  const p = M._ygs_step();
-  return JSON.parse(M.UTF8ToString(p));
+}
+function playOut(opt, k) { // always leaves the duel as it was
+  try { const v = M._ygs_rollout(opt, k); return v >= 0 ? v : null; }
+  catch (e) { return null; }
+  finally { loadMemory(memory); }
+}
+
+function startHelpers(codes) {
+  if (helpers.length || typeof Worker === "undefined") return;
+  const n = Math.max(0, Math.min(3, (self.navigator.hardwareConcurrency || 2) - 1));
+  const some = {}, names = {}; // the cards that can turn up in a play-out: both decks and tokens
+  for (const c in cards) if (codes.has(+c) || cards[c][2] & 0x4000) { some[c] = cards[c]; if (effectStrings[c]) names[c] = effectStrings[c]; }
+  for (let i = 0; i < n; i++) {
+    try {
+      const w = new Worker(self.location.href), h = { w, ready: false, wait: null };
+      w.onmessage = (ev) => {
+        if (ev.data.type === "ready") h.ready = true;
+        else if (ev.data.type === "value" && h.wait) { const f = h.wait; h.wait = null; f(ev.data.value); }
+      };
+      w.onerror = () => { h.ready = false; helpers = helpers.filter((x) => x !== h); if (h.wait) { const f = h.wait; h.wait = null; f(null); } };
+      w.postMessage({ type: "helper", cards: some, effectStrings: names, scripts, scriptBase });
+      helpers.push(h);
+    } catch (e) { return; } // no workers inside workers here: think alone
+  }
+}
+
+async function think({ n, base }) {
+  const until = performance.now() + MAX_MS, late = () => performance.now() > until;
+  memory = saveMemory();
+  const team = helpers.filter((h) => h.ready);
+  for (const h of team) h.w.postMessage({ type: "load", memory });
+  const sum = new Array(n).fill(0), count = new Array(n).fill(0);
+  // the rule-based choice gets a small bonus: it wins ties and close calls
+  const mean = (o) => count[o] ? sum[o] / count[o] + (o === base ? 0.02 : 0) : -1;
+  const run = async (jobs) => {
+    const note = ([o], v) => { if (v !== null) { sum[o] += v; count[o]++; } };
+    const others = team.map(async (h) => {
+      while (jobs.length && !late() && helpers.includes(h)) {
+        const j = jobs.shift();
+        note(j, await new Promise((ok) => { h.wait = ok; h.w.postMessage({ type: "try", opt: j[0], k: j[1] }); }));
+      }
+    });
+    while (jobs.length && !late()) {
+      const j = jobs.shift();
+      note(j, playOut(j[0], j[1]));
+      if (team.length) await new Promise((ok) => setTimeout(ok, 0)); // let the helpers' answers in
+    }
+    await Promise.all(others);
+  };
+  // successive halving, as in runner/search.h: a few play-outs for all, more for the better half, and so on
+  let budget = PLAYOUTS * n, alive = Array.from({ length: n }, (_, i) => i), per = 2, k0 = 0;
+  while (budget > 0 && !late()) {
+    const jobs = [];
+    for (let k = 0; k < per; k++) for (const o of alive) jobs.push([o, k0 + k]);
+    k0 += per;
+    jobs.length = Math.min(jobs.length, budget);
+    budget -= jobs.length;
+    await run(jobs);
+    if (alive.length <= 2) { per = Math.max(1, Math.floor(budget / alive.length)); continue; }
+    alive.sort((a, b) => mean(b) - mean(a));
+    alive.length = Math.ceil(alive.length / 2);
+    per *= 2;
+  }
+  memory = null;
+  let best = -1;
+  for (let o = 0; o < n; o++) if (count[o] && (best < 0 || mean(o) > mean(best))) best = o;
+  return best;
 }
 
 self.onmessage = async (ev) => {
   const m = ev.data;
   try {
-    if (m.type === "start") {
+    if (m.type === "helper") {
+      self.isHelper = true; cards = m.cards; effectStrings = m.effectStrings; scriptBase = m.scriptBase;
+      for (const [k, v] of m.scripts) scripts.set(k, v);
+      await loadEngine();
+      self.postMessage({ type: "ready" });
+    } else if (m.type === "load") { memory = m.memory; loadMemory(memory);
+    } else if (m.type === "try") { self.postMessage({ type: "value", value: playOut(m.opt, m.k) });
+    } else if (m.type === "start") {
       scriptBase = m.scriptBase;
       if (!cards) {
         post("progress", { text: "Loading card data…" });
@@ -104,7 +200,8 @@ self.onmessage = async (ev) => {
       })));
       const c = m.cfg;
       const text = [c.seed, c.flags, c.human, c.main0.join(","), c.extra0.join(","), c.main1.join(","), c.extra1.join(","),
-        "BRAIN", c.brain || ""].join("\n");
+        c.think ? "THINK 1" : "THINK 0", "BRAIN", c.brain || "", "YOUR BRAIN", c.yourBrain || ""].join("\n");
+      if (c.think) startHelpers(codes);
       heap32();
       const n = M.lengthBytesUTF8(text) + 1, ptr = M._malloc(n);
       M.stringToUTF8(text, ptr, n);
@@ -112,17 +209,17 @@ self.onmessage = async (ev) => {
       const rc = M._ygs_start(ptr);
       M._free(ptr);
       if (rc) throw new Error("The duel could not start (code " + rc + ")");
-      post("state", { state: step() });
+      await step();
     } else if (m.type === "respond") {
       heap32();
       const b = new Uint8Array(m.bytes), ptr = M._malloc(b.length || 1);
       M.HEAPU8.set(b, ptr);
       M._ygs_respond(ptr, b.length);
       M._free(ptr);
-      post("state", { state: step() });
+      await step();
     } else if (m.type === "auto") {
       M._ygs_auto();
-      post("state", { state: step() });
+      await step();
     }
   } catch (e) {
     post("error", { text: String(e && e.message || e) });

@@ -35,6 +35,13 @@ Mirror-match results (same deck on both sides, only the player differs) are the 
 `python3 scripts/bench.py --new heuristic --old heuristic-v1 --games 300` locally, or the **Benchmark players**
 workflow on GitHub (one machine per deck).
 
+### Thinking ahead in the browser
+
+The Play page offers the same look-ahead (`runner/search.h`) as the opponent. A browser cannot `fork()`, so a copy of the
+duel is a copy of the engine's memory (`site/engine/worker.js`): save it, play an option out, put it back. Up to 3 helper
+workers get the same memory and do play-outs at the same time. Budget: 6 play-outs per option, at most about 6 seconds per
+decision. The play-outs let you play with your deck's brain and deal your hidden cards at random (fair mode).
+
 ## How a brain is learned
 
 `scripts/train.py` changes 1-3 values (per card: play eagerness, chain eagerness, search preference, protection; global:
