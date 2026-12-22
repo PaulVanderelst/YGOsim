@@ -13,6 +13,9 @@ Everything you do there is saved in this repository, and fights and training run
 - **Decks**: build decks with card search, import a text list, check against the format's banlist, duplicate, delete.
   Each deck is shown with the artwork of one of its cards; tap the image on the deck's page or in the editor to change it
   (stored as a `#cover <card id>` line in the deck file).
+- **Play**: duel the computer yourself. Pick your deck and its deck; it plays with that deck's trained brain.
+  The engine runs in your browser (WebAssembly, built from `web/` by the *Build browser engine* workflow);
+  card scripts come from ProjectIgnis/CardScripts. "Decide for me" lets the rule-based player answer one question for you.
 - **Fight**: *gauntlet* (one or more decks against a chosen set of opponents) or *round robin* (everyone vs everyone).
   Each matchup runs on its own GitHub machine in parallel; results land in `results/runs/<id>/`.
 - **Results**: running jobs, finished fights, ranking and matchup table, and per deck: win rate going first/second,
