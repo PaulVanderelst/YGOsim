@@ -1,4 +1,4 @@
-# format 2015-11-tcg
+# format personal
 # main
 1 Blue-Blooded Oni
 2 Dododo Buster
@@ -24,13 +24,13 @@
 # extra
 2 Abyss Dweller
 2 Castel, the Skyblaster Musketeer
+1 Constellar Ptolemy M7
 1 Dark Rebellion Xyz Dragon
-2 Number 101: Silent Honor ARK
-1 Number 103: Ragnazero
-1 Doomkaiser Dragon
 1 Diamond Dire Wolf
-1 Number 106: Giant Hand
-1 Number 66: Master Key Beetle
+1 Doomkaiser Dragon
 1 Gagaga Cowboy
 1 Lightning Chidori
-1 Constellar Ptolemy M7
+2 Number 101: Silent Honor ARK
+1 Number 103: Ragnazero
+1 Number 106: Giant Hand
+1 Number 66: Master Key Beetle
