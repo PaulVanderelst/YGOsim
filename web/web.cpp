@@ -249,12 +249,12 @@ static void handle_message(uint8_t t, const uint8_t* pl, size_t pln) {
 		uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r);
 		if (r.ok && l.con <= 1) v.summoned_by = l.con;
 		const char* k = t == MSG_SUMMONING ? "summon" : t == MSG_SPSUMMONING ? "spsummon" : "flip";
-		event(std::string("{\"t\":\"") + k + "\",\"p\":" + std::to_string(l.con) + ",\"c\":" + std::to_string(code) + "}");
+		event(std::string("{\"t\":\"") + k + "\",\"p\":" + std::to_string(l.con) + ",\"c\":" + std::to_string(code) + ",\"l\":" + std::to_string(l.loc) + ",\"s\":" + std::to_string(l.seq) + "}");
 		break;
 	}
 	case MSG_SET: {
 		uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r);
-		event("{\"t\":\"set\",\"p\":" + std::to_string(l.con) + ",\"c\":" + std::to_string(l.con == G.human ? code : 0) + "}");
+		event("{\"t\":\"set\",\"p\":" + std::to_string(l.con) + ",\"c\":" + std::to_string(l.con == G.human ? code : 0) + ",\"l\":" + std::to_string(l.loc) + ",\"s\":" + std::to_string(l.seq) + "}");
 		break;
 	}
 	case MSG_CHAINING: {
@@ -263,14 +263,28 @@ static void handle_message(uint8_t t, const uint8_t* pl, size_t pln) {
 		uint8_t who = tc <= 1 ? tc : l.con;
 		v.chain.push_back(who);
 		v.summoned_by = 2;
-		event("{\"t\":\"chain\",\"p\":" + std::to_string(who) + ",\"c\":" + std::to_string(code) + ",\"d\":" + std::to_string(desc) + "}");
+		event("{\"t\":\"chain\",\"p\":" + std::to_string(who) + ",\"c\":" + std::to_string(code) + ",\"d\":" + std::to_string(desc) +
+		      ",\"o\":" + std::to_string(l.con) + ",\"l\":" + std::to_string(l.loc) + ",\"s\":" + std::to_string(l.seq) + "}");
 		break;
 	}
 	case MSG_CHAIN_END: v.chain.clear(); break;
+	case MSG_BECOME_TARGET: {
+		uint32_t n = r.get<uint32_t>();
+		std::string xs;
+		for (uint32_t i = 0; i < n && r.ok; i++) {
+			Loc l = read_loc(r);
+			if (!r.ok) break;
+			if (!xs.empty()) xs += ",";
+			xs += "[" + std::to_string(l.con) + "," + std::to_string(l.loc) + "," + std::to_string(l.seq) + "]";
+		}
+		event("{\"t\":\"target\",\"x\":[" + xs + "]}");
+		break;
+	}
 	case MSG_ATTACK: {
 		Loc a = read_loc(r); Loc d = read_loc(r);
 		v.attack_declared = true;
-		event("{\"t\":\"attack\",\"p\":" + std::to_string(a.con) + ",\"from\":" + std::to_string(a.seq) + ",\"to\":" + std::to_string(d.loc ? (int)d.seq : -1) + "}");
+		event("{\"t\":\"attack\",\"p\":" + std::to_string(a.con) + ",\"from\":" + std::to_string(a.seq) + ",\"to\":" + std::to_string(d.loc ? (int)d.seq : -1) +
+		      ",\"tp\":" + std::to_string(d.con) + "}");
 		break;
 	}
 	case MSG_DAMAGE: case MSG_PAY_LPCOST: {
