@@ -1,4 +1,4 @@
-# format 2013-10-tcg
+# format personal
 # main
 1 Redox, Dragon Ruler of Boulders
 2 Scrap Beast
@@ -28,6 +28,6 @@
 1 Number 101: Silent Honor ARK
 3 Scrap Dragon
 2 Scrap Twin Dragon
-1 Stardust Dragon
 1 Star Eater
+1 Stardust Dragon
 1 Steelswarm Roach
