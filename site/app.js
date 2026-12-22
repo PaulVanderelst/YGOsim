@@ -905,7 +905,7 @@ pages.decks = async (app) => {
         ${id ? artTag(id) : '<span class="art"></span>'}
         <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>
           <span class="res"><span data-latest="${esc(d.name)}"><span class="muted">…</span></span>${myScore(d)}</span>
-          <span class="meta">${d.hasBrain ? '<span title="This deck has a trained player">🧠</span>' : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format ? formatOf(d)?.name || d.format : `${d.main.length} + ${d.extra.length} cards`)}</span></span></span>
+          <span class="meta">${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format ? formatOf(d)?.name || d.format : `${d.main.length} + ${d.extra.length} cards`)}</span></span></span>
       </a>${several ? versionTabs(d) + "</div>" : ""}`;
   }
   // place in the meta, filled in once the tests have loaded
@@ -1184,7 +1184,7 @@ pages.deck = async (app, name, params) => {
   const tab = params.get("tab") || "deck";
   const link = t => `#/deck/${encodeURIComponent(name)}${t === "deck" ? "" : "?tab=" + t}`;
   const issues = validate(d);
-  app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}${d.hasBrain ? ' <span class="tag" title="Has a trained player">🧠 trained</span>' : ""}</h1>
+  app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}</h1>
       <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div></div></div>
     <div class="row"><button class="btn" id="crate"></button><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">▶ Play</a></div></div>
     ${versionTabs(d, x => `#/deck/${encodeURIComponent(x.name)}${tab === "deck" ? "" : "?tab=" + tab}`)}
