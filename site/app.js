@@ -807,11 +807,12 @@ pages.decks = async (app) => {
   const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   let meta = null; const mine = groupBy(await loadDuels().catch(() => []), x => x.me);
   app.innerHTML = `
-    <div class="head"><div><h1>Decks</h1><div class="muted">${decks.length} decks · their place in the meta and your own results with them</div></div>
-      <div class="row"><button class="btn" id="crate">📦 Choose my decks</button><a class="btn primary" href="#/edit/">+ New deck</a></div></div>
-    ${decks.length ? `<div class="deckbar"><input type="search" id="dq" placeholder="Search a deck, version or card…" autocomplete="off" aria-label="Search decks">
-      <div class="fchips">${DECK_FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div>
-      <select id="dsort" aria-label="Sort decks"><option value="name">By name</option><option value="rate">Strongest in the meta</option><option value="mine">My best win rate</option><option value="played">My most played</option></select></div><div id="dlist"></div>`
+    <h1 class="sr">Decks</h1>
+    <div class="deckbar"><input type="search" id="dq" placeholder="Search ${decks.length} decks…" autocomplete="off" aria-label="Search a deck, version or card">
+      <button class="btn" id="dopt" aria-expanded="false" aria-controls="dopts">Filter</button><a class="btn primary" href="#/edit/">+ New</a></div>
+    <div id="dopts" class="dopts" hidden><div class="fchips">${DECK_FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div>
+      <label class="small muted">Sort <select id="dsort"><option value="name">By name</option><option value="rate">Strongest in the meta</option><option value="mine">My best win rate</option><option value="played">My most played</option></select></label></div>
+    ${decks.length ? `<div id="dlist"></div>`
       : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
   let query = "", filter = "all", sort = "name";
   const drawList = () => {
@@ -821,9 +822,11 @@ pages.decks = async (app) => {
     const order = sort !== "name" ? (a, b) => rate(b) - rate(a) : query ? (a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0) : () => 0;
     box.innerHTML = list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>';
     $$("[data-filter]", app).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
+    const opt = $("#dopt", app); opt.classList.toggle("on", filter !== "all" || sort !== "name");
+    const pick = $("#crate", app); if (pick) pick.onclick = chooseCrate;
     fillLatest();
   };
-  $("#crate").onclick = () => {
+  const chooseCrate = () => {
     if (needToken()) return;
     pickDecks({ title: "Which decks are in your crate?", multi: true, selected: decks.filter(d => d.mine).map(d => d.name), onPick: async names => {
       const btn = $("#crate"), before = new Set(decks.filter(d => d.mine).map(d => d.name)); if (btn) btn.disabled = true;
@@ -836,6 +839,7 @@ pages.decks = async (app) => {
     } });
   };
   if (decks.length) {
+    $("#dopt").onclick = e => { const box = $("#dopts"); box.hidden = !box.hidden; e.currentTarget.setAttribute("aria-expanded", !box.hidden); };
     $("#dq").oninput = e => { query = e.target.value; drawList(); };
     $("#dsort").onchange = e => { sort = e.target.value; drawList(); };
     $$("[data-filter]", app).forEach(b => b.onclick = () => { filter = b.dataset.filter; drawList(); });
@@ -852,8 +856,8 @@ pages.decks = async (app) => {
         <div class="vers">${v.map(versionHtml).join("")}</div></div>`).join("")}</div>`;
     // the user's own decks first; a block with at least one version from the crate counts as theirs
     const own = blocks.filter(x => x.v.some(d => d.mine)), rest = blocks.filter(x => !own.includes(x));
-    if (!own.length) return html(rest);
-    return `<h3 class="group">📦 In my crate</h3>${html(own)}${rest.length ? `<h3 class="group">Training decks</h3>${html(rest)}` : ""}`;
+    if (!own.length) return (decks.some(d => d.mine) || query ? "" : '<button class="btn cratehint" id="crate">📦 Choose which decks are yours</button>') + html(rest);
+    return `<h3 class="group">📦 In my crate <button class="link" id="crate">change</button></h3>${html(own)}${rest.length ? `<h3 class="group">Training decks</h3>${html(rest)}` : ""}`;
   }
   const myScore = d => mine.has(d.name) ? ` · <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : "";
   function versionHtml(d) {
@@ -1667,7 +1671,7 @@ pages.settings = async (app) => {
 
 // The play page lives in play.js, loaded on first visit.
 pages.play = async (app, arg, params) => {
-  if (!window.playPage) await new Promise((ok, fail) => { const s = document.createElement("script"); s.src = "play.js"; s.onload = ok; s.onerror = () => fail(new Error("play.js failed to load")); document.head.appendChild(s); });
+  if (!window.playPage) await new Promise((ok, fail) => { const s = document.createElement("script"); s.src = "play.js" + (BUILD === "dev" ? "" : "?v=" + BUILD); s.onload = ok; s.onerror = () => fail(new Error("play.js failed to load")); document.head.appendChild(s); });
   return window.playPage(app, arg, params);
 };
 
@@ -1696,12 +1700,29 @@ async function route() {
 }
 let routing = Promise.resolve(), touched = false; // touched: you did something on this page since it was drawn
 for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => { touched = true; }, { capture: true, passive: true });
-window.addEventListener("hashchange", () => { routing = route(); });
+// Browsers keep the site's files for a while after a new version is published. version.txt is always read fresh; when it
+// differs from this page's version, the page reloads: at once if you are not busy on it, else when you go to another page.
+const BUILD = document.documentElement.dataset.build || "dev";
+let newBuild = "";
+function updateSite() {
+  try { if (sessionStorage.getItem("ygosim.build") === newBuild) return false; sessionStorage.setItem("ygosim.build", newBuild); } catch { return false; } // once per version
+  location.reload(); return true;
+}
+async function checkBuild() {
+  if (BUILD === "dev" || document.hidden) return;
+  const r = await fetch("version.txt", { cache: "no-store" }).catch(() => null), v = r && r.ok ? (await r.text()).trim() : "";
+  if (!v || v === BUILD) return;
+  newBuild = v;
+  if (!touched && !$(".modal") && !$(".duel")) updateSite();
+}
+document.addEventListener("visibilitychange", checkBuild);
+window.addEventListener("hashchange", () => { if (newBuild && updateSite()) return; routing = route(); });
 updateConn();
 (async () => {
   loadCards().catch(() => {});
   if (await readSnapshot()) refreshTree();
   routing = route();
+  checkBuild();
   await routing;
   syncDuels();
 })();
