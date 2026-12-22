@@ -1,35 +1,38 @@
 # format personal
 # cover 29981921 Legendary Six Samurai - Shi En
 # main
+2 Elder of the Six Samurai
+2 Grandmaster of the Six Samurai
+3 Kagemusha of the Six Samurai
+2 Legendary Six Samurai - Enishi
 3 Legendary Six Samurai - Kageki
 3 Legendary Six Samurai - Kizan
-3 Kagemusha of the Six Samurai
-3 Grandmaster of the Six Samurai
 2 Legendary Six Samurai - Mizuho
-3 Legendary Six Samurai - Enishi
-2 Elder of the Six Samurai
-2 The Six Samurai - Zanji
-3 Six Samurai United
-3 Shien's Smoke Signal
-2 Reinforcement of the Army
+1 The Six Samurai - Zanji
+2 Asceticism of the Six Samurai
+1 Book of Moon
+1 Gateway of the Six
 1 Monster Reborn
 3 Mystical Space Typhoon
-1 Book of Moon
-2 Asceticism of the Six Samurai
+2 Reinforcement of the Army
 1 Shien's Dojo
-2 Solemn Warning
+3 Shien's Smoke Signal
+3 Six Samurai United
+2 Compulsory Evacuation Device
 1 Solemn Judgment
+2 Solemn Warning
 # extra
-3 Legendary Six Samurai - Shi En
-1 Naturia Barkion
-1 Goyo Guardian
-1 Brionac, Dragon of the Ice Barrier
 1 Black Rose Dragon
-1 Shadow of the Six Samurai - Shien
-1 Number 39: Utopia
-1 Castel, the Skyblaster Musketeer
-1 Number 101: Silent Honor ARK
 1 Blade Armor Ninja
+1 Brionac, Dragon of the Ice Barrier
+1 Castel, the Skyblaster Musketeer
+1 Clear Wing Synchro Dragon
 1 Diamond Dire Wolf
-1 M-X-Saber Invoker
+1 Goyo Guardian
+2 Legendary Six Samurai - Shi En
 1 Leviair the Sea Dragon
+1 M-X-Saber Invoker
+1 Naturia Barkion
+1 Naturia Beast
+1 Number 101: Silent Honor ARK
+1 Shadow of the Six Samurai - Shien
