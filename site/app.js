@@ -408,16 +408,28 @@ async function saveCover(d, id) {
   d.cover = id;
 }
 const Store = { decks: null, formats: null, runs: null, runCache: new Map(), brains: new Map() };
+// decks/crate.json lists the decks the user owns ("my crate"); all others are training opponents.
+async function loadCrate() { const c = await getJSON("decks/crate.json").catch(() => null); return new Set((c && c.decks) || []); }
+// change(set) edits the newest saved crate; the loaded decks are then marked accordingly
+async function saveCrate(change, message) {
+  await repoTree(true);
+  const f = await getFile("decks/crate.json"), set = new Set(f ? JSON.parse(f.text).decks : []);
+  change(set);
+  const text = JSON.stringify({ decks: [...set].sort() }, null, 1) + "\n";
+  if (!f || f.text !== text) await putFile("decks/crate.json", text, message);
+  for (const d of Store.decks || []) d.mine = set.has(d.name);
+}
 async function loadDecks(force = false) {
   if (Store.decks && !force) return Store.decks;
   const files = await listDir("decks");
   const names = files.filter(f => f.name.endsWith(".ydk")).map(f => f.name.slice(0, -4));
   const brainSet = new Set(files.filter(f => f.name.endsWith(".brain.json")).map(f => f.name.slice(0, -11)));
   const txtSet = new Set(files.filter(f => f.name.endsWith(".txt")).map(f => f.name.slice(0, -4)));
+  const crate = await loadCrate();
   const decks = await Promise.all(names.map(async n => {
     const f = await getFile(`decks/${n}.ydk`);
     const d = parseYdk(f ? f.text : "", n);
-    d.sha = f && f.sha; d.hasBrain = brainSet.has(n); d.hasTxt = txtSet.has(n);
+    d.sha = f && f.sha; d.hasBrain = brainSet.has(n); d.hasTxt = txtSet.has(n); d.mine = crate.has(n);
     return d;
   }));
   Store.decks = decks.sort((a, b) => a.name.localeCompare(b.name));
@@ -707,7 +719,7 @@ const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.ceil(pair
 // ------------------------------------------------------------------ choosing decks
 // One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
 const deckByName = n => (Store.decks || []).find(d => d.name === n);
-const DECK_FILTERS = [["all", "All", () => true], ["trained", "🧠 Trained", d => d.hasBrain], ["untrained", "Not trained", d => !d.hasBrain],
+const DECK_FILTERS = [["all", "All", () => true], ["mine", "📦 My crate", d => d.mine], ["others", "Training decks", d => !d.mine], ["trained", "🧠 Trained", d => d.hasBrain], ["untrained", "Not trained", d => !d.hasBrain],
   ["legal", "Legal", d => !validate(d).length], ["illegal", "⚠ Not legal", d => validate(d).length > 0]];
 const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 // null: no match; "": the deck itself matches; else the name of a card in the deck that matches
@@ -722,7 +734,7 @@ function deckMatch(d, query) {
 const deckArt = d => { const id = d && coverOf(d); return id ? artTag(id) : '<span class="art"></span>'; };
 const deckThumb = name => { const d = deckByName(name); return d ? `<span class="dthumb">${deckArt(d)}</span>` : ""; };
 const deckSub = d => (versionsOf(d).length > 1 ? versionLabel(d) : "") || formatOf(d)?.name || d.format || `${d.main.length} cards`;
-const deckFlags = d => `${d.hasBrain ? '<span title="Has a trained player">🧠</span>' : ""}${validate(d).length ? '<span class="neg" title="Not legal in its format">⚠</span>' : ""}`;
+const deckFlags = d => `${d.mine ? '<span title="In my crate">📦</span>' : ""}${d.hasBrain ? '<span title="Has a trained player">🧠</span>' : ""}${validate(d).length ? '<span class="neg" title="Not legal in its format">⚠</span>' : ""}`;
 // Button showing the chosen deck; tapping it should open pickDecks
 const deckButton = (id, d, label) => `<button type="button" class="deckbtn" id="${id}">${deckArt(d)}<span class="info"><small>${esc(label)}</small><b>${esc(d ? d.name : "Choose a deck")}</b><small>${d ? `${esc(deckSub(d))} ${deckFlags(d)}` : ""}</small></span><span class="chg">Change</span></button>`;
 // Row of chosen decks (pictures, × removes one) ending with a button that opens the picker
@@ -796,7 +808,7 @@ pages.decks = async (app) => {
   let meta = null; const mine = groupBy(await loadDuels().catch(() => []), x => x.me);
   app.innerHTML = `
     <div class="head"><div><h1>Decks</h1><div class="muted">${decks.length} decks · their place in the meta and your own results with them</div></div>
-      <a class="btn primary" href="#/edit/">+ New deck</a></div>
+      <div class="row"><button class="btn" id="crate">📦 Choose my decks</button><a class="btn primary" href="#/edit/">+ New deck</a></div></div>
     ${decks.length ? `<div class="deckbar"><input type="search" id="dq" placeholder="Search a deck, version or card…" autocomplete="off" aria-label="Search decks">
       <div class="fchips">${DECK_FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div>
       <select id="dsort" aria-label="Sort decks"><option value="name">By name</option><option value="rate">Strongest in the meta</option><option value="mine">My best win rate</option><option value="played">My most played</option></select></div><div id="dlist"></div>`
@@ -811,6 +823,18 @@ pages.decks = async (app) => {
     $$("[data-filter]", app).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
     fillLatest();
   };
+  $("#crate").onclick = () => {
+    if (needToken()) return;
+    pickDecks({ title: "Which decks are in your crate?", multi: true, selected: decks.filter(d => d.mine).map(d => d.name), onPick: async names => {
+      const btn = $("#crate"), before = new Set(decks.filter(d => d.mine).map(d => d.name)); if (btn) btn.disabled = true;
+      try {
+        await saveCrate(set => { before.forEach(n => set.delete(n)); names.forEach(n => set.add(n)); }, "Update my crate");
+        for (const d of decks) d.mine = names.includes(d.name);
+        toast(`${names.length} deck${names.length === 1 ? "" : "s"} in your crate`); drawList();
+      } catch (e) { toast("Could not save your crate: " + e.message, true); }
+      if (btn) btn.disabled = false;
+    } });
+  };
   if (decks.length) {
     $("#dq").oninput = e => { query = e.target.value; drawList(); };
     $("#dsort").onchange = e => { sort = e.target.value; drawList(); };
@@ -823,9 +847,13 @@ pages.decks = async (app) => {
     for (const d of list) { const f = famOf(d); if (!fams.has(f)) fams.set(f, []); fams.get(f).push(d); }
     const blocks = [...fams].map(([f, v]) => ({ f: v.length > 1 ? f : v[0].name, v: v.sort((a, b) => order(a, b) || versionOrder(a, b)) }));
     blocks.sort((a, b) => order(a.v[0], b.v[0]) || a.f.localeCompare(b.f));
-    return `<div class="decks">${blocks.map(({ f, v }) => v.length === 1 ? deckCardHtml(v[0]) : `<div class="famcard">
+    const html = list => `<div class="decks">${list.map(({ f, v }) => v.length === 1 ? deckCardHtml(v[0]) : `<div class="famcard ${v.some(d => d.mine) ? "mine" : ""}">
         <div class="famhead"><b title="${esc(f)}">${esc(f)}</b><span>${v.length} versions</span><a href="#/test?decks=${encodeURIComponent(v.map(d => d.name).join(","))}" title="Test these versions against the same opponents">⚔ compare</a></div>
         <div class="vers">${v.map(versionHtml).join("")}</div></div>`).join("")}</div>`;
+    // the user's own decks first; a block with at least one version from the crate counts as theirs
+    const own = blocks.filter(x => x.v.some(d => d.mine)), rest = blocks.filter(x => !own.includes(x));
+    if (!own.length) return html(rest);
+    return `<h3 class="group">📦 In my crate</h3>${html(own)}${rest.length ? `<h3 class="group">Training decks</h3>${html(rest)}` : ""}`;
   }
   const myScore = d => mine.has(d.name) ? ` · <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : "";
   function versionHtml(d) {
@@ -835,7 +863,7 @@ pages.decks = async (app) => {
   }
   function deckCardHtml(d) {
       const issues = validate(d), id = coverOf(d), why = deckMatch(d, query);
-      return `<a class="deckcard" href="#/deck/${encodeURIComponent(d.name)}">
+      return `<a class="deckcard ${d.mine ? "mine" : ""}" href="#/deck/${encodeURIComponent(d.name)}">
         ${id ? artTag(id) : '<span class="art"></span>'}
         <span class="info"><span class="name" title="${esc(d.name)}">${esc(d.name)}</span>
           <span class="res"><span data-latest="${esc(d.name)}"><span class="muted">…</span></span>${myScore(d)}</span>
@@ -1089,9 +1117,19 @@ pages.deck = async (app, name, params) => {
   const issues = validate(d);
   app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}${d.hasBrain ? ' <span class="tag" title="Has a trained player">🧠 trained</span>' : ""}</h1>
       <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div></div></div>
-    <div class="row"><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">▶ Play</a></div></div>
+    <div class="row"><button class="btn" id="crate"></button><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">▶ Play</a></div></div>
     <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My duels</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("brain")}" class="${tab === "brain" ? "on" : ""}">Training</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
     <div id="tab"></div>`;
+  const crateBtn = $("#crate");
+  const drawCrate = () => { crateBtn.textContent = d.mine ? "📦 In my crate ✓" : "📦 Add to crate"; crateBtn.title = d.mine ? "Tap to take it out" : ""; crateBtn.classList.toggle("mine", d.mine); };
+  drawCrate();
+  crateBtn.onclick = async () => {
+    if (needToken()) return;
+    const mine = !d.mine; crateBtn.disabled = true;
+    try { await saveCrate(set => mine ? set.add(d.name) : set.delete(d.name), mine ? `Add ${d.name} to my crate` : `Take ${d.name} out of my crate`); d.mine = mine; drawCrate(); toast(mine ? "Added to your crate" : "Taken out of your crate"); }
+    catch (e) { toast("Could not save: " + e.message, true); }
+    crateBtn.disabled = false;
+  };
   $("#cover").onclick = () => {
     if (needToken()) return;
     pickCover(d, async id => {

@@ -115,6 +115,10 @@ tr.link:hover td { background: #faf9f6; }
 .deckcard .res { font-size: 13px; }
 .deckcard .meta { display: flex; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .deckcard .meta .neg { color: var(--bad); }
+h3.group { margin: 16px 0 8px; }
+.deckcard.mine, .famcard.mine { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), var(--shadow); }
+.deckcard.mine .art::after { content: "📦"; position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; font-size: 13px; line-height: 22px; text-align: center; }
+.btn.mine { border-color: var(--gold); background: #fdf6e3; }
 /* square artwork of one card */
 .art { position: relative; display: block; flex: none; aspect-ratio: 1; overflow: hidden; background: #c98b3a; }
 .art.k-spell { background: #1d8a7a; } .art.k-trap { background: #b0407a; } .art.k-extra { background: #6a4fc2; }
