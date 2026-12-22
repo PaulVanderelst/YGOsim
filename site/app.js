@@ -1222,9 +1222,11 @@ async function brainPanel(el, d) {
   else {
     const t = brain.training || {}, v = t.validation || {};
     const DEF = { play: 1, chain: 1, pick: 0, keep: 0 };
-    const words = (k, x) => k === "play" ? `plays it ${x > 1 ? "more" : "less"} eagerly (×${x.toFixed(2)})` : k === "chain" ? `${x > 1 ? "more" : "less"} keen to chain it (×${x.toFixed(2)})` : k === "pick" ? `${x > 0 ? "prefers" : "avoids"} fetching it (${x > 0 ? "+" : ""}${Math.round(x)})` : `${x > 0 ? "protects it" : "happy to spend it"} as cost/tribute (${x > 0 ? "+" : ""}${Math.round(x)})`;
+    const words = (k, x) => k === "aim" ? (x > 0 ? "targets the opponent's cards" : x < 0 ? "targets its own cards (on purpose)" : "no targeting rule: either side") : k === "play" ? `plays it ${x > 1 ? "more" : "less"} eagerly (×${x.toFixed(2)})` : k === "chain" ? `${x > 1 ? "more" : "less"} keen to chain it (×${x.toFixed(2)})` : k === "pick" ? `${x > 0 ? "prefers" : "avoids"} fetching it (${x > 0 ? "+" : ""}${Math.round(x)})` : `${x > 0 ? "protects it" : "happy to spend it"} as cost/tribute (${x > 0 ? "+" : ""}${Math.round(x)})`;
     const learned = [];
     for (const [code, c] of Object.entries(brain.cards || {})) for (const k of Object.keys(DEF)) if (c[k] !== undefined && Math.abs(c[k] - DEF[k]) > (k === "play" || k === "chain" ? 0.05 : 50)) learned.push({ code: +code, name: c.name || card(code).name, k, x: c[k], size: k === "play" || k === "chain" ? Math.abs(Math.log(Math.max(c[k], 0.01))) : Math.abs(c[k]) / 1500 });
+    for (const [code, c] of Object.entries(brain.cards || {})) if (c.aim !== undefined && c.aim !== 9)
+      learned.push({ code: +code, k: "aim", x: c.aim, size: 3 }); // a learned targeting side is worth showing first
     learned.sort((a, b) => b.size - a.size);
     const G = { attack_margin: 0, battle_eagerness: 1, chain_vs_opponent: 0.65, chain_on_own: 0.15, chain_vs_attack: 0.6, chain_opp_turn: 0.15, chain_own_turn: 0.25, chain_vs_summon: 0.75, set_below_atk: 1500 };
     const gl = Object.entries(brain.global || {}).filter(([k, x]) => G[k] !== undefined && Math.abs(x - G[k]) > 1e-6);

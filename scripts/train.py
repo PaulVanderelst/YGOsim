@@ -17,6 +17,7 @@ import json
 import math
 import os
 import random
+import sys
 import shutil
 import subprocess
 import tempfile
@@ -57,13 +58,19 @@ for line in open(deck_path):
         codes.append(int(line))
 
 names = {}
+aim_default = {}  # targeting cards: which side the card text says to hit (+1 opponent, -1 own)
 try:
     import sqlite3
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from cardtext import target_info
     con = sqlite3.connect(os.path.join(args.cdb, "cards.cdb"))
-    for cid, name in con.execute("select id, name from texts where id in (%s)" % ",".join(map(str, codes))):
+    for cid, name, desc in con.execute("select id, name, desc from texts where id in (%s)" % ",".join(map(str, codes))):
         names[cid] = name
-except Exception:
-    pass
+        t = target_info(desc)
+        if t:
+            aim_default[cid] = t[0]
+except Exception as e:
+    print("card names/texts unavailable:", e)
 
 GLOBAL_DEFAULTS = {
     "attack_margin": 0.0, "battle_eagerness": 1.0, "chain_vs_opponent": 0.65, "chain_on_own": 0.15,
@@ -109,6 +116,16 @@ def mutate(brain):
                 new = clip(old + rnd.gauss(0, 0.15), 0, 1)
             b["global"][k] = round(new, 3)
             changes.append("%s %.2f -> %.2f" % (k, old, new))
+        elif aim_default and rnd.random() < 0.15:
+            # Aim of a targeting card: try another side (+1 opponent's cards, -1 own, 0 no rule).
+            # A misplay like Fiendish Chain on our own monster costs games; with this value training can
+            # also learn the exceptions the card text gets wrong (e.g. destroying our own card on purpose).
+            code = rnd.choice(list(aim_default))
+            c = b["cards"].setdefault(str(code), dict(CARD_DEFAULTS, name=names.get(code, str(code))))
+            old = c.get("aim", aim_default[code])
+            new = rnd.choice([a for a in (-1, 0, 1) if a != old])
+            c["aim"] = new
+            changes.append("%s.aim %+d -> %+d" % (names.get(code, code), old, new))
         else:
             code = rnd.choice(codes)
             c = b["cards"].setdefault(str(code), dict(CARD_DEFAULTS, name=names.get(code, str(code))))

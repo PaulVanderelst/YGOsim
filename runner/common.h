@@ -43,6 +43,43 @@ inline std::map<uint32_t, Card> g_cards;
 inline std::set<uint32_t> g_locks_special;
 // Cards that destroy every monster on the field (Dark Hole, ...): only worth it when the opponent loses more.
 inline std::set<uint32_t> g_board_wipes;
+// Targeting effects, read from the card text: which side the card should target and where.
+// aim: +1 the opponent's cards (negate, destroy, banish...), -1 your own (gains ATK, revive...), 0 unknown.
+// zone: 1 monster, 2 Spell/Trap, 3 any card on the field, 4 graveyard. Same rules as scripts/cardtext.py.
+// dual: the text both harms and helps (Forbidden Lance: "loses 800 ATK, but is unaffected..."): the side depends on the moment.
+struct TargetInfo { int8_t aim = 0; uint8_t zone = 3; bool faceup = false; bool first = true; bool dual = false; };
+inline std::map<uint32_t, TargetInfo> g_targets;
+// Effect names of each card (texts.str1..str16, lower case), e.g. "special summon", "destroy target".
+inline std::map<uint32_t, std::vector<std::string>> g_effect_strings;
+inline std::string (*g_effect_string_fallback)(uint32_t code, uint32_t idx) = nullptr; // browser build
+// Name of the effect the engine offers (its description: card code << 20 | index), "" if it has none.
+inline std::string effect_string(uint64_t desc) {
+	uint32_t code = (uint32_t)(desc >> 20), idx = (uint32_t)(desc & 0xfffff);
+	if (!code) return "";
+	auto it = g_effect_strings.find(code);
+	if (it != g_effect_strings.end()) return idx < it->second.size() ? it->second[idx] : "";
+	return g_effect_string_fallback ? g_effect_string_fallback(code, idx) : "";
+}
+inline bool classify_target(const std::string& d, TargetInfo& t) {
+	size_t at = d.find("target");
+	if (at == std::string::npos) return false;
+	t.first = d.find('.') == std::string::npos || at < d.find('.');  // the card's first sentence targets (its activation)
+	size_t end = d.find('.', at);
+	std::string clause = d.substr(at, end == std::string::npos ? std::string::npos : end - at);
+	size_t semi = clause.find(';');
+	std::string who = clause.substr(0, semi), what = semi == std::string::npos ? clause : clause.substr(semi);
+	auto has = [](const std::string& s, const char* w) { return s.find(w) != std::string::npos; };
+	bool harm = has(what, "negate") || has(what, "destroy") || has(what, "banish") || has(what, "return") || has(what, "shuffle") ||
+	            has(what, "cannot attack") || has(what, "change") || has(what, "take control") || has(what, "loses") || has(what, "send");
+	bool help = has(what, "gains") || has(what, "cannot be destroyed") || has(what, "unaffected") || has(what, "special summon") || has(what, "add");
+	if (has(who, "either")) t.aim = 0;  // "either GY", "either player": both sides are fine
+	else if (has(who, "your opponent controls") || has(who, "your opponent's") || has(who, "opponent controls")) t.aim = 1;
+	else if (has(who, "you control") || has(who, "your gy") || has(who, "your graveyard") || has(who, "your banished")) t.aim = -1;
+	else { t.aim = harm && !help ? 1 : help && !harm ? -1 : 0; t.dual = harm && help; }
+	t.zone = (has(who, "gy") || has(who, "graveyard")) ? 4 : has(who, "monster") ? 1 : (has(who, "spell") || has(who, "trap")) ? 2 : 3;
+	t.faceup = has(who, "face-up") || has(who, "effect monster");
+	return t.aim != 0 || t.dual;
+}
 inline std::vector<uint32_t> g_codes; // cards that can be declared (Mind Crush etc.)
 
 #ifndef YGOSIM_WEB
@@ -54,7 +91,8 @@ inline void load_cards(const std::string& path) {
 	}
 	sqlite3_stmt* st = nullptr;
 	sqlite3_prepare_v2(db,
-		"select d.id, d.alias, d.setcode, d.type, d.atk, d.def, d.level, d.race, d.attribute, t.name, t.desc "
+		"select d.id, d.alias, d.setcode, d.type, d.atk, d.def, d.level, d.race, d.attribute, t.name, t.desc, "
+		"t.str1, t.str2, t.str3, t.str4, t.str5, t.str6, t.str7, t.str8, t.str9, t.str10, t.str11, t.str12, t.str13, t.str14, t.str15, t.str16 "
 		"from datas d left join texts t on t.id = d.id",
 		-1, &st, nullptr);
 	while (sqlite3_step(st) == SQLITE_ROW) {
@@ -88,6 +126,19 @@ inline void load_cards(const std::string& path) {
 				g_locks_special.insert(id);
 			if (d.find("destroy all monsters on the field") != std::string::npos && !(c.data.type & TYPE_MONSTER))
 				g_board_wipes.insert(id);
+			TargetInfo ti;
+			if (classify_target(d, ti)) {
+				g_targets[id] = ti;
+				std::vector<std::string> strs;
+				for (int k = 0; k < 16; k++) {
+					const unsigned char* sv = sqlite3_column_text(st, 11 + k);
+					std::string x = sv ? (const char*)sv : "";
+					std::transform(x.begin(), x.end(), x.begin(), [](unsigned char ch) { return (char)std::tolower(ch); });
+					strs.push_back(x);
+				}
+				while (!strs.empty() && strs.back().empty()) strs.pop_back();
+				if (!strs.empty()) g_effect_strings[id] = strs;
+			}
 		}
 		if (c.data.type & TYPE_LINK) {
 			c.data.link_marker = (uint32_t)c.data.defense;
@@ -326,6 +377,38 @@ struct FieldCard {
 	int32_t atk = 0, def = 0;
 };
 
+// Codes of the cards in one location, in order (0 for an empty zone slot or an unknown card).
+inline std::vector<uint32_t> query_codes(OCG_Duel duel, uint8_t player, uint32_t loc) {
+	OCG_QueryInfo q = {};
+	q.flags = QUERY_CODE;
+	q.con = player;
+	q.loc = loc;
+	uint32_t len = 0;
+	const uint8_t* b = (const uint8_t*)OCG_DuelQueryLocation(duel, &len, &q);
+	std::vector<uint32_t> out;
+	if (!b || len < 4) return out;
+	Rd r(b, len);
+	r.get<uint32_t>();
+	while (r.ok && r.i < r.n) {
+		uint16_t sz = r.get<uint16_t>();
+		if (sz == 0) { out.push_back(0); continue; }
+		uint32_t code = 0;
+		for (;;) {
+			if (!r.ok) break;
+			uint32_t flag = r.get<uint32_t>();
+			if (flag == QUERY_END) break;
+			size_t body = sz >= 4 ? sz - 4 : 0;
+			if (flag == QUERY_CODE && body == 4) code = r.get<uint32_t>(); else r.skip(body);
+			sz = r.get<uint16_t>();
+		}
+		out.push_back(code);
+	}
+	return out;
+}
+inline bool is_pendulum(uint32_t code) { const Card* c = card_info(code); return c && (c->data.type & TYPE_PENDULUM); }
+inline int pend_scale(uint32_t code) { const Card* c = card_info(code); return c ? (int)c->data.lscale : 0; }
+inline int card_level(uint32_t code) { const Card* c = card_info(code); return c ? (int)(c->data.level & 0xff) : 0; }
+
 // Current monsters in a player's main monster zones (5 slots, plus extra zones when present).
 inline std::vector<FieldCard> query_monsters(OCG_Duel duel, uint8_t player) {
 	OCG_QueryInfo q = {};
@@ -365,8 +448,12 @@ inline std::vector<FieldCard> query_monsters(OCG_Duel duel, uint8_t player) {
 }
 
 // Number of cards a player has in a location (e.g. LOCATION_SZONE).
+// Cards in one or more locations (the engine counts one location at a time, and 0 for combined ones).
 inline int count_cards(OCG_Duel duel, uint8_t player, uint32_t loc) {
-	return (int)OCG_DuelQueryCount(duel, player, loc);
+	int n = 0;
+	for (uint32_t bit = 1; bit && bit <= loc; bit <<= 1)
+		if (loc & bit) n += (int)OCG_DuelQueryCount(duel, player, bit);
+	return n;
 }
 
 } // namespace ygosim

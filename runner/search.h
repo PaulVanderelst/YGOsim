@@ -115,8 +115,10 @@ inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vecto
 			case MSG_SUMMONING: case MSG_SPSUMMONING: case MSG_FLIPSUMMONING: {
 				r.get<uint32_t>(); Loc l = read_loc(r); if (r.ok && l.con <= 1) view.summoned_by = l.con; break;
 			}
-			case MSG_CHAINING: { r.get<uint32_t>(); Loc l = read_loc(r); uint8_t tc = r.get<uint8_t>(); view.chain.push_back(tc <= 1 ? tc : l.con); view.summoned_by = 2; break; }
-			case MSG_CHAIN_END: view.chain.clear(); break;
+			case MSG_CHAINING: { uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); uint8_t tc = r.get<uint8_t>(); view.chain.push_back(tc <= 1 ? tc : l.con); view.on_chaining(code, tc <= 1 ? tc : l.con); view.summoned_by = 2; break; }
+			case MSG_CHAIN_SOLVING: view.on_chain_solving(r.get<uint8_t>()); break;
+			case MSG_CHAIN_SOLVED: view.on_chain_solved(); break;
+			case MSG_CHAIN_END: view.chain.clear(); view.on_chain_end(); break;
 			case MSG_ATTACK: view.attack_declared = true; break;
 			case MSG_DAMAGE: case MSG_PAY_LPCOST: { uint8_t p = r.get<uint8_t>() & 1; lp[p] -= (int)r.get<uint32_t>(); break; }
 			case MSG_RECOVER: { uint8_t p = r.get<uint8_t>() & 1; lp[p] += (int)r.get<uint32_t>(); break; }

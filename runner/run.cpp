@@ -34,6 +34,7 @@ struct SideLog {
 	std::map<uint32_t, int> used;          // summoned, set or effect activated, by card
 	std::map<uint32_t, int> first_used;    // turn the card was first used
 	int lp = 8000;
+	int self_targets = 0;                  // own cards hit by own harmful targeting effects (a misplay)
 };
 
 struct GameResult {
@@ -307,6 +308,7 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 					if (tc <= 1) acted[tc] = true;
 					if (trace) fprintf(trace, "   * P%d activates %s\n", tc <= 1 ? tc : l.con, card_name(code).c_str());
 					view.chain.push_back(tc <= 1 ? tc : l.con);
+					view.on_chaining(code, tc <= 1 ? tc : l.con);
 					view.summoned_by = 2;
 					chain_codes.push_back(code);
 				}
@@ -315,12 +317,31 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 			case MSG_CHAIN_SOLVING: {
 				uint8_t c = r.get<uint8_t>();
 				if (c >= 1 && c <= chain_codes.size()) source = chain_codes[c - 1];
+				view.on_chain_solving(c);
 				break;
 			}
+			case MSG_CHAIN_SOLVED:
+				view.on_chain_solved();
+				break;
 			case MSG_CHAIN_END:
 				view.chain.clear();
+				view.on_chain_end();
 				chain_codes.clear();
 				break;
+			case MSG_BECOME_TARGET: {
+				// Misplay counter: a card whose text says "hit the opponent" targeting its own controller's card.
+				uint32_t cnt = r.get<uint32_t>();
+				auto it = g_targets.find(view.acting_code);
+				bool harmful = view.acting_code && view.acting_player <= 1 && it != g_targets.end() && it->second.aim > 0;
+				for (uint32_t i = 0; i < cnt && r.ok; i++) {
+					Loc l = read_loc(r);
+					if (r.ok && harmful && l.con == view.acting_player && (l.loc & LOCATION_ONFIELD)) {
+						res.side[side_of[view.acting_player]].self_targets++;
+						if (trace) fprintf(trace, "   ! P%d %s targets its own card\n", view.acting_player, card_name(view.acting_code).c_str());
+					}
+				}
+				break;
+			}
 			case MSG_BATTLE: {
 				Loc a = read_loc(r); r.skip(8); uint8_t ad = r.get<uint8_t>();
 				Loc d = read_loc(r); r.skip(8); uint8_t dd = r.get<uint8_t>();
@@ -566,7 +587,9 @@ static void write_outputs(const std::string& dir, const Deck& A, const Deck& B, 
 	fprintf(f, "}},\n  \"win_reasons\": {");
 	first = true;
 	for (auto& [r, c] : reasons) { fprintf(f, "%s%s: %d", first ? "" : ", ", jstr(r).c_str(), c); first = false; }
-	fprintf(f, "},\n  \"cards_a\": ");
+	long sta = 0, stb = 0;
+	for (auto& g : games) if (!g.error) { sta += g.side[0].self_targets; stb += g.side[1].self_targets; }
+	fprintf(f, "},\n  \"misplays\": {\"self_targets_a\": %ld, \"self_targets_b\": %ld},\n  \"cards_a\": ", sta, stb);
 	write_card_stats(f, A, 0, games);
 	fprintf(f, ",\n  \"cards_b\": ");
 	write_card_stats(f, B, 1, games);

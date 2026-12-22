@@ -11,6 +11,7 @@ const ROOT_SCRIPTS = ["constant.lua", "utility.lua", "archetype_setcode_constant
 
 let M = null;           // the engine module
 let cards = null;       // code -> [alias, setcode, type, atk, def, level, race, attribute, flags]
+let effectStrings = {}; // code -> effect names (str1..str16)
 let scriptBase = "";
 const scripts = new Map();
 
@@ -60,6 +61,7 @@ async function loadEngine() {
       return true;
     },
     ygsScript: scriptSync,
+    ygsEffectString(code, idx) { const s = effectStrings[code]; return (s && s[idx]) || ""; },
     ygsLog(s) { if (!/ShuffleDeck|yield/.test(s)) console.log(s); },
   });
   if (!M.HEAP32) M.HEAP32 = new Int32Array(M.HEAPU8.buffer);
@@ -83,7 +85,9 @@ self.onmessage = async (ev) => {
       if (!cards) {
         post("progress", { text: "Loading card data…" });
         const r = await fetch(m.cardsUrl);
-        cards = (await r.json()).cards;
+        const data = await r.json();
+        cards = data.cards;
+        effectStrings = data.strings || {};
       }
       await loadEngine();
       const codes = new Set();

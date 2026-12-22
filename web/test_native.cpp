@@ -38,6 +38,17 @@ char* js_script(const char* name) {
 	}
 	return nullptr;
 }
+char* js_effect_string(uint32_t code, uint32_t idx) {
+	if (idx >= 16) return nullptr;
+	sqlite3_stmt* st;
+	std::string q = "select str" + std::to_string(idx + 1) + " from texts where id=?";
+	sqlite3_prepare_v2(db, q.c_str(), -1, &st, nullptr);
+	sqlite3_bind_int64(st, 1, code);
+	char* out = nullptr;
+	if (sqlite3_step(st) == SQLITE_ROW && sqlite3_column_text(st, 0)) out = strdup((const char*)sqlite3_column_text(st, 0));
+	sqlite3_finalize(st);
+	return out;
+}
 static int log_count = 0;
 void js_log(const char* s) { if (log_count++ < 10) fprintf(stderr, "%s\n", s); }
 

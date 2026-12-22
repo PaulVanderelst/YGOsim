@@ -30,6 +30,22 @@ EM_JS(char*, js_script, (const char* name), {
 	return p;
 });
 EM_JS(void, js_log, (const char* s), { if (Module.ygsLog) Module.ygsLog(UTF8ToString(s)); });
+EM_JS(char*, js_effect_string, (uint32_t code, uint32_t idx), {
+	const s = Module.ygsEffectString ? Module.ygsEffectString(code, idx) : "";
+	if (!s) return 0;
+	const n = lengthBytesUTF8(s) + 1, p = _malloc(n);
+	stringToUTF8(s, p, n);
+	return p;
+});
+// Effect names ("destroy target"...) come from the page, lower case
+static std::string web_effect_string(uint32_t code, uint32_t idx) {
+	char* p = js_effect_string(code, idx);
+	if (!p) return "";
+	std::string s(p);
+	free(p);
+	std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+	return s;
+}
 
 // Card data comes from the page: [alias, setcode x4, type, atk, def, level(raw), race, attribute, flags]
 static const Card* web_card(uint32_t code) {
@@ -56,6 +72,14 @@ static const Card* web_card(uint32_t code) {
 	c.name = std::to_string(code);
 	if (v[11] & 1) g_locks_special.insert(code);
 	if (v[11] & 2) g_board_wipes.insert(code);
+	if (v[11] & (4 | 8 | 256)) { // targeting: 4 aim at opponent, 8 at own, 256 two-sided; bits 16-64 zone; 128 face-up
+		TargetInfo t;
+		t.aim = (v[11] & 4) ? 1 : (v[11] & 8) ? -1 : 0;
+		t.dual = (v[11] & 256) != 0;
+		t.zone = (uint8_t)((v[11] >> 4) & 7);
+		t.faceup = (v[11] & 128) != 0;
+		g_targets[code] = t;
+	}
 	return &c;
 }
 
@@ -262,12 +286,15 @@ static void handle_message(uint8_t t, const uint8_t* pl, size_t pln) {
 		r.get<uint8_t>(); r.get<uint32_t>(); uint64_t desc = r.get<uint64_t>();
 		uint8_t who = tc <= 1 ? tc : l.con;
 		v.chain.push_back(who);
+		v.on_chaining(code, who);
 		v.summoned_by = 2;
 		event("{\"t\":\"chain\",\"p\":" + std::to_string(who) + ",\"c\":" + std::to_string(code) + ",\"d\":" + std::to_string(desc) +
 		      ",\"o\":" + std::to_string(l.con) + ",\"l\":" + std::to_string(l.loc) + ",\"s\":" + std::to_string(l.seq) + "}");
 		break;
 	}
-	case MSG_CHAIN_END: v.chain.clear(); break;
+	case MSG_CHAIN_END: v.chain.clear(); v.on_chain_end(); break;
+	case MSG_CHAIN_SOLVING: v.on_chain_solving(r.get<uint8_t>()); break;
+	case MSG_CHAIN_SOLVED: v.on_chain_solved(); break;
 	case MSG_BECOME_TARGET: {
 		uint32_t n = r.get<uint32_t>();
 		std::string xs;
@@ -370,6 +397,7 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 	if (G.duel) { OCG_DestroyDuel(G.duel); G.duel = nullptr; }
 	G = Game();
 	g_card_fallback = web_card;
+	g_effect_string_fallback = web_effect_string;
 	std::istringstream in(config);
 	std::string line;
 	auto next = [&]() { std::getline(in, line); return line; };

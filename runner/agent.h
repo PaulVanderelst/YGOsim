@@ -23,6 +23,16 @@ struct GameView {
 	uint64_t hint[2] = {0, 0};  // purpose of the next card selection, per player (HINTMSG_*)
 	uint8_t summoned_by = 2;    // player who just summoned (2 = nobody): a window to answer the summon
 	const std::vector<uint32_t>* deck_cards[2] = {nullptr, nullptr}; // each player's decklist (main + extra)
+	uint32_t acting_code = 0;   // card whose effect is being activated or resolved (0 = none)
+	uint8_t acting_player = 2;
+	std::vector<uint32_t> chain_codes; // card of each open chain link
+	// Keep acting_code up to date from the engine messages (shared by the native runner, search and the browser build).
+	void on_chaining(uint32_t code, uint8_t player) { chain_codes.push_back(code); acting_code = code; acting_player = player; }
+	void on_chain_solving(uint8_t link) {
+		if (link >= 1 && link <= chain_codes.size()) { acting_code = chain_codes[link - 1]; acting_player = link <= chain.size() ? chain[link - 1] : 2; }
+	}
+	void on_chain_solved() { acting_code = 0; acting_player = 2; }
+	void on_chain_end() { chain_codes.clear(); acting_code = 0; acting_player = 2; }
 };
 
 // Selection purposes (HINTMSG_* in the card scripts)
@@ -106,6 +116,7 @@ struct CardBrain {
 	double chain = 1.0;  // eagerness to chain/respond with this card (multiplier)
 	double pick = 0;     // bonus when choosing it from deck/hand/graveyard (searches, revives)
 	double keep = 0;     // bonus to protect it from being used as cost or tribute
+	int aim = 9;         // targeting effects: +1 aim at the opponent's cards, -1 at our own, 0 no rule, 9 = read from card text
 };
 
 struct Brain {
@@ -120,6 +131,18 @@ struct Brain {
 		static const CardBrain def;
 		auto it = cards.find(code);
 		return it == cards.end() ? def : it->second;
+	}
+	// Which side a card's targeting effect should hit: learned value if any, else the card text.
+	int aim(uint32_t code) const {
+		static const bool off = std::getenv("YGOSIM_NO_AIM") != nullptr; // for measuring: the old behaviour
+		if (off) return 0;
+		static const char* mode = std::getenv("YGOSIM_AIM_MODE"); // experiments: "harm" = only aim at the opponent
+		int a = card(code).aim;
+		if (a != 9) return a;
+		auto it = g_targets.find(code);
+		int t = it == g_targets.end() ? 0 : it->second.aim;
+		if (mode && std::string(mode) == "harm" && t < 0) return 0;
+		return t;
 	}
 
 	// Compact text form, used by the browser build: "g <name> <value>" and "c <code> <play> <chain> <pick> <keep>" lines.
@@ -136,7 +159,10 @@ struct Brain {
 				else if (k == "chain_own_turn") b.chain_own_turn = v; else if (k == "chain_vs_summon") b.chain_vs_summon = v;
 				else if (k == "set_below_atk") b.set_below_atk = v;
 			} else if (kind == "c") {
-				uint32_t code; CardBrain c; in >> code >> c.play >> c.chain >> c.pick >> c.keep;
+				std::string line; std::getline(in, line);
+				std::istringstream ls(line);
+				uint32_t code; CardBrain c; ls >> code >> c.play >> c.chain >> c.pick >> c.keep;
+				int aim; if (ls >> aim) c.aim = aim;  // optional 6th value
 				b.cards[code] = c;
 			} else {
 				std::string rest; std::getline(in, rest);
@@ -169,6 +195,7 @@ struct Brain {
 			c.chain = v.value("chain", 1.0);
 			c.pick = v.value("pick", 0.0);
 			c.keep = v.value("keep", 0.0);
+			c.aim = v.value("aim", 9);
 			b.cards[(uint32_t)std::stoul(k)] = c;
 		}
 		return b;
@@ -779,6 +806,7 @@ struct HeuristicAgent : Agent {
 	int idle_decisions = 0;                 // decisions this turn, to stop endless loops
 	std::map<uint32_t, int> activations;    // effect uses this turn, by card
 	bool choosing_attack_target = false;
+	bool pendulum_summoning = false;         // the next card selection is a Pendulum Summon: take as many as allowed
 	int32_t attacker_atk = 0;
 
 	void on_new_turn() override {
@@ -816,7 +844,17 @@ struct HeuristicAgent : Agent {
 		switch (type) {
 		case MSG_SELECT_IDLECMD: return idle(p, n, v);
 		case MSG_SELECT_BATTLECMD: return battle(p, n, v);
-		case MSG_SELECT_EFFECTYN: return i32(chance(0.9) ? 1 : 0);
+		case MSG_SELECT_UNSELECT_CARD: return select_unselect(p, n, v);
+		case MSG_SELECT_EFFECTYN: {
+			// optional effects: yes, unless it targets and there is nothing on the side it should hit
+			Rd r(p, n);
+			uint8_t me = r.get<uint8_t>();
+			uint32_t code = r.get<uint32_t>();
+			r.skip(10);
+			uint64_t desc = r.get<uint64_t>();
+			if (r.ok && target_missing(v, me, code, desc)) return i32(0);
+			return i32(chance(0.9) ? 1 : 0);
+		}
 		case MSG_SELECT_YESNO: return i32(chance(0.7) ? 1 : 0);
 		case MSG_SELECT_CHAIN: return chain(p, n, v);
 		case MSG_SELECT_CARD: return select_card(p, n, v);
@@ -839,16 +877,21 @@ struct HeuristicAgent : Agent {
 		uint8_t me = r.get<uint8_t>();
 		Board b = board(v, me);
 		idle_decisions++;
-		struct Opt { uint32_t code; int32_t value; double w; };
+		struct Opt { uint32_t code; int32_t value; double w; uint64_t desc = 0; uint8_t loc = 0; };
 		std::vector<Opt> opts;
 		auto read_list = [&](int t, size_t extra) {
 			uint32_t c = r.get<uint32_t>();
 			std::vector<uint32_t> codes;
 			for (uint32_t i = 0; i < c && r.ok; i++) {
 				uint32_t code = r.get<uint32_t>();
-				r.skip(extra);
+				uint64_t desc = 0;
+				uint8_t loc = 0;
+				if (extra == 10 || extra == 15) {
+					r.get<uint8_t>(); loc = r.get<uint8_t>(); r.get<uint32_t>();
+					if (extra == 15) { desc = r.get<uint64_t>(); r.get<uint8_t>(); } // activate: the effect's description
+				} else r.skip(extra);
 				codes.push_back(code);
-				opts.push_back({code, (int32_t)((i << 16) | (uint32_t)t), 0});
+				opts.push_back({code, (int32_t)((i << 16) | (uint32_t)t), 0, desc, loc});
 			}
 			return codes;
 		};
@@ -891,8 +934,41 @@ struct HeuristicAgent : Agent {
 		for (size_t i = s5; i < s6; i++) {
 			int used = activations[opts[i].code];
 			opts[i].w = 8.0 / (1 + 3 * used); // repeated use of the same card gets less likely
+			if (target_missing(v, me, opts[i].code, opts[i].desc)) opts[i].w = 0; // nothing to aim at: never
 		}
 		for (size_t i = s0; i < s6; i++) if (i < s2 || i >= s3) opts[i].w *= brain.card(opts[i].code).play;
+		// Pendulum: set up two scales, then Pendulum Summon (many monsters at once).
+		{
+			static const bool off = std::getenv("YGOSIM_NO_PEND") != nullptr; // for measuring: the old behaviour
+			std::vector<uint32_t> hand = query_codes(v.duel, me, LOCATION_HAND);
+			std::vector<uint32_t> st = query_codes(v.duel, me, LOCATION_SZONE);
+			std::vector<int> scales;  // scales already in our Pendulum Zones
+			for (size_t z = 0; z < st.size(); z++) if (st[z] && is_pendulum(st[z]) && (z == 0 || z == 4 || z >= 6)) scales.push_back(pend_scale(st[z]));
+			auto summonable_between = [&](int lo, int hi) {  // monsters in hand a Pendulum Summon could bring out
+				int n = 0;
+				for (uint32_t h : hand) if (h && is_monster(h) && card_level(h) > lo && card_level(h) < hi) n++;
+				return n;
+			};
+			for (size_t i = 0; i < opts.size() && !off; i++) {
+				bool pend = is_pendulum(opts[i].code);
+				if (i >= s1 && i < s2 && opts[i].loc == LOCATION_SZONE) opts[i].w = 30;  // the Pendulum Summon itself
+				if (i >= s5 && i < s6 && pend && opts[i].loc == LOCATION_HAND && scales.size() < 2) {
+					// placing a scale: good when it makes a pair with room for monsters from our hand
+					int sc = pend_scale(opts[i].code), best = 0;
+					std::vector<int> others = scales;
+					if (scales.empty()) for (uint32_t h : hand) if (h && h != opts[i].code && is_pendulum(h)) others.push_back(pend_scale(h));
+					for (int o : others) best = std::max(best, summonable_between(std::min(sc, o), std::max(sc, o)));
+					opts[i].w = best > 0 ? 14 + best : scales.empty() ? 2 : 4;
+				}
+				// don't Normal Summon / set a Pendulum monster that should be a scale
+				if (i < s1 || (i >= s3 && i < s4)) {
+					if (!pend || scales.size() >= 2) continue;
+					int pendulums_in_hand = 0;
+					for (uint32_t h : hand) if (h && is_pendulum(h)) pendulums_in_hand++;
+					if (pendulums_in_hand + (int)scales.size() >= 2) opts[i].w *= 0.2;
+				}
+			}
+		}
 		// Board wipes: only when the opponent's monsters are worth more than ours.
 		{
 			int32_t mine = 0, theirs = 0;
@@ -922,9 +998,12 @@ struct HeuristicAgent : Agent {
 			double tot = 0;
 			for (auto& o : opts) tot += o.w;
 			double x = std::uniform_real_distribution<double>(0, tot)(rng);
-			for (best = 0; best + 1 < opts.size(); best++) { x -= opts[best].w; if (x <= 0) break; }
+			for (best = 0; best + 1 < opts.size(); best++) { if (opts[best].w <= 0) continue; x -= opts[best].w; if (x <= 0) break; }
+			while (best < opts.size() && opts[best].w <= 0) best++;
+			if (best >= opts.size()) return i32(ep ? 7 : 6);
 		}
 		if (best >= s5 && best < s6) activations[opts[best].code]++;
+		if (best >= s1 && best < s2 && opts[best].loc == LOCATION_SZONE) pendulum_summoning = true;
 		return i32(opts[best].value);
 	}
 
@@ -934,7 +1013,8 @@ struct HeuristicAgent : Agent {
 		Board b = board(v, me);
 		uint32_t c = r.get<uint32_t>();
 		std::vector<uint32_t> act_codes;
-		for (uint32_t i = 0; i < c && r.ok; i++) { act_codes.push_back(r.get<uint32_t>()); r.skip(15); }
+		std::vector<uint64_t> act_descs;
+		for (uint32_t i = 0; i < c && r.ok; i++) { act_codes.push_back(r.get<uint32_t>()); r.skip(6); act_descs.push_back(r.get<uint64_t>()); r.skip(1); }
 		uint32_t a = r.get<uint32_t>();
 		struct Atk { uint32_t idx; uint32_t code; uint8_t seq; bool direct; };
 		std::vector<Atk> attackers;
@@ -968,12 +1048,55 @@ struct HeuristicAgent : Agent {
 		}
 		if (c > 0 && chance(0.3)) {
 			uint32_t i = rnd(c);
-			activations[act_codes[i]]++;
-			return i32((int32_t)(i << 16));
+			if (!target_missing(v, me, act_codes[i], act_descs[i])) {
+				activations[act_codes[i]]++;
+				return i32((int32_t)(i << 16));
+			}
 		}
 		if (m2) return i32(2);
 		if (ep) return i32(3);
 		return respond_random(MSG_SELECT_BATTLECMD, p, n, 0);
+	}
+
+	// A targeting card with nothing on the side it should hit (e.g. Fiendish Chain when the opponent has no
+	// monster: the only target would be our own). Activating it then is a misplay.
+	// desc: the effect being offered. Only effects that target count: by their name ("destroy target",
+	// "return to hand"...) or, without a name, when the card's first sentence (its activation) targets.
+	// Side to aim at right now. Two-sided cards (Forbidden Lance): protect our monster when answering the
+	// opponent's card, otherwise weaken theirs. `answering` = the link before ours is the opponent's.
+	int aim_now(uint32_t code, bool answering) const {
+		int a = brain.aim(code);
+		if (a != 0 || brain.card(code).aim != 9) return a;
+		static const bool off = std::getenv("YGOSIM_NO_AIM") != nullptr;
+		auto it = g_targets.find(code);
+		if (off || it == g_targets.end() || !it->second.dual) return 0;
+		return answering ? -1 : 1;
+	}
+
+	bool target_missing(const GameView& v, uint8_t me, uint32_t code, uint64_t desc) const {
+		int a = aim_now(code, !v.chain.empty() && v.chain.back() != me);
+		if (a == 0) return false;
+		auto it = g_targets.find(code);
+		TargetInfo ti = it == g_targets.end() ? TargetInfo{} : it->second;
+		std::string es = effect_string(desc);
+		auto has = [&](const char* w) { return es.find(w) != std::string::npos; };
+		if (!es.empty()) {
+			bool targets = has("target") || (a > 0 ? (has("destroy") || has("return") || has("banish") || has("negate") || has("change") || has("control") || has("send"))
+			                                      : (has("special summon") || has("equip") || has("gain") || has("protect")));
+			if (!targets) return false;
+		} else if (!ti.first) {
+			return false;
+		}
+		uint8_t side = (uint8_t)(a > 0 ? 1 - me : me);
+		switch (ti.zone) {
+		case 1:
+			if (!ti.faceup) return count_cards(v.duel, side, LOCATION_MZONE) == 0;
+			for (auto& m : query_monsters(v.duel, side)) if (m.present && (m.pos & POS_FACEUP)) return false;
+			return true;
+		case 2: return count_cards(v.duel, side, LOCATION_SZONE) == 0;
+		case 4: return count_cards(v.duel, side, LOCATION_GRAVE) == 0;
+		default: return count_cards(v.duel, side, LOCATION_ONFIELD) == 0;
+		}
 	}
 
 	std::vector<uint8_t> chain(const uint8_t* p, size_t n, const GameView& v) {
@@ -986,16 +1109,19 @@ struct HeuristicAgent : Agent {
 		if (!r.ok || cnt == 0) return i32(-1);
 		// each entry: code u32, loc_info, description u64, client mode u8
 		std::vector<uint32_t> codes;
-		for (uint32_t i = 0; i < cnt && r.ok; i++) { codes.push_back(r.get<uint32_t>()); r.skip(19); }
+		std::vector<uint64_t> descs;
+		for (uint32_t i = 0; i < cnt && r.ok; i++) { codes.push_back(r.get<uint32_t>()); r.skip(10); descs.push_back(r.get<uint64_t>()); r.skip(1); }
 		uint32_t best = rnd(cnt);
 		double best_v = -1;
 		if (r.ok) {
 			for (uint32_t i = 0; i < cnt; i++) {
 				double cv = brain.card(codes[i]).chain + 0.01 * rnd(100);
+				if (target_missing(v, me, codes[i], descs[i])) cv = forced ? 0.001 : -1;  // nothing to aim at
 				if (cv > best_v) { best_v = cv; best = i; }
 			}
 		} else best_v = 1;
 		if (forced) return i32((int32_t)best);
+		if (best_v < 0) return i32(-1);
 		double pr;
 		bool opp_has_cards = false;
 		for (auto& c : query_monsters(v.duel, (uint8_t)(1 - me))) opp_has_cards |= c.present;
@@ -1008,6 +1134,38 @@ struct HeuristicAgent : Agent {
 		else pr = brain.chain_own_turn;
 		if (!opp_has_cards && v.chain.empty()) pr *= 0.1;                            // nothing to hit
 		return chance(pr * std::max(0.0, best_v)) ? i32((int32_t)best) : i32(-1);
+	}
+
+	// Cards chosen one at a time, then "finish" (Pendulum Summon, some materials and costs).
+	std::vector<uint8_t> select_unselect(const uint8_t* p, size_t n, const GameView& v) {
+		Rd r(p, n);
+		uint8_t me = r.get<uint8_t>();
+		uint8_t fin = r.get<uint8_t>(), canc = r.get<uint8_t>();
+		uint32_t mn = r.get<uint32_t>(), mx = r.get<uint32_t>();
+		uint32_t cnt = r.get<uint32_t>();
+		std::vector<std::pair<uint32_t, Loc>> sel;
+		for (uint32_t i = 0; i < cnt && r.ok; i++) { uint32_t code = r.get<uint32_t>(); sel.push_back({code, read_loc(r)}); }
+		uint32_t chosen = r.get<uint32_t>();
+		(void)mn;
+		if (!r.ok) return respond_random(MSG_SELECT_UNSELECT_CARD, p, n, 0);
+		uint64_t hint = v.hint[me];
+		bool take_all = pendulum_summoning || hint_gain(hint);
+		if (sel.empty() || chosen >= mx || (fin && !take_all)) {
+			pendulum_summoning = false;
+			if (fin || canc) return i32(-1);
+		}
+		if (sel.empty()) return respond_random(MSG_SELECT_UNSELECT_CARD, p, n, 0);
+		// strongest for gains, weakest of ours for costs
+		size_t best = 0;
+		for (size_t i = 1; i < sel.size(); i++) {
+			double a = base_atk(sel[i].first) + brain.card(sel[i].first).pick, b0 = base_atk(sel[best].first) + brain.card(sel[best].first).pick;
+			if (hint_cost(hint) ? a < b0 : a > b0) best = i;
+		}
+		std::vector<uint8_t> b(8);
+		int32_t one = 1, idx = (int32_t)best;
+		std::memcpy(&b[0], &one, 4);
+		std::memcpy(&b[4], &idx, 4);
+		return b;
 	}
 
 	std::vector<uint8_t> select_card(const uint8_t* p, size_t n, const GameView& v) {
@@ -1024,6 +1182,8 @@ struct HeuristicAgent : Agent {
 		}
 		bool attack_target = choosing_attack_target;
 		choosing_attack_target = false;
+		bool pend_summon = pendulum_summoning;
+		pendulum_summoning = false;
 		if (!r.ok || cs.empty()) return respond_random(MSG_SELECT_CARD, p, n, 0);
 		uint64_t hint = v.hint[me];
 		if (mx > cnt) mx = cnt;
@@ -1058,6 +1218,21 @@ struct HeuristicAgent : Agent {
 			double base = is_monster(c.code) ? cur_atk(c) : 1200;  // spells/traps: middling value
 			return base + cb.pick;
 		};
+		// The effect being activated says which side to hit when the selection's purpose is unclear
+		// (e.g. "select a face-up card" for Fiendish Chain).
+		int aim = (v.acting_code && v.acting_player == me && !hint_cost(hint) && !hint_gain(hint) && !hint_harmful(hint) && !attack_target)
+			? aim_now(v.acting_code, v.chain.size() >= 2 && v.chain[v.chain.size() - 2] != me) : 0;
+		if (aim > 0) hint = H_DESTROY;  // treat as harmful: the opponent's cards first
+		if (aim < 0) {
+			// Helpful to the chosen cards: our own best ones.
+			std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) {
+				bool ox = cs[x].l.con == me, oy = cs[y].l.con == me;
+				if (ox != oy) return ox;
+				return value(cs[x]) > value(cs[y]);
+			});
+			order.resize(std::max<uint32_t>(mn, 1u) > mx ? mx : std::max<uint32_t>(mn, 1u));
+			return cards_resp(order);
+		}
 		if (hint_harmful(hint) && !any_theirs) {
 			// Something bad happens to the chosen cards and only ours are offered:
 			// choose none if allowed, otherwise the least valuable ones.
@@ -1074,6 +1249,12 @@ struct HeuristicAgent : Agent {
 				return value(cs[x]) + brain.card(cs[x].code).keep < value(cs[y]) + brain.card(cs[y].code).keep;
 			});
 			order.resize(std::max<uint32_t>(mn, 1u) > mx ? mx : std::max<uint32_t>(mn, 1u));
+			return cards_resp(order);
+		}
+		if (pend_summon && hint == H_SPSUMMON) {
+			// Pendulum Summon: as many monsters as allowed, strongest first
+			std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) { return value(cs[x]) > value(cs[y]); });
+			order.resize(mx);
 			return cards_resp(order);
 		}
 		if (hint_gain(hint)) {

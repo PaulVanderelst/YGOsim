@@ -49,7 +49,7 @@ const where = o => o.loc === L.MZONE || o.loc === L.SZONE ? `${whose(o.con)} fie
 function brainKV(b) {
   if (!b) return "";
   const out = Object.entries(b.global || {}).map(([k, v]) => `g ${k} ${v}`);
-  for (const [code, c] of Object.entries(b.cards || {})) out.push(`c ${code} ${c.play ?? 1} ${c.chain ?? 1} ${c.pick ?? 0} ${c.keep ?? 0}`);
+  for (const [code, c] of Object.entries(b.cards || {})) out.push(`c ${code} ${c.play ?? 1} ${c.chain ?? 1} ${c.pick ?? 0} ${c.keep ?? 0} ${c.aim ?? 9}`);
   return out.join("\n");
 }
 

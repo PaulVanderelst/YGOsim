@@ -112,3 +112,39 @@ the engine (replay the game's answers into a fresh duel to make a copy), or a sm
 player and answers the page's questions.
 
 The fair look-ahead already hides your hand and face-down cards from the agent.
+
+## Targeting and Pendulum (22 Dec 2026)
+
+**Targeting.** The player read selection hints ("destroy", "add to hand"...), but some effects only say "select a
+face-up card" (Fiendish Chain), so it could activate such a card when the only legal target was its own monster.
+Now each card's text is read once (`classify_target` in `runner/common.h`, same rules in `scripts/cardtext.py`):
+which side its targeting effect should hit (+1 the opponent's cards for negate/destroy/banish..., -1 your own for
+gains/revive/protect, "two-sided" for cards like Forbidden Lance), and where (monster, Spell/Trap, any card, GY).
+The player then
+- doesn't activate a targeting effect when the side it should hit has nothing to target,
+- aims unclear selections at that side, and plays two-sided cards by the moment (protect our monster when
+  answering the opponent's card, otherwise weaken theirs),
+- checks the effect actually used (the engine names it: "Special Summon", "Destroy target"...), so a card whose
+  *second* effect targets (Artifact Sanctum) isn't blocked.
+
+Each fight's `summary.json` now counts `misplays.self_targets_a/b`: own cards hit by own harmful targeting effects
+(approximate: decks like Scrap destroy their own cards on purpose).
+
+Measured in mirror matches (each deck against itself with the rule off for all its targeting cards, 200 games):
+**2731 / 5200 wins (52.5%)**, own-card hits down from about 100-300 to 0-15 per 200 games for most decks; clear gains for
+Fire Fist (133-67), Shaddoll (115-85), Six Samurai (116-84), Volcanic Control (115-85), Satellarknight (115-85); no deck
+clearly worse. Two lessons from the first, cruder version: some own-card plays are *good* (HAT: Artifact Sanctum,
+Mystical Space Typhoon on its own Artifacts), and the engine's card count returns 0 for combined locations
+("monster + spell/trap zone"), which `count_cards` now handles.
+
+**Learning the exceptions.** Each card in a brain has an `aim` value (+1 / -1 / 0, missing = from the text).
+Training tries other values like any other change and keeps one only if the deck wins more on the same games.
+Why a value is needed: training only sees the win rate. A misplay that happens in some games and costs a few of
+them moves the win rate by a few percent, which a 40-game comparison can't see, and lowering "play" for the whole
+card would also remove its good uses. A dedicated value changes exactly that behaviour in every game at once, so the
+paired comparison can detect it.
+
+**Pendulum.** The player now places two Pendulum Scales when they leave room for monsters in hand (instead of
+Normal Summoning its Pendulum monsters), always takes the Pendulum Summon, and summons as many monsters as allowed
+(the one-at-a-time selection used to stop after one). Qliphort vs Bujin, Shaddoll, Fire Fist, Nekroz, HAT:
+605 → 632 / 1000.

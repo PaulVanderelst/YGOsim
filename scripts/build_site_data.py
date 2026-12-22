@@ -35,6 +35,9 @@ with open(tout, "w") as f:
     json.dump(texts, f, separators=(",", ":"), ensure_ascii=False)
 print("%d cards -> %s (%.1f MB) + %s (%.1f MB)" % (len(cards), out, os.path.getsize(out) / 1e6, tout, os.path.getsize(tout) / 1e6))
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cardtext import target_flags  # noqa: E402
+
 # ---- data for the play page (site/engine/worker.js): every card the engine may ask about, incl. tokens
 # and alternate artworks, as code -> [alias, [4 setcodes], type, atk, def, level(raw), race, attribute, flags]
 # flags: 1 = "cannot special summon the turn you activate" lock, 2 = board wipe (as the native runner).
@@ -49,6 +52,7 @@ for cid, alias, setcode, typ, atk, df, lv, race, attr, desc, *s16 in con.execute
         flags |= 1
     if not typ & 1 and "destroy all monsters on the field" in low:
         flags |= 2
+    flags |= target_flags(desc)  # targeting side/zone, read from the text like the native player
     eng[cid] = [alias, [(setcode >> (16 * k)) & 0xffff for k in range(4)], typ, atk, df, lv, race, attr, flags]
     s = [x or "" for x in s16]
     while s and not s[-1]:
