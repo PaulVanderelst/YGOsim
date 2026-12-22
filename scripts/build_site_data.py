@@ -34,3 +34,28 @@ tout = os.path.join(os.path.dirname(out), "cards-text.json")
 with open(tout, "w") as f:
     json.dump(texts, f, separators=(",", ":"), ensure_ascii=False)
 print("%d cards -> %s (%.1f MB) + %s (%.1f MB)" % (len(cards), out, os.path.getsize(out) / 1e6, tout, os.path.getsize(tout) / 1e6))
+
+# ---- data for the play page (site/engine/worker.js): every card the engine may ask about, incl. tokens
+# and alternate artworks, as code -> [alias, [4 setcodes], type, atk, def, level(raw), race, attribute, flags]
+# flags: 1 = "cannot special summon the turn you activate" lock, 2 = board wipe (as the native runner).
+eng = {}
+strs = {}
+for cid, alias, setcode, typ, atk, df, lv, race, attr, desc, *s16 in con.execute(
+        "select d.id, d.alias, d.setcode, d.type, d.atk, d.def, d.level, d.race, d.attribute, t.desc, "
+        + ", ".join("t.str%d" % i for i in range(1, 17)) + " from datas d join texts t on t.id = d.id"):
+    low = (desc or "").lower()
+    flags = 0
+    if "cannot special summon" in low and "the turn you activate this card" in low:
+        flags |= 1
+    if not typ & 1 and "destroy all monsters on the field" in low:
+        flags |= 2
+    eng[cid] = [alias, [(setcode >> (16 * k)) & 0xffff for k in range(4)], typ, atk, df, lv, race, attr, flags]
+    s = [x or "" for x in s16]
+    while s and not s[-1]:
+        s.pop()
+    if s:
+        strs[cid] = s
+eout = os.path.join(os.path.dirname(out), "engine-cards.json")
+with open(eout, "w") as f:
+    json.dump({"cards": eng, "strings": strs}, f, separators=(",", ":"), ensure_ascii=False)
+print("engine data -> %s (%.1f MB)" % (eout, os.path.getsize(eout) / 1e6))

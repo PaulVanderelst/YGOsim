@@ -974,6 +974,12 @@ pages.settings = async (app) => {
   $("#sclear").onclick = () => { cfg.token = ""; LS.set("token", ""); $("#token").value = ""; updateConn(); toast("Token removed"); };
 };
 
+// The play page lives in play.js, loaded on first visit.
+pages.play = async (app, arg, params) => {
+  if (!window.playPage) await new Promise((ok, fail) => { const s = document.createElement("script"); s.src = "play.js"; s.onload = ok; s.onerror = () => fail(new Error("play.js failed to load")); document.head.appendChild(s); });
+  return window.playPage(app, arg, params);
+};
+
 // ------------------------------------------------------------------ router
 function updateConn() {
   const el = $("#conn");

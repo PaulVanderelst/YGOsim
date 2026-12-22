@@ -1,0 +1,502 @@
+// Play page: you against the rule-based player (with the deck's trained brain), in the browser.
+// The duel engine runs in a Web Worker (engine/worker.js + ygosim.wasm). Each time the engine needs a
+// decision from you it sends a question (engine message type + raw bytes); this file turns it into
+// buttons / card choices and sends back the engine's response bytes.
+"use strict";
+(() => {
+const RULES = { mr2: 853504, mr3: 858112, "mr3-draw": 858112 | 512, mr4: 862208, mr5: 190464, "mr5-draw": 190464 | 512 };
+const SCRIPT_BASE = new URLSearchParams(location.search).get("scripts") || "https://raw.githubusercontent.com/ProjectIgnis/CardScripts/master/";
+const L = { DECK: 1, HAND: 2, MZONE: 4, SZONE: 8, GRAVE: 0x10, REMOVED: 0x20, EXTRA: 0x40, OVERLAY: 0x80 };
+const LOCNAME = { 1: "Deck", 2: "hand", 4: "Monster Zone", 8: "Spell/Trap Zone", 0x10: "GY", 0x20: "banished", 0x40: "Extra Deck", 0x80: "material" };
+const PHASE = { 1: "Draw Phase", 2: "Standby Phase", 4: "Main Phase 1", 8: "Battle Phase", 0x10: "Battle Phase", 0x20: "Damage Step", 0x40: "Damage Step", 0x80: "Battle Phase", 0x100: "Main Phase 2", 0x200: "End Phase" };
+const M = { RETRY: 1, BATTLECMD: 10, IDLECMD: 11, EFFECTYN: 12, YESNO: 13, OPTION: 14, CARD: 15, CHAIN: 16, PLACE: 18, POSITION: 19,
+  TRIBUTE: 20, SORT_CHAIN: 21, COUNTER: 22, SUM: 23, DISFIELD: 24, SORT_CARD: 25, UNSELECT: 26, RPS: 132, RACE: 140, ATTRIB: 141, ANN_CARD: 142, NUMBER: 143 };
+const POSNAME = { 1: "Face-up Attack", 2: "Face-down Attack", 4: "Face-up Defense", 8: "Face-down Defense" };
+
+let ENG = null, STR = null;           // engine card data (aliases, card strings) and system strings
+let worker = null, S = null;          // the worker and the duel state
+
+// ------------------------------------------------------------------ data helpers
+async function loadPlayData() {
+  if (ENG) return;
+  const [e, s] = await Promise.all([fetch("data/engine-cards.json"), fetch("engine/strings.json")]);
+  if (!e.ok) throw new Error("data/engine-cards.json is missing: it is built when the site is deployed.");
+  ENG = await e.json(); STR = await s.json();
+}
+const shown = code => (!DB.byId.has(+code) && ENG && ENG.cards[code] && ENG.cards[code][0]) ? ENG.cards[code][0] : +code;
+const cname = code => code ? card(shown(code)).name : "a face-down card";
+function descText(d, about) {
+  if (!d) return "";
+  const code = Math.floor(d / 1048576), idx = d % 1048576;
+  if (code > 0) {
+    const s = ENG.strings[code] || ENG.strings[shown(code)];
+    return (s && s[idx]) || "";
+  }
+  return (STR.system[d] || "").replace(/%ls/g, about ? cname(about) : "the card") || "Option " + d;
+}
+class Rd {
+  constructor(hex) { this.b = Uint8Array.from((hex.match(/../g) || []).map(h => parseInt(h, 16))); this.v = new DataView(this.b.buffer); this.i = 0; }
+  u8() { return this.b[this.i++]; }
+  u16() { const x = this.v.getUint16(this.i, true); this.i += 2; return x; }
+  u32() { const x = this.v.getUint32(this.i, true); this.i += 4; return x; }
+  u64() { const lo = this.u32(), hi = this.u32(); return hi * 4294967296 + lo; }
+  loc() { return { con: this.u8(), loc: this.u8(), seq: this.u32(), pos: this.u32() }; }
+}
+const i32 = (...xs) => { const b = new Uint8Array(4 * xs.length), v = new DataView(b.buffer); xs.forEach((x, k) => v.setInt32(4 * k, x, true)); return b; };
+const cardsResp = idx => { const b = new Uint8Array(8 + 2 * idx.length), v = new DataView(b.buffer); v.setInt32(0, 1, true); v.setUint32(4, idx.length, true); idx.forEach((x, k) => v.setUint16(8 + 2 * k, x, true)); return b; };
+const whose = con => con === S.human ? "your" : "opponent's";
+const where = o => o.loc === L.MZONE || o.loc === L.SZONE ? `${whose(o.con)} field` : `${whose(o.con)} ${LOCNAME[o.loc] || "card"}`;
+function brainKV(b) {
+  if (!b) return "";
+  const out = Object.entries(b.global || {}).map(([k, v]) => `g ${k} ${v}`);
+  for (const [code, c] of Object.entries(b.cards || {})) out.push(`c ${code} ${c.play ?? 1} ${c.chain ?? 1} ${c.pick ?? 0} ${c.keep ?? 0}`);
+  return out.join("\n");
+}
+
+// ------------------------------------------------------------------ setup screen
+window.playPage = async (app, _arg, params) => {
+  stop();
+  await Promise.all([loadDecks(), loadFormats(), loadCards()]);
+  const decks = Store.decks;
+  const last = { me: LS.get("play.me", ""), ai: LS.get("play.ai", "") };
+  const pickMe = params.get("deck") || (decks.some(d => d.name === last.me) ? last.me : decks[0].name);
+  const pickAi = params.get("vs") || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
+  const opt = (sel, brain) => decks.map(d => `<option value="${esc(d.name)}" ${d.name === sel ? "selected" : ""}>${esc(d.name)}${brain && d.hasBrain ? " 🧠" : ""}</option>`).join("");
+  app.innerHTML = `<div class="head"><div><h1>Play</h1><div class="muted">Challenge the computer player in a real duel. It plays with the deck's trained brain (🧠).</div></div></div>
+    <div class="panel"><div class="form">
+      <label class="field">Your deck<select id="pme">${opt(pickMe, false)}</select></label>
+      <label class="field">Opponent's deck<select id="pai">${opt(pickAi, true)}</select></label>
+      <label class="field">Who goes first<select id="pfirst"><option value="r">random</option><option value="me">you</option><option value="ai">the computer</option></select></label>
+      <label class="field">Rules<select id="prules"></select></label>
+      <label class="check" style="align-self:end"><input id="pask" type="checkbox" ${LS.get("play.askAll", "0") === "1" ? "checked" : ""}> ask me at every chance to chain</label>
+    </div>
+    <div class="row" style="margin-top:12px"><div id="pdecks" class="pdecks"></div></div>
+    <div class="row spread" style="margin-top:12px"><span class="muted small">First start downloads the engine and the cards' scripts (a few MB), then it is cached.</span><button class="btn primary" id="pgo">▶ Start duel</button></div></div>`;
+  const rulesFor = () => { const d = decks.find(x => x.name === $("#pme").value); const f = d && formatOf(d); return (f && f.rules) || "mr3"; };
+  const drawRules = () => { const r = rulesFor(); $("#prules").innerHTML = Object.keys(RULES).map(k => `<option ${k === r ? "selected" : ""}>${k}</option>`).join(""); };
+  const drawDecks = () => {
+    const d = n => decks.find(x => x.name === n);
+    $("#pdecks").innerHTML = [["You", $("#pme").value], ["Opponent", $("#pai").value]].map(([w, n]) => {
+      const x = d(n), ids = [...new Set(sortCards(x.main))].slice(0, 12);
+      return `<div class="pdeck"><b>${w}: ${esc(n)}</b> <span class="muted small">${x.main.length} + ${x.extra.length}${x.hasBrain ? " · trained" : ""}</span><div class="mini">${ids.map(id => imgTag(id)).join("")}</div></div>`;
+    }).join("");
+  };
+  $("#pme").onchange = () => { drawRules(); drawDecks(); };
+  $("#pai").onchange = drawDecks;
+  drawRules(); drawDecks();
+  $("#pgo").onclick = async () => {
+    const me = decks.find(x => x.name === $("#pme").value), ai = decks.find(x => x.name === $("#pai").value);
+    LS.set("play.me", me.name); LS.set("play.ai", ai.name); LS.set("play.askAll", $("#pask").checked ? "1" : "0");
+    const f = $("#pfirst").value, meFirst = f === "me" || (f === "r" && Math.random() < 0.5);
+    $("#pgo").disabled = true;
+    try { await startDuel(app, me, ai, meFirst, $("#prules").value, $("#pask").checked); }
+    catch (e) { toast(e.message, true); $("#pgo").disabled = false; }
+  };
+};
+
+function stop() {
+  if (worker) { worker.terminate(); worker = null; }
+  window.onbeforeunload = null;
+}
+window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/play")) stop(); });
+
+// ------------------------------------------------------------------ the duel
+async function startDuel(app, me, ai, meFirst, rules, askAll) {
+  stop();
+  await loadPlayData();
+  const human = meFirst ? 0 : 1;
+  const decks = meFirst ? [me, ai] : [ai, me];
+  const brain = brainKV(await loadBrain(ai.name));
+  S = { human, me, ai, rules, askAll, meFirst, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false };
+  app.innerHTML = `<div class="duel">
+    <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
+    <div class="dpanel"><div id="dq" class="dq"><p class="muted">Starting…</p></div>
+      <div class="row dctl"><button class="btn small" id="dauto" title="Let the computer answer this one for you">🤖 Decide for me</button>
+        <button class="btn small" id="dquit">⚑ Surrender</button><button class="btn small" id="dlogbtn">Log</button></div>
+      <div id="dlog" class="dlog"></div></div></div>`;
+  $("#dauto").onclick = () => { if (S.q && !S.busy) send("auto"); };
+  $("#dquit").onclick = () => { if (!S.ended && confirm("Surrender this duel?")) finish(1 - S.human, 0); };
+  $("#dlogbtn").onclick = () => $(".duel").classList.toggle("showlog");
+  window.onbeforeunload = () => S.ended ? undefined : "The duel will be lost.";
+  worker = new Worker("engine/worker.js");
+  worker.onmessage = ev => {
+    const m = ev.data;
+    if (m.type === "progress") $("#dq").innerHTML = `<p class="muted">${esc(m.text)}</p>`;
+    else if (m.type === "error") { $("#dq").innerHTML = `<div class="notice err">${esc(m.text)}</div>`; S.busy = false; }
+    else if (m.type === "state") onState(m.state);
+  };
+  worker.onerror = e => { $("#dq").innerHTML = `<div class="notice err">The engine failed to load: ${esc(e.message || "unknown error")}</div>`; };
+  worker.postMessage({ type: "start", scriptBase: SCRIPT_BASE, cardsUrl: new URL("data/engine-cards.json", location.href).href,
+    cfg: { seed: Math.floor(Math.random() * 1e9), flags: RULES[rules] || RULES.mr3, human,
+      main0: decks[0].main, extra0: decks[0].extra, main1: decks[1].main, extra1: decks[1].extra, brain } });
+}
+
+function send(kind, bytes) {
+  if (!worker) return;
+  S.busy = true; S.q = null;
+  $("#dq").innerHTML = '<p class="muted">…</p>';
+  setTimeout(() => { if (S.busy && $("#dq") && !S.q) $("#dq").innerHTML = '<p class="muted"><span class="spin"></span> The opponent is playing…</p>'; }, 250);
+  worker.postMessage(kind === "auto" ? { type: "auto" } : { type: "respond", bytes: [...bytes] });
+}
+
+function onState(st) {
+  S.busy = false;
+  S.board = st.board; S.turn = st.turn; S.tp = st.tp; S.phase = st.phase;
+  for (const e of st.events) logEvent(e);
+  S.lastEvents = st.events;
+  drawBoard();
+  if (st.winner >= 0) { finish(st.winner, st.reason); return; }
+  if (!st.q) { $("#dq").innerHTML = '<div class="notice err">The engine stopped without a question.</div>'; return; }
+  ask(st.q);
+}
+
+function finish(winner, reason) {
+  S.ended = true; S.q = null; S.actKeys = S.pickKeys = S.picked = null; S.onCardClick = null;
+  drawBoard();
+  window.onbeforeunload = null;
+  if (worker) { worker.terminate(); worker = null; }
+  const won = winner === S.human, draw = winner === 2;
+  const why = STR && STR.victory[reason] ? ` (${STR.victory[reason]})` : "";
+  $("#dq").innerHTML = `<div class="result ${won ? "won" : draw ? "" : "lost"}"><h2>${draw ? "Draw" : won ? "You win!" : "You lose"}</h2><div class="muted">Turn ${S.turn}${esc(why)}</div>
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="again">Rematch</button><button class="btn" id="swap">Rematch, other player first</button><a class="btn" href="#/play">Change decks</a></div></div>`;
+  $("#again").onclick = () => startDuel($("#app"), S.me, S.ai, S.meFirst, S.rules, S.askAll);
+  $("#swap").onclick = () => startDuel($("#app"), S.me, S.ai, !S.meFirst, S.rules, S.askAll);
+}
+
+// ------------------------------------------------------------------ log
+function logEvent(e) {
+  const P = p => p === S.human ? "You" : "Opponent", V = (p, v, v3) => (p === S.human ? "You " + v : "Opponent " + (v3 || v + "s")), c = code => code ? `<a class="lc" data-id="${shown(code)}">${esc(cname(code))}</a>` : "a card";
+  let t = "";
+  switch (e.t) {
+    case "turn": t = `<b>Turn ${e.n} · ${e.p === S.human ? "your turn" : "opponent's turn"}</b>`; break;
+    case "draw": if (e.p === S.human) t = `You draw ${e.c.map(c).join(", ")}`; else t = `Opponent draws ${e.c.length} card${e.c.length > 1 ? "s" : ""}`; break;
+    case "summon": t = `${V(e.p, "Normal Summon", "Normal Summons")} ${c(e.c)}`; break;
+    case "spsummon": t = `${V(e.p, "Special Summon", "Special Summons")} ${c(e.c)}`; break;
+    case "flip": t = `${V(e.p, "Flip Summon", "Flip Summons")} ${c(e.c)}`; break;
+    case "set": t = `${V(e.p, "set", "sets")} ${e.p === S.human ? c(e.c) : "a card"}`; break;
+    case "chain": t = `${V(e.p, "activate")} ${c(e.c)}${descText(e.d) ? ` <span class="muted">– ${esc(descText(e.d))}</span>` : ""}`; break;
+    case "attack": t = `${V(e.p, "attack")}${e.to < 0 ? " directly" : ""}`; break;
+    case "damage": t = `${V(e.p, "take")} <b class="neg">${e.v}</b> damage`; break;
+    case "cost": t = `${V(e.p, "pay")} ${e.v} LP`; break;
+    case "recover": t = `${V(e.p, "gain")} ${e.v} LP`; break;
+    case "move": if (e.to === L.GRAVE) t = `${c(e.c)} → ${e.p === S.human ? "your" : "opponent's"} GY`; else if (e.to === L.REMOVED) t = `${c(e.c)} is banished`; break;
+    case "hint": if (e.h === 4 && e.p !== S.human) t = `Opponent chose: ${esc(descText(e.d))}`; else if (e.h === 8 && e.p !== S.human) t = `Opponent declared ${c(e.d)}`; else if (e.h === 9 && e.p !== S.human) t = `Opponent declared ${e.d}`; break;
+    case "win": break;
+  }
+  if (!t) return;
+  S.log.push(t);
+  const el = $("#dlog");
+  if (el) {
+    const d = document.createElement("div");
+    d.className = "ll" + (e.t === "turn" ? " lt" : "");
+    d.innerHTML = t;
+    el.prepend(d);
+    while (el.childElementCount > 300) el.lastElementChild.remove();
+  }
+}
+document.addEventListener("click", e => { const a = e.target.closest(".lc"); if (a && $(".duel")) showCard(+a.dataset.id); });
+
+// ------------------------------------------------------------------ board
+function cardEl(c, o = {}) {
+  if (!c) return `<div class="fz ${o.cls || ""}">${o.label ? `<span>${o.label}</span>` : ""}</div>`;
+  const p = o.flat ? 0 : c.p, def = o.stats ? p & 0xc : 0, down = p & 0xa, id = c.c ? shown(c.c) : 0;
+  const key = o.key ? `data-k="${o.key}"` : "";
+  const inner = id ? `<img src="${img(id)}" alt="" onerror="this.remove()"><span class="tname">${esc(card(id).name)}</span>` : "";
+  const stats = o.stats && !down && c.a !== undefined ? `<span class="fstat">${c.a}${def ? "/" + c.d : ""}</span>` : "";
+  return `<div class="fc ${def ? "def" : ""} ${down ? "down" : ""} ${id ? "" : "back"} ${o.cls || ""}" ${key} ${id ? `data-id="${id}"` : ""}>${inner}${down && id ? '<i class="set">set</i>' : ""}${stats}${c.o ? `<b class="ov">${c.o}</b>` : ""}</div>`;
+}
+function pile(list, label, key, faceDownBack) {
+  const top = list && list.length ? list[list.length - 1] : null;
+  return `<div class="pile" data-pile="${key}">${top && !faceDownBack ? cardEl(top, { flat: true }) : top || faceDownBack ? '<div class="fc back"></div>' : '<div class="fz"></div>'}<span class="pl">${label}${list ? " " + list.length : ""}</span></div>`;
+}
+function drawBoard() {
+  if (!S.board || !$("#dme")) return;
+  const me = S.board[S.human], op = S.board[1 - S.human];
+  const act = S.actKeys || new Set();
+  const k = (con, loc, seq) => `${con}.${loc}.${seq}`;
+  const row = (p, b, loc, idxs, isMon) => idxs.map(i => {
+    const key = k(p, loc, i);
+    return cardEl(b[isMon ? "m" : "s"][i], { stats: isMon, key, cls: (act.has(key) ? "act " : "") + (S.pickKeys && S.pickKeys.has(key) ? "pick " : "") + (S.picked && S.picked.has(key) ? "picked" : "") });
+  }).join("");
+  const opP = 1 - S.human, meP = S.human;
+  const fieldZone = (p, b) => { const key = k(p, L.SZONE, 5); return cardEl(b.s[5], { key, cls: "fieldz " + (act.has(key) ? "act" : ""), label: "Field" }); };
+  const info = (b, who) => `<div class="dinfo"><b class="lp ${b.lp <= 2000 ? "neg" : ""}">${Math.max(0, b.lp)}</b><span>${who}</span><span class="muted small">hand ${b.hand.length} · deck ${b.deck} · extra ${b.extra.length}${b.ban.length ? ` · <a href="#" data-view="ban${who === "You" ? "me" : "op"}">banished ${b.ban.length}</a>` : ""}</span></div>`;
+  $("#dopp").innerHTML = `${info(op, "Opponent")}<div class="ohand">${op.hand.map(() => '<div class="fc back sm"></div>').join("")}</div>
+    <div class="frow">${pile(op.extra, "Extra", "opextra", true)}${row(opP, op, L.SZONE, [4, 3, 2, 1, 0], false)}${pile(null, "Deck " + op.deck, "opdeck", op.deck > 0)}</div>
+    <div class="frow">${pile(op.gy, "GY", "opgy")}${row(opP, op, L.MZONE, [4, 3, 2, 1, 0], true)}${fieldZone(opP, op)}</div>`;
+  $("#dmid").innerHTML = `<span>Turn ${S.turn} · ${S.tp === S.human ? "<b>your turn</b>" : "opponent's turn"} · ${PHASE[S.phase] || ""}</span>`;
+  $("#dme").innerHTML = `<div class="frow">${fieldZone(meP, me)}${row(meP, me, L.MZONE, [0, 1, 2, 3, 4], true)}${pile(me.gy, "GY", "megy")}</div>
+    <div class="frow">${pile(me.extra, "Extra", "meextra")}${row(meP, me, L.SZONE, [0, 1, 2, 3, 4], false)}${pile(null, "Deck " + me.deck, "medeck", me.deck > 0)}</div>${info(me, "You")}`;
+  $("#dhand").innerHTML = me.hand.map((c, i) => { const key = k(meP, L.HAND, i); return cardEl(c, { key, flat: true, cls: (act.has(key) ? "act " : "") + (S.pickKeys && S.pickKeys.has(key) ? "pick " : "") + (S.picked && S.picked.has(key) ? "picked" : "") }); }).join("");
+  // piles with something to do glow too
+  const pileAct = (p, loc, sel) => { if ([...act].some(x => x.startsWith(`${p}.${loc}.`))) { const el = $(sel); if (el) el.classList.add("act"); } };
+  pileAct(meP, L.GRAVE, '[data-pile="megy"]'); pileAct(meP, L.EXTRA, '[data-pile="meextra"]'); pileAct(meP, L.DECK, '[data-pile="medeck"]');
+  $(".dfield").onclick = e => {
+    const v = e.target.closest("[data-view]");
+    if (v) { e.preventDefault(); const b = v.dataset.view.endsWith("me") ? me : op; viewList("Banished", b.ban); return; }
+    const pl = e.target.closest("[data-pile]");
+    if (pl) {
+      const key = pl.dataset.pile, b = key.startsWith("me") ? me : op;
+      const owner = key.startsWith("me") ? meP : opP;
+      if (key.endsWith("gy")) return viewList((key.startsWith("me") ? "Your" : "Opponent's") + " GY", b.gy, owner, L.GRAVE);
+      if (key === "meextra") return viewList("Your Extra Deck", b.extra, owner, L.EXTRA);
+      if (key === "medeck" && [...act].some(x => x.startsWith(`${meP}.${L.DECK}.`))) return cardMenuFor(`${meP}.${L.DECK}`);
+      return;
+    }
+    const c = e.target.closest(".fc[data-k], .fz[data-k]");
+    if (c && S.onCardClick && S.onCardClick(c.dataset.k)) return;
+    const f = e.target.closest(".fc[data-id]");
+    if (f) showCard(+f.dataset.id);
+  };
+}
+function viewList(title, list, owner, loc) {
+  const m = document.createElement("div");
+  m.className = "modal";
+  const acts = S.actKeys || new Set();
+  m.innerHTML = `<div class="box plain wide"><h3 style="margin:0 0 8px">${esc(title)} (${list.length})</h3><div class="dgrid x10">${list.map((c, i) => {
+    const key = `${owner}.${loc}.${i}`;
+    return `<div class="vi ${acts.has(key) ? "act" : ""}" data-k="${key}">${c.c ? tile(shown(c.c)) : '<div class="fc back"></div>'}</div>`;
+  }).join("") || '<span class="muted">Empty</span>'}</div><div class="row" style="margin-top:10px"><button class="btn" data-close>Close</button></div></div>`;
+  m.onclick = e => {
+    if (e.target === m || e.target.closest("[data-close]")) return m.remove();
+    const v = e.target.closest(".vi");
+    if (!v) return;
+    if (S.onCardClick && S.onCardClick(v.dataset.k)) { m.remove(); return; }
+    const t = $("[data-id]", v); if (t) showCard(+t.dataset.id);
+  };
+  document.body.appendChild(m);
+}
+
+// ------------------------------------------------------------------ questions
+function setQ(html, o = {}) {
+  S.actKeys = o.actKeys || null; S.pickKeys = o.pickKeys || null; S.picked = o.picked || null; S.onCardClick = o.onCardClick || null;
+  drawBoard();
+  $("#dq").innerHTML = html;
+  $("#dauto").disabled = false;
+}
+const optChip = (o, i) => `<button class="chip" data-i="${i}">${o.code ? `<img src="${img(shown(o.code))}" alt="" onerror="this.style.visibility='hidden'">` : ""}<span><b>${esc(o.code ? cname(o.code) : o.label)}</b>${o.code ? `<small>${esc(o.label)}${o.where ? " · " + esc(o.where) : ""}</small>` : ""}</span></button>`;
+function cardMenuFor(prefix) {
+  const opts = (S.opts || []).filter(o => o.key && (o.key === prefix || o.key.startsWith(prefix + ".")));
+  if (!opts.length) return false;
+  const m = document.createElement("div");
+  m.className = "modal";
+  m.innerHTML = `<div class="box plain"><div class="chips col">${opts.map((o) => optChip(o, S.opts.indexOf(o))).join("")}</div><div class="row" style="margin-top:10px"><button class="btn" data-info>Card details</button><button class="btn" data-close>Cancel</button></div></div>`;
+  m.onclick = e => {
+    if (e.target === m || e.target.closest("[data-close]")) return m.remove();
+    if (e.target.closest("[data-info]")) { m.remove(); showCard(shown(opts[0].code)); return; }
+    const b = e.target.closest("[data-i]");
+    if (b) { m.remove(); send("respond", S.opts[+b.dataset.i].resp); }
+  };
+  document.body.appendChild(m);
+  return true;
+}
+// A question made of a list of options (main phase, battle, chain, yes/no, effect choices...)
+function askOptions(title, opts, extraButtons = [], sub = "") {
+  S.opts = opts;
+  const keys = new Set(opts.filter(o => o.key).map(o => o.key));
+  setQ(`<div class="qt">${title}</div>${sub ? `<div class="muted small">${sub}</div>` : ""}<div class="chips">${opts.map(optChip).join("")}</div>
+    ${extraButtons.length ? `<div class="row qbtns">${extraButtons.map((b, i) => `<button class="btn ${b.primary ? "primary" : ""}" data-x="${i}">${esc(b.label)}</button>`).join("")}</div>` : ""}`, {
+    actKeys: keys,
+    onCardClick: key => cardMenuFor(key),
+  });
+  $("#dq").onclick = e => {
+    const b = e.target.closest("[data-i]");
+    if (b) return send("respond", opts[+b.dataset.i].resp);
+    const x = e.target.closest("[data-x]");
+    if (x) send("respond", extraButtons[+x.dataset.x].resp);
+  };
+}
+// A question where you pick cards from a list
+function askCards(title, cands, o) {
+  const picked = new Set();
+  const keyOf = c => c.loc & (L.HAND | L.MZONE | L.SZONE) ? `${c.con}.${c.loc}.${c.seq}` : null;
+  const valid = () => o.valid ? o.valid([...picked]) : picked.size >= o.min && picked.size <= o.max;
+  const draw = () => {
+    S.opts = null;
+    setQ(`<div class="qt">${title}</div><div class="muted small">${o.sub ? o.sub([...picked]) : `Choose ${o.min === o.max ? o.min : o.min + "–" + o.max}`}</div>
+      <div class="cpick">${cands.map((c, i) => `<div class="cp ${picked.has(i) ? "on" : ""}" data-c="${i}">${c.code ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}${c.extra ? " · " + esc(c.extra) : ""}</small></div>`).join("")}</div>
+      <div class="row qbtns"><button class="btn primary" id="qok" ${valid() ? "" : "disabled"}>Confirm${o.max > 1 ? ` (${picked.size})` : ""}</button>${o.cancel ? '<button class="btn" id="qcancel">Cancel</button>' : ""}</div>`, {
+      pickKeys: new Set(cands.map(keyOf).filter(Boolean)),
+      picked: new Set([...picked].map(i => keyOf(cands[i])).filter(Boolean)),
+      onCardClick: key => { const i = cands.findIndex(c => keyOf(c) === key); if (i < 0) return false; toggle(i); return true; },
+    });
+    $("#dq").onclick = e => {
+      if (e.target.closest(".cp .tile") && e.detail === 2) return;
+      const c = e.target.closest("[data-c]");
+      if (c) return toggle(+c.dataset.c);
+      if (e.target.id === "qok") send("respond", o.resp([...picked]));
+      if (e.target.id === "qcancel") send("respond", i32(-1));
+    };
+  };
+  const toggle = i => {
+    if (picked.has(i)) picked.delete(i);
+    else { if (o.max === 1) picked.clear(); if (picked.size < o.max) picked.add(i); }
+    if (o.max === 1 && o.min === 1 && picked.size === 1 && !o.noAutoConfirm) return send("respond", o.resp([...picked]));
+    draw();
+  };
+  draw();
+}
+
+function hintText(q, fallback) {
+  const h = q.hint ? descText(q.hint) : "";
+  return esc(h && !/^Option /.test(h) ? h : fallback);
+}
+
+function ask(q) {
+  S.q = q;
+  const r = new Rd(q.p), t = q.t;
+  const retry = q.retry ? '<div class="notice err small">That choice was not valid, try again.</div>' : "";
+  const opp = S.lastEvents.filter(e => ["chain", "summon", "spsummon", "flip", "attack"].includes(e.t) && e.p !== S.human).slice(-1)[0];
+  const ctx = opp ? `Opponent: ${opp.t === "attack" ? "attack declared" : opp.t === "chain" ? "activated " + esc(cname(opp.c)) : "summoned " + esc(cname(opp.c))}` : "";
+  const loc10 = () => r.loc();
+  switch (t) {
+    case M.IDLECMD: {
+      r.u8();
+      const opts = [];
+      const list = (ty, label, small, act) => {
+        const n = r.u32();
+        for (let i = 0; i < n; i++) {
+          const code = r.u32(), con = r.u8(), loc = r.u8(), seq = small ? r.u8() : r.u32();
+          let lab = label;
+          if (act) { const d = r.u64(); r.u8(); lab = descText(d) || "Activate"; }
+          const o = { code, con, loc, seq, label: lab, resp: i32((i << 16) | ty), where: loc === L.HAND ? "" : where({ con, loc }) };
+          o.key = loc & (L.HAND | L.MZONE | L.SZONE) ? `${con}.${loc}.${seq}` : loc === L.GRAVE || loc === L.EXTRA || loc === L.DECK ? `${con}.${loc}.${seq}` : null;
+          if (ty === 2) { const b = S.board[con].m[seq]; o.label = b && b.p & 0x1 ? "To Defense" : b && b.p & 0x8 ? "Flip to Attack" : "To Attack"; }
+          opts.push(o);
+        }
+      };
+      list(0, "Normal Summon"); list(1, "Special Summon"); list(2, "Change position", true); list(3, "Set"); list(4, "Set"); list(5, "", false, true);
+      const bp = r.u8(), ep = r.u8();
+      const btn = [];
+      if (bp) btn.push({ label: "⚔ Battle Phase", resp: i32(6), primary: true });
+      if (ep) btn.push({ label: "End turn", resp: i32(7) });
+      return askOptions(`${retry}${PHASE[S.phase] || "Main Phase"}: your move`, opts, btn, opts.length ? "Tap a glowing card or a button below." : "");
+    }
+    case M.BATTLECMD: {
+      r.u8();
+      const opts = [];
+      let n = r.u32();
+      for (let i = 0; i < n; i++) { const code = r.u32(), con = r.u8(), loc = r.u8(), seq = r.u32(), d = r.u64(); r.u8(); opts.push({ code, con, loc, seq, key: `${con}.${loc}.${seq}`, label: descText(d) || "Activate", resp: i32(i << 16) }); }
+      n = r.u32();
+      const opMons = S.board[1 - S.human].m.filter(Boolean).length;
+      for (let i = 0; i < n; i++) { const code = r.u32(), con = r.u8(), loc = r.u8(), seq = r.u8(), direct = r.u8(); opts.push({ code, con, loc, seq, key: `${con}.${loc}.${seq}`, label: opMons ? (direct ? "Attack (can attack directly)" : "Attack") : "Attack directly", resp: i32((i << 16) | 1) }); }
+      const m2 = r.u8(), ep = r.u8(), btn = [];
+      if (m2) btn.push({ label: "Main Phase 2", resp: i32(2) });
+      if (ep) btn.push({ label: "End turn", resp: i32(3) });
+      return askOptions(`${retry}Battle Phase`, opts, btn);
+    }
+    case M.CHAIN: {
+      r.u8(); r.u8(); const forced = r.u8(); r.u32(); r.u32();
+      const n = r.u32(), opts = [];
+      for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(), d = r.u64(); r.u8(); opts.push({ code, con: l.con, loc: l.loc, seq: l.seq, key: l.loc & (L.HAND | L.MZONE | L.SZONE) ? `${l.con}.${l.loc}.${l.seq}` : null, label: descText(d) || "Activate", where: where(l), resp: i32(i) }); }
+      const interesting = S.lastEvents.some(e => (["chain", "summon", "spsummon", "flip", "attack"].includes(e.t) && e.p !== S.human)) ||
+        (S.tp !== S.human && (S.phase === 0x200 || S.phase === 0x2 || S.phase === 0x8)) || (S.tp === S.human && S.lastEvents.some(e => e.t === "chain"));
+      if (!forced && !S.askAll && !interesting) return send("respond", i32(-1));
+      return askOptions(`${retry}${forced ? "Activate an effect" : "Chain an effect?"}`, opts, forced ? [] : [{ label: "No", resp: i32(-1), primary: true }], ctx);
+    }
+    case M.EFFECTYN: {
+      r.u8(); const code = r.u32(), l = loc10(), d = r.u64();
+      const text = d ? descText(d, code) : `Activate the effect of ${cname(code)}?`;
+      return askOptions(`${retry}${esc(text)}`, [{ code, label: where(l), resp: i32(1) }], [{ label: "Yes", resp: i32(1), primary: true }, { label: "No", resp: i32(0) }], ctx);
+    }
+    case M.YESNO: {
+      r.u8(); const d = r.u64();
+      return askOptions(`${retry}${esc(descText(d))}`, [], [{ label: "Yes", resp: i32(1), primary: true }, { label: "No", resp: i32(0) }]);
+    }
+    case M.OPTION: {
+      r.u8(); const n = r.u8(), opts = [];
+      for (let i = 0; i < n; i++) opts.push({ label: descText(r.u64()), resp: i32(i) });
+      return askOptions(`${retry}${hintText(q, "Choose an option")}`, opts);
+    }
+    case M.CARD: {
+      r.u8(); const cancel = r.u8(), min = r.u32(), max = r.u32(), n = r.u32(), cands = [];
+      for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(); cands.push({ code, ...l }); }
+      return askCards(retry + hintText(q, "Select card(s)"), cands, { min, max: Math.min(max, n), cancel: !!cancel, resp: cardsResp });
+    }
+    case M.TRIBUTE: {
+      r.u8(); const cancel = r.u8(), min = r.u32(), max = r.u32(), n = r.u32(), cands = [];
+      for (let i = 0; i < n; i++) { const code = r.u32(), con = r.u8(), loc = r.u8(), seq = r.u32(), rp = r.u8(); cands.push({ code, con, loc, seq, rp }); }
+      const sum = p => p.reduce((s, i) => s + cands[i].rp, 0);
+      return askCards(retry + "Select the monster(s) to Tribute", cands, { min, max, cancel: !!cancel, resp: cardsResp, noAutoConfirm: true,
+        valid: p => p.length >= 1 && p.length <= max && sum(p) >= min, sub: p => `Tributes needed: ${min}${p.length ? ` · chosen ${sum(p)}` : ""}` });
+    }
+    case M.UNSELECT: {
+      r.u8(); const fin = r.u8(), cancel = r.u8(), min = r.u32(), max = r.u32();
+      const n = r.u32(), a = [];
+      for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(); a.push({ code, ...l, idx: i }); }
+      const n2 = r.u32(), b = [];
+      for (let i = 0; i < n2; i++) { const code = r.u32(), l = loc10(); b.push({ code, ...l, idx: n + i, sel: true }); }
+      const all = a.concat(b);
+      S.opts = null;
+      const keyOf = c => c.loc & (L.HAND | L.MZONE | L.SZONE) ? `${c.con}.${c.loc}.${c.seq}` : null;
+      setQ(`${retry}<div class="qt">${hintText(q, "Select card(s)")}</div><div class="muted small">${b.length} chosen · need ${min}${max > min ? "–" + max : ""}. Tap a chosen card to remove it.</div>
+        <div class="cpick">${all.map((c, i) => `<div class="cp ${c.sel ? "on" : ""}" data-c="${i}">${c.code ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}</small></div>`).join("")}</div>
+        <div class="row qbtns">${fin ? '<button class="btn primary" id="qfin">Done</button>' : ""}${cancel && !fin ? '<button class="btn" id="qfin">Cancel</button>' : ""}</div>`, {
+        pickKeys: new Set(a.map(keyOf).filter(Boolean)), picked: new Set(b.map(keyOf).filter(Boolean)),
+        onCardClick: key => { const c = all.find(x => keyOf(x) === key); if (!c) return false; send("respond", i32(1, c.idx)); return true; },
+      });
+      $("#dq").onclick = e => {
+        const c = e.target.closest("[data-c]");
+        if (c) return send("respond", i32(1, all[+c.dataset.c].idx));
+        if (e.target.id === "qfin") send("respond", i32(-1));
+      };
+      return;
+    }
+    case M.SUM: {
+      r.u8(); const mode = r.u8(), acc = r.u32() & 0xffff, min = r.u32(), max = r.u32();
+      const must = [], cands = [];
+      let n = r.u32();
+      for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(), p = r.u32(); must.push({ code, ...l, p }); }
+      n = r.u32();
+      for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(), p = r.u32(); cands.push({ code, ...l, p, extra: `value ${p & 0xffff}${p >> 16 ? " or " + (p >> 16) : ""}` }); }
+      const mustSum = must.reduce((s, c) => s + (c.p & 0xffff), 0);
+      const sum = p => mustSum + p.reduce((s, i) => s + (cands[i].p & 0xffff), 0);
+      return askCards(retry + hintText(q, "Select cards"), cands, { min: 1, max: Math.max(1, Math.min(cands.length, max || cands.length)), resp: cardsResp, noAutoConfirm: true,
+        valid: p => p.length > 0, sub: p => `Total ${mode ? "at least" : "exactly"} ${acc}${must.length ? ` (includes ${must.map(c => cname(c.code)).join(", ")})` : ""} · chosen ${sum(p)}` });
+    }
+    case M.POSITION: {
+      r.u8(); const code = r.u32(), pos = r.u8(), opts = [];
+      for (const b of [1, 2, 4, 8]) if (pos & b) opts.push({ code, label: POSNAME[b], resp: i32(b) });
+      return askOptions(`${retry}Choose the battle position`, opts);
+    }
+    case M.RACE: case M.ATTRIB: {
+      r.u8(); const cnt = r.u8(), av = t === M.RACE ? r.u64() : r.u32();
+      const names = t === M.RACE ? RACES.map((n, i) => [i, n]) : Object.entries(ATTR).map(([v, n]) => [Math.log2(+v), n]);
+      const avail = names.filter(([b]) => Math.floor(av / 2 ** b) % 2 === 1);
+      S.opts = null;
+      setQ(`${retry}<div class="qt">Declare ${cnt > 1 ? cnt + " " : ""}${t === M.RACE ? "Type" : "Attribute"}${cnt > 1 ? "s" : ""}</div><div class="pick">${avail.map(([b, n]) => `<label><input type="checkbox" value="${b}">${esc(n)}</label>`).join("")}</div><div class="row qbtns"><button class="btn primary" id="qok">Confirm</button></div>`);
+      $$("#dq .pick input").forEach(i => i.onchange = () => i.parentElement.classList.toggle("on", i.checked));
+      $("#dq").onclick = e => {
+        if (e.target.id !== "qok") return;
+        const bits = $$("#dq input:checked").map(i => +i.value);
+        if (bits.length !== cnt) return toast(`Choose ${cnt}`, true);
+        let v = 0; for (const b of bits) v += 2 ** b;
+        send("respond", t === M.RACE ? i32(v % 4294967296, Math.floor(v / 4294967296)) : i32(v | 0));
+      };
+      return;
+    }
+    case M.ANN_CARD: {
+      S.opts = null;
+      setQ(`${retry}<div class="qt">Declare a card name</div><input id="qname" type="search" placeholder="Type a card name" autocomplete="off"><div id="qres" class="chips"></div>`);
+      const inp = $("#qname");
+      inp.oninput = () => {
+        const s = inp.value.trim().toLowerCase();
+        const res = s.length < 2 ? [] : DB.list.filter(c => c.lname.includes(s)).slice(0, 12);
+        $("#qres").innerHTML = res.map(c => `<button class="chip" data-code="${c.id}"><img src="${img(c.id)}" alt="" onerror="this.style.visibility='hidden'"><span><b>${esc(c.name)}</b></span></button>`).join("");
+      };
+      $("#dq").onclick = e => { const b = e.target.closest("[data-code]"); if (b) send("respond", i32(+b.dataset.code)); };
+      inp.focus();
+      return;
+    }
+    case M.NUMBER: {
+      r.u8(); const n = r.u8(), opts = [];
+      for (let i = 0; i < n; i++) opts.push({ label: String(r.u64()), resp: i32(i) });
+      return askOptions(`${retry}${hintText(q, "Declare a number")}`, opts);
+    }
+    case M.RPS:
+      return askOptions("Rock, paper, scissors", [{ label: "✊ Rock", resp: i32(2) }, { label: "✋ Paper", resp: i32(3) }, { label: "✌ Scissors", resp: i32(1) }]);
+    default: // zone choices and anything rare: let the computer pick sensibly for you
+      return send("auto");
+  }
+}
+})();

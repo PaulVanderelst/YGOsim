@@ -416,6 +416,7 @@ EMSCRIPTEN_KEEPALIVE const char* ygs_step() {
 EMSCRIPTEN_KEEPALIVE void ygs_respond(const uint8_t* p, int n) {
 	if (!G.duel || !G.waiting) return;
 	OCG_DuelSetResponse(G.duel, p, (uint32_t)n);
+	G.view.hint[G.human] = 0; // a selection hint only applies to the question it came with
 	G.waiting = false;
 }
 
@@ -423,6 +424,7 @@ EMSCRIPTEN_KEEPALIVE void ygs_auto() {
 	if (!G.duel || !G.waiting) return;
 	std::vector<uint8_t> resp = G.helper->respond(G.req_type, G.req.data(), G.req.size(), G.attempts, G.view);
 	OCG_DuelSetResponse(G.duel, resp.data(), (uint32_t)resp.size());
+	G.view.hint[G.human] = 0;
 	G.waiting = false;
 }
 
