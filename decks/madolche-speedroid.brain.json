@@ -1,0 +1,1089 @@
+{
+ "deck": "madolche-speedroid",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.46,
+  "chain_on_own": 0.018,
+  "chain_vs_attack": 0.593,
+  "chain_opp_turn": 0,
+  "chain_own_turn": 0.053,
+  "chain_vs_summon": 1,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "23681456": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -1161.001,
+   "keep": 0.0,
+   "name": "Madolchepalooza"
+  },
+  "95992081": {
+   "play": 3.521,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Leviair the Sea Dragon"
+  },
+  "12980373": {
+   "play": 0.663,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 562.983,
+   "name": "Madolche Mewfeuille"
+  },
+  "31437713": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 598.148,
+   "keep": 0.0,
+   "name": "Number 82: Heartlandraco"
+  },
+  "81275020": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 660.387,
+   "keep": 0.0,
+   "name": "Speedroid Terrortop"
+  },
+  "70368879": {
+   "play": 1.019,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Upstart Goblin"
+  },
+  "4423206": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 217.151,
+   "name": "M-X-Saber Invoker"
+  },
+  "91350799": {
+   "play": 0.644,
+   "chain": 1.0,
+   "pick": 942.476,
+   "keep": 0.0,
+   "name": "Madolche Hootcake"
+  },
+  "44508094": {
+   "play": 0.312,
+   "chain": 1.0,
+   "pick": -18.108,
+   "keep": 0.0,
+   "name": "Stardust Dragon"
+  },
+  "21044178": {
+   "play": 1.0,
+   "chain": 1.275,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Abyss Dweller"
+  },
+  "53932291": {
+   "play": 0.549,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -1712.85,
+   "name": "Speedroid Taketomborg"
+  },
+  "21501505": {
+   "play": 1.0,
+   "chain": 2.103,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Cairngorgon, Antiluminescent Knight"
+  },
+  "58120309": {
+   "play": 2.052,
+   "chain": 1.0,
+   "pick": 1405.354,
+   "keep": -337.333,
+   "name": "Starlight Road"
+  },
+  "78474168": {
+   "play": 1.0,
+   "chain": 2.007,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Breakthrough Skill"
+  },
+  "84749824": {
+   "play": 0.427,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Solemn Warning"
+  },
+  "14001430": {
+   "play": 0.344,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Madolche Chateau"
+  },
+  "44311445": {
+   "play": 0.542,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Madolche Puddingcess Chocolat-a-la-Mode"
+  },
+  "60645181": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 1311.236,
+   "keep": 0.0,
+   "name": "Heroic Champion - Excalibur"
+  },
+  "94192409": {
+   "play": 1.0,
+   "chain": 0.73,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Compulsory Evacuation Device"
+  },
+  "80604091": {
+   "play": 1.0,
+   "chain": 1.705,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Ultimate Offering"
+  },
+  "36361633": {
+   "play": 1.0,
+   "chain": 3.91,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Threatening Roar"
+  },
+  "43898403": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -387.133,
+   "keep": 0.0,
+   "name": "Twin Twisters"
+  }
+ },
+ "training": {
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "volcanic-2013-hero-more-traps",
+   "volcanic-control",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 125,
+  "kept_changes": 21,
+  "minutes": 184.9,
+  "validation": {
+   "games": 10400,
+   "win_rate_before": 0.3592,
+   "win_rate_after": 0.4623,
+   "margin95": 0.0096
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Madolchepalooza.pick 0.00 -> -1248.38; Leviair the Sea Dragon.play 1.00 -> 3.52",
+    "old": 0.3654,
+    "new": 0.3846,
+    "kept": true
+   },
+   {
+    "iteration": 2,
+    "change": "Madolche Mewfeuille.play 1.00 -> 0.66",
+    "old": 0.3481,
+    "new": 0.35,
+    "kept": true
+   },
+   {
+    "iteration": 3,
+    "change": "Abyss Dweller.pick 0.00 -> -986.29; Ghostrick Alucard.play 1.00 -> 2.93; set_below_atk 1500.00 -> 1441.77",
+    "old": 0.3808,
+    "new": 0.3769,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Madolchepalooza.pick -1248.38 -> -1161.00; chain_on_own 0.15 -> 0.02; Number 82: Heartlandraco.pick 0.00 -> 598.15",
+    "old": 0.3385,
+    "new": 0.3481,
+    "kept": true
+   },
+   {
+    "iteration": 5,
+    "change": "Speedroid Terrortop.pick 0.00 -> 660.39; Upstart Goblin.play 1.00 -> 0.45; chain_own_turn 0.25 -> 0.19",
+    "old": 0.3462,
+    "new": 0.3538,
+    "kept": true
+   },
+   {
+    "iteration": 6,
+    "change": "Breakthrough Skill.chain 1.00 -> 2.44; Leviair the Sea Dragon.keep 0.00 -> -98.14",
+    "old": 0.4212,
+    "new": 0.4019,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Upstart Goblin.pick 0.00 -> -404.39; Madolchepalooza.pick -1161.00 -> 1679.14; chain_opp_turn 0.15 -> 0.06",
+    "old": 0.4115,
+    "new": 0.3827,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Twin Twisters.play 1.00 -> 1.60; M-X-Saber Invoker.keep 0.00 -> -1792.27; chain_own_turn 0.19 -> 0.21",
+    "old": 0.3942,
+    "new": 0.3788,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Madolche Mewfeuille.keep 0.00 -> 562.98; chain_vs_summon 0.75 -> 0.90; M-X-Saber Invoker.keep 0.00 -> 217.15",
+    "old": 0.3981,
+    "new": 0.4058,
+    "kept": true
+   },
+   {
+    "iteration": 10,
+    "change": "chain_opp_turn 0.15 -> 0.23; Breakthrough Skill.keep 0.00 -> -248.75; Madolchepalooza.pick -1161.00 -> 127.95",
+    "old": 0.3577,
+    "new": 0.3423,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Leviair the Sea Dragon.chain 1.00 -> 1.11; Solemn Warning.play 1.00 -> 1.99",
+    "old": 0.4135,
+    "new": 0.4115,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Compulsory Evacuation Device.pick 0.00 -> -95.79",
+    "old": 0.3635,
+    "new": 0.3635,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Madolche Messengelato.play 1.00 -> 1.30; chain_vs_summon 0.90 -> 0.67",
+    "old": 0.3404,
+    "new": 0.3558,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Stardust Dragon.keep 0.00 -> -88.57",
+    "old": 0.3808,
+    "new": 0.3808,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Madolche Magileine.keep 0.00 -> 683.99; Ghostrick Alucard.keep 0.00 -> 130.98; chain_on_own 0.02 -> 0.01",
+    "old": 0.4173,
+    "new": 0.4135,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "chain_vs_summon 0.90 -> 0.90",
+    "old": 0.3673,
+    "new": 0.3673,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "chain_opp_turn 0.15 -> 0.00; Madolche Queen Tiaramisu.pick 0.00 -> -683.37",
+    "old": 0.4058,
+    "new": 0.3846,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "battle_eagerness 1.00 -> 1.23",
+    "old": 0.3692,
+    "new": 0.3596,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Madolche Messengelato.pick 0.00 -> -1806.58",
+    "old": 0.3942,
+    "new": 0.3923,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Solemn Judgment.chain 1.00 -> 2.79; chain_vs_attack 0.60 -> 0.55; Stardust Dragon.chain 1.00 -> 0.82",
+    "old": 0.3558,
+    "new": 0.3462,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Ultimate Offering.pick 0.00 -> 1417.98",
+    "old": 0.3558,
+    "new": 0.3577,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Heroic Champion - Excalibur.keep 0.00 -> -911.82",
+    "old": 0.3519,
+    "new": 0.3519,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Breakthrough Skill.pick 0.00 -> 821.96",
+    "old": 0.3904,
+    "new": 0.3885,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Madolche Hootcake.pick 0.00 -> 942.48",
+    "old": 0.3865,
+    "new": 0.4615,
+    "kept": true
+   },
+   {
+    "iteration": 25,
+    "change": "Madolche Magileine.keep 0.00 -> -96.86; Twin Twisters.chain 1.00 -> 1.63; chain_vs_opponent 0.65 -> 0.68",
+    "old": 0.4519,
+    "new": 0.4654,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Heroic Champion - Excalibur.play 1.00 -> 0.42; Compulsory Evacuation Device.pick 0.00 -> 886.17; Madolchepalooza.keep 0.00 -> -750.49",
+    "old": 0.4462,
+    "new": 0.4462,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "set_below_atk 1500.00 -> 1715.46; Solemn Warning.play 1.00 -> 1.08",
+    "old": 0.4423,
+    "new": 0.425,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Madolche Messengelato.chain 1.00 -> 0.30",
+    "old": 0.4654,
+    "new": 0.4654,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Stardust Dragon.pick 0.00 -> 564.19; Madolche Ticket.keep 0.00 -> 403.74; Madolche Anjelly.keep 0.00 -> -526.56",
+    "old": 0.4635,
+    "new": 0.4635,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "M-X-Saber Invoker.keep 217.15 -> -760.64",
+    "old": 0.4385,
+    "new": 0.4385,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Breakthrough Skill.play 1.00 -> 1.13",
+    "old": 0.4404,
+    "new": 0.4481,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Madolche Ticket.chain 1.00 -> 1.55",
+    "old": 0.4712,
+    "new": 0.4712,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Madolche Queen Tiaramisu.play 1.00 -> 0.51; Heroic Champion - Excalibur.keep 0.00 -> 334.80; Twin Twisters.play 1.00 -> 0.75",
+    "old": 0.4404,
+    "new": 0.4231,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Speedroid Terrortop.keep 0.00 -> 834.94",
+    "old": 0.4135,
+    "new": 0.4135,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Madolchepalooza.play 1.00 -> 0.83; Madolchepalooza.play 0.83 -> 2.74; Number 80: Rhapsody in Berserk.pick 0.00 -> -109.68",
+    "old": 0.4423,
+    "new": 0.4442,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Stardust Dragon.play 1.00 -> 0.31",
+    "old": 0.4577,
+    "new": 0.4596,
+    "kept": true
+   },
+   {
+    "iteration": 37,
+    "change": "Ultimate Offering.chain 1.00 -> 0.85",
+    "old": 0.4481,
+    "new": 0.4519,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Madolche Hootcake.pick 942.48 -> 1395.10",
+    "old": 0.4731,
+    "new": 0.4731,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Madolchepalooza.pick -1161.00 -> -1873.30; Number 80: Rhapsody in Berserk.keep 0.00 -> -1724.08",
+    "old": 0.4558,
+    "new": 0.4558,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Number 82: Heartlandraco.keep 0.00 -> 2089.28",
+    "old": 0.4327,
+    "new": 0.4327,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Compulsory Evacuation Device.pick 0.00 -> 657.46",
+    "old": 0.4692,
+    "new": 0.4673,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Madolche Anjelly.pick 0.00 -> -150.75; chain_on_own 0.02 -> 0.48",
+    "old": 0.45,
+    "new": 0.4231,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "chain_vs_opponent 0.65 -> 0.46; Heroic Champion - Gandiva.play 1.00 -> 1.03; Wiretap.keep 0.00 -> 291.67",
+    "old": 0.4462,
+    "new": 0.4365,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Madolchepalooza.chain 1.00 -> 0.50; Madolche Magileine.keep 0.00 -> -376.13",
+    "old": 0.4692,
+    "new": 0.4692,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Abyss Dweller.keep 0.00 -> -171.82; Madolche Ticket.chain 1.00 -> 0.52; Madolche Chateau.chain 1.00 -> 0.84",
+    "old": 0.4519,
+    "new": 0.4519,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Madolche Hootcake.play 1.00 -> 0.64; Abyss Dweller.chain 1.00 -> 1.27; Speedroid Taketomborg.play 1.00 -> 0.55",
+    "old": 0.4538,
+    "new": 0.4635,
+    "kept": true
+   },
+   {
+    "iteration": 47,
+    "change": "Abyss Dweller.play 1.00 -> 1.16",
+    "old": 0.4288,
+    "new": 0.3712,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Cairngorgon, Antiluminescent Knight.chain 1.00 -> 0.66; Madolche Ticket.keep 0.00 -> 894.42; Cairngorgon, Antiluminescent Knight.chain 0.66 -> 0.44",
+    "old": 0.4308,
+    "new": 0.425,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Starlight Road.chain 1.00 -> 0.67",
+    "old": 0.4308,
+    "new": 0.4308,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Breakthrough Skill.chain 1.00 -> 1.52; chain_on_own 0.02 -> 0.06; battle_eagerness 1.00 -> 1.30",
+    "old": 0.45,
+    "new": 0.4346,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Madolche Messengelato.chain 1.00 -> 0.95; Wiretap.chain 1.00 -> 2.04; Twin Twisters.play 1.00 -> 2.48",
+    "old": 0.4173,
+    "new": 0.4212,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Upstart Goblin.play 0.45 -> 0.38; Cairngorgon, Antiluminescent Knight.chain 1.00 -> 2.10",
+    "old": 0.4519,
+    "new": 0.4654,
+    "kept": true
+   },
+   {
+    "iteration": 53,
+    "change": "Cairngorgon, Antiluminescent Knight.chain 2.10 -> 8.47; chain_opp_turn 0.15 -> 0.21",
+    "old": 0.4365,
+    "new": 0.425,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Stardust Dragon.chain 1.00 -> 0.90",
+    "old": 0.4192,
+    "new": 0.4192,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Number 82: Heartlandraco.chain 1.00 -> 1.27",
+    "old": 0.4192,
+    "new": 0.4192,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Starlight Road.keep 0.00 -> -391.92; Heroic Champion - Gandiva.chain 1.00 -> 3.32; chain_on_own 0.02 -> 0.15",
+    "old": 0.4404,
+    "new": 0.4442,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Solemn Judgment.keep 0.00 -> -1182.71; Solemn Judgment.keep -1182.71 -> -494.94",
+    "old": 0.425,
+    "new": 0.4212,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Madolche Ticket.keep 0.00 -> -1161.92",
+    "old": 0.4423,
+    "new": 0.4442,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "chain_vs_attack 0.60 -> 0.53",
+    "old": 0.4231,
+    "new": 0.4212,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Solemn Judgment.keep 0.00 -> -548.70",
+    "old": 0.4346,
+    "new": 0.4308,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Starlight Road.pick 0.00 -> 504.71; Speedroid Taketomborg.keep 0.00 -> -1712.85",
+    "old": 0.4538,
+    "new": 0.4558,
+    "kept": true
+   },
+   {
+    "iteration": 62,
+    "change": "set_below_atk 1500.00 -> 1856.84; Abyss Dweller.keep 0.00 -> -134.09",
+    "old": 0.4423,
+    "new": 0.3846,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Breakthrough Skill.chain 1.00 -> 2.01",
+    "old": 0.4231,
+    "new": 0.4365,
+    "kept": true
+   },
+   {
+    "iteration": 64,
+    "change": "Number 47: Nightmare Shark.chain 1.00 -> 0.67; Solemn Strike.pick 0.00 -> 1527.15",
+    "old": 0.4192,
+    "new": 0.4173,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Upstart Goblin.chain 1.00 -> 0.68; chain_vs_summon 0.90 -> 1.00",
+    "old": 0.4115,
+    "new": 0.4115,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Wiretap.chain 1.00 -> 0.44; Ultimate Offering.keep 0.00 -> -179.61; Stardust Dragon.play 0.31 -> 0.19",
+    "old": 0.4442,
+    "new": 0.4404,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "chain_own_turn 0.19 -> 0.05; Starlight Road.pick 504.71 -> 1405.35",
+    "old": 0.425,
+    "new": 0.4462,
+    "kept": true
+   },
+   {
+    "iteration": 68,
+    "change": "Twin Twisters.keep 0.00 -> 839.84; Number 82: Heartlandraco.pick 598.15 -> 312.52",
+    "old": 0.4462,
+    "new": 0.4462,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Solemn Judgment.chain 1.00 -> 0.61; Solemn Warning.keep 0.00 -> 1006.93; Madolche Anjelly.chain 1.00 -> 1.64",
+    "old": 0.4673,
+    "new": 0.4673,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Madolche Hootcake.play 0.64 -> 0.84",
+    "old": 0.4923,
+    "new": 0.4885,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "M-X-Saber Invoker.chain 1.00 -> 0.38; Breakthrough Skill.chain 2.01 -> 1.81",
+    "old": 0.4577,
+    "new": 0.4558,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Ultimate Offering.pick 0.00 -> 1330.67",
+    "old": 0.4481,
+    "new": 0.4481,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Madolche Chateau.chain 1.00 -> 2.52; chain_on_own 0.02 -> 0.00; attack_margin 0.00 -> 585.47",
+    "old": 0.4808,
+    "new": 0.4288,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Number 82: Heartlandraco.pick 598.15 -> -252.89",
+    "old": 0.4615,
+    "new": 0.4615,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Madolche Ticket.keep 0.00 -> 1502.35",
+    "old": 0.4577,
+    "new": 0.4538,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "chain_opp_turn 0.15 -> 0.00; Stardust Dragon.pick 0.00 -> -18.11; Starlight Road.keep 0.00 -> -337.33",
+    "old": 0.4615,
+    "new": 0.4865,
+    "kept": true
+   },
+   {
+    "iteration": 77,
+    "change": "chain_own_turn 0.05 -> 0.20",
+    "old": 0.4865,
+    "new": 0.4577,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Madolchepalooza.play 1.00 -> 1.76; Starlight Road.play 1.00 -> 0.48; Speedroid Terrortop.chain 1.00 -> 2.84",
+    "old": 0.4673,
+    "new": 0.4538,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "battle_eagerness 1.00 -> 0.51; Stardust Dragon.play 0.31 -> 0.38; attack_margin 0.00 -> -40.47",
+    "old": 0.4442,
+    "new": 0.4192,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Stardust Dragon.play 0.31 -> 0.36; Number 80: Rhapsody in Berserk.play 1.00 -> 2.98",
+    "old": 0.4885,
+    "new": 0.3981,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Solemn Judgment.play 1.00 -> 0.78; Heroic Champion - Excalibur.play 1.00 -> 1.35",
+    "old": 0.4596,
+    "new": 0.4519,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "Twin Twisters.chain 1.00 -> 0.56",
+    "old": 0.4865,
+    "new": 0.4808,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "Madolche Puddingcess Chocolat-a-la-Mode.chain 1.00 -> 1.81",
+    "old": 0.4712,
+    "new": 0.4712,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "Stardust Dragon.keep 0.00 -> -140.10",
+    "old": 0.4885,
+    "new": 0.4885,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Madolche Queen Tiaramisu.keep 0.00 -> -786.09",
+    "old": 0.4404,
+    "new": 0.4404,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "Abyss Dweller.chain 1.27 -> 1.34; Heroic Champion - Gandiva.play 1.00 -> 0.28",
+    "old": 0.5,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Upstart Goblin.play 0.38 -> 1.02",
+    "old": 0.45,
+    "new": 0.4635,
+    "kept": true
+   },
+   {
+    "iteration": 88,
+    "change": "chain_vs_opponent 0.65 -> 0.75; Number 80: Rhapsody in Berserk.play 1.00 -> 0.55; Madolche Queen Tiaramisu.keep 0.00 -> -276.83",
+    "old": 0.4269,
+    "new": 0.4442,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "Stardust Dragon.chain 1.00 -> 0.79; Madolche Magileine.chain 1.00 -> 0.51",
+    "old": 0.4462,
+    "new": 0.4462,
+    "kept": false
+   },
+   {
+    "iteration": 90,
+    "change": "Ultimate Offering.pick 0.00 -> 1632.15",
+    "old": 0.4577,
+    "new": 0.4558,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "Solemn Warning.play 1.00 -> 0.43; Madolche Chateau.play 1.00 -> 0.34; chain_vs_opponent 0.65 -> 0.46",
+    "old": 0.4596,
+    "new": 0.4788,
+    "kept": true
+   },
+   {
+    "iteration": 92,
+    "change": "chain_own_turn 0.05 -> 0.19; chain_vs_summon 0.90 -> 0.93; Twin Twisters.keep 0.00 -> -1591.08",
+    "old": 0.4365,
+    "new": 0.3981,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "Upstart Goblin.play 1.02 -> 2.09; Solemn Judgment.play 1.00 -> 0.72",
+    "old": 0.4788,
+    "new": 0.4577,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "Madolche Puddingcess Chocolat-a-la-Mode.play 1.00 -> 0.54",
+    "old": 0.4538,
+    "new": 0.4596,
+    "kept": true
+   },
+   {
+    "iteration": 95,
+    "change": "Madolche Magileine.pick 0.00 -> 250.08",
+    "old": 0.4558,
+    "new": 0.3942,
+    "kept": false
+   },
+   {
+    "iteration": 96,
+    "change": "chain_vs_summon 0.90 -> 0.88; Ghostrick Alucard.pick 0.00 -> -1118.93; chain_vs_attack 0.60 -> 0.72",
+    "old": 0.4923,
+    "new": 0.4942,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "Heroic Champion - Excalibur.pick 0.00 -> 1311.24; Compulsory Evacuation Device.chain 1.00 -> 0.73",
+    "old": 0.5058,
+    "new": 0.5096,
+    "kept": true
+   },
+   {
+    "iteration": 98,
+    "change": "chain_vs_attack 0.60 -> 0.72; set_below_atk 1500.00 -> 1660.67",
+    "old": 0.4788,
+    "new": 0.4365,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "chain_opp_turn 0.00 -> 0.00",
+    "old": 0.4673,
+    "new": 0.4673,
+    "kept": false
+   },
+   {
+    "iteration": 100,
+    "change": "Ghostrick Alucard.pick 0.00 -> -986.87",
+    "old": 0.4481,
+    "new": 0.4481,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "Madolche Ticket.pick 0.00 -> 998.56",
+    "old": 0.4615,
+    "new": 0.4712,
+    "kept": false
+   },
+   {
+    "iteration": 102,
+    "change": "Cairngorgon, Antiluminescent Knight.play 1.00 -> 2.34",
+    "old": 0.4615,
+    "new": 0.4615,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "Starlight Road.keep -337.33 -> 152.87; Madolche Ticket.chain 1.00 -> 0.45; Madolche Mewfeuille.keep 562.98 -> 705.49",
+    "old": 0.4692,
+    "new": 0.4673,
+    "kept": false
+   },
+   {
+    "iteration": 104,
+    "change": "Upstart Goblin.chain 1.00 -> 0.53",
+    "old": 0.4519,
+    "new": 0.4519,
+    "kept": false
+   },
+   {
+    "iteration": 105,
+    "change": "Heroic Champion - Gandiva.play 1.00 -> 0.36; chain_own_turn 0.05 -> 0.24; Speedroid Terrortop.pick 660.39 -> 963.45",
+    "old": 0.4808,
+    "new": 0.4654,
+    "kept": false
+   },
+   {
+    "iteration": 106,
+    "change": "chain_own_turn 0.05 -> 0.17",
+    "old": 0.4673,
+    "new": 0.4538,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "Wiretap.keep 0.00 -> -859.40",
+    "old": 0.4577,
+    "new": 0.4577,
+    "kept": false
+   },
+   {
+    "iteration": 108,
+    "change": "set_below_atk 1500.00 -> 1511.79",
+    "old": 0.4904,
+    "new": 0.5019,
+    "kept": false
+   },
+   {
+    "iteration": 109,
+    "change": "Ultimate Offering.chain 1.00 -> 1.71",
+    "old": 0.4654,
+    "new": 0.4731,
+    "kept": true
+   },
+   {
+    "iteration": 110,
+    "change": "Cairngorgon, Antiluminescent Knight.chain 2.10 -> 2.33",
+    "old": 0.5,
+    "new": 0.4981,
+    "kept": false
+   },
+   {
+    "iteration": 111,
+    "change": "Solemn Strike.play 1.00 -> 1.64",
+    "old": 0.4481,
+    "new": 0.4346,
+    "kept": false
+   },
+   {
+    "iteration": 112,
+    "change": "Madolche Magileine.keep 0.00 -> 55.01; Wiretap.play 1.00 -> 1.56",
+    "old": 0.4519,
+    "new": 0.4481,
+    "kept": false
+   },
+   {
+    "iteration": 113,
+    "change": "Threatening Roar.chain 1.00 -> 3.91; chain_vs_summon 0.90 -> 1.00",
+    "old": 0.4346,
+    "new": 0.4365,
+    "kept": true
+   },
+   {
+    "iteration": 114,
+    "change": "Abyss Dweller.chain 1.27 -> 0.78; Abyss Dweller.chain 0.78 -> 0.43",
+    "old": 0.4673,
+    "new": 0.4673,
+    "kept": false
+   },
+   {
+    "iteration": 115,
+    "change": "Wiretap.pick 0.00 -> -1713.97; Madolche Chateau.pick 0.00 -> -448.76",
+    "old": 0.4596,
+    "new": 0.4538,
+    "kept": false
+   },
+   {
+    "iteration": 116,
+    "change": "battle_eagerness 1.00 -> 0.71; Abyss Dweller.chain 1.27 -> 1.94",
+    "old": 0.4615,
+    "new": 0.45,
+    "kept": false
+   },
+   {
+    "iteration": 117,
+    "change": "Madolche Messengelato.pick 0.00 -> -8.47",
+    "old": 0.4654,
+    "new": 0.4654,
+    "kept": false
+   },
+   {
+    "iteration": 118,
+    "change": "chain_vs_attack 0.60 -> 0.59; Twin Twisters.pick 0.00 -> -387.13",
+    "old": 0.4385,
+    "new": 0.4404,
+    "kept": true
+   },
+   {
+    "iteration": 119,
+    "change": "Twin Twisters.pick -387.13 -> -423.95; Number 82: Heartlandraco.play 1.00 -> 1.49",
+    "old": 0.5019,
+    "new": 0.4058,
+    "kept": false
+   },
+   {
+    "iteration": 120,
+    "change": "Ghostrick Alucard.pick 0.00 -> 135.39",
+    "old": 0.4365,
+    "new": 0.4365,
+    "kept": false
+   },
+   {
+    "iteration": 121,
+    "change": "Abyss Dweller.pick 0.00 -> 831.44; Speedroid Taketomborg.pick 0.00 -> 170.99",
+    "old": 0.4692,
+    "new": 0.4692,
+    "kept": false
+   },
+   {
+    "iteration": 122,
+    "change": "Upstart Goblin.keep 0.00 -> -779.61; Breakthrough Skill.pick 0.00 -> -1068.00",
+    "old": 0.4558,
+    "new": 0.4596,
+    "kept": false
+   },
+   {
+    "iteration": 123,
+    "change": "M-X-Saber Invoker.chain 1.00 -> 1.76",
+    "old": 0.4865,
+    "new": 0.4865,
+    "kept": false
+   },
+   {
+    "iteration": 124,
+    "change": "Madolchepalooza.pick -1161.00 -> 1105.93",
+    "old": 0.5096,
+    "new": 0.4596,
+    "kept": false
+   },
+   {
+    "iteration": 125,
+    "change": "Starlight Road.play 1.00 -> 2.05",
+    "old": 0.475,
+    "new": 0.4808,
+    "kept": true
+   }
+  ]
+ }
+}
