@@ -26,6 +26,11 @@ jobs:
         run: |
           git clone -q --depth 1 https://github.com/ProjectIgnis/BabelCDB vendor/cdb
           python3 scripts/build_site_data.py vendor/cdb site/data/cards.json
+      - name: Mark the version, so browsers never mix or keep old files
+        run: |
+          v=${GITHUB_SHA::10}
+          sed -i -e "s/data-build=\"dev\"/data-build=\"$v\"/" -e "s/style\.css\"/style.css?v=$v\"/" -e "s/app\.js\"/app.js?v=$v\"/" site/index.html
+          echo "$v" > site/version.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
