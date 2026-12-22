@@ -1,19 +1,19 @@
 {
  "deck": "gadget",
  "global": {
-  "attack_margin": 128.818,
+  "attack_margin": -162.2,
   "battle_eagerness": 2.213,
   "chain_vs_opponent": 0.645,
   "chain_on_own": 0.069,
   "chain_vs_attack": 0.382,
-  "chain_opp_turn": 0.108,
+  "chain_opp_turn": 0.145,
   "chain_own_turn": 0,
   "chain_vs_summon": 0.75,
   "set_below_atk": 991.446
  },
  "cards": {
   "81674782": {
-   "play": 1.134,
+   "play": 1.26,
    "chain": 1.0,
    "pick": 176.463,
    "keep": 0.0,
@@ -41,16 +41,16 @@
    "name": "Bottomless Trap Hole"
   },
   "29616929": {
-   "play": 2.101,
-   "chain": 1.0,
+   "play": 1.52,
+   "chain": 3.163,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": -312.475,
    "name": "Traptrix Trap Hole Nightmare"
   },
   "94656263": {
    "play": 1.0,
    "chain": 2.526,
-   "pick": -935.351,
+   "pick": -2367.756,
    "keep": 360.052,
    "name": "Kagetokage"
   },
@@ -77,9 +77,9 @@
   },
   "28912357": {
    "play": 0.181,
-   "chain": 1.0,
+   "chain": 2.434,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": -178.698,
    "name": "Gear Gigant X"
   },
   "93568288": {
@@ -91,7 +91,7 @@
   },
   "86445415": {
    "play": 0.797,
-   "chain": 1.0,
+   "chain": 0.233,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Red Gadget"
@@ -99,7 +99,7 @@
   "53582587": {
    "play": 0.78,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": -1130.594,
    "keep": 0.0,
    "name": "Torrential Tribute"
   },
@@ -120,7 +120,7 @@
   "84749824": {
    "play": 1.0,
    "chain": 1.078,
-   "pick": -124.855,
+   "pick": -1075.497,
    "keep": 0.0,
    "name": "Solemn Warning"
   },
@@ -128,21 +128,22 @@
    "play": 1.636,
    "chain": 1.116,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": -812.166,
    "name": "Green Gadget"
   },
   "59546797": {
    "play": 1.0,
    "chain": 0.605,
-   "pick": 0.0,
+   "pick": 595.379,
    "keep": 0.0,
-   "name": "Juragedo"
+   "name": "Juragedo",
+   "aim": 1
   },
   "41420027": {
    "play": 1.0,
    "chain": 1.0,
-   "pick": 609.441,
-   "keep": -723.272,
+   "pick": 808.336,
+   "keep": 994.673,
    "name": "Solemn Judgment"
   },
   "38273745": {
@@ -156,7 +157,7 @@
    "play": 1.0,
    "chain": 1.283,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": 30.436,
    "name": "Number 82: Heartlandraco"
   },
   "11398059": {
@@ -175,16 +176,16 @@
   },
   "94192409": {
    "play": 1.964,
-   "chain": 1.0,
+   "chain": 2.604,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Compulsory Evacuation Device"
   },
   "53129443": {
-   "play": 1.0,
+   "play": 1.67,
    "chain": 0.869,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": 209.432,
    "name": "Dark Hole"
   },
   "65848811": {
@@ -199,7 +200,8 @@
    "chain": 1.0,
    "pick": 1382.638,
    "keep": 0.0,
-   "name": "Number 101: Silent Honor ARK"
+   "name": "Number 101: Silent Honor ARK",
+   "aim": 0
   },
   "13839120": {
    "play": 2.911,
@@ -214,11 +216,26 @@
    "pick": 0.0,
    "keep": 0.0,
    "name": "Macro Cosmos"
+  },
+  "43898403": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -500.655,
+   "name": "Twin Twisters"
+  },
+  "83764718": {
+   "play": 1.0,
+   "chain": 0.679,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Monster Reborn"
   }
  },
  "training": {
   "list": "a278054a",
-  "finished": "2026-12-22T16:13:45Z",
+  "player": 3,
+  "finished": "2026-12-22T21:20:47+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -229,6 +246,8 @@
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
    "madolche-speedroid",
@@ -243,21 +262,39 @@
    "scrap-raptor",
    "shaddoll",
    "six-samurai",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 218,
-  "kept_changes": 36,
-  "minutes": 176.0,
+  "iterations": 71,
+  "kept_changes": 16,
+  "minutes": 193.0,
   "validation": {
-   "games": 10000,
-   "win_rate_before": 0.5394,
-   "win_rate_after": 0.5973,
-   "margin95": 0.0098
+   "games": 11600,
+   "win_rate_before": 0.5991,
+   "win_rate_after": 0.6168,
+   "margin95": 0.0089
   },
-  "sessions": 1,
+  "sessions": 2,
+  "log": [
+   {
+    "at": "2026-12-22T16:13:45Z",
+    "before": 0.5394,
+    "after": 0.5973,
+    "minutes": 176,
+    "opponents": 25
+   },
+   {
+    "at": "2026-12-22T21:20:47+00:00",
+    "before": 0.5991,
+    "after": 0.6168,
+    "minutes": 193,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -1784,15 +1821,503 @@
     "old": 0.612,
     "new": 0.612,
     "kept": false
-   }
-  ],
-  "log": [
+   },
    {
-    "at": "2026-12-22T16:13:45Z",
-    "before": 0.5394,
-    "after": 0.5973,
-    "minutes": 176,
-    "opponents": 25
+    "iteration": 1,
+    "change": "Heroic Challenger - Assault Halberd.chain 1.00 -> 0.38",
+    "old": 0.6086,
+    "new": 0.6086,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Compulsory Evacuation Device.keep 0.00 -> 775.63; Juragedo.keep 0.00 -> -730.60; Abyss Dweller.pick 0.00 -> -1606.21",
+    "old": 0.6121,
+    "new": 0.6017,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Kagetokage.play 1.00 -> 0.41; attack_margin 128.82 -> -179.64; Soul Drain.keep 0.00 -> -1848.14",
+    "old": 0.6034,
+    "new": 0.6017,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Dimensional Fissure.play 1.13 -> 1.26",
+    "old": 0.5948,
+    "new": 0.5966,
+    "kept": true
+   },
+   {
+    "iteration": 5,
+    "change": "chain_own_turn 0.00 -> 0.00",
+    "old": 0.5655,
+    "new": 0.5655,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Dark Hole.pick 0.00 -> -22.86",
+    "old": 0.6052,
+    "new": 0.6034,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Number 103: Ragnazero.aim +1 -> +0; Monster Reborn.chain 1.00 -> 0.52; chain_vs_opponent 0.65 -> 0.57",
+    "old": 0.5897,
+    "new": 0.5931,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Soul Drain.play 1.00 -> 1.75; Number 82: Heartlandraco.pick 0.00 -> 217.00",
+    "old": 0.5931,
+    "new": 0.5931,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Traptrix Trap Hole Nightmare.play 2.10 -> 1.52",
+    "old": 0.6103,
+    "new": 0.6138,
+    "kept": true
+   },
+   {
+    "iteration": 10,
+    "change": "Number 50: Blackship of Corn.aim +1 -> -1",
+    "old": 0.6638,
+    "new": 0.6638,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "chain_vs_summon 0.75 -> 0.66",
+    "old": 0.6552,
+    "new": 0.6397,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Compulsory Evacuation Device.play 1.96 -> 18.36; Number 103: Ragnazero.pick 0.00 -> -598.43",
+    "old": 0.5776,
+    "new": 0.5707,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Solemn Judgment.pick 609.44 -> 808.34; Solemn Judgment.keep -723.27 -> 994.67",
+    "old": 0.5879,
+    "new": 0.5897,
+    "kept": true
+   },
+   {
+    "iteration": 14,
+    "change": "attack_margin 128.82 -> -162.20",
+    "old": 0.6103,
+    "new": 0.6138,
+    "kept": true
+   },
+   {
+    "iteration": 15,
+    "change": "Monster Reborn.chain 1.00 -> 0.39; Daigusto Emeral.aim -1 -> +1",
+    "old": 0.6207,
+    "new": 0.6207,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Juragedo.play 1.00 -> 0.34; Number 82: Heartlandraco.play 1.00 -> 0.57; Juragedo.keep 0.00 -> -1133.14",
+    "old": 0.6052,
+    "new": 0.631,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Twin Twisters.keep 0.00 -> -500.66; Red Gadget.chain 1.00 -> 0.23; Gear Gigant X.chain 1.00 -> 2.43",
+    "old": 0.6069,
+    "new": 0.6103,
+    "kept": true
+   },
+   {
+    "iteration": 18,
+    "change": "Number 80: Rhapsody in Berserk.pick -812.66 -> -1485.98",
+    "old": 0.5776,
+    "new": 0.5776,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Gear Gigant X.aim -1 -> +0",
+    "old": 0.569,
+    "new": 0.569,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Number 101: Silent Honor ARK.pick 1382.64 -> 2181.07; Traptrix Trap Hole Nightmare.keep 0.00 -> 521.00",
+    "old": 0.6138,
+    "new": 0.6138,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Tin Goldfish.pick -564.52 -> -731.49; Traptrix Trap Hole Nightmare.chain 1.00 -> 2.98; Soul Drain.keep 0.00 -> 616.47",
+    "old": 0.6293,
+    "new": 0.631,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Juragedo.aim -1 -> +1; Gear Gigant X.keep 0.00 -> -178.70",
+    "old": 0.6397,
+    "new": 0.6466,
+    "kept": true
+   },
+   {
+    "iteration": 23,
+    "change": "Soul Drain.chain 1.00 -> 0.52; chain_on_own 0.07 -> 0.00; Solemn Warning.keep 0.00 -> -1062.03",
+    "old": 0.6517,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Solemn Warning.keep 0.00 -> -37.03; Gear Gigant X.pick 0.00 -> -1781.17",
+    "old": 0.6121,
+    "new": 0.6121,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Heroic Challenger - Assault Halberd.play 1.00 -> 0.74; Bottomless Trap Hole.play 1.00 -> 1.69; Tin Goldfish.play 1.00 -> 3.29",
+    "old": 0.6138,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "chain_opp_turn 0.11 -> 0.14",
+    "old": 0.6017,
+    "new": 0.6086,
+    "kept": true
+   },
+   {
+    "iteration": 27,
+    "change": "Fiendish Chain.chain 2.98 -> 2.25",
+    "old": 0.6034,
+    "new": 0.6069,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Castel, the Skyblaster Musketeer.play 1.00 -> 0.81; King of the Feral Imps.play 0.31 -> 0.46",
+    "old": 0.6172,
+    "new": 0.6172,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Abyss Dweller.keep 0.00 -> -591.27; Abyss Dweller.keep -591.27 -> 611.13; Red Gadget.keep 0.00 -> -44.38",
+    "old": 0.6362,
+    "new": 0.6362,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Red Gadget.play 0.80 -> 0.77",
+    "old": 0.5983,
+    "new": 0.5983,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Evilswarm Ouroboros.chain 1.00 -> 1.92; Gagaga Cowboy.keep 0.00 -> -1611.75",
+    "old": 0.5879,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Gear Gigant X.keep -178.70 -> -713.20",
+    "old": 0.6172,
+    "new": 0.6172,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Compulsory Evacuation Device.chain 1.00 -> 2.60",
+    "old": 0.6207,
+    "new": 0.6259,
+    "kept": true
+   },
+   {
+    "iteration": 34,
+    "change": "chain_own_turn 0.00 -> 0.14; Yellow Gadget.pick 0.00 -> 752.91; Daigusto Emeral.chain 1.00 -> 2.03",
+    "old": 0.6069,
+    "new": 0.6103,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Kagetokage.chain 2.53 -> 2.05",
+    "old": 0.6172,
+    "new": 0.6172,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "chain_vs_attack 0.38 -> 0.22; Juragedo.play 1.00 -> 1.77; Solemn Warning.play 1.00 -> 0.29",
+    "old": 0.6155,
+    "new": 0.5931,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "chain_vs_summon 0.75 -> 0.65",
+    "old": 0.6655,
+    "new": 0.6655,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "chain_vs_opponent 0.65 -> 0.45",
+    "old": 0.5776,
+    "new": 0.5621,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Dimensional Fissure.chain 1.00 -> 2.13; King of the Feral Imps.play 0.31 -> 0.26; Green Gadget.play 1.64 -> 1.66",
+    "old": 0.5879,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Abyss Dweller.play 0.69 -> 0.41",
+    "old": 0.5914,
+    "new": 0.5897,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Torrential Tribute.keep 0.00 -> 1355.55",
+    "old": 0.6069,
+    "new": 0.6069,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Monster Reborn.pick 0.00 -> 1595.95",
+    "old": 0.6328,
+    "new": 0.6328,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Number 101: Silent Honor ARK.pick 1382.64 -> 293.11; Solemn Warning.keep 0.00 -> 1089.99",
+    "old": 0.6293,
+    "new": 0.6259,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Number 82: Heartlandraco.play 1.00 -> 1.17",
+    "old": 0.6155,
+    "new": 0.55,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Green Gadget.keep 0.00 -> -812.17",
+    "old": 0.5828,
+    "new": 0.5862,
+    "kept": true
+   },
+   {
+    "iteration": 46,
+    "change": "Number 80: Rhapsody in Berserk.pick -812.66 -> -461.58; Solemn Strike.keep 2440.58 -> 624.71",
+    "old": 0.581,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Number 80: Rhapsody in Berserk.chain 1.00 -> 0.88; battle_eagerness 2.21 -> 1.36",
+    "old": 0.6052,
+    "new": 0.6086,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Gear Gigant X.aim -1 -> +1",
+    "old": 0.6207,
+    "new": 0.6207,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "chain_vs_opponent 0.65 -> 0.50",
+    "old": 0.6172,
+    "new": 0.6138,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Evilswarm Ouroboros.keep 0.00 -> -1284.13; Dark Hole.play 1.00 -> 4.12",
+    "old": 0.6086,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "chain_vs_attack 0.38 -> 0.37",
+    "old": 0.6224,
+    "new": 0.6224,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Torrential Tribute.pick 0.00 -> -1130.59; Number 82: Heartlandraco.keep 0.00 -> 30.44",
+    "old": 0.5914,
+    "new": 0.5966,
+    "kept": true
+   },
+   {
+    "iteration": 53,
+    "change": "chain_vs_summon 0.75 -> 0.66",
+    "old": 0.6086,
+    "new": 0.6069,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Kagetokage.pick -935.35 -> -2367.76",
+    "old": 0.6017,
+    "new": 0.6034,
+    "kept": true
+   },
+   {
+    "iteration": 55,
+    "change": "attack_margin -162.20 -> 348.92; chain_vs_summon 0.75 -> 0.74",
+    "old": 0.6017,
+    "new": 0.5931,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Dark Hole.play 1.00 -> 1.30; Juragedo.pick 0.00 -> 595.38; Traptrix Trap Hole Nightmare.chain 1.00 -> 3.16",
+    "old": 0.6379,
+    "new": 0.6414,
+    "kept": true
+   },
+   {
+    "iteration": 57,
+    "change": "Yellow Gadget.pick 0.00 -> -2066.28; set_below_atk 991.45 -> 336.92; Evilswarm Ouroboros.aim +1 -> -1",
+    "old": 0.6397,
+    "new": 0.6379,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Number 80: Rhapsody in Berserk.pick -812.66 -> -1490.84; Kagetokage.play 1.00 -> 3.32; Traptrix Myrmeleo.chain 0.45 -> 0.43",
+    "old": 0.6276,
+    "new": 0.6276,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Dark Rebellion Xyz Dragon.aim +1 -> +0; Compulsory Evacuation Device.play 1.96 -> 1.38",
+    "old": 0.6172,
+    "new": 0.6172,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Number 80: Rhapsody in Berserk.keep 0.00 -> -1318.32",
+    "old": 0.6448,
+    "new": 0.6448,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "chain_own_turn 0.00 -> 0.00; Solemn Warning.pick -124.86 -> -1075.50; Traptrix Trap Hole Nightmare.keep 0.00 -> -312.47",
+    "old": 0.631,
+    "new": 0.6362,
+    "kept": true
+   },
+   {
+    "iteration": 62,
+    "change": "Juragedo.aim +1 -> +0",
+    "old": 0.6345,
+    "new": 0.6345,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Number 50: Blackship of Corn.play 0.97 -> 0.72",
+    "old": 0.6672,
+    "new": 0.6672,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "King of the Feral Imps.pick 0.00 -> -12.78",
+    "old": 0.6086,
+    "new": 0.6086,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Dark Hole.keep 0.00 -> 209.43",
+    "old": 0.5966,
+    "new": 0.6,
+    "kept": true
+   },
+   {
+    "iteration": 66,
+    "change": "Number 101: Silent Honor ARK.aim +1 -> +0; Monster Reborn.chain 1.00 -> 0.68",
+    "old": 0.6017,
+    "new": 0.6034,
+    "kept": true
+   },
+   {
+    "iteration": 67,
+    "change": "Gear Gigant X.aim -1 -> +0",
+    "old": 0.6172,
+    "new": 0.6172,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Dark Hole.play 1.30 -> 1.67",
+    "old": 0.6103,
+    "new": 0.6138,
+    "kept": true
+   },
+   {
+    "iteration": 69,
+    "change": "chain_on_own 0.07 -> 0.16",
+    "old": 0.6155,
+    "new": 0.6224,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Juragedo.aim +1 -> +0",
+    "old": 0.6034,
+    "new": 0.6034,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "chain_opp_turn 0.14 -> 0.11",
+    "old": 0.6466,
+    "new": 0.6517,
+    "kept": false
    }
   ]
  }
