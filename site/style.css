@@ -339,11 +339,12 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .pick { outline: 3px dashed #ffd76a; outline-offset: 1px; }
 .picked { outline: 3px solid #ffb02e !important; box-shadow: 0 0 12px #ffb02e; }
 .dhand .act:hover, .frow .act:hover { transform: translateY(-3px); }
-.dpanel { position: sticky; top: 60px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 80px); }
-.dq { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); overflow: auto; min-height: 80px; }
+.dpanel { position: sticky; top: 60px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 80px); max-height: calc(100dvh - 72px); }
+.dq { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); overflow: auto; min-height: 80px; flex: 0 1 auto; }
 .dq .qt { font-weight: 700; margin-bottom: 4px; }
 .dq input[type=search] { width: 100%; margin: 6px 0; }
 .qbtns { margin-top: 10px; }
+.dq .qbtns { position: sticky; bottom: -12px; margin: 10px -12px -12px; padding: 8px 12px 12px; background: var(--panel); z-index: 1; } /* always in sight, however long the choices are */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chips.col { flex-direction: column; }
 .chip { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: #faf9f6; border-radius: 8px; padding: 4px 10px 4px 4px;
@@ -360,7 +361,7 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .cp .tile:hover { outline: none; }
 .dctl { gap: 6px; }
 .btn.small { padding: 4px 10px; font-size: 13px; }
-.dlog { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; overflow: auto; flex: 1; min-height: 120px; font-size: 13px; }
+.dlog { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; overflow: auto; flex: 1 1000 auto; min-height: 0; font-size: 13px; } /* only the room the question leaves */
 .dlog .ll { padding: 2px 0; border-bottom: 1px solid #f1efea; }
 .dlog .lt { color: var(--accent); }
 .lc { cursor: pointer; font-weight: 600; }
@@ -380,6 +381,12 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
   .dlog { display: none; max-height: 30vh; }
   .duel.showlog .dlog { display: block; }
   .chip img { width: 26px; height: 38px; }
+}
+/* field beside the pane (tablet in landscape, computer): cards small enough for the whole field to fit the height */
+@media (min-width: 861px) {
+  main:has(.duel) { padding-top: 10px; padding-bottom: 6px; }
+  .duel { --cw: clamp(40px, calc((100vh - 285px) / 7.5), 64px); }
+  .dhand .fc { --cw: clamp(42px, calc((100vh - 285px) / 7), 70px); }
 }
 .modal .box.plain { display: block; max-width: 420px; }
 .modal .box.plain.wide { max-width: 760px; }
