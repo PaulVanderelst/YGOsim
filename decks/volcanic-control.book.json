@@ -1,0 +1,296 @@
+{
+ "deck": "volcanic-control",
+ "lines": [],
+ "order": [],
+ "weakness": {
+  "decisions": 12541,
+  "mistakes": 3468,
+  "rate": 0.2765,
+  "avg_gap": 0.0469,
+  "top": [
+   {
+    "did": "don't chain",
+    "better": "chain Blaze Accelerator Reload",
+    "times": 356,
+    "gap": 0.1289,
+    "cost": 45.8866,
+    "cards": [
+     52198054
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Compulsory Evacuation Device",
+    "times": 253,
+    "gap": 0.1244,
+    "cost": 31.4844,
+    "cards": [
+     94192409
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Twin Twisters",
+    "times": 143,
+    "gap": 0.1832,
+    "cost": 26.2031,
+    "cards": [
+     43898403
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Main Phase 2",
+    "better": "End turn",
+    "times": 147,
+    "gap": 0.1185,
+    "cost": 17.4201,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "End turn",
+    "times": 109,
+    "gap": 0.146,
+    "cost": 15.9091,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Fiendish Chain",
+    "times": 120,
+    "gap": 0.126,
+    "cost": 15.1195,
+    "cards": [
+     50078509
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Volcanic Scattershot",
+    "times": 39,
+    "gap": 0.2929,
+    "cost": 11.4234,
+    "cards": [
+     69750546
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Lose 1 Turn",
+    "times": 76,
+    "gap": 0.1424,
+    "cost": 10.8261,
+    "cards": [
+     24348804
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "chain Blaze Accelerator Reload",
+    "better": "don't chain",
+    "times": 80,
+    "gap": 0.1309,
+    "cost": 10.472,
+    "cards": [
+     52198054
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Set Solemn Judgment",
+    "better": "End turn",
+    "times": 39,
+    "gap": 0.2255,
+    "cost": 8.7947,
+    "cards": [
+     41420027
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Blaze Accelerator Reload",
+    "better": "End turn",
+    "times": 57,
+    "gap": 0.1537,
+    "cost": 8.762,
+    "cards": [
+     52198054
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Compulsory Evacuation Device",
+    "better": "End turn",
+    "times": 43,
+    "gap": 0.1822,
+    "cost": 7.8356,
+    "cards": [
+     94192409
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Solemn Warning",
+    "better": "End turn",
+    "times": 41,
+    "gap": 0.1853,
+    "cost": 7.5953,
+    "cards": [
+     84749824
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Torrential Tribute",
+    "better": "End turn",
+    "times": 39,
+    "gap": 0.1876,
+    "cost": 7.315,
+    "cards": [
+     53582587
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Solemn Warning",
+    "better": "don't chain",
+    "times": 31,
+    "gap": 0.2226,
+    "cost": 6.8994,
+    "cards": [
+     84749824
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Volcanic Shell",
+    "better": "End turn",
+    "times": 35,
+    "gap": 0.194,
+    "cost": 6.7898,
+    "cards": [
+     33365932
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Lose 1 Turn",
+    "better": "End turn",
+    "times": 29,
+    "gap": 0.2284,
+    "cost": 6.6249,
+    "cards": [
+     24348804
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Compulsory Evacuation Device",
+    "better": "don't chain",
+    "times": 46,
+    "gap": 0.131,
+    "cost": 6.0273,
+    "cards": [
+     94192409
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "chain Torrential Tribute",
+    "better": "don't chain",
+    "times": 31,
+    "gap": 0.1857,
+    "cost": 5.7564,
+    "cards": [
+     53582587
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Activate Blaze Accelerator Reload",
+    "better": "End turn",
+    "times": 29,
+    "gap": 0.1806,
+    "cost": 5.2377,
+    "cards": [
+     52198054
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "attack with Volcanic Rocket",
+    "better": "End turn",
+    "times": 14,
+    "gap": 0.3029,
+    "cost": 4.24,
+    "cards": [
+     76459806
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Royal Firestorm Guards",
+    "better": "End turn",
+    "times": 18,
+    "gap": 0.2258,
+    "cost": 4.0649,
+    "cards": [
+     54040221
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Pot of Duality",
+    "better": "End turn",
+    "times": 19,
+    "gap": 0.2135,
+    "cost": 4.0573,
+    "cards": [
+     98645731
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Twin Twisters",
+    "better": "End turn",
+    "times": 18,
+    "gap": 0.2108,
+    "cost": 3.7938,
+    "cards": [
+     43898403
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Blaze Accelerator Reload",
+    "better": "Battle Phase",
+    "times": 26,
+    "gap": 0.1396,
+    "cost": 3.6284,
+    "cards": [
+     52198054
+    ],
+    "when": "own turn"
+   }
+  ]
+ },
+ "sources": {
+  "search_turns": 1368,
+  "fast_turns": 6977,
+  "judged": 12541
+ },
+ "test": {
+  "variant": "order",
+  "games": 600,
+  "wins_with": 301,
+  "wins_without": 299,
+  "kept": false
+ }
+}
