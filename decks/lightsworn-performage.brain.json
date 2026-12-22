@@ -1,13 +1,13 @@
 {
  "deck": "lightsworn-performage",
  "global": {
-  "attack_margin": 0.0,
+  "attack_margin": -210.644,
   "battle_eagerness": 1.196,
   "chain_vs_opponent": 0.461,
   "chain_on_own": 0,
   "chain_vs_attack": 1,
   "chain_opp_turn": 0,
-  "chain_own_turn": 0.143,
+  "chain_own_turn": 0.268,
   "chain_vs_summon": 0.751,
   "set_below_atk": 1504.686
  },
@@ -35,7 +35,7 @@
   },
   "67441435": {
    "play": 1.0,
-   "chain": 0.666,
+   "chain": 1.812,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Glow-Up Bulb"
@@ -51,7 +51,7 @@
    "play": 1.0,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": 350.972,
+   "keep": -1326.709,
    "name": "Lumina, Lightsworn Summoner"
   },
   "99590524": {
@@ -72,7 +72,7 @@
    "play": 0.257,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": -1532.587,
    "name": "Minerva, the Exalted Lightsworn"
   },
   "67696066": {
@@ -86,7 +86,7 @@
    "play": 0.756,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": -1279.785,
    "name": "One for One"
   },
   "82633039": {
@@ -94,10 +94,11 @@
    "chain": 0.687,
    "pick": 0.0,
    "keep": 148.477,
-   "name": "Castel, the Skyblaster Musketeer"
+   "name": "Castel, the Skyblaster Musketeer",
+   "aim": -1
   },
   "74586817": {
-   "play": 1.0,
+   "play": 0.745,
    "chain": 0.828,
    "pick": 0.0,
    "keep": 0.0,
@@ -119,7 +120,7 @@
   },
   "43898403": {
    "play": 0.576,
-   "chain": 1.0,
+   "chain": 0.734,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Twin Twisters"
@@ -147,7 +148,7 @@
   },
   "53129443": {
    "play": 1.77,
-   "chain": 1.0,
+   "chain": 1.026,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Dark Hole"
@@ -170,7 +171,7 @@
    "play": 1.0,
    "chain": 1.0,
    "pick": -835.317,
-   "keep": 0.0,
+   "keep": -1457.526,
    "name": "Performage Damage Juggler"
   },
   "65367484": {
@@ -192,12 +193,57 @@
    "chain": 1.0,
    "pick": 0.0,
    "keep": -172.972,
-   "name": "Pot of Avarice"
+   "name": "Pot of Avarice",
+   "aim": 1
+  },
+  "48739166": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 101: Silent Honor ARK",
+   "aim": 0
+  },
+  "80666118": {
+   "play": 0.665,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Scarlight Red Dragon Archfiend"
+  },
+  "31292357": {
+   "play": 0.901,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Performage Hat Tricker"
+  },
+  "73289035": {
+   "play": 0.636,
+   "chain": 0.96,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Bujintei Tsukuyomi"
+  },
+  "14785765": {
+   "play": 0.554,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Blackwing - Zephyros the Elite"
+  },
+  "73580471": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 336.624,
+   "name": "Black Rose Dragon"
   }
  },
  "training": {
   "list": "6f48e50e",
-  "finished": "2026-12-22T16:15:17Z",
+  "player": 3,
+  "finished": "2026-12-22T21:26:47+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -209,6 +255,8 @@
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
    "lightsworn-rulers",
    "madolche-speedroid",
    "madolche-tg",
@@ -222,21 +270,39 @@
    "scrap-raptor",
    "shaddoll",
    "six-samurai",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 186,
-  "kept_changes": 26,
-  "minutes": 177.8,
+  "iterations": 76,
+  "kept_changes": 10,
+  "minutes": 190.6,
   "validation": {
-   "games": 10000,
-   "win_rate_before": 0.7192,
-   "win_rate_after": 0.7518,
-   "margin95": 0.0088
+   "games": 11600,
+   "win_rate_before": 0.7068,
+   "win_rate_after": 0.7336,
+   "margin95": 0.0083
   },
-  "sessions": 1,
+  "sessions": 2,
+  "log": [
+   {
+    "at": "2026-12-22T16:15:17Z",
+    "before": 0.7192,
+    "after": 0.7518,
+    "minutes": 178,
+    "opponents": 25
+   },
+   {
+    "at": "2026-12-22T21:26:47+00:00",
+    "before": 0.7068,
+    "after": 0.7336,
+    "minutes": 191,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -1539,15 +1605,538 @@
     "old": 0.764,
     "new": 0.764,
     "kept": false
-   }
-  ],
-  "log": [
+   },
    {
-    "at": "2026-12-22T16:15:17Z",
-    "before": 0.7192,
-    "after": 0.7518,
-    "minutes": 178,
-    "opponents": 25
+    "iteration": 1,
+    "change": "Monster Reborn.play 1.00 -> 3.28",
+    "old": 0.6983,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Abyss Dweller.keep 0.00 -> -195.90; Daigusto Emeral.pick 0.00 -> -18.54",
+    "old": 0.6741,
+    "new": 0.6741,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Pot of Avarice.aim -1 -> +1",
+    "old": 0.7103,
+    "new": 0.7121,
+    "kept": true
+   },
+   {
+    "iteration": 4,
+    "change": "Monster Reborn.pick 0.00 -> -618.81",
+    "old": 0.7017,
+    "new": 0.7017,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Twin Twisters.chain 1.00 -> 1.92; Felis, Lightsworn Archer.play 1.78 -> 1.00",
+    "old": 0.681,
+    "new": 0.6828,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "chain_own_turn 0.14 -> 0.27; Lumina, Lightsworn Summoner.keep 350.97 -> -1326.71; Number 101: Silent Honor ARK.aim +1 -> +0",
+    "old": 0.681,
+    "new": 0.7069,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "attack_margin 0.00 -> -281.37",
+    "old": 0.7034,
+    "new": 0.6948,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Performage Damage Juggler.keep 0.00 -> -702.59; Monster Reborn.keep 1595.30 -> 1684.04; Black Rose Dragon.keep 0.00 -> -392.04",
+    "old": 0.7017,
+    "new": 0.7017,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Scarlight Red Dragon Archfiend.play 1.00 -> 0.66",
+    "old": 0.681,
+    "new": 0.6914,
+    "kept": true
+   },
+   {
+    "iteration": 10,
+    "change": "Solar Recharge.pick 0.00 -> 1269.42",
+    "old": 0.7052,
+    "new": 0.7052,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Abyss Dweller.chain 1.00 -> 1.40",
+    "old": 0.7155,
+    "new": 0.7155,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Performage Hat Tricker.play 1.00 -> 0.90; Performage Damage Juggler.keep 0.00 -> -1457.53",
+    "old": 0.681,
+    "new": 0.6931,
+    "kept": true
+   },
+   {
+    "iteration": 13,
+    "change": "Castel, the Skyblaster Musketeer.chain 0.69 -> 1.71; Black Rose Dragon.keep 0.00 -> 222.04; set_below_atk 1504.69 -> 1495.32",
+    "old": 0.7069,
+    "new": 0.7069,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Reinforcement of the Army.keep 0.00 -> 528.19",
+    "old": 0.7207,
+    "new": 0.7172,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Glow-Up Bulb.pick 0.00 -> 878.94",
+    "old": 0.7121,
+    "new": 0.7155,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "chain_vs_attack 1.00 -> 0.71",
+    "old": 0.7224,
+    "new": 0.7224,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Felis, Lightsworn Archer.play 1.78 -> 0.64; Minerva, the Exalted Lightsworn.keep 0.00 -> 944.38; Performage Trick Clown.keep 0.00 -> 1768.04",
+    "old": 0.731,
+    "new": 0.7103,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "chain_on_own 0.00 -> 0.09; Blackwing - Zephyros the Elite.chain 1.00 -> 1.87; chain_vs_opponent 0.46 -> 0.29",
+    "old": 0.7086,
+    "new": 0.7069,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "set_below_atk 1504.69 -> 1201.62; chain_on_own 0.00 -> 0.00",
+    "old": 0.7052,
+    "new": 0.7069,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Minerva, the Exalted Lightsworn.keep 0.00 -> -1532.59; Dark Hole.chain 1.00 -> 1.03; attack_margin 0.00 -> -210.64",
+    "old": 0.7034,
+    "new": 0.7069,
+    "kept": true
+   },
+   {
+    "iteration": 21,
+    "change": "Twin Twisters.chain 1.00 -> 0.95",
+    "old": 0.7121,
+    "new": 0.7121,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "PSY-Framelord Omega.aim +1 -> -1",
+    "old": 0.7138,
+    "new": 0.7138,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "chain_on_own 0.00 -> 0.15",
+    "old": 0.7086,
+    "new": 0.7069,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "attack_margin -210.64 -> 2.80; Twin Twisters.aim +1 -> +0; Minerva, the Exalted Lightsworn.pick 0.00 -> 1419.20",
+    "old": 0.6966,
+    "new": 0.6931,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Felis, Lightsworn Archer.play 1.78 -> 1.40; PSY-Framelord Omega.pick 0.00 -> -517.02; Number 101: Silent Honor ARK.chain 1.00 -> 1.41",
+    "old": 0.6621,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Glow-Up Bulb.chain 0.67 -> 1.81; One for One.keep 0.00 -> -1279.78; Castel, the Skyblaster Musketeer.aim +1 -> -1",
+    "old": 0.7034,
+    "new": 0.7052,
+    "kept": true
+   },
+   {
+    "iteration": 27,
+    "change": "Lavalval Chain.pick 0.00 -> 1557.22",
+    "old": 0.681,
+    "new": 0.681,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Wulf, Lightsworn Beast.keep 0.00 -> 1797.27",
+    "old": 0.7017,
+    "new": 0.6897,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "chain_opp_turn 0.00 -> 0.00; Crimson Blader.keep 0.00 -> 121.04",
+    "old": 0.6776,
+    "new": 0.6776,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Castel, the Skyblaster Musketeer.aim -1 -> +0; Reinforcement of the Army.chain 1.00 -> 1.63",
+    "old": 0.6793,
+    "new": 0.6793,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Performage Trapeze Magician.keep 0.00 -> -154.73",
+    "old": 0.6586,
+    "new": 0.6586,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Blackwing - Zephyros the Elite.keep 0.00 -> -760.08; chain_vs_attack 1.00 -> 0.86; Scarlight Red Dragon Archfiend.keep 0.00 -> -265.76",
+    "old": 0.6569,
+    "new": 0.6603,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Lavalval Chain.chain 0.84 -> 3.99; Performage Hat Tricker.play 0.90 -> 1.33",
+    "old": 0.6776,
+    "new": 0.6759,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Michael, the Arch-Lightsworn.chain 1.00 -> 1.26; Photon Thrasher.play 1.00 -> 2.40; Bujintei Tsukuyomi.chain 1.00 -> 0.47",
+    "old": 0.7052,
+    "new": 0.7034,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Bujintei Tsukuyomi.chain 1.00 -> 0.96; Twin Twisters.chain 1.00 -> 0.73",
+    "old": 0.6897,
+    "new": 0.6966,
+    "kept": true
+   },
+   {
+    "iteration": 36,
+    "change": "battle_eagerness 1.20 -> 0.54",
+    "old": 0.7172,
+    "new": 0.7034,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Raiden, Hand of the Lightsworn.chain 1.00 -> 0.28; chain_on_own 0.00 -> 0.00; PSY-Framelord Omega.chain 0.83 -> 0.64",
+    "old": 0.7138,
+    "new": 0.7121,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Honest.play 1.00 -> 2.42",
+    "old": 0.7224,
+    "new": 0.7224,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "PSY-Framelord Omega.play 1.00 -> 0.75",
+    "old": 0.7103,
+    "new": 0.7224,
+    "kept": true
+   },
+   {
+    "iteration": 40,
+    "change": "Reinforcement of the Army.chain 1.00 -> 1.56; Number 101: Silent Honor ARK.play 1.00 -> 0.78",
+    "old": 0.7086,
+    "new": 0.5483,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Blackwing - Zephyros the Elite.keep 0.00 -> -231.31; Wulf, Lightsworn Beast.pick -1391.79 -> -814.50",
+    "old": 0.7241,
+    "new": 0.7086,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Michael, the Arch-Lightsworn.aim +1 -> -1",
+    "old": 0.6983,
+    "new": 0.6983,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Lavalval Chain.chain 0.84 -> 1.19; Performage Hat Tricker.chain 1.00 -> 0.48",
+    "old": 0.7276,
+    "new": 0.7276,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Minerva, the Exalted Lightsworn.pick 0.00 -> -1150.91; chain_vs_opponent 0.46 -> 0.45",
+    "old": 0.6948,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "set_below_atk 1504.69 -> 1366.99; Performage Trapeze Magician.keep 0.00 -> 380.64; Performage Trapeze Magician.play 1.00 -> 0.56",
+    "old": 0.7293,
+    "new": 0.7121,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Bujintei Tsukuyomi.play 1.00 -> 0.64",
+    "old": 0.7431,
+    "new": 0.769,
+    "kept": true
+   },
+   {
+    "iteration": 47,
+    "change": "Lumina, Lightsworn Summoner.aim -1 -> +0",
+    "old": 0.731,
+    "new": 0.731,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "chain_own_turn 0.27 -> 0.27; Lumina, Lightsworn Summoner.aim -1 -> +0; Performage Trick Clown.pick 379.77 -> 131.39",
+    "old": 0.7534,
+    "new": 0.7534,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Castel, the Skyblaster Musketeer.aim -1 -> +0; battle_eagerness 1.20 -> 0.76; Number 101: Silent Honor ARK.aim +0 -> -1",
+    "old": 0.7362,
+    "new": 0.7224,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Felis, Lightsworn Archer.aim +1 -> -1; Blackwing - Zephyros the Elite.play 1.00 -> 1.08; chain_vs_attack 1.00 -> 1.00",
+    "old": 0.75,
+    "new": 0.7586,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Lavalval Chain.keep 0.00 -> -156.55; attack_margin -210.64 -> -467.22; Minerva, the Exalted Lightsworn.play 0.26 -> 0.22",
+    "old": 0.7069,
+    "new": 0.6931,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Treacherous Trap Hole.keep -1310.05 -> -1259.48",
+    "old": 0.7138,
+    "new": 0.7138,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -1415.85; Reinforcement of the Army.chain 1.00 -> 1.78",
+    "old": 0.731,
+    "new": 0.731,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "battle_eagerness 1.20 -> 1.27; Scarlight Red Dragon Archfiend.pick 0.00 -> -541.70; Heavy Storm.pick 0.00 -> -561.74",
+    "old": 0.7224,
+    "new": 0.7207,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "battle_eagerness 1.20 -> 2.46",
+    "old": 0.7224,
+    "new": 0.7138,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Photon Thrasher.play 1.00 -> 0.99",
+    "old": 0.7207,
+    "new": 0.7207,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "PSY-Framelord Omega.pick 0.00 -> 788.59",
+    "old": 0.7224,
+    "new": 0.7224,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Castel, the Skyblaster Musketeer.aim -1 -> +1",
+    "old": 0.7466,
+    "new": 0.7431,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Dark Hole.play 1.77 -> 1.30",
+    "old": 0.7069,
+    "new": 0.7069,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Daigusto Emeral.pick 0.00 -> -542.24; Heroic Challenger - Thousand Blades.keep 0.00 -> 372.13",
+    "old": 0.7638,
+    "new": 0.7603,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Felis, Lightsworn Archer.pick 0.00 -> -933.33",
+    "old": 0.7069,
+    "new": 0.6983,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Charge of the Light Brigade.pick 1162.63 -> 421.62",
+    "old": 0.7345,
+    "new": 0.7345,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "chain_vs_summon 0.75 -> 0.77",
+    "old": 0.7379,
+    "new": 0.7379,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Michael, the Arch-Lightsworn.play 1.00 -> 0.54",
+    "old": 0.7448,
+    "new": 0.7448,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "chain_vs_attack 1.00 -> 1.00; Naturia Beast.play 1.00 -> 0.59; chain_vs_summon 0.75 -> 0.72",
+    "old": 0.7276,
+    "new": 0.7259,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Black Rose Dragon.aim +1 -> -1; Solar Recharge.keep 0.00 -> -3.42",
+    "old": 0.7397,
+    "new": 0.7414,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Reinforcement of the Army.chain 1.00 -> 1.24; Charge of the Light Brigade.keep 0.00 -> 105.09; chain_vs_attack 1.00 -> 1.00",
+    "old": 0.7069,
+    "new": 0.7069,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Performage Trick Clown.pick 379.77 -> -1028.71",
+    "old": 0.7,
+    "new": 0.7345,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Pot of Avarice.keep -172.97 -> 18.72",
+    "old": 0.7172,
+    "new": 0.7172,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Black Rose Dragon.chain 1.00 -> 0.92; Bujintei Tsukuyomi.aim -1 -> +1; attack_margin -210.64 -> 194.24",
+    "old": 0.7345,
+    "new": 0.7224,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Castel, the Skyblaster Musketeer.pick 0.00 -> -399.64; set_below_atk 1504.69 -> 1682.47",
+    "old": 0.7052,
+    "new": 0.7086,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Reinforcement of the Army.chain 1.00 -> 2.23",
+    "old": 0.7379,
+    "new": 0.7379,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Blackwing - Zephyros the Elite.play 1.00 -> 0.55; Black Rose Dragon.keep 0.00 -> 336.62",
+    "old": 0.7328,
+    "new": 0.7345,
+    "kept": true
+   },
+   {
+    "iteration": 74,
+    "change": "Wulf, Lightsworn Beast.chain 1.14 -> 1.74",
+    "old": 0.7034,
+    "new": 0.7034,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Goblindbergh.chain 1.00 -> 0.74",
+    "old": 0.7379,
+    "new": 0.7379,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Honest.keep 0.00 -> 18.02",
+    "old": 0.7052,
+    "new": 0.7052,
+    "kept": false
    }
   ]
  }
