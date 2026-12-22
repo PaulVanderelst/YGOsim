@@ -1,0 +1,375 @@
+{
+ "deck": "quickdraw",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0.15,
+  "chain_vs_attack": 0.6,
+  "chain_opp_turn": 0.15,
+  "chain_own_turn": 0.25,
+  "chain_vs_summon": 0.75,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "14087893": {
+   "play": 1.039,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Book of Moon"
+  },
+  "9748752": {
+   "play": 1.584,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Caius the Shadow Monarch"
+  },
+  "286392": {
+   "play": 1.041,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Jet Warrior"
+  },
+  "57421866": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -935.85,
+   "keep": 0.0,
+   "name": "Level Eater"
+  }
+ },
+ "training": {
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "satellarknight",
+   "scrap",
+   "shaddoll",
+   "six-samurai",
+   "volcanic-2013-hero-more-traps",
+   "volcanic-2015-pure",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 40,
+  "iterations": 42,
+  "kept_changes": 2,
+  "minutes": 107.6,
+  "validation": {
+   "games": 7600,
+   "win_rate_before": 0.5433,
+   "win_rate_after": 0.5675,
+   "margin95": 0.0112
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Glow-Up Bulb.pick 0.00 -> 1402.02",
+    "old": 0.5487,
+    "new": 0.5382,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Book of Moon.play 1.00 -> 1.04; Caius the Shadow Monarch.play 1.00 -> 1.58",
+    "old": 0.5421,
+    "new": 0.5461,
+    "kept": true
+   },
+   {
+    "iteration": 3,
+    "change": "Dark Hole.chain 1.00 -> 2.37; set_below_atk 1500.00 -> 1132.16",
+    "old": 0.5118,
+    "new": 0.5118,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Stardust Dragon.chain 1.00 -> 0.97; Quickdraw Synchron.play 1.00 -> 0.91; chain_vs_summon 0.75 -> 0.82",
+    "old": 0.5724,
+    "new": 0.5711,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Lonefire Blossom.play 1.00 -> 0.39",
+    "old": 0.5211,
+    "new": 0.5053,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Stardust Dragon.pick 0.00 -> -916.61",
+    "old": 0.5303,
+    "new": 0.5303,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Book of Moon.pick 0.00 -> 278.53",
+    "old": 0.5789,
+    "new": 0.5789,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Formula Synchron.pick 0.00 -> -349.41; Level Eater.pick 0.00 -> -324.74",
+    "old": 0.5592,
+    "new": 0.5618,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Book of Moon.chain 1.00 -> 0.40",
+    "old": 0.5553,
+    "new": 0.5553,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Stardust Charge Warrior.pick 0.00 -> -1374.89; Stardust Charge Warrior.pick -1374.89 -> -160.52",
+    "old": 0.5513,
+    "new": 0.5513,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Drill Warrior.keep 0.00 -> -831.83",
+    "old": 0.5355,
+    "new": 0.5355,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Stardust Charge Warrior.pick 0.00 -> 112.86",
+    "old": 0.5539,
+    "new": 0.5539,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "set_below_atk 1500.00 -> 1729.13",
+    "old": 0.5461,
+    "new": 0.5461,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Stardust Dragon.play 1.00 -> 0.51",
+    "old": 0.5421,
+    "new": 0.5382,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Lonefire Blossom.play 1.00 -> 0.28",
+    "old": 0.5645,
+    "new": 0.5434,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Quickdraw Synchron.play 1.00 -> 1.41",
+    "old": 0.55,
+    "new": 0.5474,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Dark Hole.keep 0.00 -> 1028.29",
+    "old": 0.5487,
+    "new": 0.5487,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Foolish Burial.chain 1.00 -> 0.61; Junk Berserker.chain 1.00 -> 0.89",
+    "old": 0.5184,
+    "new": 0.5184,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Book of Moon.play 1.04 -> 7.29",
+    "old": 0.5474,
+    "new": 0.5408,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Caius the Shadow Monarch.play 1.58 -> 0.60",
+    "old": 0.5,
+    "new": 0.5039,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "T.G. Hyper Librarian.chain 1.00 -> 1.95; Sangan.chain 1.00 -> 1.60",
+    "old": 0.5513,
+    "new": 0.5513,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Jet Warrior.play 1.00 -> 1.04; Level Eater.pick 0.00 -> -935.85",
+    "old": 0.5408,
+    "new": 0.5697,
+    "kept": true
+   },
+   {
+    "iteration": 23,
+    "change": "Book of Moon.keep 0.00 -> -262.89; chain_own_turn 0.25 -> 0.30; chain_own_turn 0.30 -> 0.55",
+    "old": 0.5474,
+    "new": 0.5632,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Monster Reborn.pick 0.00 -> 509.80",
+    "old": 0.5816,
+    "new": 0.5816,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Jet Warrior.pick 0.00 -> -481.59",
+    "old": 0.5566,
+    "new": 0.5566,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Trishula, Dragon of the Ice Barrier.chain 1.00 -> 0.69; set_below_atk 1500.00 -> 1145.07; Stardust Dragon.play 1.00 -> 1.73",
+    "old": 0.5632,
+    "new": 0.5605,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Trishula, Dragon of the Ice Barrier.pick 0.00 -> -1015.61",
+    "old": 0.5592,
+    "new": 0.5592,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Trishula, Dragon of the Ice Barrier.pick 0.00 -> -422.97",
+    "old": 0.5803,
+    "new": 0.5803,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Accel Synchron.play 1.00 -> 1.20",
+    "old": 0.5961,
+    "new": 0.5868,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 1.19",
+    "old": 0.5592,
+    "new": 0.5658,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Level Eater.pick -935.85 -> -333.56; Sangan.keep 0.00 -> 310.61; Scrap Dragon.play 1.00 -> 3.09",
+    "old": 0.5671,
+    "new": 0.5618,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Sangan.pick 0.00 -> -337.41",
+    "old": 0.6053,
+    "new": 0.5974,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Junk Berserker.keep 0.00 -> 392.42",
+    "old": 0.5855,
+    "new": 0.5842,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "chain_vs_summon 0.75 -> 0.75",
+    "old": 0.5592,
+    "new": 0.5592,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Book of Moon.chain 1.00 -> 2.29",
+    "old": 0.5724,
+    "new": 0.5671,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Debris Dragon.pick 0.00 -> 103.60",
+    "old": 0.5645,
+    "new": 0.5645,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Drill Warrior.play 1.00 -> 0.90",
+    "old": 0.5803,
+    "new": 0.5829,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "One for One.pick 0.00 -> -1986.55",
+    "old": 0.5579,
+    "new": 0.5579,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Drill Warrior.play 1.00 -> 0.93",
+    "old": 0.5605,
+    "new": 0.5592,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Pot of Avarice.play 1.00 -> 0.95",
+    "old": 0.5579,
+    "new": 0.5579,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Quickdraw Synchron.pick 0.00 -> 107.76; Debris Dragon.chain 1.00 -> 2.83",
+    "old": 0.5618,
+    "new": 0.5592,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Stardust Dragon.play 1.00 -> 0.66; Drill Warrior.keep 0.00 -> -611.41; Accel Synchron.chain 1.00 -> 0.95",
+    "old": 0.5921,
+    "new": 0.6026,
+    "kept": false
+   }
+  ]
+ }
+}
