@@ -633,6 +633,10 @@ function syncDuels() {
   return duelSync;
 }
 function changeDuels(op) { LS.set("duelsPending", JSON.stringify([...lsJSON("duelsPending", []), op])); return syncDuels(); }
+// The computer players you can duel; duels against the basic one carry no `agent`.
+const AGENTS = { basic: { icon: "⚡", name: "Basic", note: "Plays at once, by its rules and what it learned in training." },
+  think: { icon: "🔭", name: "Thinks ahead", note: "Tries its options a few turns ahead before each move. Stronger, and takes a moment to think." } };
+const agentOf = x => x.agent === "think" ? "think" : "basic";
 function tally(duels) {
   const w = duels.filter(x => x.r === "w").length, l = duels.filter(x => x.r === "l").length, d = duels.length - w - l;
   return { n: duels.length, w, l, d, rate: duels.length ? (w + d / 2) / duels.length : null };
@@ -645,17 +649,21 @@ const deckName = n => deckByName(n) ? `<a class="dname" href="#/deck/${encodeURI
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - new Date(t)) / 60000)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} day${Math.round(m / 1440) === 1 ? "" : "s"} ago`; };
 const dur = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
 // Overview of a set of duels: totals, then a table per opponent (or per own deck), then every duel.
-function duelsView(el, duels, by, redraw) {
+function duelsView(el, all, by, redraw) {
+  const some = k => all.filter(x => agentOf(x) === k), level = some(el.dataset.level).length ? el.dataset.level : "", duels = level ? some(level) : all;
+  const levels = some("think").length ? `<div class="toolbar"><span class="seg">${[["", "All", all], ...Object.entries(AGENTS).map(([k, a]) => [k, `${a.icon} ${a.name}`, some(k)])].map(([k, n, l]) =>
+    `<button type="button" data-level="${k}" class="${k === level ? "on" : ""}" ${l.length ? "" : "disabled"}>${n}${l.length ? ` · ${pct(tally(l).rate, 0)}` : ""}</button>`).join("")}</span></div>` : "";
   const t = tally(duels), first = tally(duels.filter(x => x.first)), second = tally(duels.filter(x => !x.first));
   const table = (title, key) => { const rows = [...groupBy(duels, x => x[key])].map(([k, v]) => [k, tally(v), v]).sort((a, b) => b[1].n - a[1].n || b[1].rate - a[1].rate);
     return `<div class="panel"><h2>${title}</h2><table class="compact"><thead><tr><th>Deck</th><th class="num">W–L</th><th class="num">Win rate</th><th class="hidem">Last duels</th></tr></thead><tbody>${rows.map(([k, r, v]) =>
       `<tr><td>${deckName(k)}</td><td class="num">${score(r)}</td><td class="num wr" style="${heat(r.rate)}">${pct(r.rate, 0)}</td><td class="hidem">${dots(v.slice(0, 5))}</td></tr>`).join("")}</tbody></table></div>`; };
-  el.innerHTML = `<div class="panel"><div class="stats"><div class="stat"><b>${pct(t.rate, 0)}</b><span>your win rate</span></div><div class="stat"><b>${score(t)}</b><span>wins–losses in ${t.n} duel${t.n === 1 ? "" : "s"}</span></div>
+  el.innerHTML = levels + `<div class="panel"><div class="stats"><div class="stat"><b>${pct(t.rate, 0)}</b><span>your win rate</span></div><div class="stat"><b>${score(t)}</b><span>wins–losses in ${t.n} duel${t.n === 1 ? "" : "s"}</span></div>
       <div class="stat"><b>${first.n ? pct(first.rate, 0) : "–"}</b><span>going first (${first.n})</span></div><div class="stat"><b>${second.n ? pct(second.rate, 0) : "–"}</b><span>going second (${second.n})</span></div>
       <div class="stat"><b>${(duels.reduce((a, x) => a + x.turns, 0) / t.n).toFixed(1)}</b><span>avg turns</span></div><div class="stat">${dots(duels.slice(0, 10))}<span>latest first</span></div></div></div>
     <div class="${by.length > 1 ? "grid2 " : ""}section">${by.map(([k, title]) => table(title, k)).join("")}</div>
     <div class="panel section"><h2>All duels</h2><div class="duels">${duels.map(x => `<div class="duelrow"><span class="tag ${RES[x.r][2]}">${RES[x.r][1]}</span><span class="who">${deckThumb(x.me)}<span>${esc(x.me)}</span> <span class="muted">vs</span> ${deckThumb(x.ai)}<span>${esc(x.ai)}</span></span>
-      <span class="muted small what">turn ${x.turns} · went ${x.first ? "first" : "second"}${x.why ? " · " + esc(x.why) : ""}${x.helped ? ` · 🤖 helped ${x.helped}×` : ""} · ${fmtDate(x.at)}</span><button type="button" class="btn sm" data-del="${esc(x.id)}" title="Remove this duel from your results" aria-label="Remove this duel">×</button></div>`).join("")}</div></div>`;
+      <span class="muted small what">${agentOf(x) === "think" ? `<span class="tag">${AGENTS.think.icon} thinks ahead</span> ` : ""}turn ${x.turns} · went ${x.first ? "first" : "second"}${x.why ? " · " + esc(x.why) : ""}${x.helped ? ` · 🤖 helped ${x.helped}×` : ""} · ${fmtDate(x.at)}</span><button type="button" class="btn sm" data-del="${esc(x.id)}" title="Remove this duel from your results" aria-label="Remove this duel">×</button></div>`).join("")}</div></div>`;
+  $$("[data-level]", el).forEach(b => b.onclick = () => { el.dataset.level = b.dataset.level; duelsView(el, all, by, redraw); });
   $$("[data-del]", el).forEach(b => b.onclick = async () => { if (!confirm("Remove this duel from your results?")) return; b.disabled = true; await changeDuels({ del: b.dataset.del }); redraw(); });
 }
 

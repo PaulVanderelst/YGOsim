@@ -1,4 +1,4 @@
-// Play page: you against the rule-based player (with the deck's trained brain), in the browser.
+// Play page: you against the computer (the deck's trained player, basic or thinking ahead), in the browser.
 // The duel engine runs in a Web Worker (engine/worker.js + ygosim.wasm). Each time the engine needs a
 // decision from you it sends a question (engine message type + raw bytes); this file turns it into
 // buttons / card choices and sends back the engine's response bytes.
@@ -61,9 +61,10 @@ window.playPage = async (app, _arg, params) => {
   const last = { me: LS.get("play.me", ""), ai: LS.get("play.ai", "") };
   const pickMe = (deckByName(params.get("deck")) || {}).name || (decks.some(d => d.name === last.me) ? last.me : decks[0].name);
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
-  const sel = { me: pickMe, ai: pickAi };
+  const sel = { me: pickMe, ai: pickAi, level: LS.get("play.level", "basic") === "think" ? "think" : "basic" };
   app.innerHTML = `<div class="head"><div><h1>Play</h1><div class="muted">You against the computer. Every finished duel is added to your results.</div></div></div>${playTabs("play")}
     <div class="panel"><div id="pdecks" class="pdecks"></div>
+    <div class="plevel"><span class="small muted">The computer</span><span class="seg" id="plevel">${Object.entries(AGENTS).map(([k, a]) => `<button type="button" data-level="${k}">${a.icon} ${a.name}</button>`).join("")}</span><span class="small muted" id="plnote"></span></div>
     <div class="form" style="margin-top:14px">
       <label class="field">Who goes first<select id="pfirst"><option value="r">random</option><option value="me">you</option><option value="ai">the computer</option></select></label>
       <label class="field">Rules<select id="prules"></select></label>
@@ -82,21 +83,23 @@ window.playPage = async (app, _arg, params) => {
     $("#pai").onclick = () => pickDecks({ title: "Opponent's deck", selected: [sel.ai], random: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
   };
   let duels = [];
+  const drawLevel = () => { $$("[data-level]", app).forEach(b => { b.classList.toggle("on", b.dataset.level === sel.level); b.setAttribute("aria-pressed", b.dataset.level === sel.level); }); $("#plnote").textContent = AGENTS[sel.level].note; };
+  $$("[data-level]", app).forEach(b => b.onclick = () => { sel.level = b.dataset.level; drawLevel(); notes(); });
   const notes = async () => {
     const at = sel.ai, brain = deckByName(at).hasBrain ? await loadBrain(at) : null, v = brain && brain.training && brain.training.validation;
     const me = $("[data-note=me]", app), ai = $("[data-note=ai]", app); if (!me || !ai || sel.ai !== at) return;
-    const a = tally(duels.filter(x => x.me === sel.me)), b = tally(duels.filter(x => x.me === sel.me && x.ai === at));
-    me.innerHTML = a.n ? `Your results: <b>${score(a)}</b> with this deck${b.n ? `, <b>${score(b)}</b> against ${esc(at)}` : ""}` : "You haven't finished a duel with this deck yet";
+    const a = tally(duels.filter(x => x.me === sel.me)), b = tally(duels.filter(x => x.me === sel.me && x.ai === at && agentOf(x) === sel.level));
+    me.innerHTML = a.n ? `Your results: <b>${score(a)}</b> with this deck${b.n ? `, <b>${score(b)}</b> against ${esc(at)} (${AGENTS[sel.level].name.toLowerCase()})` : ""}` : "You haven't finished a duel with this deck yet";
     ai.innerHTML = brain ? `🧠 Trained player${v ? `, wins ${pct(v.win_rate_after, 0)} against the other decks` : ""}` : `Not trained yet: an easier opponent. <a href="#/training">Train it</a>`;
   };
-  drawRules(); drawDecks(); notes();
+  drawRules(); drawDecks(); drawLevel(); notes();
   loadDuels().then(x => { duels = x; notes(); }).catch(() => {});
   $("#pgo").onclick = async () => {
     const me = deckByName(sel.me), ai = deckByName(sel.ai);
-    LS.set("play.me", me.name); LS.set("play.ai", ai.name); LS.set("play.askAll", $("#pask").checked ? "1" : "0"); LS.set("play.ack", $("#pack").checked ? "1" : "0");
+    LS.set("play.me", me.name); LS.set("play.ai", ai.name); LS.set("play.level", sel.level); LS.set("play.askAll", $("#pask").checked ? "1" : "0"); LS.set("play.ack", $("#pack").checked ? "1" : "0");
     const f = $("#pfirst").value, meFirst = f === "me" || (f === "r" && Math.random() < 0.5);
     $("#pgo").disabled = true;
-    try { await startDuel(app, me, ai, meFirst, $("#prules").value, $("#pask").checked); }
+    try { await startDuel(app, me, ai, meFirst, $("#prules").value, $("#pask").checked, sel.level); }
     catch (e) { toast(e.message, true); $("#pgo").disabled = false; }
   };
 };
@@ -108,13 +111,13 @@ function stop() {
 window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/play")) stop(); });
 
 // ------------------------------------------------------------------ the duel
-async function startDuel(app, me, ai, meFirst, rules, askAll) {
+async function startDuel(app, me, ai, meFirst, rules, askAll, level) {
   stop();
   await loadPlayData();
   const human = meFirst ? 0 : 1;
   const decks = meFirst ? [me, ai] : [ai, me];
-  const brain = brainKV(await loadBrain(ai.name));
-  S = { human, me, ai, rules, askAll, meFirst, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false,
+  const brain = brainKV(await loadBrain(ai.name)), think = level === "think", yourBrain = think ? brainKV(await loadBrain(me.name)) : "";
+  const duel = S = { human, me, ai, rules, askAll, meFirst, level, queue: Promise.resolve(), sent: 0, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false,
     ack: LS.get("play.ack", "1") === "1", paneOpen: LS.get("play.pane", "closed") === "open", skip: false, helped: 0 };
   app.innerHTML = `<div class="duel">
     <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
@@ -130,30 +133,32 @@ async function startDuel(app, me, ai, meFirst, rules, askAll) {
   $("#dack").onclick = () => { S.ack = !S.ack; LS.set("play.ack", S.ack ? "1" : "0"); drawAck(); };
   drawAck();
   window.onbeforeunload = () => S.ended ? undefined : "The duel will be lost.";
-  worker = new Worker("engine/worker.js");
+  worker = new Worker("engine/worker.js" + (BUILD === "dev" ? "" : "?v=" + BUILD));
   worker.onmessage = ev => {
     const m = ev.data;
     if (m.type === "progress") $("#dq").innerHTML = `<p class="muted">${esc(m.text)}</p>`;
     else if (m.type === "error") { $("#dq").innerHTML = `<div class="notice err">${esc(m.text)}</div>`; S.busy = false; }
-    else if (m.type === "state") onState(m.state);
+    else if (m.type === "state") // one after the other: a thinking opponent sends its moves while you are still looking at the last one
+      duel.queue = duel.queue.then(() => { if (S === duel && !S.ended) return onState(m.state); });
   };
   worker.onerror = e => { $("#dq").innerHTML = `<div class="notice err">The engine failed to load: ${esc(e.message || "unknown error")}</div>`; };
   worker.postMessage({ type: "start", scriptBase: SCRIPT_BASE, cardsUrl: new URL("data/engine-cards.json", location.href).href,
     cfg: { seed: Math.floor(Math.random() * 1e9), flags: RULES[rules] || RULES.mr3, human,
-      main0: decks[0].main, extra0: decks[0].extra, main1: decks[1].main, extra1: decks[1].extra, brain } });
+      main0: decks[0].main, extra0: decks[0].extra, main1: decks[1].main, extra1: decks[1].extra, brain, think, yourBrain } });
 }
 
 function send(kind, bytes) {
   if (!worker) return;
   S.busy = true; S.q = null;
+  const sent = ++S.sent;
   $("#dq").innerHTML = '<p class="muted">…</p>';
-  setTimeout(() => { if (S.busy && $("#dq") && !S.q) $("#dq").innerHTML = '<p class="muted"><span class="spin"></span> The opponent is playing…</p>'; }, 250);
+  setTimeout(() => { if (S.busy && $("#dq") && !S.q && S.sent === sent) $("#dq").innerHTML = '<p class="muted"><span class="spin"></span> The opponent is playing…</p>'; }, 250);
   worker.postMessage(kind === "auto" ? { type: "auto" } : { type: "respond", bytes: [...bytes] });
 }
 
 const OPP_MOVES = ["chain", "summon", "spsummon", "flip", "set", "attack"];
 async function onState(st) {
-  S.busy = false;
+  S.busy = !!st.partial; S.sent++;
   S.actKeys = S.pickKeys = S.picked = null; S.onCardClick = null;
   // replay the engine's steps: board after each one; stop on each opponent move until you tap
   for (const f of st.frames || []) {
@@ -168,11 +173,13 @@ async function onState(st) {
     drawBoard();
     if (S.ack && !S.skip && !S.ended && f.e.some(e => OPP_MOVES.includes(e.t) && e.p !== S.human)) await acknowledge(f.e);
   }
-  S.skip = false;
+  if (S.ended) return; // surrendered meanwhile
+  if (!st.partial) S.skip = false;
   S.nextBoard = null;
   S.board = st.board; S.turn = st.turn; S.tp = st.tp; S.phase = st.phase;
   S.lastEvents = st.events;
   drawBoard();
+  if (st.partial) { $("#dq").innerHTML = '<p class="muted"><span class="spin"></span> The opponent is thinking…</p>'; return; }
   if (st.winner >= 0) { finish(st.winner, st.reason); return; }
   if (!st.q) { $("#dq").innerHTML = '<div class="notice err">The engine stopped without a question.</div>'; return; }
   ask(st.q);
@@ -190,9 +197,9 @@ function finish(winner, reason, gaveUp = false) {
     <div class="row" style="margin-top:10px"><button class="btn primary" id="again">Rematch</button><button class="btn" id="swap">Rematch, other player first</button><button class="btn" id="change">Change decks</button></div><div id="drec" class="small section"></div></div>`;
   $("#change").onclick = () => { if (location.hash === "#/play") route(); else location.hash = "#/play"; };
   saveDuel({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), me: S.me.name, ai: S.ai.name, r: draw ? "d" : won ? "w" : "l", first: S.meFirst, turns: S.turn,
-    why: gaveUp ? "surrendered" : (STR && STR.victory[reason]) || "", rules: S.rules, list: deckSig(S.me), ...(S.helped ? { helped: S.helped } : {}) });
-  $("#again").onclick = () => startDuel($("#app"), S.me, S.ai, S.meFirst, S.rules, S.askAll);
-  $("#swap").onclick = () => startDuel($("#app"), S.me, S.ai, !S.meFirst, S.rules, S.askAll);
+    why: gaveUp ? "surrendered" : (STR && STR.victory[reason]) || "", rules: S.rules, list: deckSig(S.me), ...(S.level === "think" ? { agent: "think" } : {}), ...(S.helped ? { helped: S.helped } : {}) });
+  $("#again").onclick = () => startDuel($("#app"), S.me, S.ai, S.meFirst, S.rules, S.askAll, S.level);
+  $("#swap").onclick = () => startDuel($("#app"), S.me, S.ai, !S.meFirst, S.rules, S.askAll, S.level);
 }
 
 // Adds the duel to your results and shows how you stand with this deck.
@@ -200,8 +207,8 @@ async function saveDuel(duel) {
   const saving = changeDuels(duel);
   const list = await loadDuels().catch(() => [duel]), box = $("#drec");
   if (!box) return;
-  const a = tally(list.filter(x => x.me === duel.me)), b = tally(list.filter(x => x.me === duel.me && x.ai === duel.ai));
-  box.innerHTML = `<div>${esc(duel.me)}: <b>${score(a)}</b> · against ${esc(duel.ai)}: <b>${score(b)}</b> · <a href="#/record">My results</a></div><div class="muted" id="dsaved">Saving…</div>`;
+  const a = tally(list.filter(x => x.me === duel.me)), b = tally(list.filter(x => x.me === duel.me && x.ai === duel.ai && agentOf(x) === agentOf(duel)));
+  box.innerHTML = `<div>${esc(duel.me)}: <b>${score(a)}</b> · against ${esc(duel.ai)} (${AGENTS[agentOf(duel)].name.toLowerCase()}): <b>${score(b)}</b> · <a href="#/record">My results</a></div><div class="muted" id="dsaved">Saving…</div>`;
   const ok = await saving, el = $("#dsaved");
   if (el) el.textContent = ok ? "✓ Saved to your results" : cfg.token ? "Saved in this browser; it will be sent to GitHub later" : "Saved in this browser only (no GitHub token in Settings)";
 }

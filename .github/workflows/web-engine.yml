@@ -3,7 +3,7 @@ name: Build browser engine
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'runner/agent.h', 'runner/common.h', '.github/workflows/web-engine.yml']
+    paths: ['web/**', 'runner/agent.h', 'runner/common.h', 'runner/search.h', '.github/workflows/web-engine.yml']
   workflow_dispatch:
 
 permissions:

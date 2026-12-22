@@ -25,6 +25,8 @@ Everything you do there is saved in this repository, and tests and training run 
 - **Play** (how am I doing?): duel the computer yourself. Pick your deck and its deck; it plays with that deck's trained player.
   The engine runs in your browser (WebAssembly, built from `web/` by the *Build browser engine* workflow);
   card scripts come from ProjectIgnis/CardScripts. "Decide for me" lets the rule-based player answer one question for you.
+  Choose the computer player: **Basic** (rules + trained brain, answers at once) or **Thinks ahead** (the `search` player: tries its
+  options a few turns ahead on copies of the duel, on several cores). *My results* can be shown per computer player.
   Every finished duel is saved in `results/duels.json` and shown under *My results* and on the deck's *My duels* tab.
   Surrendering counts as a loss; a duel you leave halfway is not counted.
 - **Training** (are the computer players good?): which decks have an up-to-date trained player, which ones need training (new, or the

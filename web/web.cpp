@@ -7,6 +7,11 @@
 //   ygs_step()          run until you have to decide or the duel ends: {"events","q","board","winner"}
 //   ygs_respond(p, n)   your answer to the pending question (raw engine response bytes)
 //   ygs_auto()          let the rule-based player answer your pending question for you
+//
+// Think-ahead opponent (config line "THINK 1"): at a decision worth searching ygs_step() stops with
+// "think":{"n":options,"base":the rule-based choice}. The worker then tries the options: it copies the
+// engine's memory (0..ygs_heap_end()), calls ygs_rollout(option, k), puts the memory back, and so on -
+// also in helper workers, which get the same memory. ygs_choose(option) plays the best one.
 #define YGOSIM_WEB
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -15,7 +20,8 @@
 #endif
 #include <memory>
 #include <string>
-#include "../runner/agent.h"
+#include <unistd.h>
+#include "../runner/search.h"
 
 using namespace ygosim;
 
@@ -141,6 +147,13 @@ struct Game {
 	std::string cur;        // events since the last board snapshot
 	std::string frames;     // [{"e":[events],"b":board}] one per engine batch, to replay the opponent's moves step by step
 	int attempts = 0;
+	// think-ahead opponent
+	bool think = false;     // the opponent looks ahead
+	bool thinking = false;  // a decision of the opponent is waiting for ygs_choose()
+	std::vector<std::vector<uint8_t>> opts;
+	std::vector<uint8_t> base;
+	uint64_t think_seed = 0;
+	Brain brains[2];        // of engine players 0 and 1, for the play-outs
 };
 static Game G;
 static std::string g_out;
@@ -385,7 +398,18 @@ static void run() {
 			}
 			if (who == G.human && !trivial && G.attempts < 20) { G.waiting = true; G.retry = retry; return; }
 			HeuristicAgent* a = who == G.human ? G.helper.get() : G.ai.get();
+			bool search = false;
+			if (G.think && who != G.human && !trivial && G.attempts == 0) {
+				G.opts = search_options(G.req_type, G.req.data(), G.req.size());
+				search = G.opts.size() >= 2;
+			}
 			std::vector<uint8_t> resp = a->respond(G.req_type, G.req.data(), G.req.size(), G.attempts, G.view);
+			if (search) {
+				G.base = resp;
+				splitmix(G.think_seed);
+				G.thinking = true;
+				return;
+			}
 			OCG_DuelSetResponse(G.duel, resp.data(), (uint32_t)resp.size());
 		}
 	}
@@ -410,10 +434,18 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 		std::string tok;
 		while (std::getline(ls, tok, ',')) if (!tok.empty()) lists[k].push_back((uint32_t)std::strtoul(tok.c_str(), nullptr, 10));
 	}
-	std::string brain_text, rest;
-	bool in_brain = false;
-	while (std::getline(in, rest)) { if (rest == "BRAIN") { in_brain = true; continue; } if (in_brain) brain_text += rest + "\n"; }
+	std::string brain_text, your_brain, rest;
+	std::string* to = nullptr;
+	while (std::getline(in, rest)) {
+		if (rest == "BRAIN") to = &brain_text;
+		else if (rest == "YOUR BRAIN") to = &your_brain; // how the play-outs expect you to play your deck
+		else if (rest == "THINK 1") G.think = true;
+		else if (to) *to += rest + "\n";
+	}
 	Brain brain = Brain::parse_kv(brain_text);
+	G.brains[1 - G.human] = brain;
+	G.brains[G.human] = Brain::parse_kv(your_brain);
+	G.think_seed = seed ^ 0x7468696e6bULL;
 	G.ai = std::make_unique<HeuristicAgent>(seed * 31 + 7, brain);
 	G.helper = std::make_unique<HeuristicAgent>(seed * 31 + 11);
 	for (int p = 0; p < 2; p++) {
@@ -459,12 +491,17 @@ EMSCRIPTEN_KEEPALIVE const char* ygs_step() {
 	G.frames.clear();
 	G.cur.clear();
 	G.waiting = false;
-	run();
+	if (!G.thinking) run();
 	std::string q = "null";
 	if (G.waiting && G.winner < 0)
 		q = "{\"t\":" + std::to_string(G.req_type) + ",\"p\":\"" + hex(G.req) + "\",\"retry\":" + (G.retry ? "true" : "false") +
 		    ",\"hint\":" + std::to_string(G.view.hint[G.human]) + "}";
-	g_out = "{\"events\":[" + G.events + "],\"frames\":[" + G.frames + "],\"q\":" + q + ",\"board\":" + (G.duel ? board_json() : "null") +
+	std::string think = "null";
+	if (G.thinking) {
+		auto it = std::find(G.opts.begin(), G.opts.end(), G.base);
+		think = "{\"n\":" + std::to_string(G.opts.size()) + ",\"base\":" + std::to_string(it == G.opts.end() ? -1 : (int)(it - G.opts.begin())) + "}";
+	}
+	g_out = "{\"events\":[" + G.events + "],\"frames\":[" + G.frames + "],\"q\":" + q + ",\"think\":" + think + ",\"board\":" + (G.duel ? board_json() : "null") +
 	        ",\"winner\":" + std::to_string(G.winner) + ",\"reason\":" + std::to_string(G.reason) +
 	        ",\"turn\":" + std::to_string(G.view.turn) + ",\"tp\":" + std::to_string(G.view.turn_player) +
 	        ",\"phase\":" + std::to_string(G.view.phase) + ",\"human\":" + std::to_string(G.human) + "}";
@@ -484,6 +521,28 @@ EMSCRIPTEN_KEEPALIVE void ygs_auto() {
 	OCG_DuelSetResponse(G.duel, resp.data(), (uint32_t)resp.size());
 	G.view.hint[G.human] = 0;
 	G.waiting = false;
+}
+
+// End of the memory in use: everything the duel consists of lies below it.
+EMSCRIPTEN_KEEPALIVE uint32_t ygs_heap_end() { return (uint32_t)(uintptr_t)sbrk(0); }
+
+// Plays option `opt` and the next turns; returns the score for the opponent (0..1). Destroys the duel:
+// the caller puts the memory back afterwards.
+EMSCRIPTEN_KEEPALIVE double ygs_rollout(int opt, int k) {
+	if (!G.duel || !G.thinking || opt < 0 || opt >= (int)G.opts.size()) return -1;
+	const Brain* brains[2] = {&G.brains[0], &G.brains[1]};
+	return rollout(G.duel, G.view, (uint8_t)(1 - G.human), G.opts[(size_t)opt], G.think_seed ^ (uint64_t)(k * 7919 + opt), brains, G.lp[0], G.lp[1], k);
+}
+
+EMSCRIPTEN_KEEPALIVE void ygs_choose(int opt) { // -1: the rule-based choice
+	if (!G.duel || !G.thinking) return;
+	const std::vector<uint8_t>& resp = opt < 0 || opt >= (int)G.opts.size() ? G.base : G.opts[(size_t)opt];
+	if (resp != G.base && G.req_type == MSG_SELECT_BATTLECMD) {
+		int32_t v; std::memcpy(&v, resp.data(), 4);
+		G.ai->choosing_attack_target = (v & 0xffff) == 1;
+	}
+	OCG_DuelSetResponse(G.duel, resp.data(), (uint32_t)resp.size());
+	G.thinking = false;
 }
 
 } // extern "C"
