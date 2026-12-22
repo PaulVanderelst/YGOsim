@@ -1,0 +1,294 @@
+{
+ "deck": "hat",
+ "lines": [],
+ "order": [],
+ "weakness": {
+  "decisions": 9339,
+  "mistakes": 2064,
+  "rate": 0.221,
+  "avg_gap": 0.0367,
+  "top": [
+   {
+    "did": "don't chain",
+    "better": "chain Mystical Space Typhoon",
+    "times": 135,
+    "gap": 0.1636,
+    "cost": 22.0912,
+    "cards": [
+     5318639
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Main Phase 2",
+    "better": "End turn",
+    "times": 142,
+    "gap": 0.114,
+    "cost": 16.19,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Artifact Sanctum",
+    "times": 88,
+    "gap": 0.1532,
+    "cost": 13.4805,
+    "cards": [
+     12444060
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "End turn",
+    "times": 106,
+    "gap": 0.1181,
+    "cost": 12.5223,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Fiendish Chain",
+    "times": 88,
+    "gap": 0.1397,
+    "cost": 12.2951,
+    "cards": [
+     50078509
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Breakthrough Skill",
+    "times": 79,
+    "gap": 0.112,
+    "cost": 8.8448,
+    "cards": [
+     78474168
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Compulsory Evacuation Device",
+    "times": 58,
+    "gap": 0.1319,
+    "cost": 7.6523,
+    "cards": [
+     94192409
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Set Artifact Sanctum",
+    "better": "End turn",
+    "times": 34,
+    "gap": 0.1694,
+    "cost": 5.7581,
+    "cards": [
+     12444060
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Artifact Sanctum",
+    "better": "don't chain",
+    "times": 41,
+    "gap": 0.1329,
+    "cost": 5.4475,
+    "cards": [
+     12444060
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Set Breakthrough Skill",
+    "better": "End turn",
+    "times": 29,
+    "gap": 0.1462,
+    "cost": 4.2401,
+    "cards": [
+     78474168
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Torrential Tribute",
+    "better": "don't chain",
+    "times": 26,
+    "gap": 0.1491,
+    "cost": 3.8771,
+    "cards": [
+     53582587
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Artifact Lancea",
+    "times": 25,
+    "gap": 0.1493,
+    "cost": 3.7334,
+    "cards": [
+     34267821
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "choice 1",
+    "better": "choice 0",
+    "times": 27,
+    "gap": 0.1305,
+    "cost": 3.5238,
+    "cards": [],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "chain Breakthrough Skill",
+    "better": "don't chain",
+    "times": 27,
+    "gap": 0.1252,
+    "cost": 3.3814,
+    "cards": [
+     78474168
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Set Solemn Warning",
+    "better": "End turn",
+    "times": 15,
+    "gap": 0.2236,
+    "cost": 3.3542,
+    "cards": [
+     84749824
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Torrential Tribute",
+    "better": "End turn",
+    "times": 24,
+    "gap": 0.1364,
+    "cost": 3.2742,
+    "cards": [
+     53582587
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Bottomless Trap Hole",
+    "better": "End turn",
+    "times": 20,
+    "gap": 0.1636,
+    "cost": 3.2719,
+    "cards": [
+     29401950
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Fiendish Chain",
+    "better": "don't chain",
+    "times": 21,
+    "gap": 0.1423,
+    "cost": 2.9885,
+    "cards": [
+     50078509
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Normal Summon Ice Hand",
+    "better": "Set Ice Hand",
+    "times": 16,
+    "gap": 0.1853,
+    "cost": 2.965,
+    "cards": [
+     95929069,
+     95929069
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "choice 0",
+    "better": "choice 1",
+    "times": 14,
+    "gap": 0.2081,
+    "cost": 2.9133,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Traptrix Trap Hole Nightmare",
+    "better": "End turn",
+    "times": 20,
+    "gap": 0.1412,
+    "cost": 2.8249,
+    "cards": [
+     29616929
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Mystical Space Typhoon",
+    "better": "don't chain",
+    "times": 18,
+    "gap": 0.1514,
+    "cost": 2.7249,
+    "cards": [
+     5318639
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "Change position Artifact Beagalltach",
+    "times": 12,
+    "gap": 0.2061,
+    "cost": 2.4729,
+    "cards": [
+     12697630
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Fire Hand",
+    "better": "Set Fire Hand",
+    "times": 17,
+    "gap": 0.1346,
+    "cost": 2.2884,
+    "cards": [
+     68535320,
+     68535320
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Artifact Lancea",
+    "better": "don't chain",
+    "times": 16,
+    "gap": 0.1333,
+    "cost": 2.132,
+    "cards": [
+     34267821
+    ],
+    "when": "opponent's turn"
+   }
+  ]
+ },
+ "sources": {
+  "search_turns": 1385,
+  "fast_turns": 9083,
+  "judged": 9339
+ },
+ "test": {
+  "variant": "lines + order",
+  "games": 600,
+  "wins_with": 302,
+  "wins_without": 298,
+  "kept": false
+ }
+}
