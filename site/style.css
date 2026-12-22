@@ -534,3 +534,4 @@ a.trow:hover { text-decoration: none; background: var(--accent-soft); }
   .prog { flex-direction: column; align-items: stretch; gap: 3px; }
   .prog .bar { flex: none; }
 }
+.panel:has(.vtable) { overflow-x: auto; }
