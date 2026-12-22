@@ -1,0 +1,300 @@
+{
+ "deck": "scrap",
+ "lines": [],
+ "order": [],
+ "weakness": {
+  "decisions": 10841,
+  "mistakes": 3373,
+  "rate": 0.3111,
+  "avg_gap": 0.052,
+  "top": [
+   {
+    "did": "Main Phase 2",
+    "better": "End turn",
+    "times": 180,
+    "gap": 0.111,
+    "cost": 19.982,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Reckless Greed",
+    "times": 141,
+    "gap": 0.1297,
+    "cost": 18.2938,
+    "cards": [
+     37576645
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "End turn",
+    "times": 130,
+    "gap": 0.1327,
+    "cost": 17.2505,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Breakthrough Skill",
+    "better": "don't chain",
+    "times": 100,
+    "gap": 0.1319,
+    "cost": 13.187,
+    "cards": [
+     78474168
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Set Breakthrough Skill",
+    "better": "End turn",
+    "times": 81,
+    "gap": 0.126,
+    "cost": 10.2063,
+    "cards": [
+     78474168
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Scrap Factory",
+    "times": 49,
+    "gap": 0.1744,
+    "cost": 8.5471,
+    "cards": [
+     28388296
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Set Reckless Greed",
+    "better": "End turn",
+    "times": 52,
+    "gap": 0.1557,
+    "cost": 8.0959,
+    "cards": [
+     37576645
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Call of the Haunted",
+    "better": "don't chain",
+    "times": 47,
+    "gap": 0.1712,
+    "cost": 8.0457,
+    "cards": [
+     97077563
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "chain Reckless Greed",
+    "better": "don't chain",
+    "times": 53,
+    "gap": 0.137,
+    "cost": 7.2634,
+    "cards": [
+     37576645
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Activate Scrap Factory",
+    "better": "End turn",
+    "times": 51,
+    "gap": 0.1334,
+    "cost": 6.8011,
+    "cards": [
+     28388296
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Call of the Haunted",
+    "better": "End turn",
+    "times": 42,
+    "gap": 0.1574,
+    "cost": 6.6091,
+    "cards": [
+     97077563
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Scrapstorm",
+    "better": "don't chain",
+    "times": 41,
+    "gap": 0.1547,
+    "cost": 6.3424,
+    "cards": [
+     48445393
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Scrapstorm",
+    "times": 49,
+    "gap": 0.1286,
+    "cost": 6.3002,
+    "cards": [
+     48445393
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "choice 1",
+    "better": "choice 0",
+    "times": 46,
+    "gap": 0.1312,
+    "cost": 6.0334,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Scrap Beast",
+    "better": "Set Scrap Beast",
+    "times": 35,
+    "gap": 0.1712,
+    "cost": 5.9929,
+    "cards": [
+     19139516,
+     19139516
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Call of the Haunted",
+    "times": 40,
+    "gap": 0.1468,
+    "cost": 5.8709,
+    "cards": [
+     97077563
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Activate Scrap Factory",
+    "better": "Set Scrap Factory",
+    "times": 43,
+    "gap": 0.136,
+    "cost": 5.8474,
+    "cards": [
+     28388296,
+     28388296
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Upstart Goblin",
+    "better": "Set Upstart Goblin",
+    "times": 41,
+    "gap": 0.1423,
+    "cost": 5.8331,
+    "cards": [
+     70368879,
+     70368879
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Scrap Shark",
+    "better": "Set Scrap Shark",
+    "times": 33,
+    "gap": 0.1648,
+    "cost": 5.4392,
+    "cards": [
+     69155991,
+     69155991
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Torrential Tribute",
+    "better": "don't chain",
+    "times": 31,
+    "gap": 0.1733,
+    "cost": 5.3733,
+    "cards": [
+     53582587
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Activate Upstart Goblin",
+    "better": "End turn",
+    "times": 42,
+    "gap": 0.1149,
+    "cost": 4.8258,
+    "cards": [
+     70368879
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "Activate Scrap Twin Dragon",
+    "times": 17,
+    "gap": 0.2641,
+    "cost": 4.4904,
+    "cards": [
+     50278554
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Scrap Shark",
+    "times": 27,
+    "gap": 0.1652,
+    "cost": 4.4597,
+    "cards": [
+     69155991
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Redox, Dragon Ruler of Boulders",
+    "better": "Activate Redox, Dragon Ruler of Boulders",
+    "times": 17,
+    "gap": 0.2544,
+    "cost": 4.3252,
+    "cards": [
+     90411554,
+     90411554
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Scrap Goblin",
+    "better": "Set Scrap Goblin",
+    "times": 24,
+    "gap": 0.1672,
+    "cost": 4.0131,
+    "cards": [
+     83135907,
+     83135907
+    ],
+    "when": "own turn"
+   }
+  ]
+ },
+ "sources": {
+  "search_turns": 1362,
+  "fast_turns": 6947,
+  "judged": 10841
+ },
+ "test": {
+  "variant": "order",
+  "games": 1200,
+  "wins_with": 604,
+  "wins_without": 596,
+  "kept": false
+ }
+}
