@@ -80,6 +80,7 @@ static const Card* web_card(uint32_t code) {
 	if (v[11] & 2) g_board_wipes.insert(code);
 	if (v[11] & 512) g_summon_effect.insert(code);
 	if (v[11] & 1024) g_pump[code] = 1500;
+	if (v[11] & 4096) g_play_first.insert(code);
 	if (v[11] & 2048) g_searchers.insert(code);
 	if (v[11] & (4 | 8 | 256)) { // targeting: 4 aim at opponent, 8 at own, 256 two-sided; bits 16-64 zone; 128 face-up
 		TargetInfo t;

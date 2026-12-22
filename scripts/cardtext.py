@@ -54,3 +54,17 @@ def summon_flags(desc, monster):
             "when this card is summoned", "if this card is summoned")
     return (512 if any(k in d for k in keys) else 0) | (
         1024 if "choose a number from 1 to 3" in d and "gains 500 atk for each card" in d else 0)
+
+
+def play_first_flag(desc, type_):
+    """4096 = a Spell to play before anything else (Scrap Factory, Supply Squad, Terraforming).
+    Same rules as is_play_first in runner/common.h."""
+    d = (desc or "").lower()
+    if not type_ & 2 or type_ & (0x10000 | 0x40000 | 0x80):  # not a Spell, or Quick-Play / Equip / Ritual
+        return 0
+    if "add 1 field spell" in d:
+        return 4096
+    if not type_ & (0x80000 | 0x20000) or "destroyed" not in d:  # Field / Continuous
+        return 0
+    rest = d[d.find("destroyed"):][:200]
+    return 4096 if "special summon" in rest or "draw 1" in rest else 0

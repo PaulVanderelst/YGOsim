@@ -859,8 +859,11 @@ struct HeuristicAgent : Agent {
 			uint32_t code = r.get<uint32_t>();
 			r.skip(10);
 			uint64_t desc = r.get<uint64_t>();
-			if (r.ok && target_missing(v, me, code, desc)) return i32(0);
-			return i32(chance(0.9) ? 1 : 0);
+			// Here the engine often doesn't say which effect it asks about; a card that also searches or draws
+			// (Scrap Raptor) is then most likely offering that, not its targeting effect.
+			bool unclear = !(desc >> 20) && gives_cards(code);
+			if (r.ok && !unclear && target_missing(v, me, code, desc)) return i32(0);
+			return i32(chance(0.99) ? 1 : 0);
 		}
 		case MSG_ANNOUNCE_NUMBER: {
 			// Dante: send as many cards as allowed (more ATK, more effects), while the Deck lasts.
@@ -868,7 +871,7 @@ struct HeuristicAgent : Agent {
 			if (cnt > 1) return i32(count_cards(v.duel, me, LOCATION_DECK) > 12 ? cnt - 1 : 0);
 			return respond_random(type, p, n, attempt);
 		}
-		case MSG_SELECT_YESNO: return i32(chance(0.7) ? 1 : 0);
+		case MSG_SELECT_YESNO: return i32(chance(0.95) ? 1 : 0);
 		case MSG_SELECT_CHAIN: return chain(p, n, v);
 		case MSG_SELECT_CARD: return select_card(p, n, v);
 		case MSG_SELECT_TRIBUTE: return tribute(p, n);
@@ -883,6 +886,15 @@ struct HeuristicAgent : Agent {
 		}
 		default: return respond_random(type, p, n, attempt);
 		}
+	}
+
+	// One of the card's effects is named "search", "draw" or "add ...".
+	static bool gives_cards(uint32_t code) {
+		for (uint64_t k = 0; k < 16; k++) {
+			std::string es = effect_string(((uint64_t)code << 20) | k);
+			if (es.find("search") != std::string::npos || es.find("draw") != std::string::npos || es.find("add ") != std::string::npos) return true;
+		}
+		return false;
 	}
 
 	// How good a monster is to have on the field: many strong ones (Dante: 1000 / 2500) hold the field in defense.
@@ -1014,6 +1026,19 @@ struct HeuristicAgent : Agent {
 					for (size_t i = s4; i < s5; i++) opts[i].w *= 0.1;
 					break;
 				}
+		// Scrap Factory, Supply Squad: on the field before any of our monsters is destroyed.
+			for (size_t i = s5; i < s6; i++)
+				if (g_play_first.count(opts[i].code) && opts[i].loc != LOCATION_MZONE && opts[i].w > 0 && !activations[opts[i].code])
+					opts[i].w = 20 * std::min(1.0, brain.card(opts[i].code).play);
+		// Tribute Summon: not when the tributed monster is about as good.
+			for (size_t i = s0; i < s1; i++) {
+				int lv = card_level(opts[i].code), need = lv >= 7 ? 2 : lv >= 5 ? 1 : 0;
+				std::vector<int32_t> own;
+				for (auto& m : b.mine) if (m.present) own.push_back(std::max(body(m.code), m.atk));
+				if (!need || (int)own.size() < need) continue;
+				std::sort(own.begin(), own.end());
+				if (own[(size_t)need - 1] + 300 > body(opts[i].code)) opts[i].w *= 0.05;
+			}
 		// "You cannot Special Summon the turn you activate this": only once no Special Summon is on offer.
 		if (s2 > s1)
 			for (size_t i = s5; i < s6; i++) if (g_locks_special.count(opts[i].code)) opts[i].w *= 0.05;

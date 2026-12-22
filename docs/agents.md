@@ -86,6 +86,19 @@ Together with an Extra Deck that only holds monsters the deck can make: 24% -> 4
 new against the previous rules, trained players, all 26 decks: 55% (1,850 games). Raise `PLAYER` in `scripts/decksig.py` and
 `site/app.js` when the rules change this much: every deck then trains again.
 
+### Scrap (22 Dec 2026, evening)
+
+Both Scrap lists win about 22-23% against eight strong decks. Mistakes found by reading games, and what fixing them brought:
+
+- Scrap Raptor's search was **always declined**: for optional triggers the engine doesn't name the effect it asks about, so the targeting
+  rule took it for the card's other effect ("destroy a monster you control"). Cards that also search or draw are now accepted.
+- Scraps were destroyed before Scrap Factory was on the field. Spells that pay when our monsters are destroyed (Scrap Factory, Supply
+  Squad), and Terraforming, now come first: about +5 points for Scrap Raptor. The broad version (every Field/Continuous Spell and every
+  search first) was *worse* for other decks (45.6% in mirrors, 700 games) and was dropped.
+- No Tribute Summon when the tributed monster is about as good; good optional effects are no longer declined at random (10-30% before).
+  Mirrors over 14 other decks: 54.0% against 51.1% for the same games without the change.
+- Tried without gain, dropped: Synchro/Xyz before using up its materials, fetching the missing Tuner or non-Tuner, destroying "floaters" first.
+
 ## Known limits
 
 1. **Look-ahead and hidden cards.** In each copied game both decks are reshuffled (future draws unknown) and, in fair

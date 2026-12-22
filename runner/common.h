@@ -92,7 +92,19 @@ inline bool classify_target(const std::string& d, TargetInfo& t) {
 inline std::set<uint32_t> g_summon_effect;
 // Monsters that raise their own ATK before attacking and return to defense afterwards (Dante): by how much.
 inline std::map<uint32_t, int32_t> g_pump;
-// Both from the text (lower case); same rules as summon_flags in scripts/cardtext.py.
+// Spells to play before anything else: those that stay on the field and pay us when our monsters are destroyed
+// (Scrap Factory, Supply Squad), and Terraforming to find them.
+inline std::set<uint32_t> g_play_first;
+inline bool is_play_first(const std::string& d, uint32_t type) {
+	if (!(type & TYPE_SPELL) || (type & (TYPE_QUICKPLAY | TYPE_EQUIP | TYPE_RITUAL))) return false;
+	if (d.find("add 1 field spell") != std::string::npos) return true;
+	if (!(type & (TYPE_FIELD | TYPE_CONTINUOUS))) return false;
+	size_t a = d.find("destroyed");
+	if (a == std::string::npos) return false;
+	std::string rest = d.substr(a, 200);
+	return rest.find("special summon") != std::string::npos || rest.find("draw 1") != std::string::npos;
+}
+// The rules below read the text (lower case); same rules as summon_flags in scripts/cardtext.py.
 inline bool has_summon_effect(const std::string& d) {
 	for (const char* k : {"when this card is normal summoned", "if this card is normal summoned", "this card is normal or special summoned", "when this card is summoned", "if this card is summoned"})
 		if (d.find(k) != std::string::npos) return true;
@@ -149,6 +161,7 @@ inline void load_cards(const std::string& path) {
 				g_board_wipes.insert(id);
 			if ((c.data.type & TYPE_MONSTER) && has_summon_effect(d)) g_summon_effect.insert(id);
 			if ((c.data.type & TYPE_MONSTER) && has_pump(d)) g_pump[id] = 1500;
+			if (is_play_first(d, c.data.type)) g_play_first.insert(id);
 			if (d.find("add") != std::string::npos && d.find("from your deck") != std::string::npos) g_searchers.insert(id);
 			TargetInfo ti;
 			if (classify_target(d, ti)) {
