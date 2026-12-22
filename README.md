@@ -19,6 +19,8 @@ Everything you do there is saved in this repository, and fights and training run
   (copies the deck and its trained player), card differences between versions, and their results side by side;
   "Compare versions" starts a fight of all versions against the field. In the files: `#family`, `#era`, `#variant`, `#tweak`
   and `#parent` header lines in the `.ydk` (`# family Volcanic` etc. in a `.txt` list). Without them a deck is its own family.
+- **Choosing decks**: every page uses the same picture picker (`pickDecks` in `site/app.js`): search by deck, version or card
+  name, filter by trained / legal, recently used decks first.
 - **Play**: duel the computer yourself. Pick your deck and its deck; it plays with that deck's trained brain.
   The engine runs in your browser (WebAssembly, built from `web/` by the *Build browser engine* workflow);
   card scripts come from ProjectIgnis/CardScripts. "Decide for me" lets the rule-based player answer one question for you.

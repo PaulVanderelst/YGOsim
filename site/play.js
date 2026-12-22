@@ -59,34 +59,31 @@ window.playPage = async (app, _arg, params) => {
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const decks = Store.decks;
   const last = { me: LS.get("play.me", ""), ai: LS.get("play.ai", "") };
-  const pickMe = params.get("deck") || (decks.some(d => d.name === last.me) ? last.me : decks[0].name);
-  const pickAi = params.get("vs") || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
-  const opt = (sel, brain) => decks.map(d => `<option value="${esc(d.name)}" ${d.name === sel ? "selected" : ""}>${esc(d.name)}${brain && d.hasBrain ? " 🧠" : ""}</option>`).join("");
+  const pickMe = (deckByName(params.get("deck")) || {}).name || (decks.some(d => d.name === last.me) ? last.me : decks[0].name);
+  const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
+  const sel = { me: pickMe, ai: pickAi };
   app.innerHTML = `<div class="head"><div><h1>Play</h1><div class="muted">Challenge the computer player in a real duel. It plays with the deck's trained brain (🧠).</div></div></div>
-    <div class="panel"><div class="form">
-      <label class="field">Your deck<select id="pme">${opt(pickMe, false)}</select></label>
-      <label class="field">Opponent's deck<select id="pai">${opt(pickAi, true)}</select></label>
+    <div class="panel"><div id="pdecks" class="pdecks"></div>
+    <div class="form" style="margin-top:14px">
       <label class="field">Who goes first<select id="pfirst"><option value="r">random</option><option value="me">you</option><option value="ai">the computer</option></select></label>
       <label class="field">Rules<select id="prules"></select></label>
       <label class="check" style="align-self:end"><input id="pack" type="checkbox" ${LS.get("play.ack", "1") === "1" ? "checked" : ""}> show the opponent's moves one by one</label>
       <label class="check" style="align-self:end"><input id="pask" type="checkbox" ${LS.get("play.askAll", "0") === "1" ? "checked" : ""}> ask me at every chance to chain</label>
     </div>
-    <div class="row" style="margin-top:12px"><div id="pdecks" class="pdecks"></div></div>
     <div class="row spread" style="margin-top:12px"><span class="muted small">First start downloads the engine and the cards' scripts (a few MB), then it is cached.</span><button class="btn primary" id="pgo">▶ Start duel</button></div></div>`;
-  const rulesFor = () => { const d = decks.find(x => x.name === $("#pme").value); const f = d && formatOf(d); return (f && f.rules) || "mr3"; };
+  const rulesFor = () => { const d = deckByName(sel.me); const f = d && formatOf(d); return (f && f.rules) || "mr3"; };
   const drawRules = () => { const r = rulesFor(); $("#prules").innerHTML = Object.keys(RULES).map(k => `<option ${k === r ? "selected" : ""}>${k}</option>`).join(""); };
   const drawDecks = () => {
-    const d = n => decks.find(x => x.name === n);
-    $("#pdecks").innerHTML = [["You", $("#pme").value], ["Opponent", $("#pai").value]].map(([w, n]) => {
-      const x = d(n), ids = [...new Set(sortCards(x.main))].slice(0, 12);
-      return `<div class="pdeck"><b>${w}: ${esc(n)}</b> <span class="muted small">${x.main.length} + ${x.extra.length}${x.hasBrain ? " · trained" : ""}</span><div class="mini">${ids.map(id => imgTag(id)).join("")}</div></div>`;
-    }).join("");
+    $("#pdecks").innerHTML = [["me", "Your deck"], ["ai", "Opponent's deck"]].map(([k, label]) => {
+      const x = deckByName(sel[k]), ids = [...new Set(sortCards(x.main))].slice(0, 12);
+      return `<div class="pdeck">${deckButton("p" + k, x, label)}<div class="mini">${ids.map(id => imgTag(id)).join("")}</div></div>`;
+    }).join('<span class="vs">VS</span>');
+    $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], onPick: n => { sel.me = n; drawRules(); drawDecks(); } });
+    $("#pai").onclick = () => pickDecks({ title: "Opponent's deck", selected: [sel.ai], random: true, onPick: n => { sel.ai = n; drawDecks(); } });
   };
-  $("#pme").onchange = () => { drawRules(); drawDecks(); };
-  $("#pai").onchange = drawDecks;
   drawRules(); drawDecks();
   $("#pgo").onclick = async () => {
-    const me = decks.find(x => x.name === $("#pme").value), ai = decks.find(x => x.name === $("#pai").value);
+    const me = deckByName(sel.me), ai = deckByName(sel.ai);
     LS.set("play.me", me.name); LS.set("play.ai", ai.name); LS.set("play.askAll", $("#pask").checked ? "1" : "0"); LS.set("play.ack", $("#pack").checked ? "1" : "0");
     const f = $("#pfirst").value, meFirst = f === "me" || (f === "r" && Math.random() < 0.5);
     $("#pgo").disabled = true;

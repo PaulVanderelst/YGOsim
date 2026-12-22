@@ -503,6 +503,90 @@ function cardStatsView(cards, el, fm) {
   draw();
 }
 
+// ------------------------------------------------------------------ choosing decks
+// One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
+const deckByName = n => (Store.decks || []).find(d => d.name === n);
+const DECK_FILTERS = [["all", "All", () => true], ["trained", "🧠 Trained", d => d.hasBrain], ["untrained", "Not trained", d => !d.hasBrain],
+  ["legal", "Legal", d => !validate(d).length], ["illegal", "⚠ Not legal", d => validate(d).length > 0]];
+const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+// null: no match; "": the deck itself matches; else the name of a card in the deck that matches
+function deckMatch(d, query) {
+  const words = plain(query).split(" ").filter(Boolean);
+  if (!words.length) return "";
+  const own = plain([d.name, d.family, d.era, d.variant, d.tweak, formatOf(d)?.name || d.format].join(" "));
+  if (words.every(w => own.includes(w))) return "";
+  for (const id of new Set([...d.main, ...d.extra])) { const nm = plain(card(id).name); if (words.every(w => nm.includes(w))) return card(id).name; }
+  return null;
+}
+const deckArt = d => { const id = d && coverOf(d); return id ? artTag(id) : '<span class="art"></span>'; };
+const deckThumb = name => { const d = deckByName(name); return d ? `<span class="dthumb">${deckArt(d)}</span>` : ""; };
+const deckSub = d => (versionsOf(d).length > 1 ? versionLabel(d) : "") || formatOf(d)?.name || d.format || `${d.main.length} cards`;
+const deckFlags = d => `${d.hasBrain ? '<span title="Has a trained player">🧠</span>' : ""}${validate(d).length ? '<span class="neg" title="Not legal in its format">⚠</span>' : ""}`;
+// Button showing the chosen deck; tapping it should open pickDecks
+const deckButton = (id, d, label) => `<button type="button" class="deckbtn" id="${id}">${deckArt(d)}<span class="info"><small>${esc(label)}</small><b>${esc(d ? d.name : "Choose a deck")}</b><small>${d ? `${esc(deckSub(d))} ${deckFlags(d)}` : ""}</small></span><span class="chg">Change</span></button>`;
+// Row of chosen decks (pictures, × removes one) ending with a button that opens the picker
+function deckTiles(names, { max = 12, add = "Choose" } = {}) {
+  const shown = names.length > max ? names.slice(0, max - 1) : names;
+  return `<div class="decktiles">${shown.map(n => `<span class="dtile" title="${esc(n)}">${deckArt(deckByName(n))}<span class="cap">${esc(n)}</span><button type="button" class="x" data-rm="${esc(n)}" aria-label="Remove ${esc(n)}">×</button></span>`).join("")}
+    ${shown.length < names.length ? `<button type="button" class="dtile more" data-open>+${names.length - shown.length}<span class="cap">more</span></button>` : ""}
+    <button type="button" class="dtile addt" data-open>＋<span class="cap">${esc(add)}</span></button></div>`;
+}
+function rememberDeck(name) { LS.set("recentDecks", [name, ...LS.get("recentDecks", "").split(",").filter(n => n && n !== name)].slice(0, 6).join(",")); }
+// Opens the picker. Single: onPick(name) at the first tap. Multi: tap to switch decks on and off, onPick(names) with Done.
+function pickDecks({ title, selected = [], multi = false, exclude = [], random = false, onPick }) {
+  const decks = Store.decks.filter(d => !exclude.includes(d.name)), chosen = new Set(selected.filter(n => decks.some(d => d.name === n)));
+  const m = document.createElement("div"), opener = document.activeElement;
+  let query = "", filter = "all", shown = [];
+  const close = () => { m.remove(); document.removeEventListener("keydown", key); window.removeEventListener("hashchange", close); document.body.style.overflow = ""; if (opener && opener.isConnected) opener.focus(); };
+  const key = e => { if (e.key === "Escape") close(); };
+  m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", title);
+  m.innerHTML = `<div class="box picker"><div class="phead"><div class="row spread"><h2>${esc(title)}</h2><button type="button" class="btn sm" data-close>${multi ? "Cancel" : "Close"}</button></div>
+      <input type="search" id="pq" placeholder="Search a deck, version or card…" autocomplete="off" aria-label="Search decks">
+      <div class="fchips">${DECK_FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div></div>
+    <div class="pbody"></div>
+    ${multi ? `<div class="pfoot"><span class="row"><button type="button" class="btn sm" data-all>Select shown</button><button type="button" class="btn sm" data-none>Clear</button></span><button type="button" class="btn primary" data-done></button></div>`
+      : random ? '<div class="pfoot"><button type="button" class="btn" data-random>🎲 Surprise me</button></div>' : ""}</div>`;
+  const item = d => { const on = chosen.has(d.name), why = deckMatch(d, query);
+    return `<button type="button" class="pitem ${on ? "on" : ""}" data-deck="${esc(d.name)}" aria-pressed="${on}" title="${esc(d.name)}">${deckArt(d)}<span class="flags">${deckFlags(d)}</span>${on ? '<span class="tick">✓</span>' : ""}<b>${esc(d.name)}</b><small>${esc(why ? "has " + why : deckSub(d))}</small></button>`; };
+  const group = (name, list, fam) => list.length ? `<div class="pgroup">${name ? `<h3>${esc(name)}${fam && multi ? ` <button type="button" class="link" data-fam="${esc(fam)}">select all ${list.length}</button>` : ""}</h3>` : ""}<div class="pgrid">${list.map(item).join("")}</div></div>` : "";
+  const draw = () => {
+    const f = DECK_FILTERS.find(x => x[0] === filter)[2];
+    shown = decks.filter(d => f(d) && deckMatch(d, query) !== null);
+    // decks whose own name matches come before decks that only contain a matching card
+    if (query) shown.sort((a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0));
+    let html;
+    if (query) html = group("", shown);
+    else {
+      const recent = multi || filter !== "all" ? [] : LS.get("recentDecks", "").split(",").map(n => decks.find(d => d.name === n)).filter(Boolean);
+      const fams = [...new Set(shown.map(famOf))].filter(x => shown.filter(d => famOf(d) === x).length > 1).sort((a, b) => a.localeCompare(b));
+      const single = shown.filter(d => !fams.includes(famOf(d)));
+      html = group("Recently used", recent) + group(fams.length || recent.length ? "Decks" : "", single) + fams.map(x => group(x + " versions", shown.filter(d => famOf(d) === x).sort(versionOrder), x)).join("");
+    }
+    $(".pbody", m).innerHTML = html || '<div class="empty">No deck matches. Try another word or filter.</div>';
+    $$("[data-filter]", m).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
+    if (multi) $("[data-done]", m).textContent = `Done · ${chosen.size} deck${chosen.size === 1 ? "" : "s"}`;
+  };
+  const choose = n => { rememberDeck(n); close(); onPick(n); };
+  m.onclick = e => {
+    const b = e.target.closest("button");
+    if (!b) { if (e.target === m) close(); return; }
+    const s = b.dataset;
+    if ("close" in s) close();
+    else if (s.filter) { filter = s.filter; draw(); }
+    else if (s.deck && !multi) choose(s.deck);
+    else if (s.deck) { chosen.has(s.deck) ? chosen.delete(s.deck) : chosen.add(s.deck); draw(); }
+    else if (s.fam) { shown.filter(d => famOf(d) === s.fam).forEach(d => chosen.add(d.name)); draw(); }
+    else if ("all" in s) { shown.forEach(d => chosen.add(d.name)); draw(); }
+    else if ("none" in s) { chosen.clear(); draw(); }
+    else if ("random" in s) { if (shown.length) choose(shown[Math.floor(Math.random() * shown.length)].name); }
+    else if ("done" in s) { close(); onPick(decks.filter(d => chosen.has(d.name)).map(d => d.name)); }
+  };
+  $("#pq", m).oninput = e => { query = e.target.value; draw(); $(".pbody", m).scrollTop = 0; };
+  document.addEventListener("keydown", key); window.addEventListener("hashchange", close);
+  document.body.style.overflow = "hidden"; document.body.appendChild(m); draw();
+  if (matchMedia("(hover: hover)").matches) $("#pq", m).focus(); // on touch screens the keyboard would hide the pictures
+}
+
 // ------------------------------------------------------------------ pages
 const pages = {};
 
@@ -512,7 +596,26 @@ pages.decks = async (app) => {
   app.innerHTML = `
     <div class="head"><div><h1>Decks</h1><div class="muted">${decks.length} decks · win rate and rank from each deck's latest fight</div></div>
       <div class="row"><button class="btn" id="trainall" title="Start a training session for every deck on GitHub">🧠 Train all</button><a class="btn" href="#/fight">⚔ Fight</a><a class="btn primary" href="#/edit/">+ New deck</a></div></div>
-    ${decks.length ? decksByFamily(decks) : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
+    ${decks.length ? `<div class="deckbar"><input type="search" id="dq" placeholder="Search a deck, version or card…" autocomplete="off" aria-label="Search decks">
+      <div class="fchips">${DECK_FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div>
+      <select id="dsort" aria-label="Sort decks"><option value="name">By name</option><option value="rate">Best win rate first</option></select></div><div id="dlist"></div>`
+      : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
+  let query = "", filter = "all", sort = "name";
+  const drawList = () => {
+    const box = $("#dlist", app); if (!box) return;
+    const list = decks.filter(d => DECK_FILTERS.find(x => x[0] === filter)[2](d) && deckMatch(d, query) !== null);
+    const rate = d => latest.has(d.name) ? latest.get(d.name).win_rate : -1;
+    box.innerHTML = !list.length ? '<div class="panel empty">No deck matches. Try another word or filter.</div>'
+      : sort === "rate" ? `<div class="decks">${[...list].sort((a, b) => rate(b) - rate(a)).map(d => deckCardHtml(d, false)).join("")}</div>`
+      : query ? `<div class="decks">${[...list].sort((a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0)).map(d => deckCardHtml(d, false)).join("")}</div>` : decksByFamily(list);
+    $$("[data-filter]", app).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
+    fillLatest();
+  };
+  if (decks.length) {
+    $("#dq").oninput = e => { query = e.target.value; drawList(); };
+    $("#dsort").onchange = e => { sort = e.target.value; drawList(); };
+    $$("[data-filter]", app).forEach(b => b.onclick = () => { filter = b.dataset.filter; drawList(); });
+  }
   function decksByFamily(decks) {
     const fams = new Map();
     for (const d of decks) { const f = famOf(d); if (!fams.has(f)) fams.set(f, []); fams.get(f).push(d); }
@@ -524,12 +627,12 @@ pages.decks = async (app) => {
       + (singles.length ? (multi.length ? '<h3 class="famother">Other decks</h3>' : "") + grid(singles, false) : "");
   }
   function deckCardHtml(d, withLabel) {
-      const issues = validate(d), id = coverOf(d);
+      const issues = validate(d), id = coverOf(d), why = deckMatch(d, query);
       return `<a class="deckcard" href="#/deck/${encodeURIComponent(d.name)}">
         ${id ? artTag(id) : '<span class="art"></span>'}
         <span class="info"><span class="name" title="${esc(d.name)}">${esc(withLabel ? versionLabel(d) : d.name)}</span>
           <span class="res" data-latest="${esc(d.name)}"><span class="muted">…</span></span>
-          <span class="meta">${d.hasBrain ? '<span title="This deck has a trained player">🧠</span>' : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(d.format ? formatOf(d)?.name || d.format : `${d.main.length} + ${d.extra.length} cards`)}</span></span></span>
+          <span class="meta">${d.hasBrain ? '<span title="This deck has a trained player">🧠</span>' : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format ? formatOf(d)?.name || d.format : `${d.main.length} + ${d.extra.length} cards`)}</span></span></span>
       </a>`;
   }
   $("#trainall").onclick = async () => {
@@ -546,14 +649,21 @@ pages.decks = async (app) => {
     toast(`Training started for ${ok} decks`); location.hash = "#/runs";
   };
   // latest result per deck, filled in once the newest fights have loaded
+  let resultsIn = false;
+  function fillLatest() {
+    if (!resultsIn) return;
+    $$("[data-latest]", app).forEach(el => {
+      const l = latest.get(el.dataset.latest);
+      el.innerHTML = l ? `<b>${pct(l.win_rate)}</b> <span class="muted">#${l.rank} of ${l.run.ranking.length}</span>` : '<span class="muted">No results yet</span>';
+      if (l) el.title = `Win rate in the latest fight: ${l.run.name}`;
+    });
+  }
+  drawList();
   const runs = await loadRunList().catch(() => []);
   const loaded = (await Promise.all(runs.slice(0, 6).map(id => loadRun(id).catch(() => null)))).filter(Boolean);
   for (const r of loaded) for (const rk of r.ranking || []) if (!latest.has(rk.deck)) latest.set(rk.deck, { ...rk, run: r });
-  $$("[data-latest]", app).forEach(el => {
-    const l = latest.get(el.dataset.latest);
-    el.innerHTML = l ? `<b>${pct(l.win_rate)}</b> <span class="muted">#${l.rank} of ${l.run.ranking.length}</span>` : '<span class="muted">No results yet</span>';
-    if (l) el.title = `Win rate in the latest fight: ${l.run.name}`;
-  });
+  resultsIn = true;
+  if (sort === "rate") drawList(); else fillLatest();
 };
 
 pages.edit = async (app, name) => {
@@ -720,7 +830,7 @@ async function versionsTab(el, d) {
         <button class="btn primary" id="vcreate">Create and edit</button>
       </div><p class="small muted">The new version starts as a copy of this one${d.hasBrain ? ", with its trained player" : ""}, then opens in the editor.</p></div></div>
     ${others.length ? `<div class="panel" style="margin-top:12px"><div class="row spread"><h3 style="margin:0">Card differences</h3>
-      <label class="field">Compare with<select id="vcmp">${others.map(x => `<option value="${esc(x.name)}" ${x === def ? "selected" : ""}>${esc(versionLabel(x))} (${esc(x.name)})</option>`).join("")}</select></label></div><div id="vdiff"></div></div>
+      <div class="vcmp">${others.map(x => `<button type="button" class="vpick" data-cmp="${esc(x.name)}" title="${esc(x.name)}">${deckThumb(x.name)}${esc(versionLabel(x))}</button>`).join("")}</div></div><div id="vdiff"></div></div>
     <div class="panel" style="margin-top:12px"><h3>Results side by side</h3><div id="vres"><p class="muted">Loading results…</p></div></div>` : ""}`;
   const placeholders = { tweak: "e.g. more traps", variant: "e.g. Hero, pure", era: "e.g. 2011" };
   const suggest = () => {
@@ -752,15 +862,18 @@ async function versionsTab(el, d) {
     } catch (e) { toast("Could not create: " + e.message, true); $("#vcreate").disabled = false; }
   };
   if (!others.length) return;
+  let cmp = def.name;
   const drawDiff = () => {
-    const o = Store.decks.find(x => x.name === $("#vcmp").value), diff = deckDiff(d, o);
+    $$("[data-cmp]", el).forEach(b => b.classList.toggle("on", b.dataset.cmp === cmp));
+    const o = deckByName(cmp), diff = deckDiff(d, o);
     const plus = diff.filter(x => x.n > 0), minus = diff.filter(x => x.n < 0);
     const grid = (list, cls) => list.length ? `<div class="diffgrid">${list.map(x => tile(x.id, { badge: (x.n > 0 ? "+" : "−") + Math.abs(x.n), badgeCls: cls })).join("")}</div>` : '<p class="muted small">None</p>';
     $("#vdiff").innerHTML = !diff.length ? '<p class="muted">Same cards.</p>' : `<div class="grid2"><div><b class="small">Only in ${esc(d.name)} (${plus.reduce((a, x) => a + x.n, 0)})</b>${grid(plus, "pos")}</div>
       <div><b class="small">Only in ${esc(o.name)} (${-minus.reduce((a, x) => a + x.n, 0)})</b>${grid(minus, "neg")}</div></div>`;
     $$("#vdiff .tile").forEach(t => t.onclick = () => showCard(+t.dataset.id));
   };
-  $("#vcmp").onchange = drawDiff; drawDiff();
+  $$("[data-cmp]", el).forEach(b => b.onclick = () => { cmp = b.dataset.cmp; drawDiff(); });
+  drawDiff();
   // the latest fight that includes the most versions: same opponents, so the numbers compare fairly
   const runs = await loadRunList().catch(() => []);
   const loaded = (await Promise.all(runs.slice(0, 30).map(id => loadRun(id).catch(() => null)))).filter(Boolean);
@@ -835,7 +948,7 @@ function deckStats(el, run, name) {
       <div class="stat"><b>${s.avg_turns_when_winning ?? "–"}</b><span>turns when winning</span></div></div>
       <a class="small" href="#/run/${encodeURIComponent(run.id)}">Whole fight →</a></div></div>
     <div class="grid3 section">
-      <div class="panel"><h3>Matchups</h3><table class="compact"><tbody>${ms.map(m => `<tr><td><a href="#/deck/${encodeURIComponent(m.opp)}?tab=stats">${esc(m.opp)}</a></td><td class="num"><b>${pct(m.rate)}</b></td><td style="width:40%"><div class="bar"><i style="width:${100 * m.rate}%"></i></div></td></tr>`).join("")}</tbody></table></div>
+      <div class="panel"><h3>Matchups</h3><table class="compact"><tbody>${ms.map(m => `<tr><td><a class="dname" href="#/deck/${encodeURIComponent(m.opp)}?tab=stats">${deckThumb(m.opp)}${esc(m.opp)}</a></td><td class="num"><b>${pct(m.rate)}</b></td><td style="width:40%"><div class="bar"><i style="width:${100 * m.rate}%"></i></div></td></tr>`).join("")}</tbody></table></div>
       <div class="panel"><h3>Game length</h3>${histogram(s.turn_histogram)}</div>
       <div class="panel"><h3>How games end</h3><div class="row small">${reasons.map(([k, v]) => `<span class="tag grey">${esc(k.replace(/_/g, " "))}: ${v}</span>`).join("")}</div></div>
     </div>
@@ -845,11 +958,11 @@ function deckStats(el, run, name) {
 
 async function brainPanel(el, d) {
   const brain = d.hasBrain ? await loadBrain(d.name) : null;
-  const decks = Store.decks.filter(x => x.name !== d.name);
+  let topp = null; // chosen opponents; null = all other decks
   const form = `<h3 style="margin-top:16px">Train</h3>
     <p class="small muted">The deck plays many games against the chosen opponents. Small changes to how it plays each card are kept only when they win more often. ${brain ? "Training continues from the current brain unless you start fresh." : ""}</p>
-    <div class="form"><label class="field">Opponents<select id="topp"><option value="all">All other decks</option>${decks.map(x => `<option>${esc(x.name)}</option>`).join("")}</select></label>
-      <label class="field">Minutes (max 300)<input id="tmin" type="number" value="60" min="5" max="300"></label>
+    <h4 class="sub">Opponents</h4><div id="topp" style="margin-bottom:12px"></div>
+    <div class="form"><label class="field">Minutes (max 300)<input id="tmin" type="number" value="60" min="5" max="300"></label>
       <label class="field">Games per test<input id="tgames" type="number" value="80" min="20" max="500"></label>
       <label class="field">Rules<select id="trules">${["mr2", "mr3", "mr3-draw", "mr4", "mr5"].map(r => `<option ${r === (formatOf(d)?.rules || "mr3") ? "selected" : ""}>${r}</option>`).join("")}</select></label>
       <label class="check" style="align-self:end">${brain ? '<input id="tfresh" type="checkbox"> start fresh' : ""}</label></div>
@@ -871,10 +984,19 @@ async function brainPanel(el, d) {
       <div class="grid2 section"><div><h3>What it learned about cards</h3>${learned.length ? `<table class="compact"><tbody>${learned.slice(0, 25).map(l => `<tr><td class="thumb">${tile(l.code)}</td><td class="small">${esc(words(l.k, l.x))}</td></tr>`).join("")}</tbody></table>` : '<p class="muted">Nothing yet.</p>'}</div>
       <div><h3>Play style</h3>${gl.length ? `<dl class="kv">${gl.map(([k, x]) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd>${G[k]} → <b>${+x.toFixed(2)}</b></dd>`).join("")}</dl>` : '<p class="muted">Default.</p>'}</div></div>${form}`;
   }
+  const drawOpp = () => {
+    const box = $("#topp", el), all = Store.decks.filter(x => x.name !== d.name).map(x => x.name);
+    box.innerHTML = topp ? deckTiles(topp, { add: "Change" }) + '<a class="small" href="#" data-every>Use all other decks</a>'
+      : `<button type="button" class="deckbtn" data-open><span class="stack">${all.slice(0, 4).map(n => deckThumb(n)).join("")}</span><span class="info"><b>All ${all.length} other decks</b><small>Recommended</small></span><span class="chg">Change</span></button>`;
+    $$("[data-open]", box).forEach(b => b.onclick = () => pickDecks({ title: `Opponents for ${d.name}`, multi: true, selected: topp || [], exclude: [d.name], onPick: v => { topp = v.length && v.length < all.length ? v : null; drawOpp(); } }));
+    $$("[data-rm]", box).forEach(b => b.onclick = () => { topp = topp.filter(n => n !== b.dataset.rm); if (!topp.length) topp = null; drawOpp(); });
+    const every = $("[data-every]", box); if (every) every.onclick = e => { e.preventDefault(); topp = null; drawOpp(); };
+  };
+  drawOpp();
   $("#train", el).onclick = async () => {
     if (needToken()) return;
     try {
-      await dispatch("train.yml", { deck: d.name, opponents: $("#topp", el).value, minutes: $("#tmin", el).value, games: $("#tgames", el).value, rules: $("#trules", el).value, fresh: String(!!($("#tfresh", el) && $("#tfresh", el).checked)) });
+      await dispatch("train.yml", { deck: d.name, opponents: topp ? topp.join(",") : "all", minutes: $("#tmin", el).value, games: $("#tgames", el).value, rules: $("#trules", el).value, fresh: String(!!($("#tfresh", el) && $("#tfresh", el).checked)) });
       toast("Training started"); location.hash = "#/runs";
     } catch (e) { toast("Could not start: " + e.message, true); }
   };
@@ -892,8 +1014,8 @@ pages.fight = async (app, _, params) => {
     <div class="panel">
       <div class="row"><label class="check"><input type="radio" name="mode" value="gauntlet" checked> <b>Gauntlet</b>&nbsp;– test decks against a set of opponents</label>
       <label class="check"><input type="radio" name="mode" value="round-robin"> <b>Round robin</b>&nbsp;– every deck against every other</label></div>
-      <div class="section"><h3 id="t1">Decks to test</h3><div class="pick" id="tested"></div><div class="small muted" id="famsel" style="margin-top:6px"></div></div>
-      <div class="section" id="oppbox"><h3>Opponents <a class="small" href="#" id="allopp">all</a> · <a class="small" href="#" id="noopp">none</a></h3><div class="pick" id="opps"></div></div>
+      <div class="section"><h3 id="t1">Decks to test</h3><div id="tested"></div></div>
+      <div class="section" id="oppbox"><h3><span id="t2">Opponents</span> <a class="small" href="#" id="allopp">all</a> · <a class="small" href="#" id="noopp">none</a></h3><div id="opps"></div></div>
       <div class="form section">
         <label class="field">Name<input id="fname" type="text" placeholder="e.g. scrap vs field"></label>
         <label class="field">Games per matchup<input id="games" type="number" value="500" min="20" max="20000"></label>
@@ -907,13 +1029,17 @@ pages.fight = async (app, _, params) => {
     </div>`;
   const draw = () => {
     const rr = state.mode === "round-robin";
-    $("#t1").textContent = rr ? "Decks in the round robin" : "Decks to test";
     $("#oppbox").hidden = rr;
-    const pick = (el, set) => { el.innerHTML = decks.map(d => `<label class="${set.has(d.name) ? "on" : ""}"><input type="checkbox" value="${esc(d.name)}" ${set.has(d.name) ? "checked" : ""}>${esc(d.name)}${d.hasBrain ? " 🧠" : ""}</label>`).join(""); $$("input", el).forEach(i => i.onchange = () => { i.checked ? set.add(i.value) : set.delete(i.value); draw(); }); };
-    pick($("#tested"), state.tested); pick($("#opps"), state.opps);
-    const fams = [...new Set(decks.map(famOf))].filter(f => decks.filter(d => famOf(d) === f).length > 1).sort();
-    $("#famsel").innerHTML = fams.length ? "All versions of: " + fams.map(f => `<a href="#" data-fam="${esc(f)}">${esc(f)}</a>`).join(" · ") : "";
-    $$("[data-fam]", $("#famsel")).forEach(a => a.onclick = e => { e.preventDefault(); for (const d of decks) if (famOf(d) === a.dataset.fam) { state.tested.add(d.name); if (!rr) state.opps.delete(d.name); } draw(); });
+    const count = (n, t) => n ? `${t} (${n})` : t;
+    $("#t1").textContent = count(state.tested.size, rr ? "Decks in the round robin" : "Decks to test"); $("#t2").textContent = count(state.opps.size, "Opponents");
+    const show = (el, key, title, add) => {
+      el.innerHTML = deckTiles(decks.map(d => d.name).filter(n => state[key].has(n)), { max: key === "opps" ? 10 : 24, add });
+      $$("[data-rm]", el).forEach(b => b.onclick = () => { state[key].delete(b.dataset.rm); draw(); });
+      $$("[data-open]", el).forEach(b => b.onclick = () => pickDecks({ title, multi: true, selected: [...state[key]], onPick: v => {
+        if (key === "tested" && !rr) v.forEach(n => { if (!state.tested.has(n)) state.opps.delete(n); }); // a deck newly under test is no longer its own opponent
+        state[key] = new Set(v); draw(); } }));
+    };
+    show($("#tested"), "tested", rr ? "Decks in the round robin" : "Decks to test", "Choose"); show($("#opps"), "opps", "Opponents", "Choose");
     const illegal = decks.filter(d => (state.tested.has(d.name) || (!rr && state.opps.has(d.name))) && validate(d).length).map(d => d.name);
     $("#warn").innerHTML = illegal.length ? `<div class="notice">Not legal in their format: <b>${illegal.map(esc).join(", ")}</b>. The fight will still run; fix them in the deck editor if you want a fair test.</div>` : "";
     let pairs = 0;
@@ -924,6 +1050,7 @@ pages.fight = async (app, _, params) => {
     const slow = $("#agent").value === "search";
     const mins = slow ? Math.round(4 + g * 6 / 60) : Math.max(3, Math.round(4 + g / 400 * 1.5));
     $("#summary").innerHTML = pairs ? `<b>${pairs}</b> matchup${pairs > 1 ? "s" : ""} × ${g} games = <b>${(pairs * g).toLocaleString()}</b> games · roughly ${mins} minutes${slow && g > 200 ? ' · <span class="neg">for the thinking player, 50–100 games per matchup is plenty</span>' : ""}` : "Pick at least two different decks.";
+    if (pairs > 256) $("#summary").innerHTML = `<span class="neg"><b>${pairs}</b> matchups is too many: GitHub allows 256 per fight${rr ? " (23 decks in a round robin)" : ""}. Remove some decks.</span>`;
     $("#go").disabled = !pairs || pairs > 256;
   };
   $$("input[name=mode]").forEach(r => r.onchange = () => { state.mode = r.value; draw(); });
@@ -934,8 +1061,8 @@ pages.fight = async (app, _, params) => {
   $("#go").onclick = async () => {
     if (needToken()) return;
     const rr = state.mode === "round-robin";
-    const allOpps = state.opps.size === decks.length;
-    const name = $("#fname").value.trim() || (rr ? "round robin " + [...state.tested].join(", ") : [...state.tested].join(", ") + " vs " + (allOpps ? "all" : [...state.opps].join(", ")));
+    const allOpps = state.opps.size === decks.length, field = decks.every(d => state.opps.has(d.name) || state.tested.has(d.name));
+    const name = $("#fname").value.trim() || (rr ? "round robin " + [...state.tested].join(", ") : [...state.tested].join(", ") + " vs " + (allOpps || field ? "all" : [...state.opps].join(", ")));
     try {
       $("#go").disabled = true;
       await dispatch("fight.yml", { name: name.slice(0, 80), mode: state.mode, decks: [...state.tested].join(","), opponents: rr ? "" : (allOpps ? "all" : [...state.opps].join(",")),
@@ -1001,7 +1128,7 @@ pages.run = async (app, id) => {
     ${r.errors_total ? `<div class="notice">${r.errors_total} games stopped with an engine error and are not counted.</div>` : ""}
     <div class="grid2">
       <div class="panel"><h2>Ranking</h2><table><thead><tr><th>#</th><th>Deck</th><th class="num">Win rate</th><th class="num">95% range</th><th class="num">Games</th><th class="num">Matchups won</th></tr></thead><tbody>
-        ${r.ranking.map(x => `<tr class="link" data-deck="${esc(x.deck)}"><td>${x.rank === 1 ? '<b style="color:var(--gold)">1</b>' : x.rank}</td><td><b>${esc(x.deck)}</b></td><td class="num"><b>${pct(x.win_rate)}</b></td><td class="num small muted">${pct(x.ci95[0], 0)}–${pct(x.ci95[1], 0)}</td><td class="num">${x.games}</td><td class="num">${x.matchups_won}/${x.matchups}</td></tr>`).join("")}
+        ${r.ranking.map(x => `<tr class="link" data-deck="${esc(x.deck)}"><td>${x.rank === 1 ? '<b style="color:var(--gold)">1</b>' : x.rank}</td><td><span class="dname">${deckThumb(x.deck)}<b>${esc(x.deck)}</b></span></td><td class="num"><b>${pct(x.win_rate)}</b></td><td class="num small muted">${pct(x.ci95[0], 0)}–${pct(x.ci95[1], 0)}</td><td class="num">${x.games}</td><td class="num">${x.matchups_won}/${x.matchups}</td></tr>`).join("")}
       </tbody></table><p class="small muted">Click a deck for its card statistics in this fight.</p></div>
       <div class="panel" style="overflow-x:auto"><h2>Matchups</h2><p class="small muted">Win rate of the row deck against the column deck.</p>
         <table class="matrix"><thead><tr><th></th>${names.map(n => `<th class="small">${esc(n)}</th>`).join("")}</tr></thead><tbody>
