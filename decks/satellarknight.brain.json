@@ -2,18 +2,18 @@
  "deck": "satellarknight",
  "global": {
   "attack_margin": 0.0,
-  "battle_eagerness": 0.584,
-  "chain_vs_opponent": 0.838,
+  "battle_eagerness": 1.26,
+  "chain_vs_opponent": 0.891,
   "chain_on_own": 0,
   "chain_vs_attack": 0.946,
-  "chain_opp_turn": 0,
+  "chain_opp_turn": 0.017,
   "chain_own_turn": 0.18,
-  "chain_vs_summon": 1,
-  "set_below_atk": 1500.0
+  "chain_vs_summon": 0.953,
+  "set_below_atk": 1793.119
  },
  "cards": {
   "75878039": {
-   "play": 1.125,
+   "play": 2.171,
    "chain": 0.257,
    "pick": 0.0,
    "keep": 0.0,
@@ -23,7 +23,7 @@
    "play": 2.951,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": 470.452,
    "name": "Breakthrough Skill"
   },
   "84749824": {
@@ -41,7 +41,7 @@
    "name": "Torrential Tribute"
   },
   "97077563": {
-   "play": 1.46,
+   "play": 1.363,
    "chain": 1.39,
    "pick": -74.644,
    "keep": 0.0,
@@ -55,7 +55,7 @@
    "name": "Diamond Dire Wolf"
   },
   "70342110": {
-   "play": 0.87,
+   "play": 0.779,
    "chain": 1.0,
    "pick": 310.996,
    "keep": 0.0,
@@ -64,15 +64,15 @@
   "22653490": {
    "play": 0.447,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": -856.716,
    "keep": 0.0,
    "name": "Lightning Chidori"
   },
   "94192409": {
-   "play": 1.0,
+   "play": 0.24,
    "chain": 1.0,
    "pick": -2493.802,
-   "keep": 246.875,
+   "keep": -486.994,
    "name": "Compulsory Evacuation Device"
   },
   "1050186": {
@@ -97,14 +97,14 @@
    "name": "Stellarnova Alpha"
   },
   "63274863": {
-   "play": 1.112,
+   "play": 0.793,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": 636.395,
    "keep": 0.0,
    "name": "Satellarknight Sirius"
   },
   "29401950": {
-   "play": 1.0,
+   "play": 2.87,
    "chain": 1.0,
    "pick": -290.302,
    "keep": 2710.829,
@@ -114,13 +114,13 @@
    "play": 1.0,
    "chain": 1.0,
    "pick": 461.777,
-   "keep": 0.0,
+   "keep": 1054.627,
    "name": "Stellarknight Triverr"
   },
   "26329679": {
-   "play": 1.343,
+   "play": 7.989,
    "chain": 0.349,
-   "pick": 0.0,
+   "pick": 342.615,
    "keep": 416.359,
    "name": "Constellar Omega"
   },
@@ -133,20 +133,20 @@
   },
   "27243130": {
    "play": 1.856,
-   "chain": 1.0,
+   "chain": 0.83,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Forbidden Lance"
   },
   "34507039": {
    "play": 1.0,
-   "chain": 0.59,
-   "pick": 0.0,
+   "chain": 0.26,
+   "pick": -1507.785,
    "keep": -2220.33,
    "name": "Wiretap"
   },
   "83764718": {
-   "play": 1.0,
+   "play": 0.413,
    "chain": 1.997,
    "pick": 0.0,
    "keep": 0.0,
@@ -160,10 +160,10 @@
    "name": "Book of Moon"
   },
   "38667773": {
-   "play": 1.347,
-   "chain": 1.0,
+   "play": 1.05,
+   "chain": 2.071,
    "pick": -3215.605,
-   "keep": 0.0,
+   "keep": -1423.288,
    "name": "Satellarknight Vega"
   },
   "18326736": {
@@ -174,7 +174,7 @@
    "name": "Tellarknight Ptolemaeus"
   },
   "48739166": {
-   "play": 1.0,
+   "play": 1.027,
    "chain": 0.641,
    "pick": 0.0,
    "keep": 0.0,
@@ -200,6 +200,48 @@
    "pick": 0.0,
    "keep": 0.0,
    "name": "Number 61: Volcasaurus"
+  },
+  "5318639": {
+   "play": 2.319,
+   "chain": 2.925,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Mystical Space Typhoon"
+  },
+  "63746411": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 577.881,
+   "keep": 0.0,
+   "name": "Number 106: Giant Hand"
+  },
+  "65056481": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -72.016,
+   "name": "Satellarknight Alsahm"
+  },
+  "581014": {
+   "play": 0.335,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Daigusto Emeral"
+  },
+  "21044178": {
+   "play": 1.0,
+   "chain": 1.406,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Abyss Dweller"
+  },
+  "94380860": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -843.578,
+   "keep": 0.0,
+   "name": "Number 103: Ragnazero"
   }
  },
  "training": {
@@ -208,30 +250,41 @@
    "burning-abyss",
    "dragon-rulers",
    "fire-fist",
+   "gadget",
    "geargia",
    "hand-worm",
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-speedroid",
+   "madolche-tg",
    "mermail",
    "nekroz",
    "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
    "scrap",
+   "scrap-raptor",
    "shaddoll",
+   "six-samurai",
+   "volcanic-2013-hero-more-traps",
+   "volcanic-control",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
-  "games_per_eval": 30,
-  "iterations": 175,
-  "kept_changes": 31,
-  "minutes": 174.1,
+  "games_per_eval": 20,
+  "iterations": 161,
+  "kept_changes": 24,
+  "minutes": 180.6,
   "validation": {
-   "games": 6000,
-   "win_rate_before": 0.5605,
-   "win_rate_after": 0.6092,
-   "margin95": 0.0126
+   "games": 10400,
+   "win_rate_before": 0.5513,
+   "win_rate_after": 0.572,
+   "margin95": 0.0096
   },
-  "sessions": 1,
+  "sessions": 2,
   "history": [
    {
     "iteration": 1,
@@ -1456,6 +1509,1133 @@
     "change": "Call of the Haunted.keep 0.00 -> -327.70",
     "old": 0.5844,
     "new": 0.5844,
+    "kept": false
+   },
+   {
+    "iteration": 1,
+    "change": "Mystical Space Typhoon.play 1.00 -> 2.32; Satellarknight Vega.play 1.35 -> 1.19; Stellarknight Triverr.keep 0.00 -> 1054.63",
+    "old": 0.5846,
+    "new": 0.5865,
+    "kept": true
+   },
+   {
+    "iteration": 2,
+    "change": "Satellarknight Sirius.keep 0.00 -> -90.63",
+    "old": 0.5923,
+    "new": 0.5923,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Fiendish Chain.play 1.29 -> 0.56",
+    "old": 0.5385,
+    "new": 0.5269,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Call of the Haunted.pick -74.64 -> 1620.90; Satellarknight Sirius.chain 1.00 -> 0.87; Solemn Warning.chain 1.00 -> 0.46",
+    "old": 0.55,
+    "new": 0.5481,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Torrential Tribute.pick -1992.05 -> -3596.35; Monster Reborn.keep 0.00 -> 1057.73; Book of Moon.keep 0.00 -> 1463.04",
+    "old": 0.6019,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Compulsory Evacuation Device.play 1.00 -> 0.43",
+    "old": 0.6115,
+    "new": 0.6173,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "chain_opp_turn 0.00 -> 0.00; Number 101: Silent Honor ARK.pick 0.00 -> 22.88; Torrential Tribute.pick -1992.05 -> -1897.30",
+    "old": 0.6019,
+    "new": 0.6019,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Number 101: Silent Honor ARK.chain 0.64 -> 0.47; Call of the Haunted.pick -74.64 -> 903.45",
+    "old": 0.5442,
+    "new": 0.55,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Abyss Dweller.play 1.00 -> 0.51",
+    "old": 0.5558,
+    "new": 0.5538,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Constellar Omega.chain 0.35 -> 0.18",
+    "old": 0.5404,
+    "new": 0.5327,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Satellarknight Deneb.keep 0.00 -> 891.87; Constellar Omega.play 1.34 -> 1.19",
+    "old": 0.5558,
+    "new": 0.5558,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "chain_vs_attack 0.95 -> 0.84; Number 103: Ragnazero.keep 0.00 -> 812.46; chain_on_own 0.00 -> 0.00",
+    "old": 0.6038,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Compulsory Evacuation Device.chain 1.00 -> 0.99",
+    "old": 0.5442,
+    "new": 0.5442,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "chain_vs_opponent 0.84 -> 0.84",
+    "old": 0.5442,
+    "new": 0.5442,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Dark Hole.keep 62.60 -> -1067.92; Number 61: Volcasaurus.keep 0.00 -> -314.82; Call of the Haunted.play 1.46 -> 1.45",
+    "old": 0.6154,
+    "new": 0.6154,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Constellar Omega.play 1.34 -> 7.99",
+    "old": 0.5827,
+    "new": 0.6019,
+    "kept": true
+   },
+   {
+    "iteration": 17,
+    "change": "chain_vs_opponent 0.84 -> 0.68",
+    "old": 0.55,
+    "new": 0.5423,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Stellarnova Alpha.play 1.00 -> 0.12",
+    "old": 0.5712,
+    "new": 0.5115,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Number 103: Ragnazero.play 1.00 -> 0.93; Compulsory Evacuation Device.play 0.43 -> 0.49; Tellarknight Ptolemaeus.keep 0.00 -> 1437.21",
+    "old": 0.5962,
+    "new": 0.5885,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Bottomless Trap Hole.play 1.00 -> 0.89",
+    "old": 0.5327,
+    "new": 0.5346,
+    "kept": true
+   },
+   {
+    "iteration": 21,
+    "change": "Satellarknight Vega.chain 1.00 -> 2.60",
+    "old": 0.5942,
+    "new": 0.5942,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Compulsory Evacuation Device.keep 246.88 -> -486.99; battle_eagerness 0.58 -> 1.26; Number 106: Giant Hand.pick 0.00 -> 577.88",
+    "old": 0.5846,
+    "new": 0.5904,
+    "kept": true
+   },
+   {
+    "iteration": 23,
+    "change": "Satellarknight Deneb.play 1.12 -> 0.80",
+    "old": 0.5942,
+    "new": 0.5442,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Constellar Omega.play 7.99 -> 4.81",
+    "old": 0.6,
+    "new": 0.5981,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Satellarknight Sirius.chain 1.00 -> 0.45",
+    "old": 0.5654,
+    "new": 0.5654,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Bottomless Trap Hole.keep 2710.83 -> 3641.55; Number 101: Silent Honor ARK.keep 0.00 -> 1324.83; Satellarknight Sirius.keep 0.00 -> 1063.24",
+    "old": 0.5808,
+    "new": 0.5769,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Stellarnova Alpha.pick 303.00 -> -241.98",
+    "old": 0.5596,
+    "new": 0.5596,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Stellarnova Alpha.pick 303.00 -> 858.09",
+    "old": 0.5635,
+    "new": 0.5635,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Satellarknight Sirius.pick 0.00 -> 1926.45",
+    "old": 0.6019,
+    "new": 0.5673,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "set_below_atk 1500.00 -> 1675.08",
+    "old": 0.5827,
+    "new": 0.5846,
+    "kept": true
+   },
+   {
+    "iteration": 31,
+    "change": "chain_vs_attack 0.95 -> 1.00",
+    "old": 0.575,
+    "new": 0.575,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Satellarknight Sirius.pick 0.00 -> 636.40",
+    "old": 0.5519,
+    "new": 0.5654,
+    "kept": true
+   },
+   {
+    "iteration": 33,
+    "change": "chain_opp_turn 0.00 -> 0.00; Castel, the Skyblaster Musketeer.keep 0.00 -> -1231.91",
+    "old": 0.5346,
+    "new": 0.5346,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Satellarknight Vega.chain 1.00 -> 2.07; Lightning Chidori.pick 0.00 -> -856.72; chain_vs_summon 1.00 -> 0.95",
+    "old": 0.5615,
+    "new": 0.5635,
+    "kept": true
+   },
+   {
+    "iteration": 35,
+    "change": "Satellarknight Deneb.chain 0.26 -> 0.40",
+    "old": 0.5692,
+    "new": 0.5692,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Lightning Chidori.play 0.45 -> 1.96",
+    "old": 0.5692,
+    "new": 0.5692,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> 817.26; Constellar Omega.chain 0.35 -> 0.32",
+    "old": 0.5673,
+    "new": 0.5635,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Torrential Tribute.play 0.55 -> 0.13",
+    "old": 0.5558,
+    "new": 0.5404,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 1.04",
+    "old": 0.5904,
+    "new": 0.5865,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Number 61: Volcasaurus.pick 0.00 -> -1104.72; Forbidden Lance.keep 0.00 -> 491.46; Number 61: Volcasaurus.play 1.00 -> 1.66",
+    "old": 0.5865,
+    "new": 0.5865,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Dimensional Prison.play 0.87 -> 0.78; Satellarknight Alsahm.keep 0.00 -> -72.02; Satellarknight Vega.play 1.19 -> 1.05",
+    "old": 0.5942,
+    "new": 0.6038,
+    "kept": true
+   },
+   {
+    "iteration": 42,
+    "change": "Dimensional Prison.chain 1.00 -> 1.48; set_below_atk 1675.08 -> 1774.98",
+    "old": 0.5096,
+    "new": 0.5096,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Compulsory Evacuation Device.play 0.43 -> 0.63",
+    "old": 0.5673,
+    "new": 0.5577,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.86",
+    "old": 0.6154,
+    "new": 0.6115,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Wiretap.pick 0.00 -> -2132.70",
+    "old": 0.5365,
+    "new": 0.5385,
+    "kept": true
+   },
+   {
+    "iteration": 46,
+    "change": "Lightning Chidori.keep 0.00 -> 611.66; attack_margin 0.00 -> -376.89",
+    "old": 0.5558,
+    "new": 0.5462,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Daigusto Emeral.chain 1.00 -> 2.21; Diamond Dire Wolf.chain 0.23 -> 0.37",
+    "old": 0.5308,
+    "new": 0.5308,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Lightning Chidori.pick -856.72 -> -1024.69; Daigusto Emeral.chain 1.00 -> 0.78",
+    "old": 0.5788,
+    "new": 0.5788,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Stellarknight Triverr.pick 461.78 -> 2135.09",
+    "old": 0.6019,
+    "new": 0.6019,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "chain_opp_turn 0.00 -> 0.00; chain_own_turn 0.18 -> 0.01",
+    "old": 0.5846,
+    "new": 0.5865,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "battle_eagerness 1.26 -> 3.07",
+    "old": 0.5731,
+    "new": 0.5673,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Book of Moon.pick 0.00 -> 134.70",
+    "old": 0.5846,
+    "new": 0.5846,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Wiretap.chain 0.59 -> 0.25",
+    "old": 0.5962,
+    "new": 0.6,
+    "kept": true
+   },
+   {
+    "iteration": 54,
+    "change": "Stellarknight Delteros.pick 0.00 -> 378.44",
+    "old": 0.5981,
+    "new": 0.5981,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Bottomless Trap Hole.play 0.89 -> 0.75; chain_opp_turn 0.00 -> 0.00; Call of the Haunted.play 1.46 -> 0.40",
+    "old": 0.5942,
+    "new": 0.5808,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Stellarnova Alpha.play 1.00 -> 1.45",
+    "old": 0.5365,
+    "new": 0.5365,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Diamond Dire Wolf.pick 0.00 -> 283.34; Compulsory Evacuation Device.play 0.43 -> 0.88",
+    "old": 0.5365,
+    "new": 0.5288,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Constellar Omega.keep 416.36 -> 2898.59",
+    "old": 0.5481,
+    "new": 0.5462,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Dark Hole.chain 1.00 -> 0.52",
+    "old": 0.5346,
+    "new": 0.5346,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Number 61: Volcasaurus.play 1.00 -> 1.13",
+    "old": 0.5942,
+    "new": 0.5942,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "chain_own_turn 0.18 -> 0.00; chain_own_turn 0.00 -> 0.25; Monster Reborn.keep 0.00 -> 936.23",
+    "old": 0.5769,
+    "new": 0.5519,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Stellarnova Alpha.keep 0.00 -> 625.88; Number 106: Giant Hand.pick 577.88 -> -14.29",
+    "old": 0.5731,
+    "new": 0.5731,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Monster Reborn.keep 0.00 -> 591.02",
+    "old": 0.5788,
+    "new": 0.5788,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Satellarknight Vega.keep 0.00 -> -1423.29; Constellar Omega.pick 0.00 -> 342.62",
+    "old": 0.5692,
+    "new": 0.5712,
+    "kept": true
+   },
+   {
+    "iteration": 65,
+    "change": "Satellarknight Sirius.keep 0.00 -> -2247.90; Tellarknight Ptolemaeus.chain 1.00 -> 0.70; Lightning Chidori.pick -856.72 -> 8.09",
+    "old": 0.5423,
+    "new": 0.5404,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "chain_own_turn 0.18 -> 0.50",
+    "old": 0.5654,
+    "new": 0.5615,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Diamond Dire Wolf.play 0.91 -> 0.36; Satellarknight Vega.keep -1423.29 -> -2695.06; Dimensional Prison.keep 0.00 -> -646.22",
+    "old": 0.5673,
+    "new": 0.5635,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Fiendish Chain.chain 1.00 -> 0.76",
+    "old": 0.5673,
+    "new": 0.5596,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Dimensional Prison.pick 311.00 -> 465.46",
+    "old": 0.5846,
+    "new": 0.5846,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Number 61: Volcasaurus.pick 0.00 -> -68.73; Wiretap.keep -2220.33 -> -3188.90; Constellar Omega.pick 342.62 -> 3889.16",
+    "old": 0.5462,
+    "new": 0.5462,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "chain_vs_opponent 0.84 -> 0.97",
+    "old": 0.5615,
+    "new": 0.5673,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Forbidden Lance.keep 0.00 -> -716.78; Monster Reborn.chain 2.00 -> 3.29; Satellarknight Sirius.keep 0.00 -> -805.20",
+    "old": 0.5423,
+    "new": 0.5423,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "chain_vs_attack 0.95 -> 0.94; Diamond Dire Wolf.play 0.91 -> 0.99",
+    "old": 0.5365,
+    "new": 0.5365,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "attack_margin 0.00 -> 145.13; Satellarknight Deneb.chain 0.26 -> 0.34; chain_on_own 0.00 -> 0.09",
+    "old": 0.5596,
+    "new": 0.5519,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Bottomless Trap Hole.play 0.89 -> 2.87",
+    "old": 0.6,
+    "new": 0.6096,
+    "kept": true
+   },
+   {
+    "iteration": 76,
+    "change": "Number 106: Giant Hand.pick 577.88 -> 79.64; Diamond Dire Wolf.keep 1062.00 -> 2022.50; Stellarnova Alpha.play 1.00 -> 1.25",
+    "old": 0.5904,
+    "new": 0.5885,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.53",
+    "old": 0.6058,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Compulsory Evacuation Device.keep -486.99 -> -38.55",
+    "old": 0.575,
+    "new": 0.575,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "Stellarknight Delteros.play 1.00 -> 2.61",
+    "old": 0.6019,
+    "new": 0.6019,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "attack_margin 0.00 -> -139.69",
+    "old": 0.5712,
+    "new": 0.5654,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Fiendish Chain.pick 0.00 -> 938.94",
+    "old": 0.5596,
+    "new": 0.5577,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "Number 61: Volcasaurus.chain 0.42 -> 0.45; Number 103: Ragnazero.pick 0.00 -> 1408.04",
+    "old": 0.5596,
+    "new": 0.5596,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "Wiretap.keep -2220.33 -> -2142.55",
+    "old": 0.5942,
+    "new": 0.5942,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "Satellarknight Vega.chain 2.07 -> 0.83",
+    "old": 0.5519,
+    "new": 0.5519,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Number 61: Volcasaurus.chain 0.42 -> 0.44",
+    "old": 0.5558,
+    "new": 0.5558,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "Number 106: Giant Hand.keep 0.00 -> 1223.95",
+    "old": 0.5769,
+    "new": 0.5769,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Satellarknight Altair.chain 2.99 -> 4.02; Call of the Haunted.keep 0.00 -> 1012.38",
+    "old": 0.5981,
+    "new": 0.6019,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "Satellarknight Betelgeuse.play 0.60 -> 0.48; Satellarknight Unukalhai.keep 0.00 -> -398.61; Solemn Warning.pick -325.68 -> -1060.19",
+    "old": 0.5519,
+    "new": 0.5462,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "Book of Moon.play 1.00 -> 0.35",
+    "old": 0.5346,
+    "new": 0.5288,
+    "kept": false
+   },
+   {
+    "iteration": 90,
+    "change": "Stellarknight Triverr.keep 1054.63 -> 1841.23",
+    "old": 0.5692,
+    "new": 0.5692,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "Forbidden Lance.play 1.86 -> 3.08; Compulsory Evacuation Device.chain 1.00 -> 0.77; Satellarknight Sirius.pick 636.39 -> 53.41",
+    "old": 0.5769,
+    "new": 0.5577,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "Number 101: Silent Honor ARK.chain 0.64 -> 0.17; Breakthrough Skill.keep 0.00 -> -84.21; Tellarknight Ptolemaeus.chain 1.00 -> 0.72",
+    "old": 0.5558,
+    "new": 0.5558,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "chain_vs_opponent 0.84 -> 0.89",
+    "old": 0.5538,
+    "new": 0.5577,
+    "kept": true
+   },
+   {
+    "iteration": 94,
+    "change": "Wiretap.chain 0.25 -> 0.26",
+    "old": 0.5231,
+    "new": 0.5269,
+    "kept": true
+   },
+   {
+    "iteration": 95,
+    "change": "chain_own_turn 0.18 -> 0.00; chain_vs_attack 0.95 -> 0.92",
+    "old": 0.6096,
+    "new": 0.625,
+    "kept": false
+   },
+   {
+    "iteration": 96,
+    "change": "Daigusto Emeral.play 1.00 -> 1.23; Number 103: Ragnazero.keep 0.00 -> 2383.50; Satellarknight Altair.pick 0.00 -> 996.77",
+    "old": 0.5788,
+    "new": 0.5712,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "chain_on_own 0.00 -> 0.22",
+    "old": 0.5385,
+    "new": 0.5154,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "Call of the Haunted.pick -74.64 -> -405.86; Satellarknight Alsahm.pick 0.00 -> 1489.07",
+    "old": 0.5846,
+    "new": 0.5846,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "Satellarknight Vega.chain 2.07 -> 1.47",
+    "old": 0.5558,
+    "new": 0.5558,
+    "kept": false
+   },
+   {
+    "iteration": 100,
+    "change": "Number 103: Ragnazero.play 1.00 -> 1.30; Number 103: Ragnazero.keep 0.00 -> 1068.03; chain_own_turn 0.18 -> 0.19",
+    "old": 0.5942,
+    "new": 0.5788,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "set_below_atk 1675.08 -> 1958.42",
+    "old": 0.5692,
+    "new": 0.5615,
+    "kept": false
+   },
+   {
+    "iteration": 102,
+    "change": "Daigusto Emeral.pick 0.00 -> 793.55",
+    "old": 0.5731,
+    "new": 0.5731,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "Compulsory Evacuation Device.play 0.43 -> 0.24; Number 101: Silent Honor ARK.play 1.00 -> 1.03",
+    "old": 0.575,
+    "new": 0.5865,
+    "kept": true
+   },
+   {
+    "iteration": 104,
+    "change": "Wiretap.pick -2132.70 -> -1267.13; Mystical Space Typhoon.play 2.32 -> 1.70",
+    "old": 0.5846,
+    "new": 0.5846,
+    "kept": false
+   },
+   {
+    "iteration": 105,
+    "change": "Daigusto Emeral.play 1.00 -> 0.33",
+    "old": 0.625,
+    "new": 0.6288,
+    "kept": true
+   },
+   {
+    "iteration": 106,
+    "change": "Forbidden Lance.pick 0.00 -> 462.34; Torrential Tribute.keep 0.00 -> 996.97; Daigusto Emeral.play 0.34 -> 0.36",
+    "old": 0.5673,
+    "new": 0.5673,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "Stellarnova Alpha.play 1.00 -> 0.44; Abyss Dweller.chain 1.00 -> 2.04; Daigusto Emeral.keep 0.00 -> 599.92",
+    "old": 0.5538,
+    "new": 0.5462,
+    "kept": false
+   },
+   {
+    "iteration": 108,
+    "change": "Fiendish Chain.chain 1.00 -> 2.88; Lightning Chidori.pick -856.72 -> -1460.37",
+    "old": 0.5442,
+    "new": 0.5404,
+    "kept": false
+   },
+   {
+    "iteration": 109,
+    "change": "Satellarknight Unukalhai.chain 1.00 -> 1.72",
+    "old": 0.5538,
+    "new": 0.5538,
+    "kept": false
+   },
+   {
+    "iteration": 110,
+    "change": "Satellarknight Altair.pick 0.00 -> -1319.63; Stellarnova Alpha.play 1.00 -> 0.42",
+    "old": 0.5808,
+    "new": 0.575,
+    "kept": false
+   },
+   {
+    "iteration": 111,
+    "change": "Number 106: Giant Hand.pick 577.88 -> 1746.03; Wiretap.chain 0.26 -> 0.25",
+    "old": 0.5596,
+    "new": 0.5596,
+    "kept": false
+   },
+   {
+    "iteration": 112,
+    "change": "Monster Reborn.keep 0.00 -> -808.55",
+    "old": 0.6058,
+    "new": 0.6038,
+    "kept": false
+   },
+   {
+    "iteration": 113,
+    "change": "Lightning Chidori.keep 0.00 -> 646.38",
+    "old": 0.6,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 114,
+    "change": "Stellarknight Delteros.play 1.00 -> 1.05; Dimensional Prison.chain 1.00 -> 0.79; Monster Reborn.chain 2.00 -> 3.38",
+    "old": 0.6058,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 115,
+    "change": "Book of Moon.pick 0.00 -> 99.63",
+    "old": 0.5827,
+    "new": 0.5827,
+    "kept": false
+   },
+   {
+    "iteration": 116,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 2.09; Satellarknight Sirius.keep 0.00 -> 1406.49; Solemn Warning.chain 1.00 -> 0.62",
+    "old": 0.5654,
+    "new": 0.5635,
+    "kept": false
+   },
+   {
+    "iteration": 117,
+    "change": "Number 61: Volcasaurus.keep 0.00 -> -32.81",
+    "old": 0.6019,
+    "new": 0.6019,
+    "kept": false
+   },
+   {
+    "iteration": 118,
+    "change": "Stellarknight Triverr.pick 461.78 -> 1555.97; Torrential Tribute.play 0.55 -> 0.40",
+    "old": 0.5538,
+    "new": 0.5538,
+    "kept": false
+   },
+   {
+    "iteration": 119,
+    "change": "Stellarknight Delteros.pick 0.00 -> 1040.28",
+    "old": 0.5769,
+    "new": 0.5769,
+    "kept": false
+   },
+   {
+    "iteration": 120,
+    "change": "Breakthrough Skill.keep 0.00 -> 470.45",
+    "old": 0.5385,
+    "new": 0.5404,
+    "kept": true
+   },
+   {
+    "iteration": 121,
+    "change": "Number 61: Volcasaurus.keep 0.00 -> 921.53",
+    "old": 0.5808,
+    "new": 0.5808,
+    "kept": false
+   },
+   {
+    "iteration": 122,
+    "change": "chain_opp_turn 0.00 -> 0.13",
+    "old": 0.5731,
+    "new": 0.5615,
+    "kept": false
+   },
+   {
+    "iteration": 123,
+    "change": "Mystical Space Typhoon.pick 0.00 -> 622.89",
+    "old": 0.5577,
+    "new": 0.5577,
+    "kept": false
+   },
+   {
+    "iteration": 124,
+    "change": "Abyss Dweller.chain 1.00 -> 1.41; Satellarknight Sirius.play 1.11 -> 0.79",
+    "old": 0.6115,
+    "new": 0.6212,
+    "kept": true
+   },
+   {
+    "iteration": 125,
+    "change": "Call of the Haunted.keep 0.00 -> -22.00",
+    "old": 0.575,
+    "new": 0.575,
+    "kept": false
+   },
+   {
+    "iteration": 126,
+    "change": "Abyss Dweller.keep 0.00 -> 49.03",
+    "old": 0.6077,
+    "new": 0.6077,
+    "kept": false
+   },
+   {
+    "iteration": 127,
+    "change": "Daigusto Emeral.play 0.34 -> 0.18",
+    "old": 0.5481,
+    "new": 0.5481,
+    "kept": false
+   },
+   {
+    "iteration": 128,
+    "change": "Fiendish Chain.keep 0.00 -> -213.63; Daigusto Emeral.keep 0.00 -> -590.24; Satellarknight Vega.keep -1423.29 -> -2590.11",
+    "old": 0.5712,
+    "new": 0.5712,
+    "kept": false
+   },
+   {
+    "iteration": 129,
+    "change": "Number 103: Ragnazero.play 1.00 -> 0.72",
+    "old": 0.5596,
+    "new": 0.5865,
+    "kept": false
+   },
+   {
+    "iteration": 130,
+    "change": "Call of the Haunted.pick -74.64 -> -50.19",
+    "old": 0.5827,
+    "new": 0.5827,
+    "kept": false
+   },
+   {
+    "iteration": 131,
+    "change": "Satellarknight Deneb.play 1.12 -> 2.17; set_below_atk 1675.08 -> 1793.12; Call of the Haunted.play 1.46 -> 1.36",
+    "old": 0.5731,
+    "new": 0.5808,
+    "kept": true
+   },
+   {
+    "iteration": 132,
+    "change": "Dimensional Prison.keep 0.00 -> 554.52; Satellarknight Vega.chain 2.07 -> 4.81; attack_margin 0.00 -> 107.13",
+    "old": 0.6212,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 133,
+    "change": "Wiretap.pick -2132.70 -> -2734.72; Number 61: Volcasaurus.chain 0.42 -> 0.17; chain_vs_opponent 0.89 -> 0.90",
+    "old": 0.5635,
+    "new": 0.5654,
+    "kept": false
+   },
+   {
+    "iteration": 134,
+    "change": "chain_on_own 0.00 -> 0.11; Book of Moon.keep 0.00 -> -610.67; attack_margin 0.00 -> 253.55",
+    "old": 0.6212,
+    "new": 0.5885,
+    "kept": false
+   },
+   {
+    "iteration": 135,
+    "change": "Breakthrough Skill.play 2.95 -> 5.58; Satellarknight Alsahm.pick 0.00 -> 143.06",
+    "old": 0.6192,
+    "new": 0.6096,
+    "kept": false
+   },
+   {
+    "iteration": 136,
+    "change": "Castel, the Skyblaster Musketeer.play 1.00 -> 4.72",
+    "old": 0.5769,
+    "new": 0.5365,
+    "kept": false
+   },
+   {
+    "iteration": 137,
+    "change": "Number 103: Ragnazero.chain 1.00 -> 1.21",
+    "old": 0.5865,
+    "new": 0.5865,
+    "kept": false
+   },
+   {
+    "iteration": 138,
+    "change": "Dark Hole.pick 0.00 -> 986.97; Number 61: Volcasaurus.pick 0.00 -> 1153.43; Satellarknight Sirius.keep 0.00 -> 1504.87",
+    "old": 0.5788,
+    "new": 0.5788,
+    "kept": false
+   },
+   {
+    "iteration": 139,
+    "change": "chain_own_turn 0.18 -> 0.14; Castel, the Skyblaster Musketeer.chain 1.00 -> 1.58; Wiretap.play 1.00 -> 1.77",
+    "old": 0.5808,
+    "new": 0.5731,
+    "kept": false
+   },
+   {
+    "iteration": 140,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 2.93; Monster Reborn.play 1.00 -> 1.51",
+    "old": 0.5673,
+    "new": 0.5788,
+    "kept": true
+   },
+   {
+    "iteration": 141,
+    "change": "Call of the Haunted.play 1.36 -> 1.40; Tellarknight Ptolemaeus.pick 0.00 -> -338.62; Abyss Dweller.keep 0.00 -> -128.15",
+    "old": 0.5827,
+    "new": 0.5827,
+    "kept": false
+   },
+   {
+    "iteration": 142,
+    "change": "Satellarknight Alsahm.chain 1.00 -> 0.81",
+    "old": 0.5481,
+    "new": 0.5481,
+    "kept": false
+   },
+   {
+    "iteration": 143,
+    "change": "Abyss Dweller.play 1.00 -> 0.20",
+    "old": 0.5692,
+    "new": 0.5673,
+    "kept": false
+   },
+   {
+    "iteration": 144,
+    "change": "chain_opp_turn 0.00 -> 0.02; Number 103: Ragnazero.pick 0.00 -> -843.58; Wiretap.pick -2132.70 -> -1507.79",
+    "old": 0.5615,
+    "new": 0.5769,
+    "kept": true
+   },
+   {
+    "iteration": 145,
+    "change": "Castel, the Skyblaster Musketeer.play 1.00 -> 0.77",
+    "old": 0.5673,
+    "new": 0.5654,
+    "kept": false
+   },
+   {
+    "iteration": 146,
+    "change": "Breakthrough Skill.play 2.95 -> 8.90; Dimensional Prison.pick 311.00 -> -1060.75; Satellarknight Alsahm.chain 1.00 -> 0.51",
+    "old": 0.5769,
+    "new": 0.5865,
+    "kept": false
+   },
+   {
+    "iteration": 147,
+    "change": "Fiendish Chain.pick 0.00 -> -628.74; Wiretap.chain 0.26 -> 0.48",
+    "old": 0.6038,
+    "new": 0.6038,
+    "kept": false
+   },
+   {
+    "iteration": 148,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> -438.38; Mystical Space Typhoon.play 2.32 -> 1.80; Solemn Warning.pick -325.68 -> -151.27",
+    "old": 0.5808,
+    "new": 0.5846,
+    "kept": false
+   },
+   {
+    "iteration": 149,
+    "change": "Stellarnova Alpha.pick 303.00 -> -546.66; Bottomless Trap Hole.play 2.87 -> 3.18; Breakthrough Skill.pick 0.00 -> 1283.55",
+    "old": 0.5615,
+    "new": 0.5558,
+    "kept": false
+   },
+   {
+    "iteration": 150,
+    "change": "chain_on_own 0.00 -> 0.00; Tellarknight Ptolemaeus.keep 0.00 -> -1196.26; Satellarknight Vega.pick -3215.61 -> -4000.00",
+    "old": 0.5712,
+    "new": 0.5712,
+    "kept": false
+   },
+   {
+    "iteration": 151,
+    "change": "Monster Reborn.play 1.51 -> 0.41",
+    "old": 0.5577,
+    "new": 0.5596,
+    "kept": true
+   },
+   {
+    "iteration": 152,
+    "change": "Forbidden Lance.chain 1.00 -> 0.83",
+    "old": 0.6077,
+    "new": 0.6115,
+    "kept": true
+   },
+   {
+    "iteration": 153,
+    "change": "Satellarknight Vega.play 1.05 -> 0.22; chain_vs_attack 0.95 -> 1.00",
+    "old": 0.5481,
+    "new": 0.5212,
+    "kept": false
+   },
+   {
+    "iteration": 154,
+    "change": "Monster Reborn.keep 0.00 -> -1050.91",
+    "old": 0.5962,
+    "new": 0.5962,
+    "kept": false
+   },
+   {
+    "iteration": 155,
+    "change": "Dimensional Prison.play 0.78 -> 1.00; Mystical Space Typhoon.chain 2.92 -> 4.90",
+    "old": 0.5577,
+    "new": 0.575,
+    "kept": false
+   },
+   {
+    "iteration": 156,
+    "change": "Fiendish Chain.pick 0.00 -> 1050.27",
+    "old": 0.5788,
+    "new": 0.5788,
+    "kept": false
+   },
+   {
+    "iteration": 157,
+    "change": "Bottomless Trap Hole.play 2.87 -> 1.01",
+    "old": 0.5673,
+    "new": 0.5635,
+    "kept": false
+   },
+   {
+    "iteration": 158,
+    "change": "Monster Reborn.pick 0.00 -> 660.43; Wiretap.play 1.00 -> 2.21; Bottomless Trap Hole.chain 1.00 -> 1.70",
+    "old": 0.5731,
+    "new": 0.5788,
+    "kept": false
+   },
+   {
+    "iteration": 159,
+    "change": "attack_margin 0.00 -> -113.10",
+    "old": 0.5596,
+    "new": 0.5654,
+    "kept": false
+   },
+   {
+    "iteration": 160,
+    "change": "Bottomless Trap Hole.play 2.87 -> 5.85; Breakthrough Skill.pick 0.00 -> 34.53",
+    "old": 0.5942,
+    "new": 0.5942,
+    "kept": false
+   },
+   {
+    "iteration": 161,
+    "change": "Torrential Tribute.play 0.55 -> 0.82",
+    "old": 0.5346,
+    "new": 0.5269,
     "kept": false
    }
   ]
