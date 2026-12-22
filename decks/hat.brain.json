@@ -4,9 +4,9 @@
   "attack_margin": 0.0,
   "battle_eagerness": 1.337,
   "chain_vs_opponent": 0.807,
-  "chain_on_own": 0.15,
-  "chain_vs_attack": 0.6,
-  "chain_opp_turn": 0.231,
+  "chain_on_own": 0,
+  "chain_vs_attack": 0.484,
+  "chain_opp_turn": 0.128,
   "chain_own_turn": 0,
   "chain_vs_summon": 0.75,
   "set_below_atk": 1708.457
@@ -15,7 +15,7 @@
   "51735257": {
    "play": 1.0,
    "chain": 1.0,
-   "pick": -1760.35,
+   "pick": -3294.692,
    "keep": 0.0,
    "name": "Number 50: Blackship of Corn"
   },
@@ -51,7 +51,7 @@
    "play": 1.0,
    "chain": 1.0,
    "pick": -1217.424,
-   "keep": 0.0,
+   "keep": -881.09,
    "name": "Fiendish Chain"
   },
   "70342110": {
@@ -79,7 +79,7 @@
    "play": 1.0,
    "chain": 1.0,
    "pick": 287.539,
-   "keep": 0.0,
+   "keep": -837.303,
    "name": "Artifact Sanctum"
   },
   "12014404": {
@@ -104,7 +104,7 @@
    "name": "Wiretap"
   },
   "85103922": {
-   "play": 0.938,
+   "play": 0.501,
    "chain": 1.0,
    "pick": 0.0,
    "keep": 0.0,
@@ -113,7 +113,7 @@
   "53129443": {
    "play": 1.0,
    "chain": 1.0,
-   "pick": 368.792,
+   "pick": 893.832,
    "keep": 0.0,
    "name": "Dark Hole"
   },
@@ -125,7 +125,7 @@
    "name": "Castel, the Skyblaster Musketeer"
   },
   "84749824": {
-   "play": 1.0,
+   "play": 1.194,
    "chain": 1.0,
    "pick": 0.0,
    "keep": -708.383,
@@ -148,7 +148,7 @@
   "53582587": {
    "play": 0.914,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": -1968.725,
    "keep": -502.678,
    "name": "Torrential Tribute"
   },
@@ -160,7 +160,7 @@
    "name": "Daigusto Emeral"
   },
   "29669359": {
-   "play": 1.0,
+   "play": 1.139,
    "chain": 1.0,
    "pick": 0.0,
    "keep": 618.534,
@@ -176,14 +176,44 @@
   "12697630": {
    "play": 1.0,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": -1052.417,
    "keep": 73.959,
    "name": "Artifact Beagalltach"
+  },
+  "22653490": {
+   "play": 2.124,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Lightning Chidori"
+  },
+  "48739166": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -823.88,
+   "name": "Number 101: Silent Honor ARK"
+  },
+  "76067258": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 66: Master Key Beetle",
+   "aim": 1
+  },
+  "34267821": {
+   "play": 1.0,
+   "chain": 1.493,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Artifact Lancea"
   }
  },
  "training": {
   "list": "45aed379",
-  "finished": "2026-12-22T12:55:20Z",
+  "player": 3,
+  "finished": "2026-12-22T21:35:52+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -194,6 +224,8 @@
    "hand-worm",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
    "madolche-speedroid",
@@ -208,22 +240,39 @@
    "scrap-raptor",
    "shaddoll",
    "six-samurai",
-   "volcanic-2013-hero-more-traps",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 81,
-  "kept_changes": 12,
-  "minutes": 195.5,
+  "iterations": 54,
+  "kept_changes": 10,
+  "minutes": 205.5,
   "validation": {
-   "games": 10400,
-   "win_rate_before": 0.605,
-   "win_rate_after": 0.6003,
-   "margin95": 0.0094
+   "games": 11600,
+   "win_rate_before": 0.5704,
+   "win_rate_after": 0.5831,
+   "margin95": 0.009
   },
-  "sessions": 2,
+  "sessions": 3,
+  "log": [
+   {
+    "at": "2026-12-22T12:55:20Z",
+    "before": 0.605,
+    "after": 0.6003,
+    "minutes": 196,
+    "opponents": 26
+   },
+   {
+    "at": "2026-12-22T21:35:52+00:00",
+    "before": 0.5704,
+    "after": 0.5831,
+    "minutes": 205,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -1484,15 +1533,384 @@
     "old": 0.5981,
     "new": 0.6077,
     "kept": false
-   }
-  ],
-  "log": [
+   },
    {
-    "at": "2026-12-22T12:55:20Z",
-    "before": 0.605,
-    "after": 0.6003,
-    "minutes": 196,
-    "opponents": 26
+    "iteration": 1,
+    "change": "Dark Hole.chain 1.00 -> 1.41",
+    "old": 0.5552,
+    "new": 0.5552,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Gagaga Cowboy.play 1.00 -> 2.31",
+    "old": 0.5431,
+    "new": 0.4983,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Fire Hand.aim +0 -> +1",
+    "old": 0.5586,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Fiendish Chain.keep 0.00 -> -881.09; Lightning Chidori.play 1.00 -> 2.12; Artifact Moralltach.play 0.94 -> 0.50",
+    "old": 0.5672,
+    "new": 0.5724,
+    "kept": true
+   },
+   {
+    "iteration": 5,
+    "change": "Torrential Tribute.pick 0.00 -> -1968.72; Number 101: Silent Honor ARK.keep 0.00 -> -823.88",
+    "old": 0.6086,
+    "new": 0.6103,
+    "kept": true
+   },
+   {
+    "iteration": 6,
+    "change": "Number 66: Master Key Beetle.aim -1 -> +1; Solemn Warning.play 1.00 -> 1.19",
+    "old": 0.5707,
+    "new": 0.5724,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "Compulsory Evacuation Device.chain 0.77 -> 0.78",
+    "old": 0.5621,
+    "new": 0.5621,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Artifact Sanctum.keep 0.00 -> -35.12",
+    "old": 0.6103,
+    "new": 0.6103,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Number 61: Volcasaurus.pick 0.00 -> -1294.03",
+    "old": 0.5879,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "chain_vs_attack 0.60 -> 0.48",
+    "old": 0.5603,
+    "new": 0.5621,
+    "kept": true
+   },
+   {
+    "iteration": 11,
+    "change": "Number 101: Silent Honor ARK.keep -823.88 -> -1597.48; set_below_atk 1708.46 -> 1499.83; Dimensional Prison.chain 1.77 -> 1.66",
+    "old": 0.5828,
+    "new": 0.5776,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Mystical Space Typhoon.pick 0.00 -> 159.15; Mystical Space Typhoon.keep 2242.02 -> 1279.41",
+    "old": 0.5466,
+    "new": 0.5466,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Artifact Moralltach.play 0.50 -> 0.54; Ghostrick Alucard.chain 1.00 -> 2.03",
+    "old": 0.5707,
+    "new": 0.5707,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Constellar Omega.pick 0.00 -> 524.04; chain_vs_summon 0.75 -> 0.65",
+    "old": 0.5638,
+    "new": 0.5552,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Gagaga Cowboy.play 1.00 -> 1.02",
+    "old": 0.5862,
+    "new": 0.519,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Number 101: Silent Honor ARK.aim +1 -> -1; Constellar Omega.pick 0.00 -> -1716.43; Fire Hand.chain 0.57 -> 0.95",
+    "old": 0.5448,
+    "new": 0.5448,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Compulsory Evacuation Device.aim +1 -> +0; Diamond Dire Wolf.pick 0.00 -> -182.96; battle_eagerness 1.34 -> 1.93",
+    "old": 0.5862,
+    "new": 0.5948,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Artifact Lancea.chain 1.00 -> 0.82",
+    "old": 0.5293,
+    "new": 0.5345,
+    "kept": true
+   },
+   {
+    "iteration": 19,
+    "change": "chain_vs_attack 0.48 -> 0.47",
+    "old": 0.5724,
+    "new": 0.569,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Number 66: Master Key Beetle.chain 1.00 -> 0.60; Number 66: Master Key Beetle.pick 0.00 -> 742.54",
+    "old": 0.5914,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Number 61: Volcasaurus.keep 618.53 -> -1131.55; chain_vs_opponent 0.81 -> 0.94; Number 66: Master Key Beetle.aim +1 -> -1",
+    "old": 0.5931,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Stardust Dragon.play 1.00 -> 0.36",
+    "old": 0.5845,
+    "new": 0.5845,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Fiendish Chain.play 1.00 -> 1.06",
+    "old": 0.5379,
+    "new": 0.5414,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Artifact Beagalltach.pick 0.00 -> -1052.42",
+    "old": 0.5914,
+    "new": 0.5966,
+    "kept": true
+   },
+   {
+    "iteration": 25,
+    "change": "Number 103: Ragnazero.chain 1.00 -> 0.52",
+    "old": 0.5966,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "chain_vs_opponent 0.81 -> 0.87; Constellar Omega.pick 0.00 -> -3042.35; Bottomless Trap Hole.play 1.86 -> 4.29",
+    "old": 0.5759,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Lightning Chidori.aim +1 -> +0",
+    "old": 0.5879,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Fire Hand.aim +0 -> -1; chain_vs_opponent 0.81 -> 0.67; chain_vs_summon 0.75 -> 0.62",
+    "old": 0.5741,
+    "new": 0.5259,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Number 101: Silent Honor ARK.aim +1 -> +0",
+    "old": 0.5759,
+    "new": 0.5759,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Pot of Duality.keep -1272.96 -> 1447.38",
+    "old": 0.6052,
+    "new": 0.6052,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "attack_margin 0.00 -> -345.19",
+    "old": 0.5534,
+    "new": 0.5276,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Number 66: Master Key Beetle.pick 0.00 -> -1404.46; Number 106: Giant Hand.play 1.00 -> 1.46; Diamond Dire Wolf.keep 0.00 -> -1054.63",
+    "old": 0.5759,
+    "new": 0.5448,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Fire Hand.play 1.00 -> 3.89",
+    "old": 0.5621,
+    "new": 0.55,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "battle_eagerness 1.34 -> 0.94",
+    "old": 0.5862,
+    "new": 0.55,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Stardust Dragon.pick 0.00 -> -298.77",
+    "old": 0.5793,
+    "new": 0.5793,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Artifact Sanctum.keep 0.00 -> 1310.58; Dimensional Prison.pick 0.00 -> -300.43; Number 103: Ragnazero.chain 1.00 -> 3.43",
+    "old": 0.5241,
+    "new": 0.519,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "chain_own_turn 0.00 -> 0.12",
+    "old": 0.5862,
+    "new": 0.5793,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Dimensional Prison.aim +1 -> -1; chain_opp_turn 0.23 -> 0.47; Wiretap.play 3.28 -> 3.88",
+    "old": 0.5534,
+    "new": 0.5017,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "chain_on_own 0.15 -> 0.00; Number 61: Volcasaurus.play 1.00 -> 1.14; Artifact Sanctum.keep 0.00 -> -837.30",
+    "old": 0.5483,
+    "new": 0.5638,
+    "kept": true
+   },
+   {
+    "iteration": 40,
+    "change": "chain_opp_turn 0.23 -> 0.13; Number 50: Blackship of Corn.pick -1760.35 -> -3294.69",
+    "old": 0.5586,
+    "new": 0.569,
+    "kept": true
+   },
+   {
+    "iteration": 41,
+    "change": "chain_own_turn 0.00 -> 0.02; Diamond Dire Wolf.aim -1 -> +1",
+    "old": 0.581,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Wiretap.keep 1593.31 -> 679.72",
+    "old": 0.6155,
+    "new": 0.6138,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Fiendish Chain.aim +1 -> +0",
+    "old": 0.5828,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Artifact Moralltach.keep 0.00 -> -631.32",
+    "old": 0.6052,
+    "new": 0.6052,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Breakthrough Skill.chain 0.72 -> 1.20",
+    "old": 0.6,
+    "new": 0.5897,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "chain_vs_summon 0.75 -> 0.89; chain_on_own 0.00 -> 0.05",
+    "old": 0.5897,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Number 103: Ragnazero.keep 0.00 -> -5.36; Castel, the Skyblaster Musketeer.play 0.27 -> 0.12; Dark Hole.chain 1.00 -> 0.44",
+    "old": 0.5569,
+    "new": 0.5569,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Lightning Chidori.play 2.12 -> 1.17; Pot of Duality.keep -1272.96 -> 671.88; Fiendish Chain.aim +1 -> -1",
+    "old": 0.5741,
+    "new": 0.519,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Artifact Lancea.chain 0.82 -> 1.49",
+    "old": 0.5707,
+    "new": 0.5776,
+    "kept": true
+   },
+   {
+    "iteration": 50,
+    "change": "Fire Hand.aim +0 -> -1",
+    "old": 0.5603,
+    "new": 0.5052,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Lightning Chidori.chain 1.00 -> 0.70",
+    "old": 0.5621,
+    "new": 0.5621,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Ghostrick Alucard.keep 0.00 -> 553.76; Gagaga Cowboy.keep -1411.02 -> -3446.20; Castel, the Skyblaster Musketeer.aim +1 -> +0",
+    "old": 0.6069,
+    "new": 0.6069,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Dark Hole.pick 368.79 -> 893.83",
+    "old": 0.581,
+    "new": 0.5828,
+    "kept": true
+   },
+   {
+    "iteration": 54,
+    "change": "Abyss Dweller.chain 1.00 -> 2.85; Fiendish Chain.pick -1217.42 -> -219.22; Number 101: Silent Honor ARK.aim +1 -> -1",
+    "old": 0.5931,
+    "new": 0.5914,
+    "kept": false
    }
   ]
  }
