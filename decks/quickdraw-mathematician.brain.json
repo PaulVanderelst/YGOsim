@@ -1,0 +1,1291 @@
+{
+ "deck": "quickdraw-mathematician",
+ "global": {
+  "attack_margin": 138.651,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0,
+  "chain_vs_attack": 0.795,
+  "chain_opp_turn": 0.013,
+  "chain_own_turn": 0.388,
+  "chain_vs_summon": 0.75,
+  "set_below_atk": 594.768
+ },
+ "cards": {
+  "50091196": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 57.002,
+   "keep": 0.0,
+   "name": "Formula Synchron"
+  },
+  "1475311": {
+   "play": 1.0,
+   "chain": 1.046,
+   "pick": 764.87,
+   "keep": -528.357,
+   "name": "Allure of Darkness"
+  },
+  "286392": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1713.542,
+   "name": "Jet Warrior"
+  },
+  "52687916": {
+   "play": 1.0,
+   "chain": 1.112,
+   "pick": 0.0,
+   "keep": 923.25,
+   "name": "Trishula, Dragon of the Ice Barrier"
+  },
+  "81439173": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -1054.035,
+   "keep": 0.0,
+   "name": "Foolish Burial"
+  },
+  "83764718": {
+   "play": 1.688,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Monster Reborn"
+  },
+  "55863245": {
+   "play": 3.492,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1471.846,
+   "name": "Tatsunoko"
+  },
+  "3429238": {
+   "play": 0.154,
+   "chain": 1.0,
+   "pick": -531.817,
+   "keep": 0.0,
+   "name": "Drill Warrior"
+  },
+  "32807846": {
+   "play": 0.942,
+   "chain": 1.0,
+   "pick": 1004.629,
+   "keep": 0.0,
+   "name": "Reinforcement of the Army"
+  },
+  "35952884": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 727.491,
+   "keep": 0.0,
+   "name": "Shooting Quasar Dragon"
+  },
+  "21502796": {
+   "play": 2.871,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Ryko, Lightsworn Hunter"
+  },
+  "2322421": {
+   "play": 1.0,
+   "chain": 1.686,
+   "pick": 0.0,
+   "keep": -1017.421,
+   "name": "Road Warrior"
+  },
+  "2295440": {
+   "play": 0.812,
+   "chain": 0.998,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "One for One"
+  },
+  "94886282": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -246.991,
+   "keep": 0.0,
+   "name": "Charge of the Light Brigade"
+  },
+  "37993923": {
+   "play": 1.0,
+   "chain": 0.752,
+   "pick": -533.308,
+   "keep": 0.0,
+   "name": "Junk Gardna"
+  },
+  "23571046": {
+   "play": 1.0,
+   "chain": 0.948,
+   "pick": -1125.863,
+   "keep": 0.0,
+   "name": "Quillbolt Hedgehog"
+  },
+  "9742784": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -234.282,
+   "keep": 0.0,
+   "name": "Jet Synchron"
+  },
+  "96363153": {
+   "play": 2.838,
+   "chain": 1.0,
+   "pick": -2567.368,
+   "keep": 0.0,
+   "name": "Tuning"
+  },
+  "74860293": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -263.287,
+   "name": "Junk Destroyer"
+  },
+  "90953320": {
+   "play": 1.026,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "T.G. Hyper Librarian"
+  },
+  "79606837": {
+   "play": 1.0,
+   "chain": 1.574,
+   "pick": 0.0,
+   "keep": 501.184,
+   "name": "Herald of the Arc Light"
+  },
+  "50321796": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 1041.832,
+   "keep": 0.0,
+   "name": "Brionac, Dragon of the Ice Barrier"
+  },
+  "42810973": {
+   "play": 0.62,
+   "chain": 1.191,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Junk Archer"
+  },
+  "67441435": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -263.531,
+   "keep": 0.0,
+   "name": "Glow-Up Bulb"
+  },
+  "41386308": {
+   "play": 1.0,
+   "chain": 1.903,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Mathematician"
+  },
+  "63977008": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 397.458,
+   "name": "Junk Synchron"
+  },
+  "20932152": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1160.529,
+   "name": "Quickdraw Synchron"
+  }
+ },
+ "training": {
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "volcanic-control",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 149,
+  "kept_changes": 33,
+  "minutes": 180.8,
+  "validation": {
+   "games": 10000,
+   "win_rate_before": 0.3841,
+   "win_rate_after": 0.4307,
+   "margin95": 0.0097
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Allure of Darkness.pick 0.00 -> 1632.55; Ryko, Lightsworn Hunter.keep 0.00 -> -601.16; chain_on_own 0.15 -> 0.17",
+    "old": 0.358,
+    "new": 0.356,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Mystical Space Typhoon.pick 0.00 -> 290.45; Junk Synchron.pick 0.00 -> -1252.18",
+    "old": 0.366,
+    "new": 0.326,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Formula Synchron.keep 0.00 -> -307.28",
+    "old": 0.41,
+    "new": 0.41,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Allure of Darkness.chain 1.00 -> 2.03",
+    "old": 0.394,
+    "new": 0.394,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Formula Synchron.pick 0.00 -> 961.59; Allure of Darkness.chain 1.00 -> 1.49; Jet Warrior.keep 0.00 -> 1713.54",
+    "old": 0.384,
+    "new": 0.388,
+    "kept": true
+   },
+   {
+    "iteration": 6,
+    "change": "Charge of the Light Brigade.pick 0.00 -> 142.66",
+    "old": 0.368,
+    "new": 0.368,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Trishula, Dragon of the Ice Barrier.keep 0.00 -> 923.25; Foolish Burial.pick 0.00 -> -1054.04; chain_opp_turn 0.15 -> 0.23",
+    "old": 0.4,
+    "new": 0.404,
+    "kept": true
+   },
+   {
+    "iteration": 8,
+    "change": "Brionac, Dragon of the Ice Barrier.chain 1.00 -> 3.24; Allure of Darkness.play 1.00 -> 0.89",
+    "old": 0.358,
+    "new": 0.364,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "set_below_atk 1500.00 -> 1738.40; Junk Synchron.keep 0.00 -> -694.71",
+    "old": 0.386,
+    "new": 0.352,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Jet Warrior.pick 0.00 -> 625.10; Junk Archer.pick 0.00 -> -136.02",
+    "old": 0.41,
+    "new": 0.41,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "attack_margin 0.00 -> -671.50",
+    "old": 0.354,
+    "new": 0.37,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Mathematician.pick 0.00 -> -790.85",
+    "old": 0.348,
+    "new": 0.356,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Monster Reborn.play 1.00 -> 1.44",
+    "old": 0.38,
+    "new": 0.392,
+    "kept": true
+   },
+   {
+    "iteration": 14,
+    "change": "chain_own_turn 0.25 -> 0.04; Road Warrior.chain 1.00 -> 0.64; Junk Gardna.pick 0.00 -> 296.90",
+    "old": 0.344,
+    "new": 0.342,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Quillbolt Hedgehog.chain 1.00 -> 2.66; Unknown Synchron.chain 1.00 -> 2.08",
+    "old": 0.386,
+    "new": 0.386,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "chain_vs_summon 0.75 -> 0.80; Dandylion.pick 0.00 -> 2421.10; battle_eagerness 1.00 -> 0.56",
+    "old": 0.378,
+    "new": 0.378,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Herald of the Arc Light.chain 1.00 -> 1.73; chain_vs_summon 0.75 -> 0.74",
+    "old": 0.386,
+    "new": 0.39,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Tatsunoko.play 1.00 -> 1.14",
+    "old": 0.398,
+    "new": 0.424,
+    "kept": true
+   },
+   {
+    "iteration": 19,
+    "change": "Drill Warrior.play 1.00 -> 0.15",
+    "old": 0.388,
+    "new": 0.436,
+    "kept": true
+   },
+   {
+    "iteration": 20,
+    "change": "Monster Reborn.keep 0.00 -> 67.43",
+    "old": 0.408,
+    "new": 0.408,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "chain_vs_opponent 0.65 -> 0.55; Mathematician.play 1.00 -> 2.35; Ryko, Lightsworn Hunter.play 1.00 -> 0.60",
+    "old": 0.364,
+    "new": 0.364,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "chain_vs_attack 0.60 -> 0.54",
+    "old": 0.38,
+    "new": 0.38,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Trishula, Dragon of the Ice Barrier.pick 0.00 -> 1226.42",
+    "old": 0.364,
+    "new": 0.364,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Reinforcement of the Army.pick 0.00 -> 1004.63; chain_opp_turn 0.23 -> 0.17",
+    "old": 0.396,
+    "new": 0.398,
+    "kept": true
+   },
+   {
+    "iteration": 25,
+    "change": "Junk Synchron.chain 1.00 -> 1.04; Jet Warrior.play 1.00 -> 1.80",
+    "old": 0.41,
+    "new": 0.41,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Level Eater.keep 0.00 -> -1766.53",
+    "old": 0.436,
+    "new": 0.426,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Pot of Avarice.play 1.00 -> 0.54",
+    "old": 0.44,
+    "new": 0.434,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "chain_on_own 0.15 -> 0.18",
+    "old": 0.41,
+    "new": 0.41,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Jet Synchron.play 1.00 -> 0.44",
+    "old": 0.422,
+    "new": 0.418,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "set_below_atk 1500.00 -> 1717.93; Allure of Darkness.chain 1.49 -> 4.18",
+    "old": 0.394,
+    "new": 0.388,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "attack_margin 0.00 -> 141.09; Junk Destroyer.pick 0.00 -> 1283.12",
+    "old": 0.392,
+    "new": 0.392,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "attack_margin 0.00 -> 24.55; Quickdraw Synchron.chain 1.00 -> 1.82; Brionac, Dragon of the Ice Barrier.chain 1.00 -> 2.48",
+    "old": 0.354,
+    "new": 0.354,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "set_below_atk 1500.00 -> 1053.12; Shooting Quasar Dragon.pick 0.00 -> 727.49",
+    "old": 0.398,
+    "new": 0.408,
+    "kept": true
+   },
+   {
+    "iteration": 34,
+    "change": "chain_vs_summon 0.75 -> 0.77",
+    "old": 0.412,
+    "new": 0.412,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Shooting Quasar Dragon.play 1.00 -> 1.09",
+    "old": 0.354,
+    "new": 0.354,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Quickdraw Synchron.keep 0.00 -> -2004.39",
+    "old": 0.416,
+    "new": 0.384,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Ryko, Lightsworn Hunter.play 1.00 -> 1.92",
+    "old": 0.352,
+    "new": 0.37,
+    "kept": true
+   },
+   {
+    "iteration": 38,
+    "change": "Allure of Darkness.keep 0.00 -> 12.39; Road Warrior.chain 1.00 -> 1.69; One for One.play 1.00 -> 1.21",
+    "old": 0.376,
+    "new": 0.386,
+    "kept": true
+   },
+   {
+    "iteration": 39,
+    "change": "Foolish Burial.chain 1.00 -> 0.60; Glow-Up Bulb.keep 0.00 -> -677.25",
+    "old": 0.418,
+    "new": 0.412,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "chain_opp_turn 0.17 -> 0.28",
+    "old": 0.428,
+    "new": 0.43,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Drill Warrior.keep 0.00 -> 26.67",
+    "old": 0.386,
+    "new": 0.386,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Junk Destroyer.play 1.00 -> 0.62",
+    "old": 0.386,
+    "new": 0.386,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "set_below_atk 1053.12 -> 594.77",
+    "old": 0.406,
+    "new": 0.436,
+    "kept": true
+   },
+   {
+    "iteration": 44,
+    "change": "Formula Synchron.chain 1.00 -> 0.76; Tatsunoko.play 1.14 -> 1.40; Junk Destroyer.keep 0.00 -> -638.62",
+    "old": 0.43,
+    "new": 0.428,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Brionac, Dragon of the Ice Barrier.keep 0.00 -> 985.24",
+    "old": 0.384,
+    "new": 0.384,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Charge of the Light Brigade.pick 0.00 -> -246.99; Reinforcement of the Army.play 1.00 -> 0.94",
+    "old": 0.392,
+    "new": 0.4,
+    "kept": true
+   },
+   {
+    "iteration": 47,
+    "change": "Tuning.keep 0.00 -> -226.35",
+    "old": 0.384,
+    "new": 0.384,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Brionac, Dragon of the Ice Barrier.chain 1.00 -> 0.81",
+    "old": 0.38,
+    "new": 0.38,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Brionac, Dragon of the Ice Barrier.pick 0.00 -> -176.59",
+    "old": 0.392,
+    "new": 0.392,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "One for One.play 1.21 -> 0.45; Dandylion.pick 0.00 -> 184.87",
+    "old": 0.408,
+    "new": 0.404,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "T.G. Hyper Librarian.pick 0.00 -> -707.47; Shooting Quasar Dragon.keep 0.00 -> -1399.79",
+    "old": 0.374,
+    "new": 0.374,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Junk Destroyer.keep 0.00 -> -1558.11",
+    "old": 0.392,
+    "new": 0.394,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Mystical Space Typhoon.keep 0.00 -> -882.27",
+    "old": 0.398,
+    "new": 0.394,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "chain_own_turn 0.25 -> 0.39",
+    "old": 0.37,
+    "new": 0.386,
+    "kept": true
+   },
+   {
+    "iteration": 55,
+    "change": "chain_opp_turn 0.17 -> 0.26",
+    "old": 0.388,
+    "new": 0.386,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "T.G. Hyper Librarian.play 1.00 -> 0.43",
+    "old": 0.384,
+    "new": 0.364,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Herald of the Arc Light.pick 0.00 -> -2252.53; chain_own_turn 0.39 -> 0.28",
+    "old": 0.416,
+    "new": 0.404,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Quillbolt Hedgehog.play 1.00 -> 3.51; Charge of the Light Brigade.pick -246.99 -> -325.02; battle_eagerness 1.00 -> 1.01",
+    "old": 0.386,
+    "new": 0.368,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Shooting Quasar Dragon.keep 0.00 -> -1124.98",
+    "old": 0.454,
+    "new": 0.454,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "attack_margin 0.00 -> 178.37; Ryko, Lightsworn Hunter.chain 1.00 -> 0.83; Junk Gardna.keep 0.00 -> -571.37",
+    "old": 0.412,
+    "new": 0.402,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Reinforcement of the Army.chain 1.00 -> 1.27; T.G. Hyper Librarian.chain 1.00 -> 1.79; Doppelwarrior.chain 1.00 -> 0.99",
+    "old": 0.398,
+    "new": 0.398,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "chain_on_own 0.15 -> 0.00",
+    "old": 0.448,
+    "new": 0.454,
+    "kept": true
+   },
+   {
+    "iteration": 63,
+    "change": "Pot of Avarice.keep 0.00 -> 1318.87; chain_own_turn 0.39 -> 0.58; Reinforcement of the Army.pick 1004.63 -> 1381.85",
+    "old": 0.432,
+    "new": 0.41,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "set_below_atk 594.77 -> 970.64; chain_own_turn 0.39 -> 0.49",
+    "old": 0.392,
+    "new": 0.382,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "chain_vs_attack 0.60 -> 0.73; Ryko, Lightsworn Hunter.keep 0.00 -> -369.52",
+    "old": 0.41,
+    "new": 0.4,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Junk Gardna.chain 1.00 -> 0.75",
+    "old": 0.426,
+    "new": 0.428,
+    "kept": true
+   },
+   {
+    "iteration": 67,
+    "change": "Accel Synchron.play 1.00 -> 0.70; chain_own_turn 0.39 -> 0.25",
+    "old": 0.404,
+    "new": 0.424,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "chain_opp_turn 0.17 -> 0.27; Drill Warrior.pick 0.00 -> -531.82; Quillbolt Hedgehog.chain 1.00 -> 0.95",
+    "old": 0.39,
+    "new": 0.392,
+    "kept": true
+   },
+   {
+    "iteration": 69,
+    "change": "Black Rose Dragon.keep 0.00 -> 2041.82",
+    "old": 0.384,
+    "new": 0.384,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Formula Synchron.chain 1.00 -> 0.92",
+    "old": 0.42,
+    "new": 0.42,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Jet Synchron.pick 0.00 -> -234.28; Tuning.play 1.00 -> 1.97",
+    "old": 0.424,
+    "new": 0.452,
+    "kept": true
+   },
+   {
+    "iteration": 72,
+    "change": "Tuning.play 1.97 -> 2.58",
+    "old": 0.406,
+    "new": 0.406,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Junk Destroyer.keep 0.00 -> -263.29; chain_opp_turn 0.27 -> 0.01; Quillbolt Hedgehog.pick 0.00 -> -1125.86",
+    "old": 0.398,
+    "new": 0.436,
+    "kept": true
+   },
+   {
+    "iteration": 74,
+    "change": "chain_opp_turn 0.01 -> 0.00",
+    "old": 0.422,
+    "new": 0.422,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Charge of the Light Brigade.keep 0.00 -> 1401.53",
+    "old": 0.46,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Herald of the Arc Light.chain 1.00 -> 1.49; Jet Synchron.pick -234.28 -> 75.85",
+    "old": 0.462,
+    "new": 0.452,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Allure of Darkness.keep 12.39 -> -528.36; T.G. Hyper Librarian.play 1.00 -> 1.03; Tuning.pick 0.00 -> -110.29",
+    "old": 0.434,
+    "new": 0.446,
+    "kept": true
+   },
+   {
+    "iteration": 78,
+    "change": "Formula Synchron.pick 961.59 -> 57.00; Herald of the Arc Light.chain 1.00 -> 1.57",
+    "old": 0.448,
+    "new": 0.456,
+    "kept": true
+   },
+   {
+    "iteration": 79,
+    "change": "Formula Synchron.pick 57.00 -> 595.41; Jet Warrior.pick 0.00 -> 416.97",
+    "old": 0.414,
+    "new": 0.414,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Mathematician.keep 0.00 -> -399.60; Junk Gardna.pick 0.00 -> 363.97",
+    "old": 0.424,
+    "new": 0.43,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "chain_vs_attack 0.60 -> 0.61; Charge of the Light Brigade.pick -246.99 -> -98.60",
+    "old": 0.452,
+    "new": 0.452,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "Jet Warrior.keep 1713.54 -> 3699.74; chain_vs_summon 0.75 -> 0.78",
+    "old": 0.468,
+    "new": 0.468,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "attack_margin 0.00 -> -145.75; Brionac, Dragon of the Ice Barrier.pick 0.00 -> 1041.83; One for One.play 1.21 -> 0.81",
+    "old": 0.456,
+    "new": 0.464,
+    "kept": true
+   },
+   {
+    "iteration": 84,
+    "change": "Junk Gardna.play 1.00 -> 2.37",
+    "old": 0.432,
+    "new": 0.428,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "One for One.play 0.81 -> 0.36; Tatsunoko.pick 0.00 -> 857.60",
+    "old": 0.41,
+    "new": 0.408,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "Monster Reborn.play 1.44 -> 4.25; chain_vs_summon 0.75 -> 0.92; Jet Warrior.play 1.00 -> 1.63",
+    "old": 0.46,
+    "new": 0.45,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "battle_eagerness 1.00 -> 0.39; Brionac, Dragon of the Ice Barrier.keep 0.00 -> -325.06; One for One.pick 0.00 -> -690.78",
+    "old": 0.454,
+    "new": 0.41,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "Tuning.pick -110.29 -> -1419.26; Mystical Space Typhoon.chain 1.00 -> 0.51; Monster Reborn.pick 0.00 -> 1047.63",
+    "old": 0.442,
+    "new": 0.444,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "Tatsunoko.play 1.14 -> 3.49",
+    "old": 0.48,
+    "new": 0.484,
+    "kept": true
+   },
+   {
+    "iteration": 90,
+    "change": "One for One.chain 1.00 -> 1.00; Junk Archer.chain 1.00 -> 1.19; Glow-Up Bulb.pick 0.00 -> -263.53",
+    "old": 0.436,
+    "new": 0.44,
+    "kept": true
+   },
+   {
+    "iteration": 91,
+    "change": "Junk Gardna.play 1.00 -> 1.34; Shooting Quasar Dragon.play 1.00 -> 1.06",
+    "old": 0.432,
+    "new": 0.408,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "Herald of the Arc Light.pick 0.00 -> 217.69",
+    "old": 0.428,
+    "new": 0.428,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "Tuning.play 1.97 -> 3.56; Allure of Darkness.chain 1.49 -> 0.58",
+    "old": 0.438,
+    "new": 0.426,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "Allure of Darkness.pick 0.00 -> 764.87",
+    "old": 0.454,
+    "new": 0.458,
+    "kept": true
+   },
+   {
+    "iteration": 95,
+    "change": "chain_vs_opponent 0.65 -> 0.57",
+    "old": 0.416,
+    "new": 0.418,
+    "kept": false
+   },
+   {
+    "iteration": 96,
+    "change": "Black Rose Dragon.chain 1.00 -> 4.22",
+    "old": 0.448,
+    "new": 0.444,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "set_below_atk 594.77 -> 145.59; Black Rose Dragon.keep 0.00 -> -956.10",
+    "old": 0.432,
+    "new": 0.438,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "Junk Gardna.pick 0.00 -> -2459.64; set_below_atk 594.77 -> 527.02",
+    "old": 0.454,
+    "new": 0.454,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "chain_vs_attack 0.60 -> 0.77; Doppelwarrior.play 1.00 -> 1.48; Tuning.keep 0.00 -> 207.32",
+    "old": 0.434,
+    "new": 0.43,
+    "kept": false
+   },
+   {
+    "iteration": 100,
+    "change": "Ryko, Lightsworn Hunter.play 1.92 -> 2.67",
+    "old": 0.468,
+    "new": 0.474,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "Junk Synchron.chain 1.00 -> 3.12; battle_eagerness 1.00 -> 1.94",
+    "old": 0.44,
+    "new": 0.452,
+    "kept": false
+   },
+   {
+    "iteration": 102,
+    "change": "Ryko, Lightsworn Hunter.chain 1.00 -> 1.18",
+    "old": 0.426,
+    "new": 0.426,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "Mathematician.play 1.00 -> 0.74; T.G. Hyper Librarian.play 1.03 -> 0.94; Monster Reborn.keep 0.00 -> 375.42",
+    "old": 0.464,
+    "new": 0.43,
+    "kept": false
+   },
+   {
+    "iteration": 104,
+    "change": "Mathematician.chain 1.00 -> 1.90; Tuning.play 1.97 -> 2.84; Ryko, Lightsworn Hunter.play 1.92 -> 2.87",
+    "old": 0.432,
+    "new": 0.442,
+    "kept": true
+   },
+   {
+    "iteration": 105,
+    "change": "Mathematician.keep 0.00 -> 266.58; Junk Gardna.pick 0.00 -> 1670.87; Mystical Space Typhoon.play 1.00 -> 0.61",
+    "old": 0.41,
+    "new": 0.41,
+    "kept": false
+   },
+   {
+    "iteration": 106,
+    "change": "Herald of the Arc Light.keep 0.00 -> 1048.33; Ryko, Lightsworn Hunter.keep 0.00 -> -2600.02; Road Warrior.play 1.00 -> 1.35",
+    "old": 0.472,
+    "new": 0.446,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "Jet Warrior.play 1.00 -> 0.27; Brionac, Dragon of the Ice Barrier.chain 1.00 -> 2.44",
+    "old": 0.426,
+    "new": 0.418,
+    "kept": false
+   },
+   {
+    "iteration": 108,
+    "change": "Junk Gardna.pick 0.00 -> -533.31; Junk Synchron.keep 0.00 -> 397.46",
+    "old": 0.41,
+    "new": 0.412,
+    "kept": true
+   },
+   {
+    "iteration": 109,
+    "change": "Monster Reborn.play 1.44 -> 1.69",
+    "old": 0.438,
+    "new": 0.44,
+    "kept": true
+   },
+   {
+    "iteration": 110,
+    "change": "Junk Synchron.play 1.00 -> 0.36",
+    "old": 0.5,
+    "new": 0.432,
+    "kept": false
+   },
+   {
+    "iteration": 111,
+    "change": "Junk Archer.play 1.00 -> 0.62",
+    "old": 0.42,
+    "new": 0.424,
+    "kept": true
+   },
+   {
+    "iteration": 112,
+    "change": "attack_margin -145.75 -> 138.65",
+    "old": 0.454,
+    "new": 0.46,
+    "kept": true
+   },
+   {
+    "iteration": 113,
+    "change": "chain_vs_opponent 0.65 -> 0.60",
+    "old": 0.41,
+    "new": 0.41,
+    "kept": false
+   },
+   {
+    "iteration": 114,
+    "change": "Level Eater.keep 0.00 -> -517.90; Ryko, Lightsworn Hunter.keep 0.00 -> -1203.79; Accel Synchron.pick 0.00 -> 2339.92",
+    "old": 0.434,
+    "new": 0.436,
+    "kept": false
+   },
+   {
+    "iteration": 115,
+    "change": "Trishula, Dragon of the Ice Barrier.chain 1.00 -> 1.11; Tuning.pick -110.29 -> -2567.37; Tatsunoko.keep 0.00 -> 1471.85",
+    "old": 0.478,
+    "new": 0.48,
+    "kept": true
+   },
+   {
+    "iteration": 116,
+    "change": "chain_vs_attack 0.60 -> 0.79",
+    "old": 0.404,
+    "new": 0.406,
+    "kept": true
+   },
+   {
+    "iteration": 117,
+    "change": "Quickdraw Synchron.keep 0.00 -> 691.61",
+    "old": 0.414,
+    "new": 0.418,
+    "kept": true
+   },
+   {
+    "iteration": 118,
+    "change": "Formula Synchron.play 1.00 -> 3.67",
+    "old": 0.448,
+    "new": 0.446,
+    "kept": false
+   },
+   {
+    "iteration": 119,
+    "change": "Jet Warrior.pick 0.00 -> -62.40; chain_vs_summon 0.75 -> 0.73",
+    "old": 0.408,
+    "new": 0.408,
+    "kept": false
+   },
+   {
+    "iteration": 120,
+    "change": "chain_vs_attack 0.80 -> 0.67; battle_eagerness 1.00 -> 0.81; set_below_atk 594.77 -> 684.13",
+    "old": 0.426,
+    "new": 0.418,
+    "kept": false
+   },
+   {
+    "iteration": 121,
+    "change": "Herald of the Arc Light.keep 0.00 -> 501.18",
+    "old": 0.446,
+    "new": 0.45,
+    "kept": true
+   },
+   {
+    "iteration": 122,
+    "change": "chain_vs_attack 0.80 -> 0.87; Black Rose Dragon.play 1.00 -> 1.08; set_below_atk 594.77 -> 513.59",
+    "old": 0.432,
+    "new": 0.412,
+    "kept": false
+   },
+   {
+    "iteration": 123,
+    "change": "Glow-Up Bulb.chain 1.00 -> 0.52",
+    "old": 0.448,
+    "new": 0.448,
+    "kept": false
+   },
+   {
+    "iteration": 124,
+    "change": "Unknown Synchron.chain 1.00 -> 0.89; battle_eagerness 1.00 -> 0.70",
+    "old": 0.46,
+    "new": 0.406,
+    "kept": false
+   },
+   {
+    "iteration": 125,
+    "change": "Junk Archer.keep 0.00 -> -21.77; Doppelwarrior.pick 0.00 -> 2701.52; attack_margin 138.65 -> -575.52",
+    "old": 0.436,
+    "new": 0.422,
+    "kept": false
+   },
+   {
+    "iteration": 126,
+    "change": "Shooting Quasar Dragon.keep 0.00 -> -1052.82",
+    "old": 0.424,
+    "new": 0.424,
+    "kept": false
+   },
+   {
+    "iteration": 127,
+    "change": "Junk Synchron.chain 1.00 -> 1.30",
+    "old": 0.424,
+    "new": 0.424,
+    "kept": false
+   },
+   {
+    "iteration": 128,
+    "change": "Ryko, Lightsworn Hunter.chain 1.00 -> 0.21",
+    "old": 0.382,
+    "new": 0.382,
+    "kept": false
+   },
+   {
+    "iteration": 129,
+    "change": "Brionac, Dragon of the Ice Barrier.pick 1041.83 -> 1756.32",
+    "old": 0.462,
+    "new": 0.462,
+    "kept": false
+   },
+   {
+    "iteration": 130,
+    "change": "Road Warrior.pick 0.00 -> -965.82",
+    "old": 0.446,
+    "new": 0.446,
+    "kept": false
+   },
+   {
+    "iteration": 131,
+    "change": "T.G. Hyper Librarian.play 1.03 -> 1.03",
+    "old": 0.414,
+    "new": 0.404,
+    "kept": false
+   },
+   {
+    "iteration": 132,
+    "change": "Mystical Space Typhoon.pick 0.00 -> 57.13; Level Eater.play 1.00 -> 1.55",
+    "old": 0.442,
+    "new": 0.434,
+    "kept": false
+   },
+   {
+    "iteration": 133,
+    "change": "Junk Synchron.pick 0.00 -> -1303.74",
+    "old": 0.428,
+    "new": 0.396,
+    "kept": false
+   },
+   {
+    "iteration": 134,
+    "change": "Unknown Synchron.chain 1.00 -> 2.99; chain_on_own 0.00 -> 0.29",
+    "old": 0.422,
+    "new": 0.418,
+    "kept": false
+   },
+   {
+    "iteration": 135,
+    "change": "Glow-Up Bulb.chain 1.00 -> 0.83",
+    "old": 0.456,
+    "new": 0.456,
+    "kept": false
+   },
+   {
+    "iteration": 136,
+    "change": "Jet Synchron.chain 1.00 -> 0.16; Tatsunoko.chain 1.00 -> 0.78",
+    "old": 0.446,
+    "new": 0.45,
+    "kept": false
+   },
+   {
+    "iteration": 137,
+    "change": "One for One.chain 1.00 -> 0.79",
+    "old": 0.436,
+    "new": 0.436,
+    "kept": false
+   },
+   {
+    "iteration": 138,
+    "change": "Brionac, Dragon of the Ice Barrier.chain 1.00 -> 1.49",
+    "old": 0.436,
+    "new": 0.436,
+    "kept": false
+   },
+   {
+    "iteration": 139,
+    "change": "Junk Synchron.chain 1.00 -> 1.08; Quickdraw Synchron.chain 1.00 -> 1.74",
+    "old": 0.466,
+    "new": 0.466,
+    "kept": false
+   },
+   {
+    "iteration": 140,
+    "change": "Accel Synchron.pick 0.00 -> -441.31",
+    "old": 0.446,
+    "new": 0.446,
+    "kept": false
+   },
+   {
+    "iteration": 141,
+    "change": "Tuning.keep 0.00 -> -281.08",
+    "old": 0.454,
+    "new": 0.454,
+    "kept": false
+   },
+   {
+    "iteration": 142,
+    "change": "Quickdraw Synchron.play 1.00 -> 1.93",
+    "old": 0.456,
+    "new": 0.442,
+    "kept": false
+   },
+   {
+    "iteration": 143,
+    "change": "Quickdraw Synchron.keep 691.61 -> 1160.53; Road Warrior.keep 0.00 -> -1017.42; Allure of Darkness.chain 1.49 -> 1.05",
+    "old": 0.44,
+    "new": 0.448,
+    "kept": true
+   },
+   {
+    "iteration": 144,
+    "change": "Junk Destroyer.pick 0.00 -> 646.86; Foolish Burial.chain 1.00 -> 3.67; Glow-Up Bulb.play 1.00 -> 1.28",
+    "old": 0.464,
+    "new": 0.458,
+    "kept": false
+   },
+   {
+    "iteration": 145,
+    "change": "Quillbolt Hedgehog.keep 0.00 -> -1256.52; Mathematician.pick 0.00 -> 352.90; Herald of the Arc Light.keep 501.18 -> -55.54",
+    "old": 0.416,
+    "new": 0.422,
+    "kept": false
+   },
+   {
+    "iteration": 146,
+    "change": "Brionac, Dragon of the Ice Barrier.chain 1.00 -> 0.86",
+    "old": 0.424,
+    "new": 0.424,
+    "kept": false
+   },
+   {
+    "iteration": 147,
+    "change": "Charge of the Light Brigade.chain 1.00 -> 2.21; Herald of the Arc Light.play 1.00 -> 1.32; Quillbolt Hedgehog.chain 0.95 -> 0.45",
+    "old": 0.456,
+    "new": 0.426,
+    "kept": false
+   },
+   {
+    "iteration": 148,
+    "change": "Tuning.keep 0.00 -> 1314.07",
+    "old": 0.42,
+    "new": 0.422,
+    "kept": false
+   },
+   {
+    "iteration": 149,
+    "change": "Junk Destroyer.chain 1.00 -> 0.91; Mathematician.keep 0.00 -> 751.64",
+    "old": 0.418,
+    "new": 0.418,
+    "kept": false
+   }
+  ]
+ }
+}
