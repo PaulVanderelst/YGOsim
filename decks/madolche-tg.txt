@@ -1,7 +1,7 @@
 # format personal
 # family Madolche
 # variant T.G.
-# cover 293542 T.G. Warwolf
+# cover 34680482 Madolche Anjelly
 # main
 3 Madolche Anjelly
 2 Madolche Hootcake
