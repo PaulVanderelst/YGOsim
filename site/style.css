@@ -242,8 +242,9 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
 @media (max-width: 700px) {
   body { font-size: 15px; }
   .top { height: auto; flex-wrap: wrap; gap: 6px 12px; padding: 8px 10px; }
-  .top nav { order: 3; width: 100%; overflow-x: auto; gap: 2px; }
-  .top nav a { padding: 6px 10px; white-space: nowrap; }
+  /* all pages fit side by side, also on the narrowest phones: space is shared out, text shrinks a little */
+  .top nav { order: 3; width: 100%; gap: 0; }
+  .top nav a { flex: 1 1 auto; padding: 9px 0; text-align: center; white-space: nowrap; font-size: clamp(12px, 3.6vw, 15px); }
   .conn { font-size: 11px; }
   main { padding: 12px 10px; }
   h1 { font-size: 19px; }
