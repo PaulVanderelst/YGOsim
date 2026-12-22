@@ -149,6 +149,8 @@ struct Game {
 	std::string events;     // JSON items collected since the last step
 	std::string cur;        // events since the last board snapshot
 	std::string frames;     // [{"e":[events],"b":board}] one per engine batch, to replay the opponent's moves step by step
+	std::string resps;      // every answer given to the engine since the last step (hex), yours and the computer's:
+	                        // with the seed they replay the duel exactly (web/replay.cpp)
 	int attempts = 0;
 	// think-ahead opponent
 	bool think = false;     // the opponent looks ahead
@@ -357,6 +359,12 @@ static void handle_message(uint8_t t, const uint8_t* pl, size_t pln) {
 }
 
 static std::string board_json();
+// All answers to the engine go through here, so the duel can be replayed.
+static void engine_answer(const uint8_t* p, size_t n) {
+	OCG_DuelSetResponse(G.duel, p, (uint32_t)n);
+	if (!G.resps.empty()) G.resps += ",";
+	G.resps += "\"" + hex(std::vector<uint8_t>(p, p + n)) + "\"";
+}
 // Board snapshot after each batch of engine messages (each batch ends at a decision), with the events that led to it.
 static void snapshot() {
 	if (G.cur.empty()) return;
@@ -413,7 +421,7 @@ static void run() {
 				G.thinking = true;
 				return;
 			}
-			OCG_DuelSetResponse(G.duel, resp.data(), (uint32_t)resp.size());
+			engine_answer(resp.data(), resp.size());
 		}
 	}
 }
@@ -507,16 +515,17 @@ EMSCRIPTEN_KEEPALIVE const char* ygs_step() {
 		auto it = std::find(G.opts.begin(), G.opts.end(), G.base);
 		think = "{\"n\":" + std::to_string(G.opts.size()) + ",\"base\":" + std::to_string(it == G.opts.end() ? -1 : (int)(it - G.opts.begin())) + "}";
 	}
-	g_out = "{\"events\":[" + G.events + "],\"frames\":[" + G.frames + "],\"q\":" + q + ",\"think\":" + think + ",\"board\":" + (G.duel ? board_json() : "null") +
+	g_out = "{\"resps\":[" + G.resps + "],\"events\":[" + G.events + "],\"frames\":[" + G.frames + "],\"q\":" + q + ",\"think\":" + think + ",\"board\":" + (G.duel ? board_json() : "null") +
 	        ",\"winner\":" + std::to_string(G.winner) + ",\"reason\":" + std::to_string(G.reason) +
 	        ",\"turn\":" + std::to_string(G.view.turn) + ",\"tp\":" + std::to_string(G.view.turn_player) +
 	        ",\"phase\":" + std::to_string(G.view.phase) + ",\"human\":" + std::to_string(G.human) + "}";
+	G.resps.clear();  // handed over with this step
 	return g_out.c_str();
 }
 
 EMSCRIPTEN_KEEPALIVE void ygs_respond(const uint8_t* p, int n) {
 	if (!G.duel || !G.waiting) return;
-	OCG_DuelSetResponse(G.duel, p, (uint32_t)n);
+	engine_answer(p, (size_t)n);
 	G.view.hint[G.human] = 0; // a selection hint only applies to the question it came with
 	G.waiting = false;
 }
@@ -524,7 +533,7 @@ EMSCRIPTEN_KEEPALIVE void ygs_respond(const uint8_t* p, int n) {
 EMSCRIPTEN_KEEPALIVE void ygs_auto() {
 	if (!G.duel || !G.waiting) return;
 	std::vector<uint8_t> resp = G.helper->respond(G.req_type, G.req.data(), G.req.size(), G.attempts, G.view);
-	OCG_DuelSetResponse(G.duel, resp.data(), (uint32_t)resp.size());
+	engine_answer(resp.data(), resp.size());
 	G.view.hint[G.human] = 0;
 	G.waiting = false;
 }
@@ -547,7 +556,7 @@ EMSCRIPTEN_KEEPALIVE void ygs_choose(int opt) { // -1: the rule-based choice
 		int32_t v; std::memcpy(&v, resp.data(), 4);
 		G.ai->choosing_attack_target = (v & 0xffff) == 1;
 	}
-	OCG_DuelSetResponse(G.duel, resp.data(), (uint32_t)resp.size());
+	engine_answer(resp.data(), resp.size());
 	G.thinking = false;
 }
 

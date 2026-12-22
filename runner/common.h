@@ -48,7 +48,9 @@ inline std::set<uint32_t> g_searchers;   // "add ... from your Deck": a line usi
 // aim: +1 the opponent's cards (negate, destroy, banish...), -1 your own (gains ATK, revive...), 0 unknown.
 // zone: 1 monster, 2 Spell/Trap, 3 any card on the field, 4 graveyard. Same rules as scripts/cardtext.py.
 // dual: the text both harms and helps (Forbidden Lance: "loses 800 ATK, but is unaffected..."): the side depends on the moment.
-struct TargetInfo { int8_t aim = 0; uint8_t zone = 3; bool faceup = false; bool first = true; bool dual = false; };
+// summon_trigger: "If this card is (Tribute/Normal) Summoned: Target ..." without "you can" (Caius, Zaborg...):
+// the summon itself forces the effect.
+struct TargetInfo { int8_t aim = 0; uint8_t zone = 3; bool faceup = false; bool first = true; bool dual = false; bool summon_trigger = false; };
 inline std::map<uint32_t, TargetInfo> g_targets;
 // Effect names of each card (texts.str1..str16, lower case), e.g. "special summon", "destroy target".
 inline std::map<uint32_t, std::vector<std::string>> g_effect_strings;
@@ -65,6 +67,11 @@ inline bool classify_target(const std::string& d, TargetInfo& t) {
 	size_t at = d.find("target");
 	if (at == std::string::npos) return false;
 	t.first = d.find('.') == std::string::npos || at < d.find('.');  // the card's first sentence targets (its activation)
+	{
+		size_t sent = d.rfind('.', at);
+		std::string lead = d.substr(sent == std::string::npos ? 0 : sent + 1, at - (sent == std::string::npos ? 0 : sent + 1));
+		t.summon_trigger = lead.find("summoned") != std::string::npos && lead.find("you can") == std::string::npos;
+	}
 	size_t end = d.find('.', at);
 	std::string clause = d.substr(at, end == std::string::npos ? std::string::npos : end - at);
 	size_t semi = clause.find(';');

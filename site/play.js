@@ -150,9 +150,12 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, level) {
       duel.queue = duel.queue.then(() => { if (S === duel && !S.ended) return onState(m.state); });
   };
   worker.onerror = e => { $("#dq").innerHTML = `<div class="notice err">The engine failed to load: ${esc(e.message || "unknown error")}</div>`; };
+  // everything needed to replay the duel exactly (with the answers in S.resps): see web/replay.cpp
+  duel.cfg = { seed: Math.floor(Math.random() * 1e9), flags: RULES[rules] || RULES.mr3, human,
+    main0: decks[0].main, extra0: decks[0].extra, main1: decks[1].main, extra1: decks[1].extra };
+  duel.resps = [];
   worker.postMessage({ type: "start", scriptBase: SCRIPT_BASE, cardsUrl: new URL("data/engine-cards.json", location.href).href,
-    cfg: { seed: Math.floor(Math.random() * 1e9), flags: RULES[rules] || RULES.mr3, human,
-      main0: decks[0].main, extra0: decks[0].extra, main1: decks[1].main, extra1: decks[1].extra, brain, think, yourBrain } });
+    cfg: Object.assign({}, duel.cfg, { brain, think, yourBrain }) });
 }
 
 function send(kind, bytes) {
@@ -166,6 +169,7 @@ function send(kind, bytes) {
 
 const OPP_MOVES = ["chain", "summon", "spsummon", "flip", "set", "attack"];
 async function onState(st) {
+  if (st.resps && S.resps) S.resps.push(...st.resps);
   S.busy = !!st.partial; S.sent++;
   S.actKeys = S.pickKeys = S.picked = null; S.onCardClick = null;
   // replay the engine's steps: board after each one; stop on each opponent move until you tap
@@ -204,10 +208,22 @@ function finish(winner, reason, gaveUp = false) {
   $("#dq").innerHTML = `<div class="result ${won ? "won" : draw ? "" : "lost"}"><h2>${draw ? "Draw" : won ? "You win!" : "You lose"}</h2><div class="muted">Turn ${S.turn}${esc(why)}</div>
     <div class="row" style="margin-top:10px"><button class="btn primary" id="again">Rematch</button><button class="btn" id="swap">Rematch, other player first</button><button class="btn" id="change">Change decks</button></div><div id="drec" class="small section"></div></div>`;
   $("#change").onclick = () => { if (location.hash === "#/play") route(); else location.hash = "#/play"; };
-  saveDuel({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), me: S.me.name, ai: S.ai.name, r: draw ? "d" : won ? "w" : "l", first: S.meFirst, turns: S.turn,
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  saveDuelLog(id, won, draw);
+  saveDuel({ id, full: true, at: new Date().toISOString(), me: S.me.name, ai: S.ai.name, r: draw ? "d" : won ? "w" : "l", first: S.meFirst, turns: S.turn,
     why: gaveUp ? "surrendered" : (STR && STR.victory[reason]) || "", rules: S.rules, list: deckSig(S.me), ...(S.level === "think" ? { agent: "think" } : {}), ...(S.helped ? { helped: S.helped } : {}) });
   $("#again").onclick = () => startDuel($("#app"), S.me, S.ai, S.meFirst, S.rules, S.askAll, S.level);
   $("#swap").onclick = () => startDuel($("#app"), S.me, S.ai, !S.meFirst, S.rules, S.askAll, S.level);
+}
+
+// The whole duel (seed, every answer, the log you saw) in results/duels/<id>.json, to look into a game afterwards.
+async function saveDuelLog(id, won, draw) {
+  if (!cfg.token || !S.cfg) return;
+  const text = h => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
+  const rec = { id, at: new Date().toISOString(), me: S.me.name, ai: S.ai.name, result: draw ? "draw" : won ? "won" : "lost", agent: S.level || "fast",
+    rules: S.rules, turns: S.turn, cfg: S.cfg, resps: S.resps, log: S.log.map(text) };
+  try { await putFile(`results/duels/${id}.json`, JSON.stringify(rec) + "\n", `Duel log: ${S.me.name} vs ${S.ai.name}`); }
+  catch (e) { console.warn("duel log not saved", e); }
 }
 
 // Adds the duel to your results and shows how you stand with this deck.

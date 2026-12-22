@@ -958,6 +958,12 @@ struct HeuristicAgent : Agent {
 			opts[i].w = 8.0 / (1 + 3 * used); // repeated use of the same card gets less likely
 			if (target_missing(v, me, opts[i].code, opts[i].desc)) opts[i].w = 0; // nothing to aim at: never
 		}
+		// Summoning a monster whose summon forces a harmful targeting effect (Caius: "If this card is Tribute
+		// Summoned: target 1 card; banish it") when only our own cards could be hit: hold it back.
+		for (size_t i = s0; i < s1; i++) {
+			auto it = g_targets.find(opts[i].code);
+			if (it != g_targets.end() && it->second.summon_trigger && it->second.aim > 0 && target_missing(v, me, opts[i].code, 0)) opts[i].w *= 0.1;
+		}
 		for (size_t i = s0; i < s6; i++) if (i < s2 || i >= s3) opts[i].w *= brain.card(opts[i].code).play;
 		// Pendulum: set up two scales, then Pendulum Summon (many monsters at once).
 		{
