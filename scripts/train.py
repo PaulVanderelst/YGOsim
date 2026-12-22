@@ -23,7 +23,7 @@ import subprocess
 import tempfile
 import time
 
-from decksig import signature
+from decksig import PLAYER, signature
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--run", default="./run")
@@ -204,7 +204,7 @@ old_training = old.get("training", {})
 worse = after + 1.96 * se < before
 finished = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 training = {
-    "list": signature(deck_path), "finished": finished,
+    "list": signature(deck_path), "player": PLAYER, "finished": finished,
     "opponents": opponents, "rules": args.rules, "games_per_eval": args.games,
     "iterations": it, "kept_changes": accepted, "minutes": round((time.time() - start) / 60, 1),
     "validation": {"games": n, "win_rate_before": round(before, 4), "win_rate_after": round(after, 4),

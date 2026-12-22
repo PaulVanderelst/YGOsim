@@ -691,10 +691,11 @@ function deckSig(d) {
 }
 function trainState(d, brain) {
   if (!brain) return "new";
-  const l = (brain.training || {}).list;
-  return l && l !== deckSig(d) ? "changed" : "ok";
+  const t = brain.training || {};
+  return t.list && t.list !== deckSig(d) ? "changed" : (t.player || 2) !== PLAYER ? "rules" : "ok";
 }
-const TRAIN_WHY = { new: "Not trained yet", changed: "List changed since its training", ok: "Up to date" };
+const PLAYER = 3; // version of the computer's rules, as in scripts/decksig.py
+const TRAIN_WHY = { rules: "The computer's rules improved since its training", new: "Not trained yet", changed: "List changed since its training", ok: "Up to date" };
 const rulesOf = d => ((d && formatOf(d)) || (Store.formats || [])[0] || {}).rules || "mr3";
 const startTraining = d => dispatch("train.yml", { deck: d.name, opponents: "all", minutes: "165", games: "20", rules: rulesOf(d), fresh: "false" });
 

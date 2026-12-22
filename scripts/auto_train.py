@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Start a training for every deck that needs one: no trained player yet, or its list changed since.
+"""Start a training for every deck that needs one: no trained player yet, or its list or the
+computer's rules (PLAYER in decksig.py) changed since.
 
 Usage: auto_train.py [--dry-run] [--minutes 165] [--games 20]
 Needs the GitHub CLI with permission to start workflows (used by .github/workflows/auto-train.yml).
@@ -10,7 +11,7 @@ import os
 import re
 import subprocess
 
-from decksig import signature
+from decksig import PLAYER, signature
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--dry-run", action="store_true")
@@ -32,10 +33,13 @@ for f in sorted(os.listdir("decks")):
     brain = path[:-4] + ".brain.json"
     why = "not trained yet"
     if os.path.exists(brain):
-        known = json.load(open(brain)).get("training", {}).get("list")
-        if not known or known == signature(path):
+        training = json.load(open(brain)).get("training", {})
+        if training.get("list") not in (None, signature(path)):
+            why = "list changed since its training"
+        elif training.get("player", 2) != PLAYER:
+            why = "the computer's rules improved since its training"
+        else:
             continue
-        why = "list changed since its training"
     if deck in busy:
         print("%s: %s, but already training" % (deck, why))
         continue

@@ -62,7 +62,7 @@ Everything you do there is saved in this repository, and tests and training run 
 
 ## Players
 
-- **heuristic** (default, version 2): rules that read the engine's hint for every card selection (costs and materials
+- **heuristic** (default, version 3): rules that read the engine's hint for every card selection (costs and materials
   spend the least valuable cards, searches and revives take the best, harmful effects aim at the opponent), answer
   summons, rarely stack on their own chain, name cards from the opponent's list, pick strong Xyz/Synchro. About
   10 games per second per core. Wins ~65% of mirror matches against version 1.

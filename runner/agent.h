@@ -855,6 +855,12 @@ struct HeuristicAgent : Agent {
 			if (r.ok && target_missing(v, me, code, desc)) return i32(0);
 			return i32(chance(0.9) ? 1 : 0);
 		}
+		case MSG_ANNOUNCE_NUMBER: {
+			// Dante: send as many cards as allowed (more ATK, more effects), while the Deck lasts.
+			uint8_t me = n ? p[0] & 1 : 0, cnt = n > 1 ? p[1] : 0;
+			if (cnt > 1) return i32(count_cards(v.duel, me, LOCATION_DECK) > 12 ? cnt - 1 : 0);
+			return respond_random(type, p, n, attempt);
+		}
 		case MSG_SELECT_YESNO: return i32(chance(0.7) ? 1 : 0);
 		case MSG_SELECT_CHAIN: return chain(p, n, v);
 		case MSG_SELECT_CARD: return select_card(p, n, v);
@@ -870,6 +876,13 @@ struct HeuristicAgent : Agent {
 		}
 		default: return respond_random(type, p, n, attempt);
 		}
+	}
+
+	// How good a monster is to have on the field: many strong ones (Dante: 1000 / 2500) hold the field in defense.
+	static int32_t body(uint32_t code) {
+		const Card* c = card_info(code);
+		if (!c) return 0;
+		return std::max<int32_t>(c->data.attack, (c->data.type & TYPE_LINK) ? 0 : c->data.defense);
 	}
 
 	std::vector<uint8_t> idle(const uint8_t* p, size_t n, const GameView& v) {
@@ -912,8 +925,9 @@ struct HeuristicAgent : Agent {
 		for (size_t i = s0; i < s1; i++) { // normal summon: stronger monsters first
 			int32_t atk = base_atk(opts[i].code);
 			opts[i].w = 6 + atk / 500.0;
+			if (g_summon_effect.count(opts[i].code)) opts[i].w += 2;
 		}
-		for (size_t i = s1; i < s2; i++) opts[i].w = 9 + base_atk(opts[i].code) / 1000.0; // prefer stronger special summons
+		for (size_t i = s1; i < s2; i++) opts[i].w = 9 + body(opts[i].code) / 1000.0; // prefer stronger special summons
 		for (size_t i = s2; i < s3; i++) { // reposition: to attack if it can win fights
 			opts[i].w = 0.2;
 			for (auto& m : b.mine)
@@ -923,6 +937,7 @@ struct HeuristicAgent : Agent {
 		for (size_t i = s3; i < s4; i++) { // set weak monsters, summon strong ones
 			int32_t atk = base_atk(opts[i].code);
 			opts[i].w = (atk < brain.set_below_atk || atk < b.their_max_atk) ? 6 : 1;
+			if (g_summon_effect.count(opts[i].code)) opts[i].w = 0.5; // its effect needs a face-up summon
 		}
 		for (size_t i = s4; i < s5; i++) {             // set spells/traps
 			opts[i].w = 3;
@@ -980,6 +995,12 @@ struct HeuristicAgent : Agent {
 		// With a good attack available, attack first and set Spells/Traps afterwards (Main Phase 2).
 		if (bp && can_attack_well && v.turn > 1)
 			for (size_t i = s4; i < s5; i++) opts[i].w *= 0.1;
+		// Monsters first: some only leave the hand while we control no Spells/Traps (Burning Abyss).
+		for (size_t k = s5; k < s6; k++)
+				if (opts[k].loc == LOCATION_HAND && opts[k].w > 0 && is_monster(opts[k].code) && !is_pendulum(opts[k].code)) {
+					for (size_t i = s4; i < s5; i++) opts[i].w *= 0.1;
+					break;
+				}
 		// "You cannot Special Summon the turn you activate this": only once no Special Summon is on offer.
 		if (s2 > s1)
 			for (size_t i = s5; i < s6; i++) if (g_locks_special.count(opts[i].code)) opts[i].w *= 0.05;
@@ -992,7 +1013,7 @@ struct HeuristicAgent : Agent {
 
 		// Mostly greedy, some variety.
 		size_t best = 0;
-		if (chance(0.75)) {
+		if (chance(0.92)) {
 			for (size_t i = 1; i < opts.size(); i++) if (opts[i].w > opts[best].w) best = i;
 		} else {
 			double tot = 0;
@@ -1322,6 +1343,10 @@ struct HeuristicAgent : Agent {
 		uint8_t pos = r.get<uint8_t>();
 		Board b = board(v, me);
 		int32_t atk = base_atk(code);
+		// Dante: attack position when it can raise its ATK and attack this turn
+		auto pump = g_pump.find(code);
+		if (pump != g_pump.end() && v.turn_player == me && v.turn > 1 && v.phase == PHASE_MAIN1 && (pos & POS_FACEUP_ATTACK)
+		    && atk + pump->second > b.their_max_atk) return i32(POS_FACEUP_ATTACK);
 		bool attack = atk >= brain.set_below_atk && atk >= b.their_max_atk;
 		if (attack && (pos & POS_FACEUP_ATTACK)) return i32(POS_FACEUP_ATTACK);
 		if (!attack && (pos & POS_FACEUP_DEFENSE)) return i32(POS_FACEUP_DEFENSE);

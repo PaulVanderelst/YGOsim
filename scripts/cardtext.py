@@ -42,3 +42,15 @@ def target_flags(desc):
         return 0
     aim, zone, faceup = t
     return (4 if aim > 0 else 8 if aim < 0 else 256) | (zone << 4) | (128 if faceup else 0)
+
+
+def summon_flags(desc, monster):
+    """512 = does something when Normal Summoned, 1024 = raises its own ATK before attacking (Dante).
+    Same rules as has_summon_effect / has_pump in runner/common.h."""
+    d = (desc or "").lower()
+    if not monster:
+        return 0
+    keys = ("when this card is normal summoned", "if this card is normal summoned", "this card is normal or special summoned",
+            "when this card is summoned", "if this card is summoned")
+    return (512 if any(k in d for k in keys) else 0) | (
+        1024 if "choose a number from 1 to 3" in d and "gains 500 atk for each card" in d else 0)

@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `random` | any legal move | very fast | baseline only |
 | `heuristic-v1` | first rule set | very fast | comparison |
-| `heuristic` (v2) | rules that read the engine's hint for every selection (cost / search / removal / material), answer summons, don't stack on their own chains, name cards from the opponent's list, pick strong Xyz/Synchro | ~10 games/s per core | fights, training, play-outs |
+| `heuristic` (v3) | rules that read the engine's hint for every selection (cost / search / removal / material), answer summons, don't stack on their own chains, name cards from the opponent's list, pick strong Xyz/Synchro | ~10 games/s per core | fights, training, play-outs |
 | `heuristic` + brain | the same rules with per-deck learned values (`decks/<deck>.brain.json`) | same | fights with "use trained players" |
 | `search` (fair) | at every main-phase action, battle action, chain response and yes/no effect it copies the game (`fork`), plays each option forward a few turns several times with `heuristic` + brains on both sides, and keeps the option with the best average result | ~0.1 games/s on 2 cores | the strongest play; challenges; checking what the rules get wrong. Mirror matches vs `heuristic`, fair mode: **112 of 128 games (87.5%) over 14 decks** - see the table below |
 
@@ -69,6 +69,22 @@ Brains rediscovered several of search's lessons on their own (Geargia: Pot of Du
 Abyss: no traps on their own turn, no stacking on their own chain) and most became more aggressive (battle eagerness
 x2-4). Round robin of all 16 decks before vs after (results/runs): Geargia +8.8, Nekroz +6.3, Scrap +6.1 points; the
 average is 50% by construction, so decks that learned less than their opponents went down.
+
+## Version 3 (22 Dec 2026): why Burning Abyss was so weak
+
+Burning Abyss won 24% against ten strong decks. Reading its games showed the player, not only the list, was the problem:
+Xyz monsters were chosen by ATK, so it made Ghostrick Alucard (1800) and left Dante (1000 / 2500) in the Extra Deck; Dante was
+summoned in defense and never attacked. New general rules:
+
+- a monster is worth the higher of its ATK and DEF when choosing what to Special Summon;
+- monster effects in the hand come before setting Spells/Traps (Burning Abyss can only leave the hand without them);
+- monsters with an effect when Normal Summoned (Tour Guide) are summoned, not set;
+- Dante mills as many cards as allowed while the Deck lasts and is summoned in attack position when it can attack;
+- fewer random choices (8% instead of 25% of Main Phase decisions).
+
+Together with an Extra Deck that only holds monsters the deck can make: 24% -> 42% against the same ten decks. Mirror matches of the
+new against the previous rules, trained players, all 26 decks: 55% (1,850 games). Raise `PLAYER` in `scripts/decksig.py` and
+`site/app.js` when the rules change this much: every deck then trains again.
 
 ## Known limits
 

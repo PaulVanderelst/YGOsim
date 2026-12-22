@@ -80,6 +80,19 @@ inline bool classify_target(const std::string& d, TargetInfo& t) {
 	t.faceup = has(who, "face-up") || has(who, "effect monster");
 	return t.aim != 0 || t.dual;
 }
+// Monsters that do something when Normal Summoned (Tour Guide, ...): summon them, don't set them.
+inline std::set<uint32_t> g_summon_effect;
+// Monsters that raise their own ATK before attacking and return to defense afterwards (Dante): by how much.
+inline std::map<uint32_t, int32_t> g_pump;
+// Both from the text (lower case); same rules as summon_flags in scripts/cardtext.py.
+inline bool has_summon_effect(const std::string& d) {
+	for (const char* k : {"when this card is normal summoned", "if this card is normal summoned", "this card is normal or special summoned", "when this card is summoned", "if this card is summoned"})
+		if (d.find(k) != std::string::npos) return true;
+	return false;
+}
+inline bool has_pump(const std::string& d) {
+	return d.find("choose a number from 1 to 3") != std::string::npos && d.find("gains 500 atk for each card") != std::string::npos;
+}
 inline std::vector<uint32_t> g_codes; // cards that can be declared (Mind Crush etc.)
 
 #ifndef YGOSIM_WEB
@@ -126,6 +139,8 @@ inline void load_cards(const std::string& path) {
 				g_locks_special.insert(id);
 			if (d.find("destroy all monsters on the field") != std::string::npos && !(c.data.type & TYPE_MONSTER))
 				g_board_wipes.insert(id);
+			if ((c.data.type & TYPE_MONSTER) && has_summon_effect(d)) g_summon_effect.insert(id);
+			if ((c.data.type & TYPE_MONSTER) && has_pump(d)) g_pump[id] = 1500;
 			TargetInfo ti;
 			if (classify_target(d, ti)) {
 				g_targets[id] = ti;

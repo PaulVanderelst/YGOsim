@@ -5,6 +5,11 @@ site/app.js has the same function (deckSig); keep them identical.
 """
 
 
+# Version of the computer player's rules (runner/agent.h). Raise it (also PLAYER in site/app.js) when the rules change
+# enough that every deck should train again; training continues from what each player already learned.
+PLAYER = 3
+
+
 def signature(path):
     zones, zone = {"main": [], "extra": [], "side": []}, "main"
     for line in open(path, encoding="utf-8"):
