@@ -1,5 +1,5 @@
 // Shared engine plumbing: card database, card scripts, deck files, byte helpers,
-// and creating a duel. Used by run.cpp and smoke.cpp.
+// and creating a duel. Used by run.cpp and web/web.cpp.
 #pragma once
 #include <algorithm>
 #include <atomic>

@@ -3,9 +3,8 @@
 3 Brotherhood of the Fire Fist - Bear
 3 Brotherhood of the Fire Fist - Gorilla
 3 Brotherhood of the Fire Fist - Spirit
-2 Brotherhood of the Fire Fist - Rooster
+3 Brotherhood of the Fire Fist - Rooster
 2 Brotherhood of the Fire Fist - Raven
-1 Brotherhood of the Fire Fist - Horse Prince
 2 Coach Soldier Wolfbark
 3 Fire Formation - Tenki
 2 Fire Formation - Tensu
@@ -37,4 +36,4 @@
 1 Lightning Chidori
 1 Daigusto Emeral
 1 Number 61: Volcasaurus
-1 Stardust Dragon
+1 Brotherhood of the Fire Fist - Horse Prince

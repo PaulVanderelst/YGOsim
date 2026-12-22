@@ -165,7 +165,7 @@ function finish(winner, reason) {
 
 // ------------------------------------------------------------------ log
 function logEvent(e) {
-  const P = p => p === S.human ? "You" : "Opponent", V = (p, v, v3) => (p === S.human ? "You " + v : "Opponent " + (v3 || v + "s")), c = code => code ? `<a class="lc" data-id="${shown(code)}">${esc(cname(code))}</a>` : "a card";
+  const V = (p, v, v3) => (p === S.human ? "You " + v : "Opponent " + (v3 || v + "s")), c = code => code ? `<a class="lc" data-id="${shown(code)}">${esc(cname(code))}</a>` : "a card";
   let t = "";
   switch (e.t) {
     case "turn": t = `<b>Turn ${e.n} · ${e.p === S.human ? "your turn" : "opponent's turn"}</b>`; break;

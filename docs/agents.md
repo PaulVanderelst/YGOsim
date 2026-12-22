@@ -90,7 +90,7 @@ In order of value for effort:
 3. **Distil search into the fast player (expert iteration).** Run `search` games, record its choices, and train the
    fast player to imitate them. The fast player improves, which makes play-outs better, which makes search better: the
    AlphaZero loop, at a scale that fits free GitHub machines.
-   *Tested 21 Dec 2026* (`scripts/distill.py`, Hand-Worm, 12 search games): turning search's choices into one value per
+   *Tested 21 Dec 2026* (`scripts/distill.py`, since removed – see git history; Hand-Worm, 12 search games): turning search's choices into one value per
    card made the fast player **worse** (53.7% -> 37.7%; card-vs-card choices only: 53.7% -> 44.0%, 300 validation games),
    and the safety check refused to save it. Search's choices depend on the situation (board, hand, phase), so the
    imitation needs a situation-aware model: features of the position + the option, e.g. a small gradient-boosted model
@@ -105,11 +105,10 @@ In order of value for effort:
 
 ## Challenging the agent
 
-The simulator has no human interface yet. Two ways to play against it:
-
-- **EDOPro bot bridge**: EDOPro's AI opponents (WindBot) talk to the game server over the network. A small bridge that
-  speaks the same protocol and forwards each question to our player would let you duel the agent in the EDOPro app.
-- **Web duel page**: a page on the site that shows the board and asks you the engine's questions, with the engine
-  running on a small server (or compiled to WebAssembly in the browser).
+The **Play** page of the site runs the engine in your browser (WebAssembly, `web/`) and lets you duel the
+`heuristic` player with the opponent deck's brain. The `search` player is not available there yet: it copies the game
+with `fork()`, which browsers don't have. Ways to bring it to the Play page, cheapest first: a duel-copy function in
+the engine (replay the game's answers into a fresh duel to make a copy), or a small server that runs the native
+player and answers the page's questions.
 
 The fair look-ahead already hides your hand and face-down cards from the agent.

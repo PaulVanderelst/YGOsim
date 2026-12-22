@@ -26,7 +26,8 @@ Everything you do there is saved in this repository, and fights and training run
   Each matchup runs on its own GitHub machine in parallel; results land in `results/runs/<id>/`.
 - **Results**: running jobs, finished fights, ranking and matchup table, and per deck: win rate going first/second,
   game length, how games end, and per-card statistics.
-- **Deck page**: all fights of a deck, its card statistics, what its trained player learned, and a button to train it.
+- **Deck page**: the cards, all fights of the deck with its card statistics, what its trained player learned (and a
+  button to train it), and its versions.
 - **Formats**: official TCG lists 2013-10 to 2015-11 (from the YGOPro project history) and the personal list (2015-11 TCG plus the house changes from Banlist.xlsx, first player draws). Opens on the changes compared with another list, shown as card images; rules MR2 before April 2014, MR3 after, `mr3-draw` = MR3 with first player drawing. Add or edit lists: paste an EDOPro `.lflist.conf` or edit cards one by one.
 
 ### One-time setup
@@ -43,9 +44,10 @@ Everything you do there is saved in this repository, and fights and training run
 |---|---|
 | Fight | Gauntlet or round robin; commits `results/runs/<id>/run.json` and one file per matchup |
 | Train deck | Teaches one deck's player against opponents; commits `decks/<deck>.brain.json` |
-| Play games | One matchup, report in the run summary (results as an artifact, not committed) |
+| Benchmark players | Mirror matches of two players on every deck, one machine per deck (to test a player change) |
 | Convert decklists | `decks/*.txt` → `decks/*.ydk` on push |
-| Publish interface | Builds the card list and deploys `site/` to GitHub Pages |
+| Publish interface | Builds the card data and deploys `site/` to GitHub Pages (on changes to `site/`, and weekly for new cards) |
+| Build browser engine | Compiles the engine + player to WebAssembly for the Play page (`site/engine/`), on changes to `web/` or the player |
 
 ## Players
 
@@ -57,8 +59,8 @@ Everything you do there is saved in this repository, and fights and training run
   game (`fork`), plays each option forward 2 turns several times with the heuristic player (and the decks' brains), and
   keeps the best option (successive halving spends the budget on the promising options). Fair mode (default): in every
   copy the opponent's hidden hand and face-down cards are re-dealt at random and both decks are reshuffled, so it cannot
-  see your hand, your set cards or the next draws (engine addition in `runner/engine.patch`). ~5-15 s per game. Mirror matches vs heuristic: Hand-Worm 12-0,
-  Zombie-Gogogo 9-3.
+  see your hand, your set cards or the next draws (engine addition in `runner/engine.patch`). ~5-15 s per game. Mirror matches
+  vs the trained fast player: 137 of 160 games won (85.6%), every deck above 50%.
 - **heuristic-v1**, **random**: for comparison.
 
 More in [docs/agents.md](docs/agents.md): how the players work, known limits, and the roadmap to stronger players.
@@ -68,7 +70,6 @@ More in [docs/agents.md](docs/agents.md): how the players work, known limits, an
 | `python3 scripts/bench.py --new heuristic --old heuristic-v1` | mirror benchmark of two players, locally |
 | **Benchmark players** workflow | the same on GitHub, one machine per deck (e.g. `search` vs `heuristic`) |
 | **Train deck** workflow / `scripts/train.py` | learns a deck's brain by trial and error |
-| **Distill search into brains** workflow / `scripts/distill.py` | records where `search` disagrees with the rules and moves the deck's brain towards search's choices, keeping it only if the fast player then wins more |
 | `YGOSIM_DIAG=1 ./run ...` | play statistics (attack outcomes, responses, Extra Deck summons, rejected answers) |
 | `YGOSIM_TRACE=game.txt YGOSIM_TRACE_GAME=3 ./run ...` | readable log of one game |
 
@@ -89,6 +90,7 @@ mkdir -p vendor && cd vendor
 git clone --depth 1 --recurse-submodules https://github.com/edo9300/ygopro-core core
 git clone --depth 1 https://github.com/ProjectIgnis/CardScripts scripts
 git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB cdb
+git -C core apply ../../runner/engine.patch   # adds OCG_DuelResampleHidden, used by the search player
 (cd core && meson setup build && meson compile -C build)
 cd ..
 g++ -std=c++17 -O2 -Ivendor/core runner/run.cpp -o run -Lvendor/core/build -locgcore -lsqlite3 -lpthread \
@@ -98,19 +100,12 @@ g++ -std=c++17 -O2 -Ivendor/core runner/run.cpp -o run -Lvendor/core/build -locg
 python3 scripts/report.py results > results/report.md
 ```
 
-Options: `--games N`, `--seed S`, `--agent-a/--agent-b random|heuristic`, `--brain-a/--brain-b FILE`, `--rules mr2|mr3|mr4|mr5`,
-`--threads T`, `--turn-limit N`, `--out DIR`. The runner also needs `nlohmann-json3-dev` (`apt install nlohmann-json3-dev`).
+Options: `--games N`, `--seed S`, `--agent-a/--agent-b heuristic|search|heuristic-v1|random`, `--brain-a/--brain-b FILE`,
+`--rules mr2|mr3|mr4|mr5|mr3-draw|mr5-draw`, `--threads T`, `--turn-limit N`, `--out DIR`. The runner also needs `nlohmann-json3-dev` (`apt install nlohmann-json3-dev`).
 Deck A goes first in even-numbered games, so both decks go first equally often. The same seed always gives the same games.
 
-## Players
-
-- **heuristic** (default): summons and uses effects before moving on, sets weak monsters, attacks only when the attack
-  wins the fight or goes direct, targets the opponent's strongest cards with removal, pays costs with its weakest cards,
-  and keeps traps mostly for answering the opponent. Against the random player it wins about 90% of mirror matches.
-- **random**: picks any legal move. Useful as a baseline.
-
-Results measure how decks perform *with this player*, not with expert play. Decks that need long, exact combos
-are underrated until the player gets smarter.
+Results measure how decks perform *with these players*, not with expert play. Decks that need long, exact combos
+are underrated until the players get smarter.
 
 ## What gets measured (`summary.json`)
 
@@ -130,13 +125,15 @@ are underrated until the player gets smarter.
 ## Layout
 
 - `runner/common.h` – card database, scripts, decks, duel setup, board queries
-- `runner/agent.h` – the players
+- `runner/agent.h` – the rule-based players and brains; `runner/search.h` – the look-ahead player
 - `runner/run.cpp` – plays many games in parallel and writes statistics
-- `runner/smoke.cpp` – prints the first engine messages of one duel (debugging)
-- `site/` – the web interface (plain HTML/JS, no build step)
-- `formats/` – formats and banlists
+- `runner/engine.patch` – small engine addition (re-deal hidden cards) applied before building the engine
+- `web/` – the browser build for the Play page (`web.cpp`, `build.sh`; `test_native.cpp` plays it natively for testing)
+- `site/` – the web interface (plain HTML/JS, no build step); `site/play.js` + `site/engine/` – the Play page
+- `decks/` – `<deck>.txt` (readable list), `<deck>.ydk` (built from it), `<deck>.brain.json` (trained player)
+- `formats/` – formats and banlists; `results/runs/` – fights; `docs/agents.md` – how the players work and the roadmap
 - `scripts/fight_plan.py`, `scripts/fight_collect.py` – matchups for a fight, and merging their results
-- `scripts/train.py` – trains a deck's brain
-- `scripts/build_site_data.py` – card list for the interface
+- `scripts/train.py` – trains a deck's brain; `scripts/bench.py` – mirror benchmark of two players
+- `scripts/build_site_data.py` – card data for the interface and the Play page
 - `scripts/txt2ydk.py` – text decklist → `.ydk`
 - `scripts/report.py` – `summary.json` → markdown report

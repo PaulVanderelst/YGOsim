@@ -12,13 +12,6 @@
   "set_below_atk": 1699.125
  },
  "cards": {
-  "54040221": {
-   "play": 0.72,
-   "chain": 0.901,
-   "pick": -1290.022,
-   "keep": 0.0,
-   "name": "Royal Firestorm Guards"
-  },
   "76459806": {
    "play": 1.0,
    "chain": 1.0,
@@ -144,13 +137,6 @@
    "pick": 0.0,
    "keep": 0.0,
    "name": "Fiendish Chain"
-  },
-  "423585": {
-   "play": 1.0,
-   "chain": 0.737,
-   "pick": 0.0,
-   "keep": 0.0,
-   "name": "Summoner Monk"
   },
   "97077563": {
    "play": 1.0,
