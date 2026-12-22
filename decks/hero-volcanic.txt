@@ -4,7 +4,6 @@
 # variant Hero
 # main
 3 Elemental HERO Shadow Mist
-2 Maxx "C"
 1 Royal Firestorm Guards
 2 Summoner Monk
 3 Volcanic Rocket
@@ -20,6 +19,7 @@
 1 Compulsory Evacuation Device
 3 Fiendish Chain
 3 Mind Crush
+2 Solemn Warning
 # extra
 1 Abyss Dweller
 1 Cairngorgon, Antiluminescent Knight
