@@ -806,9 +806,8 @@ pages.decks = async (app) => {
     const box = $("#dlist", app); if (!box) return;
     const list = decks.filter(d => DECK_FILTERS.find(x => x[0] === filter)[2](d) && deckMatch(d, query) !== null);
     const my = d => tally(mine.get(d.name) || []), rate = d => sort === "played" ? my(d).n : sort === "mine" ? my(d).rate ?? -1 : meta ? meta.byDeck.get(d.name).rate ?? -1 : -1;
-    box.innerHTML = !list.length ? '<div class="panel empty">No deck matches. Try another word or filter.</div>'
-      : sort !== "name" ? `<div class="decks">${[...list].sort((a, b) => rate(b) - rate(a)).map(d => deckCardHtml(d, false)).join("")}</div>`
-      : query ? `<div class="decks">${[...list].sort((a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0)).map(d => deckCardHtml(d, false)).join("")}</div>` : decksByFamily(list);
+    const order = sort !== "name" ? (a, b) => rate(b) - rate(a) : query ? (a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0) : () => 0;
+    box.innerHTML = list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>';
     $$("[data-filter]", app).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
     fillLatest();
   };
@@ -817,22 +816,29 @@ pages.decks = async (app) => {
     $("#dsort").onchange = e => { sort = e.target.value; drawList(); };
     $$("[data-filter]", app).forEach(b => b.onclick = () => { filter = b.dataset.filter; drawList(); });
   }
-  function decksByFamily(decks) {
+  // One block per deck. A deck with several versions is one wider block holding a small block per version;
+  // it takes the place of its first version in the chosen order.
+  function decksByFamily(list, order) {
     const fams = new Map();
-    for (const d of decks) { const f = famOf(d); if (!fams.has(f)) fams.set(f, []); fams.get(f).push(d); }
-    const multi = [...fams].filter(([, v]) => v.length > 1).sort((a, b) => a[0].localeCompare(b[0]));
-    const singles = decks.filter(d => fams.get(famOf(d)).length === 1);
-    const grid = (list, withLabel) => `<div class="decks">${list.map(d => deckCardHtml(d, withLabel)).join("")}</div>`;
-    return multi.map(([f, v]) => `<div class="family"><div class="famhead"><h2>${esc(f)}</h2><span class="muted small">${v.length} versions</span>
-        <a class="small" href="#/test?decks=${encodeURIComponent(v.map(d => d.name).join(","))}">⚔ compare versions</a></div>${grid(v.sort(versionOrder), true)}</div>`).join("")
-      + (singles.length ? (multi.length ? '<h3 class="famother">Other decks</h3>' : "") + grid(singles, false) : "");
+    for (const d of list) { const f = famOf(d); if (!fams.has(f)) fams.set(f, []); fams.get(f).push(d); }
+    const blocks = [...fams].map(([f, v]) => ({ f: v.length > 1 ? f : v[0].name, v: v.sort((a, b) => order(a, b) || versionOrder(a, b)) }));
+    blocks.sort((a, b) => order(a.v[0], b.v[0]) || a.f.localeCompare(b.f));
+    return `<div class="decks">${blocks.map(({ f, v }) => v.length === 1 ? deckCardHtml(v[0]) : `<div class="famcard">
+        <div class="famhead"><b title="${esc(f)}">${esc(f)}</b><span>${v.length} versions</span><a href="#/test?decks=${encodeURIComponent(v.map(d => d.name).join(","))}" title="Test these versions against the same opponents">⚔ compare</a></div>
+        <div class="vers">${v.map(versionHtml).join("")}</div></div>`).join("")}</div>`;
   }
-  function deckCardHtml(d, withLabel) {
+  const myScore = d => mine.has(d.name) ? ` · <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : "";
+  function versionHtml(d) {
+    const why = deckMatch(d, query);
+    return `<a class="ver" href="#/deck/${encodeURIComponent(d.name)}" title="${esc(d.name)}">${deckArt(d)}<span class="info"><b>${esc(versionLabel(d).replace(/^no era( · )?/, "") || "base")}</b>
+      <span class="res">${why ? esc("has " + why) : `<span data-latest="${esc(d.name)}"><span class="muted">…</span></span> ${deckFlags(d)}${myScore(d)}`}</span></span></a>`;
+  }
+  function deckCardHtml(d) {
       const issues = validate(d), id = coverOf(d), why = deckMatch(d, query);
       return `<a class="deckcard" href="#/deck/${encodeURIComponent(d.name)}">
         ${id ? artTag(id) : '<span class="art"></span>'}
-        <span class="info"><span class="name" title="${esc(d.name)}">${esc(withLabel ? versionLabel(d) : d.name)}</span>
-          <span class="res"><span data-latest="${esc(d.name)}"><span class="muted">…</span></span>${mine.has(d.name) ? ` · <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : ""}</span>
+        <span class="info"><span class="name" title="${esc(d.name)}">${esc(d.name)}</span>
+          <span class="res"><span data-latest="${esc(d.name)}"><span class="muted">…</span></span>${myScore(d)}</span>
           <span class="meta">${d.hasBrain ? '<span title="This deck has a trained player">🧠</span>' : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format ? formatOf(d)?.name || d.format : `${d.main.length} + ${d.extra.length} cards`)}</span></span></span>
       </a>`;
   }
