@@ -13,6 +13,12 @@ Everything you do there is saved in this repository, and fights and training run
 - **Decks**: build decks with card search, import a text list, check against the format's banlist, duplicate, delete.
   Each deck is shown with the artwork of one of its cards; tap the image on the deck's page or in the editor to change it
   (stored as a `#cover <card id>` line in the deck file).
+- **Versions**: versions of one deck form a *family* (Decks page groups them). Three levels: **era** (Volcanic 2011 vs 2015),
+  **variant**, a twist (Hero Volcanic vs pure Volcanic), and **tweak**, a slight change (more traps vs more monsters).
+  Each version is its own deck file with its own trained player. On a deck's *Versions* tab: the version tree, "New version"
+  (copies the deck and its trained player), card differences between versions, and their results side by side;
+  "Compare versions" starts a fight of all versions against the field. In the files: `#family`, `#era`, `#variant`, `#tweak`
+  and `#parent` header lines in the `.ydk` (`# family Volcanic` etc. in a `.txt` list). Without them a deck is its own family.
 - **Play**: duel the computer yourself. Pick your deck and its deck; it plays with that deck's trained brain.
   The engine runs in your browser (WebAssembly, built from `web/` by the *Build browser engine* workflow);
   card scripts come from ProjectIgnis/CardScripts. "Decide for me" lets the rule-based player answer one question for you.

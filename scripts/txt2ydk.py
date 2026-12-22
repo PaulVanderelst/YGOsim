@@ -53,6 +53,7 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
     problems = []
     fmt = None
     cover = None
+    version = {}  # family / era / variant / tweak / parent: versions of one deck (see README)
     for raw in open(txt, encoding="utf-8"):
         line = raw.strip()
         if not line:
@@ -64,6 +65,9 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
             m = re.match(r"cover\s+(\d+)", word)  # card whose artwork represents the deck in the interface
             if m:
                 cover = m.group(1)
+            m = re.match(r"(family|era|variant|tweak|parent)\s*[:=]?\s+(.+)", line.lstrip("#").strip(), re.I)
+            if m:
+                version[m.group(1).lower()] = m.group(2).strip()
             if word in zones:
                 section = word
             continue
@@ -103,6 +107,9 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
             f.write("#format %s\n" % fmt)
         if cover:
             f.write("#cover %s\n" % cover)
+        for k in ("family", "era", "variant", "tweak", "parent"):
+            if k in version:
+                f.write("#%s %s\n" % (k, version[k]))
         f.write("#main\n")
         f.writelines("%d\n" % cid for cid, _ in zones["main"])
         f.write("#extra\n")

@@ -379,3 +379,25 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
 }
 .modal .box.plain { display: block; max-width: 420px; }
 .modal .box.plain.wide { max-width: 760px; }
+
+/* deck families (versions of one deck) */
+.family { margin-bottom: 16px; }
+.famhead { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; }
+.famhead h2 { margin: 0; font-size: 18px; }
+h3.famother { margin: 18px 0 8px; }
+.vtree { display: flex; flex-direction: column; gap: 8px; }
+.vera { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.vera > b { min-width: 52px; padding-top: 6px; }
+.vvar { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fbfaf7; }
+.vvar > span { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+.vvar .vlist { display: flex; flex-wrap: wrap; gap: 4px; }
+.vchip { border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; background: #fff; font-size: 13px; color: var(--ink); white-space: nowrap; }
+.vchip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.vchip small { opacity: .75; margin-left: 4px; }
+.diffgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+.vform { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.vtable td.wr { font-weight: 700; }
+details.vedit { align-self: end; font-size: 13px; }
+details.vedit summary { cursor: pointer; color: var(--accent); padding: 8px 0; }
+details.vedit .vform input { width: 120px; }
+label.field[hidden] { display: none; }

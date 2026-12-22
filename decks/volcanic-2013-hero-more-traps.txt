@@ -1,0 +1,39 @@
+# format 2013-10-tcg
+# family Volcanic
+# era 2013
+# variant Hero
+# tweak more traps
+# parent hero-volcanic
+# main
+3 Elemental HERO Shadow Mist
+2 Maxx "C"
+3 Volcanic Rocket
+3 Volcanic Scattershot
+3 Volcanic Shell
+3 A Hero Lives
+3 Magic Planter
+3 Mask Change
+1 Pot of Duality
+1 Raigeki
+3 Blaze Accelerator Reload
+1 Bottomless Trap Hole
+2 Call of the Haunted
+1 Compulsory Evacuation Device
+2 Dimensional Prison
+3 Fiendish Chain
+3 Mind Crush
+# extra
+1 Abyss Dweller
+1 Cairngorgon, Antiluminescent Knight
+1 Castel, the Skyblaster Musketeer
+1 Daigusto Emeral
+1 Diamond Dire Wolf
+1 Gagaga Cowboy
+1 Number 101: Silent Honor ARK
+2 Masked HERO Dark Law
+1 Masked HERO Anki
+1 Masked HERO Divine Wind
+1 Masked HERO Acid
+1 Masked HERO Goka
+1 Masked HERO Vapor
+1 Number 106: Giant Hand

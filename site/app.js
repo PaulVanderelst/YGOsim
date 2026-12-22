@@ -209,7 +209,7 @@ function sortCards(ids) {
 
 // ------------------------------------------------------------------ decks
 function parseYdk(text, name) {
-  const d = { name, format: "", cover: 0, main: [], extra: [], side: [] };
+  const d = { name, format: "", cover: 0, family: "", era: "", variant: "", tweak: "", parent: "", main: [], extra: [], side: [] };
   let zone = "main";
   for (let line of text.split(/\r?\n/)) {
     line = line.trim();
@@ -219,18 +219,48 @@ function parseYdk(text, name) {
     if (line === "!side") { zone = "side"; continue; }
     if (line.startsWith("#format")) { d.format = line.slice(7).trim(); continue; }
     if (line.startsWith("#cover")) { d.cover = parseInt(line.slice(6), 10) || 0; continue; }
+    const vm = line.match(/^#(family|era|variant|tweak|parent)\s+(.*)$/);
+    if (vm) { d[vm[1]] = vm[2].trim(); continue; }
     if (line[0] === "#" || line[0] === "!") continue;
     if (/^\d+$/.test(line)) d[zone].push(+line);
   }
   return d;
 }
+// ------------------------------------------------------------------ deck versions
+// Versions of one deck are separate deck files sharing a #family, described on three levels:
+//   era (e.g. 2011 / 2015), variant (a twist: "Hero" vs "pure") and tweak (a slight change: "more traps").
+// #parent names the deck a version was made from (used for the card differences).
+const VERSION_KEYS = ["family", "era", "variant", "tweak", "parent"];
+const famOf = d => d.family || d.name;
+const eraOf = d => d.era || ((d.format || "").match(/^(\d{4})/) || [])[1] || "";
+const variantOf = d => d.variant || "standard";
+const versionsOf = d => (Store.decks || []).filter(x => famOf(x) === famOf(d)).sort(versionOrder);
+function versionOrder(a, b) {
+  return eraOf(a).localeCompare(eraOf(b)) || (a.variant || "").localeCompare(b.variant || "") || (a.tweak || "").localeCompare(b.tweak || "") || a.name.localeCompare(b.name);
+}
+// Short label of a version inside its family: only the levels that differ between its versions.
+function versionLabel(d) {
+  const vs = versionsOf(d), parts = [];
+  if (new Set(vs.map(eraOf)).size > 1 || (vs.length === 1 && eraOf(d))) parts.push(eraOf(d) || "no era");
+  if (new Set(vs.map(variantOf)).size > 1 || d.variant) parts.push(variantOf(d));
+  if (d.tweak) parts.push(d.tweak);
+  return parts.join(" · ") || d.name;
+}
+// Card differences between two decks: [{id, n}] with n > 0 = more copies in a, n < 0 = fewer.
+function deckDiff(a, b) {
+  const cnt = d => { const m = new Map(); for (const id of [...d.main, ...d.extra]) m.set(id, (m.get(id) || 0) + 1); return m; };
+  const A = cnt(a), B = cnt(b), out = [];
+  for (const id of new Set([...A.keys(), ...B.keys()])) { const n = (A.get(id) || 0) - (B.get(id) || 0); if (n) out.push({ id, n }); }
+  return sortCards(out.map(x => x.id)).map(id => out.find(x => x.id === id));
+}
 function toYdk(d) {
-  return ["#created by YGOsim", ...(d.format ? ["#format " + d.format] : []), ...(d.cover ? ["#cover " + d.cover] : []), "#main", ...d.main, "#extra", ...d.extra, "!side", ...d.side].join("\n") + "\n";
+  return ["#created by YGOsim", ...(d.format ? ["#format " + d.format] : []), ...(d.cover ? ["#cover " + d.cover] : []), ...VERSION_KEYS.filter(k => d[k]).map(k => `#${k} ${d[k]}`), "#main", ...d.main, "#extra", ...d.extra, "!side", ...d.side].join("\n") + "\n";
 }
 function toTxt(d) {
   const out = [];
   if (d.format) out.push("# format " + d.format);
   if (d.cover) out.push(`# cover ${d.cover} ${card(d.cover).name}`);
+  for (const k of VERSION_KEYS) if (d[k]) out.push(`# ${k} ${d[k]}`);
   for (const z of ["main", "extra", "side"]) {
     if (!d[z].length && z === "side") continue;
     out.push("# " + z);
@@ -485,15 +515,26 @@ pages.decks = async (app) => {
   app.innerHTML = `
     <div class="head"><div><h1>Decks</h1><div class="muted">${decks.length} decks · win rate and rank from each deck's latest fight</div></div>
       <div class="row"><button class="btn" id="trainall" title="Start a training session for every deck on GitHub">🧠 Train all</button><a class="btn" href="#/fight">⚔ Fight</a><a class="btn primary" href="#/edit/">+ New deck</a></div></div>
-    ${decks.length ? `<div class="decks">${decks.map(d => {
+    ${decks.length ? decksByFamily(decks) : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
+  function decksByFamily(decks) {
+    const fams = new Map();
+    for (const d of decks) { const f = famOf(d); if (!fams.has(f)) fams.set(f, []); fams.get(f).push(d); }
+    const multi = [...fams].filter(([, v]) => v.length > 1).sort((a, b) => a[0].localeCompare(b[0]));
+    const singles = decks.filter(d => fams.get(famOf(d)).length === 1);
+    const grid = (list, withLabel) => `<div class="decks">${list.map(d => deckCardHtml(d, withLabel)).join("")}</div>`;
+    return multi.map(([f, v]) => `<div class="family"><div class="famhead"><h2>${esc(f)}</h2><span class="muted small">${v.length} versions</span>
+        <a class="small" href="#/fight?decks=${encodeURIComponent(v.map(d => d.name).join(","))}">⚔ compare versions</a></div>${grid(v.sort(versionOrder), true)}</div>`).join("")
+      + (singles.length ? (multi.length ? '<h3 class="famother">Other decks</h3>' : "") + grid(singles, false) : "");
+  }
+  function deckCardHtml(d, withLabel) {
       const issues = validate(d), id = coverOf(d);
       return `<a class="deckcard" href="#/deck/${encodeURIComponent(d.name)}">
         ${id ? artTag(id) : '<span class="art"></span>'}
-        <span class="info"><span class="name" title="${esc(d.name)}">${esc(d.name)}</span>
+        <span class="info"><span class="name" title="${esc(d.name)}">${esc(withLabel ? versionLabel(d) : d.name)}</span>
           <span class="res" data-latest="${esc(d.name)}"><span class="muted">…</span></span>
           <span class="meta">${d.hasBrain ? '<span title="This deck has a trained player">🧠</span>' : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(d.format ? formatOf(d)?.name || d.format : `${d.main.length} + ${d.extra.length} cards`)}</span></span></span>
       </a>`;
-    }).join("")}</div>` : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
+  }
   $("#trainall").onclick = async () => {
     if (needToken()) return;
     const mins = prompt(`Train all ${decks.length} decks in parallel on GitHub. Minutes per deck (max 300)?\nGitHub runs about 20 jobs at once; the rest wait in line.`, "120");
@@ -531,6 +572,12 @@ pages.edit = async (app, name) => {
       <div class="row"><span id="coverbox"></span>
         <label class="field">Deck name<input id="dname" type="text" value="${esc(d.name)}" placeholder="my-deck" ${existing ? "disabled" : ""}></label>
         <label class="field">Format<select id="dformat"><option value="">(none)</option>${Store.formats.map(f => `<option value="${esc(f.id)}" ${f.id === d.format ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
+        <details class="vedit"><summary>Version${d.family || d.variant || d.tweak ? `: ${esc([d.family, d.era, d.variant, d.tweak].filter(Boolean).join(" · "))}` : ""}</summary><div class="vform">
+          <label class="field" title="Decks with the same family are versions of one deck">Family<input data-v="family" list="famlist" value="${esc(d.family)}" placeholder="${esc(d.name || "e.g. volcanic")}"></label>
+          <label class="field" title="Period of the deck. Empty: taken from the format">Era<input data-v="era" value="${esc(d.era)}" placeholder="${esc(eraOf(d) || "e.g. 2011")}"></label>
+          <label class="field" title="A twist on the deck, e.g. Hero vs pure">Variant<input data-v="variant" value="${esc(d.variant)}" placeholder="standard"></label>
+          <label class="field" title="A slight change, e.g. more traps">Tweak<input data-v="tweak" value="${esc(d.tweak)}" placeholder="base"></label>
+          <datalist id="famlist">${[...new Set(Store.decks.map(famOf))].sort().map(f => `<option value="${esc(f)}">`).join("")}</datalist></div></details>
       </div>
       <div class="row">
         <button class="btn" id="import">Import list</button>
@@ -605,6 +652,7 @@ pages.edit = async (app, name) => {
   $("#q").oninput = e => { query = e.target.value; drawResults(); if (query.trim().length > 3 && !DB.textsLoaded) loadTexts().then(drawResults); };
   $$("input[name=flt]").forEach(r => r.onchange = () => { filter = r.value; drawResults(); });
   $("#dformat").onchange = e => { d.format = e.target.value; dirty = true; drawDeck(); drawResults(); };
+  $$("[data-v]").forEach(i => i.oninput = () => { d[i.dataset.v] = i.value.trim(); dirty = true; });
   $("#import").onclick = () => { $("#importbox").hidden = false; $("#importtext").focus(); };
   $("#cancelimport").onclick = () => $("#importbox").hidden = true;
   $("#doimport").onclick = () => {
@@ -644,7 +692,7 @@ pages.edit = async (app, name) => {
       if (!nm) return;
       if (Store.decks.some(x => x.name === nm)) { toast("That name is taken", true); return; }
       try {
-        const copy = { ...d, name: nm };
+        const copy = { ...d, name: nm, family: famOf(d), parent: d.name };
         await putFile(`decks/${nm}.ydk`, toYdk(copy), `Add deck ${nm} (copy of ${d.name})`);
         await putFile(`decks/${nm}.txt`, toTxt(copy), `Add decklist ${nm}`);
         Store.decks = null; toast("Created " + nm); location.hash = "#/edit/" + encodeURIComponent(nm);
@@ -654,6 +702,82 @@ pages.edit = async (app, name) => {
   drawResults(); drawDeck();
 };
 
+// ------------------------------------------------------------------ versions tab
+async function versionsTab(el, d) {
+  const vs = versionsOf(d), others = vs.filter(x => x !== d);
+  const eras = [...new Set(vs.map(eraOf))];
+  const chip = x => `<a class="vchip ${x === d ? "on" : ""}" href="#/deck/${encodeURIComponent(x.name)}?tab=versions" title="${esc(x.name)}">${esc(x.tweak || "base")}${x.hasBrain ? "<small>🧠</small>" : ""}</a>`;
+  const tree = eras.map(e => { const inEra = vs.filter(x => eraOf(x) === e);
+    return `<div class="vera"><b>${esc(e || "no era")}</b>${[...new Set(inEra.map(variantOf))].map(v => `<div class="vvar"><span>${esc(v)}</span><div class="vlist">${inEra.filter(x => variantOf(x) === v).map(chip).join("")}</div></div>`).join("")}</div>`; }).join("");
+  const def = others.find(x => x.name === d.parent) || vs.find(x => x.name === d.parent) || others[0];
+  el.innerHTML = `<div class="grid2">
+    <div class="panel"><h3>${esc(famOf(d))}: versions</h3><div class="vtree">${tree}</div>
+      <p class="small muted">Three levels: <b>era</b> (e.g. 2011 vs 2015), <b>variant</b> – a twist like Hero Volcanic vs pure Volcanic – and <b>tweak</b>, a slight change like more traps. Each version is its own deck with its own trained player.</p>
+      ${vs.length > 1 ? `<a class="btn primary" href="#/fight?decks=${encodeURIComponent(vs.map(x => x.name).join(","))}">⚔ Compare all ${vs.length} versions</a>` : ""}</div>
+    <div class="panel"><h3>New version of ${esc(d.name)}</h3>
+      <div class="vform">
+        <label class="field">What changes<select id="vlevel"><option value="tweak">Tweak – a slight change</option><option value="variant">Variant – a twist</option><option value="era">Era – another period</option></select></label>
+        <label class="field">Label<input id="vlabel" type="text" placeholder="e.g. more traps"></label>
+        <label class="field" id="vfmtw" hidden>Format<select id="vfmt"><option value="">(none)</option>${Store.formats.map(f => `<option value="${esc(f.id)}" ${f.id === d.format ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
+        <label class="field">Deck name<input id="vname" type="text"></label>
+        <button class="btn primary" id="vcreate">Create and edit</button>
+      </div><p class="small muted">The new version starts as a copy of this one${d.hasBrain ? ", with its trained player" : ""}, then opens in the editor.</p></div></div>
+    ${others.length ? `<div class="panel" style="margin-top:12px"><div class="row spread"><h3 style="margin:0">Card differences</h3>
+      <label class="field">Compare with<select id="vcmp">${others.map(x => `<option value="${esc(x.name)}" ${x === def ? "selected" : ""}>${esc(versionLabel(x))} (${esc(x.name)})</option>`).join("")}</select></label></div><div id="vdiff"></div></div>
+    <div class="panel" style="margin-top:12px"><h3>Results side by side</h3><div id="vres"><p class="muted">Loading results…</p></div></div>` : ""}`;
+  const placeholders = { tweak: "e.g. more traps", variant: "e.g. Hero, pure", era: "e.g. 2011" };
+  const suggest = () => {
+    const lvl = $("#vlevel").value, lab = $("#vlabel").value.trim();
+    $("#vlabel").placeholder = placeholders[lvl]; $("#vfmtw").hidden = lvl !== "era";
+    const era = lvl === "era" ? lab : eraOf(d), variant = lvl === "variant" ? lab : lvl === "era" ? d.variant : d.variant, tweak = lvl === "tweak" ? lab : "";
+    let nm = slug([famOf(d), era, variant, tweak].filter(Boolean).join(" ")) || d.name + "-v2", base = nm, i = 2;
+    while (Store.decks.some(x => x.name === nm)) nm = base + "-" + i++;
+    $("#vname").value = nm;
+  };
+  $("#vlevel").onchange = suggest; $("#vlabel").oninput = suggest; suggest();
+  $("#vcreate").onclick = async () => {
+    if (needToken()) return;
+    const lvl = $("#vlevel").value, lab = $("#vlabel").value.trim(), nm = slug($("#vname").value);
+    if (!lab) return toast("Give the version a label", true);
+    if (!nm || Store.decks.some(x => x.name === nm)) return toast("Pick another deck name", true);
+    const v = { ...d, name: nm, family: famOf(d), parent: d.name, era: eraOf(d), main: [...d.main], extra: [...d.extra], side: [...d.side] };
+    if (lvl === "era") { v.era = lab; v.tweak = ""; v.format = $("#vfmt").value; }
+    else if (lvl === "variant") { v.variant = lab; v.tweak = ""; }
+    else v.tweak = lab;
+    $("#vcreate").disabled = true;
+    try {
+      await putFile(`decks/${nm}.ydk`, toYdk(v), `Add deck ${nm} (new version of ${d.name})`);
+      await putFile(`decks/${nm}.txt`, toTxt(v), `Add decklist ${nm}`);
+      // start from the parent's trained player, so versions are compared on equal terms
+      const brain = d.hasBrain ? await loadBrain(d.name) : null;
+      if (brain) await putFile(`decks/${nm}.brain.json`, JSON.stringify({ ...brain, deck: nm, from: d.name }, null, 1) + "\n", `Trained player for ${nm} (from ${d.name})`);
+      Store.decks = null; toast("Created " + nm + " – now edit the cards"); location.hash = "#/edit/" + encodeURIComponent(nm);
+    } catch (e) { toast("Could not create: " + e.message, true); $("#vcreate").disabled = false; }
+  };
+  if (!others.length) return;
+  const drawDiff = () => {
+    const o = Store.decks.find(x => x.name === $("#vcmp").value), diff = deckDiff(d, o);
+    const plus = diff.filter(x => x.n > 0), minus = diff.filter(x => x.n < 0);
+    const grid = (list, cls) => list.length ? `<div class="diffgrid">${list.map(x => tile(x.id, { badge: (x.n > 0 ? "+" : "−") + Math.abs(x.n), badgeCls: cls })).join("")}</div>` : '<p class="muted small">None</p>';
+    $("#vdiff").innerHTML = !diff.length ? '<p class="muted">Same cards.</p>' : `<div class="grid2"><div><b class="small">Only in ${esc(d.name)} (${plus.reduce((a, x) => a + x.n, 0)})</b>${grid(plus, "pos")}</div>
+      <div><b class="small">Only in ${esc(o.name)} (${-minus.reduce((a, x) => a + x.n, 0)})</b>${grid(minus, "neg")}</div></div>`;
+    $$("#vdiff .tile").forEach(t => t.onclick = () => showCard(+t.dataset.id));
+  };
+  $("#vcmp").onchange = drawDiff; drawDiff();
+  // the latest fight that includes the most versions: same opponents, so the numbers compare fairly
+  const runs = await loadRunList().catch(() => []);
+  const loaded = (await Promise.all(runs.slice(0, 30).map(id => loadRun(id).catch(() => null)))).filter(Boolean);
+  const names = new Set(vs.map(x => x.name));
+  let best = null, bestN = 0;
+  for (const r of loaded) { const n = (r.ranking || []).filter(x => names.has(x.deck)).length; if (n > bestN) { best = r; bestN = n; } }
+  if (!best || bestN < 2) { $("#vres").innerHTML = `<p class="muted">No fight with two or more of these versions yet.</p><a class="btn" href="#/fight?decks=${encodeURIComponent(vs.map(x => x.name).join(","))}">⚔ Compare the versions</a>`; return; }
+  const rows = best.ranking.filter(x => names.has(x.deck));
+  const top = Math.max(...rows.map(x => x.win_rate));
+  $("#vres").innerHTML = `<div class="small muted" style="margin-bottom:6px">From <a href="#/run/${encodeURIComponent(best.id)}">${esc(best.name)}</a> · ${fmtDate(best.created)} · ${bestN} of ${vs.length} versions</div>
+    <table class="vtable"><tr><th>Version</th><th>Deck</th><th>Win rate</th><th>vs best</th><th>Rank</th></tr>${rows.map(x => { const v = Store.decks.find(y => y.name === x.deck);
+      return `<tr><td>${esc(v ? versionLabel(v) : x.deck)}</td><td><a href="#/deck/${encodeURIComponent(x.deck)}?tab=versions">${esc(x.deck)}</a></td><td class="wr" style="${heat(x.win_rate)}">${pct(x.win_rate)}</td><td>${x.win_rate === top ? "best" : sign(x.win_rate - top)}</td><td>#${x.rank} of ${best.ranking.length}</td></tr>`; }).join("")}</table>`;
+}
+
 pages.deck = async (app, name, params) => {
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const d = Store.decks.find(x => x.name === name);
@@ -662,9 +786,9 @@ pages.deck = async (app, name, params) => {
   const link = t => `#/deck/${encodeURIComponent(name)}${t === "deck" ? "" : "?tab=" + t}`;
   const issues = validate(d);
   app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}${d.hasBrain ? ' <span class="tag" title="Has a trained player">🧠 trained</span>' : ""}</h1>
-      <div class="muted small">${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div></div></div>
+      <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div></div></div>
     <div class="row"><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><a class="btn primary" href="#/fight?deck=${encodeURIComponent(d.name)}">⚔ Fight</a></div></div>
-    <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Stats</a><a href="${link("brain")}" class="${tab === "brain" ? "on" : ""}">Learned player</a></nav>
+    <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Stats</a><a href="${link("brain")}" class="${tab === "brain" ? "on" : ""}">Learned player</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
     <div id="tab"></div>`;
   $("#cover").onclick = () => {
     if (needToken()) return;
@@ -678,6 +802,7 @@ pages.deck = async (app, name, params) => {
     });
   };
   const el = $("#tab");
+  if (tab === "versions") return versionsTab(el, d);
   if (tab === "deck") {
     el.innerHTML = deckGrid(d) + (issues.length ? `<div class="issuebar" style="margin-top:10px">${issues.map(i => `<span class="tag bad">${esc(i)}</span>`).join("")}</div>` : "");
     $$(".tile", el).forEach(t => t.onclick = () => showCard(+t.dataset.id, { limit: limitIn(formatOf(d), t.dataset.id) }));
@@ -761,14 +886,16 @@ async function brainPanel(el, d) {
 pages.fight = async (app, _, params) => {
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const decks = Store.decks;
-  const pre = params.get("deck");
-  const state = { mode: "gauntlet", tested: new Set(pre ? [pre] : []), opps: new Set(decks.map(d => d.name).filter(n => n !== pre)) };
+  const preList = (params.get("decks") || "").split(",").filter(n => decks.some(d => d.name === n));
+  const pre = params.get("deck") || preList[0];
+  const tested0 = preList.length ? preList : pre ? [pre] : [];
+  const state = { mode: "gauntlet", tested: new Set(tested0), opps: new Set(decks.map(d => d.name).filter(n => !tested0.includes(n))) };
   const firstFmt = pre ? formatOf(decks.find(d => d.name === pre) || {}) : Store.formats[0];
   app.innerHTML = `<div class="head"><div><h1>Fight</h1><div class="muted">Pit decks against each other. Each matchup runs on its own GitHub machine, in parallel.</div></div></div>
     <div class="panel">
       <div class="row"><label class="check"><input type="radio" name="mode" value="gauntlet" checked> <b>Gauntlet</b>&nbsp;– test decks against a set of opponents</label>
       <label class="check"><input type="radio" name="mode" value="round-robin"> <b>Round robin</b>&nbsp;– every deck against every other</label></div>
-      <div class="section"><h3 id="t1">Decks to test</h3><div class="pick" id="tested"></div></div>
+      <div class="section"><h3 id="t1">Decks to test</h3><div class="pick" id="tested"></div><div class="small muted" id="famsel" style="margin-top:6px"></div></div>
       <div class="section" id="oppbox"><h3>Opponents <a class="small" href="#" id="allopp">all</a> · <a class="small" href="#" id="noopp">none</a></h3><div class="pick" id="opps"></div></div>
       <div class="form section">
         <label class="field">Name<input id="fname" type="text" placeholder="e.g. scrap vs field"></label>
@@ -787,6 +914,9 @@ pages.fight = async (app, _, params) => {
     $("#oppbox").hidden = rr;
     const pick = (el, set) => { el.innerHTML = decks.map(d => `<label class="${set.has(d.name) ? "on" : ""}"><input type="checkbox" value="${esc(d.name)}" ${set.has(d.name) ? "checked" : ""}>${esc(d.name)}${d.hasBrain ? " 🧠" : ""}</label>`).join(""); $$("input", el).forEach(i => i.onchange = () => { i.checked ? set.add(i.value) : set.delete(i.value); draw(); }); };
     pick($("#tested"), state.tested); pick($("#opps"), state.opps);
+    const fams = [...new Set(decks.map(famOf))].filter(f => decks.filter(d => famOf(d) === f).length > 1).sort();
+    $("#famsel").innerHTML = fams.length ? "All versions of: " + fams.map(f => `<a href="#" data-fam="${esc(f)}">${esc(f)}</a>`).join(" · ") : "";
+    $$("[data-fam]", $("#famsel")).forEach(a => a.onclick = e => { e.preventDefault(); for (const d of decks) if (famOf(d) === a.dataset.fam) { state.tested.add(d.name); if (!rr) state.opps.delete(d.name); } draw(); });
     const illegal = decks.filter(d => (state.tested.has(d.name) || (!rr && state.opps.has(d.name))) && validate(d).length).map(d => d.name);
     $("#warn").innerHTML = illegal.length ? `<div class="notice">Not legal in their format: <b>${illegal.map(esc).join(", ")}</b>. The fight will still run; fix them in the deck editor if you want a fair test.</div>` : "";
     let pairs = 0;
@@ -846,8 +976,21 @@ pages.runs = async (app) => {
   drawJobs(); drawList();
 };
 
+// Versions of one deck that played in the same fight, side by side.
+function versionsInRun(r) {
+  const byName = new Map((Store.decks || []).map(d => [d.name, d]));
+  const fams = new Map();
+  for (const x of r.ranking) { const d = byName.get(x.deck); if (!d) continue; const f = famOf(d); if (!fams.has(f)) fams.set(f, []); fams.get(f).push({ x, d }); }
+  const multi = [...fams].filter(([, v]) => v.length > 1);
+  if (!multi.length) return "";
+  return `<div class="panel" style="margin-top:12px"><h2>Versions</h2><p class="small muted">Versions of the same deck in this fight. A difference is solid when the 95% ranges don't overlap.</p>
+    ${multi.map(([f, v]) => { const top = Math.max(...v.map(y => y.x.win_rate));
+      return `<h3 style="margin-top:10px">${esc(f)}</h3><table class="vtable"><tr><th>Version</th><th>Deck</th><th class="num">Win rate</th><th class="num">95% range</th><th class="num">vs best</th></tr>
+      ${v.map(({ x, d }) => `<tr><td>${esc(versionLabel(d))}</td><td><a href="#/deck/${encodeURIComponent(d.name)}?tab=versions">${esc(d.name)}</a></td><td class="num wr" style="${heat(x.win_rate)}">${pct(x.win_rate)}</td><td class="num small muted">${pct(x.ci95[0], 0)}–${pct(x.ci95[1], 0)}</td><td class="num">${x.win_rate === top ? "best" : sign(x.win_rate - top)}</td></tr>`).join("")}</table>`; }).join("")}</div>`;
+}
+
 pages.run = async (app, id) => {
-  await loadCards();
+  await Promise.all([loadCards(), loadDecks().catch(() => null)]);
   const r = await loadRun(id);
   if (!r) { app.innerHTML = '<div class="panel empty">Fight not found.</div>'; return; }
   const names = r.ranking.map(x => x.deck);
@@ -868,6 +1011,7 @@ pages.run = async (app, id) => {
         ${names.map(a => `<tr><th class="rowh small">${esc(a)}</th>${names.map(b => { if (a === b) return '<td class="cell" style="background:#f3f2ee"></td>'; const c = cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${c.games} games">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:#faf9f6"></td>'; }).join("")}</tr>`).join("")}
         </tbody></table></div>
     </div>
+    ${versionsInRun(r)}
     <div id="dstats"></div>`;
   const pick = (tr, scroll) => { $$("tr.link", app).forEach(x => x.style.background = ""); tr.style.background = "var(--accent-soft)"; deckStats($("#dstats"), r, tr.dataset.deck); if (scroll) $("#dstats").scrollIntoView({ behavior: "smooth" }); };
   $$("tr.link", app).forEach(tr => tr.onclick = () => pick(tr, true));

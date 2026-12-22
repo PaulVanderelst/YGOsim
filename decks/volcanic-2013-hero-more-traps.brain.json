@@ -1,0 +1,2483 @@
+{
+ "deck": "volcanic-2013-hero-more-traps",
+ "global": {
+  "attack_margin": -33.647,
+  "battle_eagerness": 2.283,
+  "chain_vs_opponent": 0.853,
+  "chain_on_own": 0,
+  "chain_vs_attack": 0.6,
+  "chain_opp_turn": 0,
+  "chain_own_turn": 0,
+  "chain_vs_summon": 0.999,
+  "set_below_atk": 1699.125
+ },
+ "cards": {
+  "54040221": {
+   "play": 0.72,
+   "chain": 0.901,
+   "pick": -1290.022,
+   "keep": 0.0,
+   "name": "Royal Firestorm Guards"
+  },
+  "76459806": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -554.267,
+   "keep": -965.937,
+   "name": "Volcanic Rocket"
+  },
+  "63746411": {
+   "play": 1.0,
+   "chain": 0.533,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 106: Giant Hand"
+  },
+  "8949584": {
+   "play": 0.962,
+   "chain": 1.0,
+   "pick": -54.51,
+   "keep": 0.0,
+   "name": "A Hero Lives"
+  },
+  "15800838": {
+   "play": 1.55,
+   "chain": 1.0,
+   "pick": -297.262,
+   "keep": -551.684,
+   "name": "Mind Crush"
+  },
+  "82633039": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -135.799,
+   "keep": 90.149,
+   "name": "Castel, the Skyblaster Musketeer"
+  },
+  "12580477": {
+   "play": 1.0,
+   "chain": 0.76,
+   "pick": 0.0,
+   "keep": -499.995,
+   "name": "Raigeki"
+  },
+  "69750546": {
+   "play": 1.0,
+   "chain": 0.262,
+   "pick": -652.981,
+   "keep": -1815.191,
+   "name": "Volcanic Scattershot"
+  },
+  "52198054": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 319.809,
+   "keep": -593.519,
+   "name": "Blaze Accelerator Reload"
+  },
+  "94192409": {
+   "play": 0.637,
+   "chain": 1.399,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Compulsory Evacuation Device"
+  },
+  "58147549": {
+   "play": 1.0,
+   "chain": 0.549,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Masked HERO Goka"
+  },
+  "1073952": {
+   "play": 0.382,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 994.733,
+   "name": "Magic Planter"
+  },
+  "95169481": {
+   "play": 0.571,
+   "chain": 1.0,
+   "pick": 363.505,
+   "keep": 0.0,
+   "name": "Diamond Dire Wolf"
+  },
+  "21044178": {
+   "play": 0.95,
+   "chain": 0.581,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Abyss Dweller"
+  },
+  "98645731": {
+   "play": 0.678,
+   "chain": 1.0,
+   "pick": -240.102,
+   "keep": 1051.354,
+   "name": "Pot of Duality"
+  },
+  "10920352": {
+   "play": 0.538,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 170.791,
+   "name": "Masked HERO Vapor"
+  },
+  "581014": {
+   "play": 0.904,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Daigusto Emeral"
+  },
+  "48739166": {
+   "play": 1.0,
+   "chain": 0.843,
+   "pick": 0.0,
+   "keep": 204.37,
+   "name": "Number 101: Silent Honor ARK"
+  },
+  "50078509": {
+   "play": 0.26,
+   "chain": 0.322,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Fiendish Chain"
+  },
+  "423585": {
+   "play": 1.0,
+   "chain": 0.737,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Summoner Monk"
+  },
+  "97077563": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 1604.036,
+   "keep": 0.0,
+   "name": "Call of the Haunted"
+  },
+  "12014404": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -263.961,
+   "keep": 0.0,
+   "name": "Gagaga Cowboy"
+  },
+  "33365932": {
+   "play": 0.63,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -150.888,
+   "name": "Volcanic Shell"
+  }
+ },
+ "training": {
+  "opponents": [
+   "geargia",
+   "hand-worm",
+   "hyperion-agents",
+   "scrap",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3",
+  "games_per_eval": 60,
+  "iterations": 326,
+  "kept_changes": 40,
+  "minutes": 183.6,
+  "validation": {
+   "games": 2000,
+   "win_rate_before": 0.48,
+   "win_rate_after": 0.4985,
+   "margin95": 0.0219
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Royal Firestorm Guards.pick 0.00 -> -1290.02",
+    "old": 0.4467,
+    "new": 0.46,
+    "kept": true
+   },
+   {
+    "iteration": 2,
+    "change": "Raigeki.pick 0.00 -> 163.37",
+    "old": 0.4733,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "chain_vs_attack 0.60 -> 0.94",
+    "old": 0.4267,
+    "new": 0.4233,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "set_below_atk 1500.00 -> 1788.02",
+    "old": 0.4833,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "chain_vs_summon 0.75 -> 0.75; Number 101: Silent Honor ARK.play 1.00 -> 0.98; Volcanic Scattershot.pick 0.00 -> -1076.98",
+    "old": 0.4633,
+    "new": 0.4433,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "chain_vs_attack 0.60 -> 0.44",
+    "old": 0.4967,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Maxx \"C\".play 1.00 -> 0.63; attack_margin 0.00 -> -280.33",
+    "old": 0.4733,
+    "new": 0.4767,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Diamond Dire Wolf.keep 0.00 -> -1000.01; Masked HERO Acid.play 1.00 -> 2.19",
+    "old": 0.47,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Volcanic Rocket.keep 0.00 -> 739.88",
+    "old": 0.5067,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "chain_on_own 0.15 -> 0.07",
+    "old": 0.5033,
+    "new": 0.51,
+    "kept": true
+   },
+   {
+    "iteration": 11,
+    "change": "Masked HERO Divine Wind.pick 0.00 -> 1814.35",
+    "old": 0.5167,
+    "new": 0.5167,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Gagaga Cowboy.chain 1.00 -> 0.76",
+    "old": 0.4233,
+    "new": 0.4233,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Masked HERO Divine Wind.play 1.00 -> 0.51; Diamond Dire Wolf.chain 1.00 -> 2.18; Magic Planter.pick 0.00 -> -176.12",
+    "old": 0.4733,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Call of the Haunted.pick 0.00 -> -842.20; Gagaga Cowboy.pick 0.00 -> 561.40",
+    "old": 0.46,
+    "new": 0.4533,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Volcanic Rocket.pick 0.00 -> -1413.91",
+    "old": 0.47,
+    "new": 0.44,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Volcanic Rocket.keep 0.00 -> 100.31; chain_opp_turn 0.15 -> 0.03; Volcanic Rocket.keep 100.31 -> -965.94",
+    "old": 0.4667,
+    "new": 0.5133,
+    "kept": true
+   },
+   {
+    "iteration": 17,
+    "change": "Maxx \"C\".keep 0.00 -> -1561.22; Castel, the Skyblaster Musketeer.pick 0.00 -> -323.06",
+    "old": 0.4667,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "chain_vs_summon 0.75 -> 1.00; Number 106: Giant Hand.chain 1.00 -> 0.70; A Hero Lives.play 1.00 -> 0.96",
+    "old": 0.4933,
+    "new": 0.5167,
+    "kept": true
+   },
+   {
+    "iteration": 19,
+    "change": "Diamond Dire Wolf.play 1.00 -> 0.65",
+    "old": 0.46,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Diamond Dire Wolf.pick 0.00 -> 1392.76; Diamond Dire Wolf.chain 1.00 -> 1.49",
+    "old": 0.5133,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "A Hero Lives.keep 0.00 -> 173.86",
+    "old": 0.4767,
+    "new": 0.4767,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 0.77",
+    "old": 0.4867,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Volcanic Scattershot.play 1.00 -> 1.14; Fiendish Chain.chain 1.00 -> 3.91; Call of the Haunted.pick 0.00 -> -1404.90",
+    "old": 0.5267,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Masked HERO Acid.keep 0.00 -> -269.13",
+    "old": 0.57,
+    "new": 0.57,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Summoner Monk.play 1.00 -> 0.55",
+    "old": 0.4733,
+    "new": 0.45,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Maxx \"C\".keep 0.00 -> -2542.00; chain_opp_turn 0.03 -> 0.04",
+    "old": 0.5033,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -2082.66",
+    "old": 0.4867,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Pot of Duality.pick 0.00 -> 558.67",
+    "old": 0.4833,
+    "new": 0.4833,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Compulsory Evacuation Device.chain 1.00 -> 0.89; Blaze Accelerator Reload.play 1.00 -> 1.68",
+    "old": 0.5,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Masked HERO Goka.play 1.00 -> 0.49; Number 101: Silent Honor ARK.play 1.00 -> 2.14",
+    "old": 0.46,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "chain_own_turn 0.25 -> 0.12; Abyss Dweller.pick 0.00 -> -989.70; Masked HERO Dark Law.pick 0.00 -> -477.97",
+    "old": 0.51,
+    "new": 0.5033,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Cairngorgon, Antiluminescent Knight.keep 0.00 -> -1663.80; Castel, the Skyblaster Musketeer.chain 1.00 -> 2.44; chain_vs_attack 0.60 -> 0.67",
+    "old": 0.4767,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Summoner Monk.chain 1.00 -> 0.89; Masked HERO Divine Wind.chain 1.00 -> 0.35",
+    "old": 0.49,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "chain_vs_opponent 0.65 -> 0.71",
+    "old": 0.47,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "A Hero Lives.pick 0.00 -> 873.95",
+    "old": 0.5167,
+    "new": 0.5167,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Maxx \"C\".pick 0.00 -> 88.12",
+    "old": 0.49,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Gagaga Cowboy.chain 1.00 -> 0.56; Elemental HERO Shadow Mist.chain 1.00 -> 0.76",
+    "old": 0.55,
+    "new": 0.55,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Call of the Haunted.chain 1.00 -> 1.15; Gagaga Cowboy.keep 0.00 -> -574.35",
+    "old": 0.49,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Diamond Dire Wolf.pick 0.00 -> 504.40; Daigusto Emeral.chain 1.00 -> 0.68",
+    "old": 0.48,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Elemental HERO Shadow Mist.keep 0.00 -> -881.84; set_below_atk 1500.00 -> 1181.51; Castel, the Skyblaster Musketeer.play 1.00 -> 0.86",
+    "old": 0.4933,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "battle_eagerness 1.00 -> 0.64",
+    "old": 0.4867,
+    "new": 0.4767,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Elemental HERO Shadow Mist.keep 0.00 -> 860.20; Daigusto Emeral.pick 0.00 -> 1279.93; Masked HERO Goka.keep 0.00 -> -95.71",
+    "old": 0.4767,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Maxx \"C\".chain 1.00 -> 0.64",
+    "old": 0.5067,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Number 106: Giant Hand.keep 0.00 -> -1547.86; Gagaga Cowboy.play 1.00 -> 1.52; Daigusto Emeral.chain 1.00 -> 0.40",
+    "old": 0.5233,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Mind Crush.keep 0.00 -> 218.03; chain_vs_summon 1.00 -> 0.89; Castel, the Skyblaster Musketeer.pick 0.00 -> -135.80",
+    "old": 0.5567,
+    "new": 0.56,
+    "kept": true
+   },
+   {
+    "iteration": 46,
+    "change": "Gagaga Cowboy.pick 0.00 -> 1213.85; set_below_atk 1500.00 -> 1345.39; chain_vs_summon 0.89 -> 0.93",
+    "old": 0.4533,
+    "new": 0.4533,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Masked HERO Acid.chain 1.00 -> 1.73; Masked HERO Dark Law.keep 0.00 -> 354.35",
+    "old": 0.47,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Raigeki.keep 0.00 -> -446.24; Volcanic Scattershot.chain 1.00 -> 0.85; Blaze Accelerator Reload.pick 0.00 -> -149.58",
+    "old": 0.4733,
+    "new": 0.4767,
+    "kept": true
+   },
+   {
+    "iteration": 49,
+    "change": "chain_vs_opponent 0.65 -> 0.76",
+    "old": 0.4733,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "chain_own_turn 0.25 -> 0.15; Fiendish Chain.play 1.00 -> 0.92",
+    "old": 0.4933,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Compulsory Evacuation Device.play 1.00 -> 0.34",
+    "old": 0.4767,
+    "new": 0.48,
+    "kept": true
+   },
+   {
+    "iteration": 52,
+    "change": "Royal Firestorm Guards.pick -1290.02 -> -846.48; Number 101: Silent Honor ARK.play 1.00 -> 1.55",
+    "old": 0.5133,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.47",
+    "old": 0.53,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Masked HERO Goka.play 1.00 -> 1.23; Masked HERO Anki.play 1.00 -> 1.48; Castel, the Skyblaster Musketeer.chain 1.00 -> 1.34",
+    "old": 0.4667,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Mind Crush.pick 0.00 -> 367.04",
+    "old": 0.53,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Masked HERO Dark Law.play 1.00 -> 0.92; Call of the Haunted.chain 1.00 -> 2.78",
+    "old": 0.4767,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Masked HERO Goka.keep 0.00 -> -194.45; set_below_atk 1500.00 -> 1114.48",
+    "old": 0.49,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.33",
+    "old": 0.4767,
+    "new": 0.4533,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "attack_margin 0.00 -> 440.94",
+    "old": 0.5567,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -911.76",
+    "old": 0.5133,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "chain_on_own 0.07 -> 0.06",
+    "old": 0.4867,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "chain_opp_turn 0.03 -> 0.00; Masked HERO Anki.pick 0.00 -> 618.24; Royal Firestorm Guards.play 1.00 -> 0.89",
+    "old": 0.5133,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Volcanic Scattershot.keep 0.00 -> 1105.22",
+    "old": 0.5167,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "chain_vs_summon 0.89 -> 0.96; Masked HERO Goka.chain 1.00 -> 0.76; Magic Planter.play 1.00 -> 0.38",
+    "old": 0.4533,
+    "new": 0.4633,
+    "kept": true
+   },
+   {
+    "iteration": 65,
+    "change": "Mind Crush.play 1.00 -> 0.38; Fiendish Chain.chain 1.00 -> 0.87; Magic Planter.keep 0.00 -> -747.52",
+    "old": 0.56,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Masked HERO Goka.chain 0.76 -> 1.88",
+    "old": 0.4433,
+    "new": 0.4433,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Cairngorgon, Antiluminescent Knight.play 1.00 -> 1.03; chain_vs_attack 0.60 -> 0.73; Mask Change.chain 1.00 -> 0.35",
+    "old": 0.4667,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Compulsory Evacuation Device.keep 0.00 -> 20.25",
+    "old": 0.4967,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Gagaga Cowboy.pick 0.00 -> 1558.12",
+    "old": 0.4967,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Diamond Dire Wolf.pick 0.00 -> 363.50; chain_opp_turn 0.03 -> 0.09; Raigeki.chain 1.00 -> 1.23",
+    "old": 0.4733,
+    "new": 0.4833,
+    "kept": true
+   },
+   {
+    "iteration": 71,
+    "change": "A Hero Lives.chain 1.00 -> 1.29",
+    "old": 0.5167,
+    "new": 0.5167,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Royal Firestorm Guards.keep 0.00 -> -682.36; Masked HERO Vapor.play 1.00 -> 0.69; Gagaga Cowboy.chain 1.00 -> 0.86",
+    "old": 0.4867,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Masked HERO Anki.pick 0.00 -> 456.50",
+    "old": 0.51,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Elemental HERO Shadow Mist.play 1.00 -> 1.86; Pot of Duality.keep 0.00 -> -223.25; Abyss Dweller.keep 0.00 -> 1448.49",
+    "old": 0.4933,
+    "new": 0.4833,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "chain_on_own 0.07 -> 0.28",
+    "old": 0.5233,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Abyss Dweller.play 1.00 -> 0.48; Raigeki.keep -446.24 -> -500.00; Number 106: Giant Hand.chain 0.70 -> 0.53",
+    "old": 0.4767,
+    "new": 0.48,
+    "kept": true
+   },
+   {
+    "iteration": 77,
+    "change": "Masked HERO Dark Law.pick 0.00 -> -1258.21",
+    "old": 0.4733,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "chain_own_turn 0.25 -> 0.26",
+    "old": 0.5267,
+    "new": 0.5233,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "chain_vs_opponent 0.65 -> 0.85",
+    "old": 0.4833,
+    "new": 0.5033,
+    "kept": true
+   },
+   {
+    "iteration": 80,
+    "change": "battle_eagerness 1.00 -> 4.85",
+    "old": 0.49,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Masked HERO Dark Law.chain 1.00 -> 0.39; Elemental HERO Shadow Mist.pick 0.00 -> -1051.49",
+    "old": 0.4733,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "A Hero Lives.pick 0.00 -> -54.51",
+    "old": 0.5067,
+    "new": 0.5133,
+    "kept": true
+   },
+   {
+    "iteration": 83,
+    "change": "Masked HERO Goka.chain 0.76 -> 0.55; Pot of Duality.play 1.00 -> 0.68",
+    "old": 0.4867,
+    "new": 0.5,
+    "kept": true
+   },
+   {
+    "iteration": 84,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> -777.49; Volcanic Rocket.keep -965.94 -> -543.42; Masked HERO Anki.pick 0.00 -> 670.54",
+    "old": 0.46,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Blaze Accelerator Reload.keep 0.00 -> -593.52; Volcanic Scattershot.chain 0.85 -> 0.26; Mind Crush.play 1.00 -> 1.55",
+    "old": 0.5133,
+    "new": 0.5167,
+    "kept": true
+   },
+   {
+    "iteration": 86,
+    "change": "Call of the Haunted.keep 0.00 -> -1211.20",
+    "old": 0.48,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Maxx \"C\".chain 1.00 -> 0.73; Mask Change.keep 0.00 -> 282.20",
+    "old": 0.5,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "Masked HERO Anki.pick 0.00 -> -550.29",
+    "old": 0.5,
+    "new": 0.53,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "Masked HERO Dark Law.play 1.00 -> 1.26",
+    "old": 0.5067,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 90,
+    "change": "Cairngorgon, Antiluminescent Knight.chain 1.00 -> 1.49; Masked HERO Anki.chain 1.00 -> 1.17; Volcanic Shell.play 1.00 -> 1.98",
+    "old": 0.5167,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "Masked HERO Anki.keep 0.00 -> -705.25; Volcanic Shell.pick 0.00 -> 794.69",
+    "old": 0.4667,
+    "new": 0.43,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "Daigusto Emeral.keep 0.00 -> 961.37",
+    "old": 0.4833,
+    "new": 0.4833,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "Mask Change.play 1.00 -> 1.41; Number 106: Giant Hand.keep 0.00 -> -499.78",
+    "old": 0.51,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "Volcanic Rocket.chain 1.00 -> 0.70; Magic Planter.chain 1.00 -> 0.30; Blaze Accelerator Reload.keep -593.52 -> 80.05",
+    "old": 0.47,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 95,
+    "change": "Royal Firestorm Guards.keep 0.00 -> -1203.41; chain_vs_summon 0.96 -> 0.91",
+    "old": 0.5333,
+    "new": 0.53,
+    "kept": false
+   },
+   {
+    "iteration": 96,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 0.68",
+    "old": 0.49,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "Masked HERO Divine Wind.keep 0.00 -> -619.57",
+    "old": 0.4567,
+    "new": 0.4567,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "chain_vs_opponent 0.85 -> 0.90; Magic Planter.keep 0.00 -> -1122.80; Fiendish Chain.chain 1.00 -> 0.40",
+    "old": 0.49,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "Masked HERO Vapor.pick 0.00 -> 1557.85",
+    "old": 0.4867,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 100,
+    "change": "Masked HERO Dark Law.chain 1.00 -> 1.11",
+    "old": 0.4733,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "Royal Firestorm Guards.play 1.00 -> 1.13; chain_vs_summon 0.96 -> 1.00; Volcanic Scattershot.keep 0.00 -> -931.99",
+    "old": 0.49,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 102,
+    "change": "chain_vs_attack 0.60 -> 0.39; chain_on_own 0.07 -> 0.08; Masked HERO Divine Wind.pick 0.00 -> -190.36",
+    "old": 0.5133,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "Raigeki.chain 1.23 -> 1.17; Daigusto Emeral.chain 1.00 -> 2.17",
+    "old": 0.4567,
+    "new": 0.4567,
+    "kept": false
+   },
+   {
+    "iteration": 104,
+    "change": "Masked HERO Goka.keep 0.00 -> -382.49",
+    "old": 0.5067,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 105,
+    "change": "attack_margin 0.00 -> 171.76; chain_own_turn 0.25 -> 0.38",
+    "old": 0.4967,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 106,
+    "change": "set_below_atk 1500.00 -> 1536.21",
+    "old": 0.4833,
+    "new": 0.4833,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "Diamond Dire Wolf.pick 363.50 -> 175.40",
+    "old": 0.4633,
+    "new": 0.4633,
+    "kept": false
+   },
+   {
+    "iteration": 108,
+    "change": "Blaze Accelerator Reload.chain 1.00 -> 0.45",
+    "old": 0.5,
+    "new": 0.4767,
+    "kept": false
+   },
+   {
+    "iteration": 109,
+    "change": "Magic Planter.chain 1.00 -> 0.36; Masked HERO Vapor.keep 0.00 -> -1206.15",
+    "old": 0.5367,
+    "new": 0.5367,
+    "kept": false
+   },
+   {
+    "iteration": 110,
+    "change": "chain_opp_turn 0.09 -> 0.22; Masked HERO Dark Law.pick 0.00 -> 710.92",
+    "old": 0.4633,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 111,
+    "change": "Masked HERO Acid.chain 1.00 -> 0.40",
+    "old": 0.4633,
+    "new": 0.4633,
+    "kept": false
+   },
+   {
+    "iteration": 112,
+    "change": "Masked HERO Goka.play 1.00 -> 1.82",
+    "old": 0.4233,
+    "new": 0.4233,
+    "kept": false
+   },
+   {
+    "iteration": 113,
+    "change": "set_below_atk 1500.00 -> 1522.55; Number 101: Silent Honor ARK.pick 0.00 -> 350.12",
+    "old": 0.4733,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 114,
+    "change": "Volcanic Scattershot.pick 0.00 -> -652.98; Masked HERO Vapor.play 1.00 -> 0.54; Daigusto Emeral.play 1.00 -> 0.90",
+    "old": 0.4933,
+    "new": 0.5233,
+    "kept": true
+   },
+   {
+    "iteration": 115,
+    "change": "Number 106: Giant Hand.chain 0.53 -> 0.13; Volcanic Shell.pick 0.00 -> -132.39",
+    "old": 0.48,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 116,
+    "change": "Mind Crush.play 1.55 -> 0.74; Number 106: Giant Hand.play 1.00 -> 1.79; Call of the Haunted.chain 1.00 -> 0.42",
+    "old": 0.5067,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 117,
+    "change": "Fiendish Chain.keep 0.00 -> 1379.10; Fiendish Chain.pick 0.00 -> -1702.69",
+    "old": 0.4833,
+    "new": 0.4833,
+    "kept": false
+   },
+   {
+    "iteration": 118,
+    "change": "Diamond Dire Wolf.play 1.00 -> 0.64",
+    "old": 0.5,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 119,
+    "change": "Daigusto Emeral.play 0.90 -> 1.15; Masked HERO Goka.chain 0.55 -> 0.62; Masked HERO Goka.keep 0.00 -> 805.08",
+    "old": 0.47,
+    "new": 0.4267,
+    "kept": false
+   },
+   {
+    "iteration": 120,
+    "change": "Daigusto Emeral.pick 0.00 -> -158.68",
+    "old": 0.4767,
+    "new": 0.4767,
+    "kept": false
+   },
+   {
+    "iteration": 121,
+    "change": "Summoner Monk.play 1.00 -> 1.30; Daigusto Emeral.chain 1.00 -> 1.30; Masked HERO Vapor.chain 1.00 -> 3.05",
+    "old": 0.5033,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 122,
+    "change": "Abyss Dweller.play 0.48 -> 2.19",
+    "old": 0.46,
+    "new": 0.42,
+    "kept": false
+   },
+   {
+    "iteration": 123,
+    "change": "Daigusto Emeral.keep 0.00 -> -772.73",
+    "old": 0.4833,
+    "new": 0.4833,
+    "kept": false
+   },
+   {
+    "iteration": 124,
+    "change": "Masked HERO Acid.keep 0.00 -> 373.03; Gagaga Cowboy.chain 1.00 -> 2.00",
+    "old": 0.4867,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 125,
+    "change": "chain_own_turn 0.25 -> 0.00",
+    "old": 0.43,
+    "new": 0.44,
+    "kept": true
+   },
+   {
+    "iteration": 126,
+    "change": "chain_opp_turn 0.09 -> 0.00; attack_margin 0.00 -> 575.62; Pot of Duality.keep 0.00 -> -958.45",
+    "old": 0.4767,
+    "new": 0.44,
+    "kept": false
+   },
+   {
+    "iteration": 127,
+    "change": "chain_vs_summon 0.96 -> 1.00",
+    "old": 0.51,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 128,
+    "change": "chain_on_own 0.07 -> 0.00; Royal Firestorm Guards.pick -1290.02 -> -1050.82; Royal Firestorm Guards.play 1.00 -> 0.24",
+    "old": 0.5633,
+    "new": 0.5233,
+    "kept": false
+   },
+   {
+    "iteration": 129,
+    "change": "set_below_atk 1500.00 -> 1699.12; chain_own_turn 0.00 -> 0.00",
+    "old": 0.4933,
+    "new": 0.4967,
+    "kept": true
+   },
+   {
+    "iteration": 130,
+    "change": "Elemental HERO Shadow Mist.play 1.00 -> 0.94; Masked HERO Divine Wind.keep 0.00 -> 146.49",
+    "old": 0.51,
+    "new": 0.4833,
+    "kept": false
+   },
+   {
+    "iteration": 131,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 0.23; Masked HERO Dark Law.keep 0.00 -> 712.89",
+    "old": 0.4733,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 132,
+    "change": "Gagaga Cowboy.play 1.00 -> 0.55",
+    "old": 0.5067,
+    "new": 0.5033,
+    "kept": false
+   },
+   {
+    "iteration": 133,
+    "change": "Masked HERO Acid.pick 0.00 -> 47.31",
+    "old": 0.4667,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 134,
+    "change": "Fiendish Chain.keep 0.00 -> 1460.08",
+    "old": 0.41,
+    "new": 0.41,
+    "kept": false
+   },
+   {
+    "iteration": 135,
+    "change": "battle_eagerness 1.00 -> 0.92; Masked HERO Goka.chain 0.55 -> 0.34; Masked HERO Dark Law.keep 0.00 -> -1218.32",
+    "old": 0.5033,
+    "new": 0.45,
+    "kept": false
+   },
+   {
+    "iteration": 136,
+    "change": "Elemental HERO Shadow Mist.chain 1.00 -> 1.31",
+    "old": 0.46,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 137,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -477.33",
+    "old": 0.47,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 138,
+    "change": "Call of the Haunted.play 1.00 -> 1.19; Masked HERO Acid.keep 0.00 -> 103.46; Elemental HERO Shadow Mist.chain 1.00 -> 4.32",
+    "old": 0.45,
+    "new": 0.45,
+    "kept": false
+   },
+   {
+    "iteration": 139,
+    "change": "battle_eagerness 1.00 -> 1.08; Magic Planter.pick 0.00 -> 1183.28",
+    "old": 0.4833,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 140,
+    "change": "Castel, the Skyblaster Musketeer.keep 0.00 -> -212.90; chain_vs_summon 0.96 -> 0.93; Volcanic Rocket.keep -965.94 -> -1155.45",
+    "old": 0.42,
+    "new": 0.42,
+    "kept": false
+   },
+   {
+    "iteration": 141,
+    "change": "Pot of Duality.pick 0.00 -> 671.04",
+    "old": 0.5033,
+    "new": 0.5033,
+    "kept": false
+   },
+   {
+    "iteration": 142,
+    "change": "chain_own_turn 0.00 -> 0.04; Daigusto Emeral.pick 0.00 -> 1504.10",
+    "old": 0.4633,
+    "new": 0.4367,
+    "kept": false
+   },
+   {
+    "iteration": 143,
+    "change": "battle_eagerness 1.00 -> 0.96; Masked HERO Divine Wind.keep 0.00 -> -85.82",
+    "old": 0.5233,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 144,
+    "change": "Royal Firestorm Guards.chain 1.00 -> 0.43",
+    "old": 0.4967,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 145,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 4.65",
+    "old": 0.4967,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 146,
+    "change": "Abyss Dweller.play 0.48 -> 0.27",
+    "old": 0.52,
+    "new": 0.5233,
+    "kept": false
+   },
+   {
+    "iteration": 147,
+    "change": "Daigusto Emeral.pick 0.00 -> -1292.64; Raigeki.pick 0.00 -> 1265.82; Elemental HERO Shadow Mist.chain 1.00 -> 0.71",
+    "old": 0.51,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 148,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.84",
+    "old": 0.4733,
+    "new": 0.45,
+    "kept": false
+   },
+   {
+    "iteration": 149,
+    "change": "Daigusto Emeral.play 0.90 -> 0.97",
+    "old": 0.4833,
+    "new": 0.4833,
+    "kept": false
+   },
+   {
+    "iteration": 150,
+    "change": "Royal Firestorm Guards.pick -1290.02 -> -691.82",
+    "old": 0.4967,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 151,
+    "change": "A Hero Lives.play 0.96 -> 0.50; attack_margin 0.00 -> -290.70",
+    "old": 0.53,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 152,
+    "change": "Blaze Accelerator Reload.keep -593.52 -> -308.44; Masked HERO Vapor.keep 0.00 -> 1056.47; Elemental HERO Shadow Mist.play 1.00 -> 5.43",
+    "old": 0.4533,
+    "new": 0.4633,
+    "kept": false
+   },
+   {
+    "iteration": 153,
+    "change": "Volcanic Rocket.play 1.00 -> 0.53; Castel, the Skyblaster Musketeer.chain 1.00 -> 1.77; Masked HERO Vapor.chain 1.00 -> 0.52",
+    "old": 0.5,
+    "new": 0.4367,
+    "kept": false
+   },
+   {
+    "iteration": 154,
+    "change": "Maxx \"C\".pick 0.00 -> 1126.40",
+    "old": 0.44,
+    "new": 0.4333,
+    "kept": false
+   },
+   {
+    "iteration": 155,
+    "change": "Pot of Duality.pick 0.00 -> -84.98",
+    "old": 0.46,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 156,
+    "change": "Daigusto Emeral.keep 0.00 -> -789.09; Masked HERO Goka.chain 0.55 -> 0.40; Daigusto Emeral.chain 1.00 -> 1.06",
+    "old": 0.4767,
+    "new": 0.4767,
+    "kept": false
+   },
+   {
+    "iteration": 157,
+    "change": "attack_margin 0.00 -> -33.65",
+    "old": 0.4467,
+    "new": 0.4533,
+    "kept": true
+   },
+   {
+    "iteration": 158,
+    "change": "Volcanic Scattershot.keep 0.00 -> -1815.19; Abyss Dweller.play 0.48 -> 0.95; Castel, the Skyblaster Musketeer.keep 0.00 -> 90.15",
+    "old": 0.4667,
+    "new": 0.47,
+    "kept": true
+   },
+   {
+    "iteration": 159,
+    "change": "Mind Crush.keep 218.03 -> -929.04",
+    "old": 0.49,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 160,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 3.38; Cairngorgon, Antiluminescent Knight.keep 0.00 -> 307.55; Call of the Haunted.play 1.00 -> 1.23",
+    "old": 0.4933,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 161,
+    "change": "Masked HERO Vapor.keep 0.00 -> 170.79; Diamond Dire Wolf.play 1.00 -> 0.57",
+    "old": 0.5133,
+    "new": 0.5167,
+    "kept": true
+   },
+   {
+    "iteration": 162,
+    "change": "Fiendish Chain.pick 0.00 -> -584.18; Blaze Accelerator Reload.chain 1.00 -> 2.49; Call of the Haunted.pick 0.00 -> 519.74",
+    "old": 0.4867,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 163,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> -228.23; Masked HERO Divine Wind.pick 0.00 -> -112.09",
+    "old": 0.5,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 164,
+    "change": "Call of the Haunted.pick 0.00 -> 761.72",
+    "old": 0.48,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 165,
+    "change": "Compulsory Evacuation Device.chain 1.00 -> 1.40",
+    "old": 0.4767,
+    "new": 0.49,
+    "kept": true
+   },
+   {
+    "iteration": 166,
+    "change": "chain_on_own 0.07 -> 0.11; Number 101: Silent Honor ARK.chain 1.00 -> 0.84",
+    "old": 0.5,
+    "new": 0.5033,
+    "kept": true
+   },
+   {
+    "iteration": 167,
+    "change": "chain_vs_opponent 0.85 -> 0.77",
+    "old": 0.5067,
+    "new": 0.5033,
+    "kept": false
+   },
+   {
+    "iteration": 168,
+    "change": "chain_vs_attack 0.60 -> 0.42",
+    "old": 0.5333,
+    "new": 0.54,
+    "kept": false
+   },
+   {
+    "iteration": 169,
+    "change": "Volcanic Rocket.keep -965.94 -> -937.98",
+    "old": 0.48,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 170,
+    "change": "Magic Planter.keep 0.00 -> 209.58; Magic Planter.play 0.38 -> 0.75",
+    "old": 0.48,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 171,
+    "change": "chain_vs_summon 0.96 -> 1.00",
+    "old": 0.5133,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 172,
+    "change": "chain_vs_summon 0.96 -> 1.00; Gagaga Cowboy.play 1.00 -> 1.46; Masked HERO Goka.pick 0.00 -> -909.29",
+    "old": 0.5,
+    "new": 0.4267,
+    "kept": false
+   },
+   {
+    "iteration": 173,
+    "change": "Masked HERO Anki.pick 0.00 -> -946.58",
+    "old": 0.5,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 174,
+    "change": "Masked HERO Anki.keep 0.00 -> 1075.45; Castel, the Skyblaster Musketeer.play 1.00 -> 1.31; attack_margin -33.65 -> -240.53",
+    "old": 0.5,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 175,
+    "change": "Masked HERO Goka.chain 0.55 -> 1.01; Gagaga Cowboy.chain 1.00 -> 0.96",
+    "old": 0.4433,
+    "new": 0.4433,
+    "kept": false
+   },
+   {
+    "iteration": 176,
+    "change": "Royal Firestorm Guards.chain 1.00 -> 1.54; chain_vs_summon 0.96 -> 1.00; Call of the Haunted.play 1.00 -> 1.31",
+    "old": 0.47,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 177,
+    "change": "Cairngorgon, Antiluminescent Knight.chain 1.00 -> 1.26",
+    "old": 0.43,
+    "new": 0.4267,
+    "kept": false
+   },
+   {
+    "iteration": 178,
+    "change": "attack_margin -33.65 -> -83.06; chain_vs_opponent 0.85 -> 0.94",
+    "old": 0.4733,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 179,
+    "change": "Summoner Monk.pick 0.00 -> 784.87; chain_on_own 0.11 -> 0.04; Masked HERO Dark Law.pick 0.00 -> -962.96",
+    "old": 0.56,
+    "new": 0.5533,
+    "kept": false
+   },
+   {
+    "iteration": 180,
+    "change": "Castel, the Skyblaster Musketeer.pick -135.80 -> 384.82",
+    "old": 0.4533,
+    "new": 0.4533,
+    "kept": false
+   },
+   {
+    "iteration": 181,
+    "change": "Masked HERO Vapor.play 0.54 -> 0.63",
+    "old": 0.5533,
+    "new": 0.5533,
+    "kept": false
+   },
+   {
+    "iteration": 182,
+    "change": "battle_eagerness 1.00 -> 2.29; Mind Crush.keep 218.03 -> 215.75",
+    "old": 0.5067,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 183,
+    "change": "Fiendish Chain.keep 0.00 -> -1040.08",
+    "old": 0.4967,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 184,
+    "change": "Masked HERO Goka.chain 0.55 -> 0.52; Masked HERO Dark Law.play 1.00 -> 2.95",
+    "old": 0.5133,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 185,
+    "change": "Fiendish Chain.pick 0.00 -> 228.79",
+    "old": 0.5,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 186,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 1.19",
+    "old": 0.46,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 187,
+    "change": "Masked HERO Vapor.chain 1.00 -> 0.77; Gagaga Cowboy.chain 1.00 -> 0.81; Maxx \"C\".play 1.00 -> 1.03",
+    "old": 0.49,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 188,
+    "change": "Compulsory Evacuation Device.chain 1.40 -> 1.54; chain_on_own 0.11 -> 0.02",
+    "old": 0.4733,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 189,
+    "change": "Mask Change.keep 0.00 -> 1747.08; Abyss Dweller.keep 0.00 -> -85.17; Elemental HERO Shadow Mist.play 1.00 -> 1.83",
+    "old": 0.4667,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 190,
+    "change": "Masked HERO Acid.pick 0.00 -> 217.53",
+    "old": 0.4967,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 191,
+    "change": "Volcanic Shell.keep 0.00 -> -76.14; Masked HERO Dark Law.keep 0.00 -> -762.80; Number 101: Silent Honor ARK.play 1.00 -> 1.57",
+    "old": 0.4933,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 192,
+    "change": "Fiendish Chain.keep 0.00 -> 1106.82",
+    "old": 0.49,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 193,
+    "change": "set_below_atk 1699.12 -> 1732.05; chain_own_turn 0.00 -> 0.00",
+    "old": 0.5067,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 194,
+    "change": "Masked HERO Vapor.keep 170.79 -> 263.92",
+    "old": 0.4933,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 195,
+    "change": "Gagaga Cowboy.keep 0.00 -> 75.81; Volcanic Shell.play 1.00 -> 0.89",
+    "old": 0.4933,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 196,
+    "change": "Diamond Dire Wolf.keep 0.00 -> -1176.62; chain_vs_attack 0.60 -> 0.51; Call of the Haunted.pick 0.00 -> 1239.12",
+    "old": 0.5167,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 197,
+    "change": "Volcanic Scattershot.chain 0.26 -> 0.26",
+    "old": 0.47,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 198,
+    "change": "Masked HERO Divine Wind.chain 1.00 -> 0.87",
+    "old": 0.4733,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 199,
+    "change": "Call of the Haunted.chain 1.00 -> 1.00",
+    "old": 0.4833,
+    "new": 0.4833,
+    "kept": false
+   },
+   {
+    "iteration": 200,
+    "change": "Volcanic Shell.pick 0.00 -> -171.73; Gagaga Cowboy.keep 0.00 -> -371.38; Summoner Monk.chain 1.00 -> 0.46",
+    "old": 0.4633,
+    "new": 0.4633,
+    "kept": false
+   },
+   {
+    "iteration": 201,
+    "change": "Gagaga Cowboy.pick 0.00 -> -23.11",
+    "old": 0.5167,
+    "new": 0.5167,
+    "kept": false
+   },
+   {
+    "iteration": 202,
+    "change": "Pot of Duality.chain 1.00 -> 0.70; Compulsory Evacuation Device.keep 0.00 -> -255.55; Fiendish Chain.chain 1.00 -> 1.50",
+    "old": 0.4967,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 203,
+    "change": "Mask Change.pick 0.00 -> -1.79",
+    "old": 0.47,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 204,
+    "change": "Fiendish Chain.play 1.00 -> 1.29",
+    "old": 0.4733,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 205,
+    "change": "Gagaga Cowboy.play 1.00 -> 2.34; Masked HERO Acid.pick 0.00 -> -355.64",
+    "old": 0.4933,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 206,
+    "change": "Masked HERO Anki.pick 0.00 -> 1532.65",
+    "old": 0.4733,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 207,
+    "change": "Elemental HERO Shadow Mist.pick 0.00 -> 598.32",
+    "old": 0.5133,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 208,
+    "change": "Raigeki.chain 1.23 -> 1.49; A Hero Lives.chain 1.00 -> 1.95; Castel, the Skyblaster Musketeer.keep 90.15 -> -1847.72",
+    "old": 0.44,
+    "new": 0.44,
+    "kept": false
+   },
+   {
+    "iteration": 209,
+    "change": "Number 106: Giant Hand.chain 0.53 -> 0.74; Call of the Haunted.chain 1.00 -> 0.94",
+    "old": 0.4633,
+    "new": 0.4567,
+    "kept": false
+   },
+   {
+    "iteration": 210,
+    "change": "Volcanic Rocket.pick 0.00 -> 1294.47; A Hero Lives.chain 1.00 -> 0.72",
+    "old": 0.48,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 211,
+    "change": "battle_eagerness 1.00 -> 0.88",
+    "old": 0.52,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 212,
+    "change": "Daigusto Emeral.pick 0.00 -> -771.01; Magic Planter.pick 0.00 -> 452.96; A Hero Lives.keep 0.00 -> -328.50",
+    "old": 0.4,
+    "new": 0.3967,
+    "kept": false
+   },
+   {
+    "iteration": 213,
+    "change": "Fiendish Chain.chain 1.00 -> 1.07; chain_own_turn 0.00 -> 0.00; chain_vs_summon 0.96 -> 1.00",
+    "old": 0.5033,
+    "new": 0.5033,
+    "kept": false
+   },
+   {
+    "iteration": 214,
+    "change": "chain_vs_opponent 0.85 -> 0.85",
+    "old": 0.5433,
+    "new": 0.5433,
+    "kept": false
+   },
+   {
+    "iteration": 215,
+    "change": "Raigeki.chain 1.23 -> 0.82; Raigeki.play 1.00 -> 1.67",
+    "old": 0.5,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 216,
+    "change": "Compulsory Evacuation Device.play 0.34 -> 0.30",
+    "old": 0.5333,
+    "new": 0.53,
+    "kept": false
+   },
+   {
+    "iteration": 217,
+    "change": "Masked HERO Vapor.keep 170.79 -> 521.84; Maxx \"C\".play 1.00 -> 0.66",
+    "old": 0.4867,
+    "new": 0.4833,
+    "kept": false
+   },
+   {
+    "iteration": 218,
+    "change": "Raigeki.play 1.00 -> 1.33; chain_vs_opponent 0.85 -> 0.51",
+    "old": 0.48,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 219,
+    "change": "battle_eagerness 1.00 -> 0.69",
+    "old": 0.4333,
+    "new": 0.4567,
+    "kept": true
+   },
+   {
+    "iteration": 220,
+    "change": "Mind Crush.play 1.55 -> 0.63",
+    "old": 0.48,
+    "new": 0.4567,
+    "kept": false
+   },
+   {
+    "iteration": 221,
+    "change": "Gagaga Cowboy.chain 1.00 -> 1.27; Abyss Dweller.chain 1.00 -> 1.03",
+    "old": 0.47,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 222,
+    "change": "Masked HERO Anki.play 1.00 -> 0.64; Mask Change.play 1.00 -> 1.39",
+    "old": 0.4767,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 223,
+    "change": "Number 101: Silent Honor ARK.chain 0.84 -> 1.08",
+    "old": 0.4333,
+    "new": 0.4333,
+    "kept": false
+   },
+   {
+    "iteration": 224,
+    "change": "Masked HERO Vapor.chain 1.00 -> 0.91; Diamond Dire Wolf.pick 363.50 -> -1410.11",
+    "old": 0.4467,
+    "new": 0.4467,
+    "kept": false
+   },
+   {
+    "iteration": 225,
+    "change": "Volcanic Scattershot.chain 0.26 -> 0.15; chain_opp_turn 0.09 -> 0.08",
+    "old": 0.48,
+    "new": 0.4767,
+    "kept": false
+   },
+   {
+    "iteration": 226,
+    "change": "Volcanic Rocket.play 1.00 -> 0.71; Number 106: Giant Hand.chain 0.53 -> 1.03",
+    "old": 0.4733,
+    "new": 0.44,
+    "kept": false
+   },
+   {
+    "iteration": 227,
+    "change": "Blaze Accelerator Reload.pick -149.58 -> -531.15",
+    "old": 0.4767,
+    "new": 0.4767,
+    "kept": false
+   },
+   {
+    "iteration": 228,
+    "change": "chain_own_turn 0.00 -> 0.00; Call of the Haunted.pick 0.00 -> 242.37; Royal Firestorm Guards.keep 0.00 -> 401.76",
+    "old": 0.5133,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 229,
+    "change": "chain_on_own 0.11 -> 0.00",
+    "old": 0.4633,
+    "new": 0.4767,
+    "kept": true
+   },
+   {
+    "iteration": 230,
+    "change": "attack_margin -33.65 -> -66.43",
+    "old": 0.4667,
+    "new": 0.4633,
+    "kept": false
+   },
+   {
+    "iteration": 231,
+    "change": "Call of the Haunted.pick 0.00 -> 299.09",
+    "old": 0.51,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 232,
+    "change": "Fiendish Chain.play 1.00 -> 0.32",
+    "old": 0.5,
+    "new": 0.5067,
+    "kept": true
+   },
+   {
+    "iteration": 233,
+    "change": "chain_vs_attack 0.60 -> 0.67",
+    "old": 0.4967,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 234,
+    "change": "Volcanic Scattershot.keep -1815.19 -> -2566.17; Daigusto Emeral.play 0.90 -> 1.09; Masked HERO Goka.keep 0.00 -> -253.17",
+    "old": 0.5033,
+    "new": 0.4467,
+    "kept": false
+   },
+   {
+    "iteration": 235,
+    "change": "battle_eagerness 0.69 -> 0.42",
+    "old": 0.5,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 236,
+    "change": "Summoner Monk.chain 1.00 -> 0.74; Abyss Dweller.chain 1.00 -> 1.76; Compulsory Evacuation Device.play 0.34 -> 0.24",
+    "old": 0.4333,
+    "new": 0.44,
+    "kept": true
+   },
+   {
+    "iteration": 237,
+    "change": "Masked HERO Vapor.pick 0.00 -> 1011.72; Mask Change.pick 0.00 -> -1122.46; chain_vs_opponent 0.85 -> 0.78",
+    "old": 0.46,
+    "new": 0.4733,
+    "kept": false
+   },
+   {
+    "iteration": 238,
+    "change": "Fiendish Chain.keep 0.00 -> 1149.71; chain_vs_attack 0.60 -> 0.56; Mask Change.play 1.00 -> 0.18",
+    "old": 0.4967,
+    "new": 0.4767,
+    "kept": false
+   },
+   {
+    "iteration": 239,
+    "change": "Daigusto Emeral.chain 1.00 -> 0.94; Magic Planter.pick 0.00 -> 101.00",
+    "old": 0.47,
+    "new": 0.4633,
+    "kept": false
+   },
+   {
+    "iteration": 240,
+    "change": "Mind Crush.chain 1.00 -> 0.62; Diamond Dire Wolf.play 0.57 -> 0.20; chain_own_turn 0.00 -> 0.00",
+    "old": 0.47,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 241,
+    "change": "Cairngorgon, Antiluminescent Knight.pick 0.00 -> -741.37; Masked HERO Goka.pick 0.00 -> 279.55; Blaze Accelerator Reload.keep -593.52 -> 137.44",
+    "old": 0.48,
+    "new": 0.4767,
+    "kept": false
+   },
+   {
+    "iteration": 242,
+    "change": "Maxx \"C\".pick 0.00 -> -1452.37; Mask Change.play 1.00 -> 0.60; Pot of Duality.chain 1.00 -> 2.18",
+    "old": 0.4767,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 243,
+    "change": "Raigeki.keep -500.00 -> -127.08",
+    "old": 0.4333,
+    "new": 0.4333,
+    "kept": false
+   },
+   {
+    "iteration": 244,
+    "change": "Volcanic Shell.play 1.00 -> 0.91; Summoner Monk.pick 0.00 -> 170.48; Mask Change.play 1.00 -> 2.25",
+    "old": 0.4733,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 245,
+    "change": "Mind Crush.play 1.55 -> 2.45; Masked HERO Goka.pick 0.00 -> -285.57",
+    "old": 0.5,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 246,
+    "change": "Mask Change.pick 0.00 -> -1493.38",
+    "old": 0.5,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 247,
+    "change": "Compulsory Evacuation Device.chain 1.40 -> 2.04; A Hero Lives.keep 0.00 -> 447.88",
+    "old": 0.5167,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 248,
+    "change": "Royal Firestorm Guards.play 1.00 -> 0.72; chain_opp_turn 0.09 -> 0.00; Call of the Haunted.pick 0.00 -> 1604.04",
+    "old": 0.4767,
+    "new": 0.5067,
+    "kept": true
+   },
+   {
+    "iteration": 249,
+    "change": "Compulsory Evacuation Device.chain 1.40 -> 1.70; chain_own_turn 0.00 -> 0.02",
+    "old": 0.5033,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 250,
+    "change": "Masked HERO Goka.pick 0.00 -> 866.15; Masked HERO Divine Wind.keep 0.00 -> 186.24; Masked HERO Vapor.chain 1.00 -> 0.46",
+    "old": 0.5033,
+    "new": 0.5033,
+    "kept": false
+   },
+   {
+    "iteration": 251,
+    "change": "Abyss Dweller.pick 0.00 -> -70.83; Cairngorgon, Antiluminescent Knight.keep 0.00 -> 1550.22",
+    "old": 0.5,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 252,
+    "change": "chain_on_own 0.00 -> 0.00",
+    "old": 0.48,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 253,
+    "change": "chain_vs_summon 0.96 -> 0.97",
+    "old": 0.5333,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 254,
+    "change": "Gagaga Cowboy.pick 0.00 -> -263.96; Volcanic Rocket.pick 0.00 -> -554.27",
+    "old": 0.5033,
+    "new": 0.5067,
+    "kept": true
+   },
+   {
+    "iteration": 255,
+    "change": "Number 101: Silent Honor ARK.chain 0.84 -> 0.30; Daigusto Emeral.play 0.90 -> 0.43; Castel, the Skyblaster Musketeer.chain 1.00 -> 1.91",
+    "old": 0.5567,
+    "new": 0.5567,
+    "kept": false
+   },
+   {
+    "iteration": 256,
+    "change": "chain_vs_attack 0.60 -> 0.54",
+    "old": 0.4667,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 257,
+    "change": "attack_margin -33.65 -> 293.95",
+    "old": 0.5067,
+    "new": 0.44,
+    "kept": false
+   },
+   {
+    "iteration": 258,
+    "change": "Magic Planter.keep 0.00 -> 988.31; Number 106: Giant Hand.pick 0.00 -> -1145.70; chain_own_turn 0.00 -> 0.15",
+    "old": 0.5067,
+    "new": 0.5233,
+    "kept": false
+   },
+   {
+    "iteration": 259,
+    "change": "Pot of Duality.pick 0.00 -> -240.10",
+    "old": 0.4867,
+    "new": 0.49,
+    "kept": true
+   },
+   {
+    "iteration": 260,
+    "change": "Mind Crush.pick 0.00 -> -798.33; Elemental HERO Shadow Mist.chain 1.00 -> 3.72",
+    "old": 0.52,
+    "new": 0.53,
+    "kept": false
+   },
+   {
+    "iteration": 261,
+    "change": "Masked HERO Vapor.pick 0.00 -> -1122.31",
+    "old": 0.4933,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 262,
+    "change": "Abyss Dweller.chain 1.76 -> 0.21; Volcanic Shell.keep 0.00 -> -150.89; Raigeki.chain 1.23 -> 0.76",
+    "old": 0.48,
+    "new": 0.4833,
+    "kept": true
+   },
+   {
+    "iteration": 263,
+    "change": "Mind Crush.pick 0.00 -> 46.83; Blaze Accelerator Reload.keep -593.52 -> 75.04; Masked HERO Acid.chain 1.00 -> 1.09",
+    "old": 0.4267,
+    "new": 0.43,
+    "kept": false
+   },
+   {
+    "iteration": 264,
+    "change": "Masked HERO Acid.keep 0.00 -> 551.85",
+    "old": 0.4933,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 265,
+    "change": "Call of the Haunted.pick 1604.04 -> 2118.34; Call of the Haunted.play 1.00 -> 1.15; A Hero Lives.pick -54.51 -> -1901.76",
+    "old": 0.47,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 266,
+    "change": "Abyss Dweller.keep 0.00 -> -588.27",
+    "old": 0.51,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 267,
+    "change": "Masked HERO Vapor.keep 170.79 -> -1002.98",
+    "old": 0.5167,
+    "new": 0.5167,
+    "kept": false
+   },
+   {
+    "iteration": 268,
+    "change": "chain_on_own 0.00 -> 0.00; Abyss Dweller.pick 0.00 -> -767.67; chain_own_turn 0.00 -> 0.06",
+    "old": 0.5067,
+    "new": 0.4967,
+    "kept": false
+   },
+   {
+    "iteration": 269,
+    "change": "chain_own_turn 0.00 -> 0.21",
+    "old": 0.5167,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 270,
+    "change": "chain_own_turn 0.00 -> 0.00; Magic Planter.keep 0.00 -> -227.46",
+    "old": 0.49,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 271,
+    "change": "Masked HERO Divine Wind.keep 0.00 -> -467.14; Number 101: Silent Honor ARK.pick 0.00 -> -1574.87",
+    "old": 0.5433,
+    "new": 0.5433,
+    "kept": false
+   },
+   {
+    "iteration": 272,
+    "change": "Masked HERO Dark Law.keep 0.00 -> 496.47; Volcanic Rocket.pick -554.27 -> -723.51; Masked HERO Divine Wind.keep 0.00 -> -299.44",
+    "old": 0.5467,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 273,
+    "change": "Masked HERO Goka.keep 0.00 -> -77.91; Masked HERO Divine Wind.play 1.00 -> 1.40; Diamond Dire Wolf.play 0.57 -> 0.51",
+    "old": 0.47,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 274,
+    "change": "Pot of Duality.keep 0.00 -> -917.36",
+    "old": 0.5167,
+    "new": 0.5167,
+    "kept": false
+   },
+   {
+    "iteration": 275,
+    "change": "Pot of Duality.pick -240.10 -> 1001.93; Number 101: Silent Honor ARK.chain 0.84 -> 0.40",
+    "old": 0.51,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 276,
+    "change": "battle_eagerness 0.69 -> 1.24",
+    "old": 0.5,
+    "new": 0.53,
+    "kept": true
+   },
+   {
+    "iteration": 277,
+    "change": "Compulsory Evacuation Device.chain 1.40 -> 0.41",
+    "old": 0.4833,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 278,
+    "change": "Magic Planter.play 0.38 -> 0.26; Volcanic Rocket.play 1.00 -> 0.68; A Hero Lives.pick -54.51 -> -1424.34",
+    "old": 0.5333,
+    "new": 0.4533,
+    "kept": false
+   },
+   {
+    "iteration": 279,
+    "change": "Mind Crush.chain 1.00 -> 0.40",
+    "old": 0.45,
+    "new": 0.45,
+    "kept": false
+   },
+   {
+    "iteration": 280,
+    "change": "Masked HERO Goka.chain 0.55 -> 0.28; Maxx \"C\".pick 0.00 -> -593.24; Number 106: Giant Hand.pick 0.00 -> 644.97",
+    "old": 0.51,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 281,
+    "change": "Masked HERO Acid.chain 1.00 -> 0.38",
+    "old": 0.5267,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 282,
+    "change": "Mask Change.pick 0.00 -> -1324.01",
+    "old": 0.5067,
+    "new": 0.5033,
+    "kept": false
+   },
+   {
+    "iteration": 283,
+    "change": "Magic Planter.pick 0.00 -> -494.98",
+    "old": 0.5133,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 284,
+    "change": "Abyss Dweller.chain 0.21 -> 0.58; Pot of Duality.keep 0.00 -> 1051.35; Compulsory Evacuation Device.play 0.24 -> 0.24",
+    "old": 0.48,
+    "new": 0.4833,
+    "kept": true
+   },
+   {
+    "iteration": 285,
+    "change": "chain_on_own 0.00 -> 0.00; Mask Change.pick 0.00 -> 1572.09; Raigeki.keep -500.00 -> 514.37",
+    "old": 0.5367,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 286,
+    "change": "Royal Firestorm Guards.chain 1.00 -> 1.33; Masked HERO Dark Law.keep 0.00 -> 236.31; Raigeki.chain 0.76 -> 0.29",
+    "old": 0.5067,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 287,
+    "change": "A Hero Lives.chain 1.00 -> 0.57",
+    "old": 0.4667,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 288,
+    "change": "battle_eagerness 1.24 -> 1.76; A Hero Lives.chain 1.00 -> 1.14; Blaze Accelerator Reload.chain 1.00 -> 0.85",
+    "old": 0.5667,
+    "new": 0.5667,
+    "kept": false
+   },
+   {
+    "iteration": 289,
+    "change": "Volcanic Rocket.keep -965.94 -> -2040.16",
+    "old": 0.4733,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 290,
+    "change": "Mind Crush.pick 0.00 -> -297.26",
+    "old": 0.4933,
+    "new": 0.5033,
+    "kept": true
+   },
+   {
+    "iteration": 291,
+    "change": "Compulsory Evacuation Device.pick 0.00 -> -104.36",
+    "old": 0.5767,
+    "new": 0.5767,
+    "kept": false
+   },
+   {
+    "iteration": 292,
+    "change": "Cairngorgon, Antiluminescent Knight.chain 1.00 -> 0.92",
+    "old": 0.4967,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 293,
+    "change": "chain_own_turn 0.00 -> 0.00; battle_eagerness 1.24 -> 2.28; chain_own_turn 0.00 -> 0.00",
+    "old": 0.4667,
+    "new": 0.4867,
+    "kept": true
+   },
+   {
+    "iteration": 294,
+    "change": "Gagaga Cowboy.keep 0.00 -> 395.69; Mind Crush.play 1.55 -> 1.04; Number 101: Silent Honor ARK.pick 0.00 -> 955.63",
+    "old": 0.48,
+    "new": 0.48,
+    "kept": false
+   },
+   {
+    "iteration": 295,
+    "change": "Gagaga Cowboy.pick -263.96 -> -496.91",
+    "old": 0.5067,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 296,
+    "change": "Magic Planter.keep 0.00 -> 994.73; Royal Firestorm Guards.chain 1.00 -> 0.90; Mind Crush.keep 218.03 -> -196.18",
+    "old": 0.5367,
+    "new": 0.54,
+    "kept": true
+   },
+   {
+    "iteration": 297,
+    "change": "Volcanic Scattershot.chain 0.26 -> 0.40; Maxx \"C\".pick 0.00 -> 577.55",
+    "old": 0.4733,
+    "new": 0.47,
+    "kept": false
+   },
+   {
+    "iteration": 298,
+    "change": "Number 106: Giant Hand.chain 0.53 -> 0.41; Masked HERO Dark Law.play 1.00 -> 1.65; Masked HERO Acid.chain 1.00 -> 1.01",
+    "old": 0.4933,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 299,
+    "change": "Masked HERO Dark Law.chain 1.00 -> 0.54; Masked HERO Anki.chain 1.00 -> 2.01",
+    "old": 0.5033,
+    "new": 0.5033,
+    "kept": false
+   },
+   {
+    "iteration": 300,
+    "change": "Compulsory Evacuation Device.play 0.24 -> 0.64; Blaze Accelerator Reload.pick -149.58 -> 319.81; Mind Crush.keep -196.18 -> -551.68",
+    "old": 0.46,
+    "new": 0.4667,
+    "kept": true
+   },
+   {
+    "iteration": 301,
+    "change": "Masked HERO Dark Law.play 1.00 -> 0.19",
+    "old": 0.4933,
+    "new": 0.4933,
+    "kept": false
+   },
+   {
+    "iteration": 302,
+    "change": "A Hero Lives.chain 1.00 -> 1.14; Volcanic Rocket.play 1.00 -> 1.51",
+    "old": 0.5267,
+    "new": 0.5367,
+    "kept": false
+   },
+   {
+    "iteration": 303,
+    "change": "Fiendish Chain.play 0.32 -> 0.26",
+    "old": 0.5267,
+    "new": 0.53,
+    "kept": true
+   },
+   {
+    "iteration": 304,
+    "change": "Call of the Haunted.play 1.00 -> 0.86; Blaze Accelerator Reload.pick 319.81 -> 194.55; Castel, the Skyblaster Musketeer.chain 1.00 -> 1.29",
+    "old": 0.47,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 305,
+    "change": "Mind Crush.pick -297.26 -> -247.62; Mind Crush.keep -551.68 -> -416.29",
+    "old": 0.5167,
+    "new": 0.5167,
+    "kept": false
+   },
+   {
+    "iteration": 306,
+    "change": "Volcanic Scattershot.pick -652.98 -> -1598.40",
+    "old": 0.4667,
+    "new": 0.4667,
+    "kept": false
+   },
+   {
+    "iteration": 307,
+    "change": "Pot of Duality.pick -240.10 -> 1473.96",
+    "old": 0.4867,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 308,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> 533.30",
+    "old": 0.5233,
+    "new": 0.5233,
+    "kept": false
+   },
+   {
+    "iteration": 309,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> 204.37; Fiendish Chain.chain 1.00 -> 0.32",
+    "old": 0.5467,
+    "new": 0.5667,
+    "kept": true
+   },
+   {
+    "iteration": 310,
+    "change": "Masked HERO Divine Wind.pick 0.00 -> 74.13",
+    "old": 0.5367,
+    "new": 0.5367,
+    "kept": false
+   },
+   {
+    "iteration": 311,
+    "change": "chain_own_turn 0.00 -> 0.00",
+    "old": 0.54,
+    "new": 0.54,
+    "kept": false
+   },
+   {
+    "iteration": 312,
+    "change": "attack_margin -33.65 -> 20.62",
+    "old": 0.4933,
+    "new": 0.49,
+    "kept": false
+   },
+   {
+    "iteration": 313,
+    "change": "chain_opp_turn 0.00 -> 0.16",
+    "old": 0.48,
+    "new": 0.4533,
+    "kept": false
+   },
+   {
+    "iteration": 314,
+    "change": "Abyss Dweller.chain 0.58 -> 0.50; set_below_atk 1699.12 -> 1957.76; Diamond Dire Wolf.chain 1.00 -> 0.36",
+    "old": 0.5067,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 315,
+    "change": "Masked HERO Goka.keep 0.00 -> 653.14",
+    "old": 0.55,
+    "new": 0.55,
+    "kept": false
+   },
+   {
+    "iteration": 316,
+    "change": "Masked HERO Goka.pick 0.00 -> -277.05; Masked HERO Anki.play 1.00 -> 1.60",
+    "old": 0.46,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 317,
+    "change": "Call of the Haunted.play 1.00 -> 1.27; Diamond Dire Wolf.pick 363.50 -> -998.71",
+    "old": 0.4867,
+    "new": 0.4867,
+    "kept": false
+   },
+   {
+    "iteration": 318,
+    "change": "chain_own_turn 0.00 -> 0.00; Volcanic Shell.play 1.00 -> 0.63",
+    "old": 0.4867,
+    "new": 0.5167,
+    "kept": true
+   },
+   {
+    "iteration": 319,
+    "change": "Masked HERO Dark Law.keep 0.00 -> -1082.74; chain_own_turn 0.00 -> 0.00; Pot of Duality.chain 1.00 -> 1.42",
+    "old": 0.5,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 320,
+    "change": "chain_on_own 0.00 -> 0.22; Number 101: Silent Honor ARK.pick 0.00 -> -1177.45",
+    "old": 0.5467,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 321,
+    "change": "Magic Planter.chain 1.00 -> 0.95; Number 106: Giant Hand.play 1.00 -> 0.21; Cairngorgon, Antiluminescent Knight.play 1.00 -> 1.14",
+    "old": 0.4567,
+    "new": 0.46,
+    "kept": false
+   },
+   {
+    "iteration": 322,
+    "change": "Masked HERO Dark Law.pick 0.00 -> -238.09",
+    "old": 0.51,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 323,
+    "change": "Elemental HERO Shadow Mist.keep 0.00 -> 300.69; Royal Firestorm Guards.play 0.72 -> 0.62",
+    "old": 0.4467,
+    "new": 0.4467,
+    "kept": false
+   },
+   {
+    "iteration": 324,
+    "change": "Cairngorgon, Antiluminescent Knight.chain 1.00 -> 0.95; Mind Crush.keep -551.68 -> -761.62; Blaze Accelerator Reload.keep -593.52 -> -2203.30",
+    "old": 0.5267,
+    "new": 0.5233,
+    "kept": false
+   },
+   {
+    "iteration": 325,
+    "change": "Masked HERO Anki.keep 0.00 -> -640.28",
+    "old": 0.53,
+    "new": 0.53,
+    "kept": false
+   },
+   {
+    "iteration": 326,
+    "change": "chain_vs_summon 0.96 -> 1.00",
+    "old": 0.4633,
+    "new": 0.4667,
+    "kept": true
+   }
+  ]
+ },
+ "from": "hero-volcanic"
+}

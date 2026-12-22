@@ -1,4 +1,7 @@
 # format 2013-10-tcg
+# family Volcanic
+# era 2013
+# variant Hero
 # main
 3 Elemental HERO Shadow Mist
 2 Maxx "C"
