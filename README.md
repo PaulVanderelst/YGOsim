@@ -28,6 +28,8 @@ Everything you do there is saved in this repository, and tests and training run 
   Choose the computer player: **Basic** (rules + trained brain, answers at once) or **Thinks ahead** (the `search` player: tries its
   options a few turns ahead on copies of the duel, on several cores). *My results* can be shown per computer player.
   Every finished duel is saved in `results/duels.json` and shown under *My results* and on the deck's *My duels* tab.
+  The whole duel (seed, every answer, the log) also goes to `results/duels/<id>.json`; `web/replay.cpp` replays it
+  natively move by move: `replay <cdb dir> <scripts dir> results/duels/<id>.json`.
   Surrendering counts as a loss; a duel you leave halfway is not counted.
 - **Training** (are the computer players good?): which decks have an up-to-date trained player, which ones need training (new, or the
   list changed since), and what is training now. *Automatic training* does this every night for the decks that need it; the switch on
