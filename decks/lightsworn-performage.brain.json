@@ -1,0 +1,1543 @@
+{
+ "deck": "lightsworn-performage",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.196,
+  "chain_vs_opponent": 0.461,
+  "chain_on_own": 0,
+  "chain_vs_attack": 1,
+  "chain_opp_turn": 0,
+  "chain_own_turn": 0.143,
+  "chain_vs_summon": 0.751,
+  "set_below_atk": 1504.686
+ },
+ "cards": {
+  "17016362": {
+   "play": 1.0,
+   "chain": 0.835,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Performage Trapeze Magician"
+  },
+  "19613556": {
+   "play": 1.291,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Heavy Storm"
+  },
+  "81439173": {
+   "play": 0.115,
+   "chain": 1.187,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Foolish Burial"
+  },
+  "67441435": {
+   "play": 1.0,
+   "chain": 0.666,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Glow-Up Bulb"
+  },
+  "77558536": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -473.89,
+   "name": "Raiden, Hand of the Lightsworn"
+  },
+  "95503687": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 350.972,
+   "name": "Lumina, Lightsworn Summoner"
+  },
+  "99590524": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 1561.896,
+   "keep": -1310.053,
+   "name": "Treacherous Trap Hole"
+  },
+  "58996430": {
+   "play": 1.0,
+   "chain": 1.142,
+   "pick": -1391.787,
+   "keep": 0.0,
+   "name": "Wulf, Lightsworn Beast"
+  },
+  "30100551": {
+   "play": 0.257,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Minerva, the Exalted Lightsworn"
+  },
+  "67696066": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 379.767,
+   "keep": 0.0,
+   "name": "Performage Trick Clown"
+  },
+  "2295440": {
+   "play": 0.756,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "One for One"
+  },
+  "82633039": {
+   "play": 1.0,
+   "chain": 0.687,
+   "pick": 0.0,
+   "keep": 148.477,
+   "name": "Castel, the Skyblaster Musketeer"
+  },
+  "74586817": {
+   "play": 1.0,
+   "chain": 0.828,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "PSY-Framelord Omega"
+  },
+  "691925": {
+   "play": 0.457,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Solar Recharge"
+  },
+  "73176465": {
+   "play": 1.783,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Felis, Lightsworn Archer"
+  },
+  "43898403": {
+   "play": 0.576,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Twin Twisters"
+  },
+  "1833916": {
+   "play": 1.0,
+   "chain": 1.109,
+   "pick": -1306.352,
+   "keep": 0.0,
+   "name": "Heroic Challenger - Thousand Blades"
+  },
+  "80321197": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 63.514,
+   "keep": 0.0,
+   "name": "Crimson Blader"
+  },
+  "34086406": {
+   "play": 0.55,
+   "chain": 0.844,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Lavalval Chain"
+  },
+  "53129443": {
+   "play": 1.77,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dark Hole"
+  },
+  "83764718": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1595.299,
+   "name": "Monster Reborn"
+  },
+  "94886282": {
+   "play": 2.855,
+   "chain": 1.0,
+   "pick": 1162.633,
+   "keep": 0.0,
+   "name": "Charge of the Light Brigade"
+  },
+  "68819554": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -835.317,
+   "keep": 0.0,
+   "name": "Performage Damage Juggler"
+  },
+  "65367484": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 269.074,
+   "name": "Photon Thrasher"
+  },
+  "32807846": {
+   "play": 1.0,
+   "chain": 0.997,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Reinforcement of the Army"
+  },
+  "67169062": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -172.972,
+   "name": "Pot of Avarice"
+  }
+ },
+ "training": {
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "lightsworn-rulers",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "volcanic-control",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 186,
+  "kept_changes": 26,
+  "minutes": 177.8,
+  "validation": {
+   "games": 10000,
+   "win_rate_before": 0.7192,
+   "win_rate_after": 0.7518,
+   "margin95": 0.0088
+  },
+  "sessions": 1,
+  "history": [
+   {
+    "iteration": 1,
+    "change": "battle_eagerness 1.00 -> 2.26",
+    "old": 0.7,
+    "new": 0.708,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Glow-Up Bulb.pick 0.00 -> -59.94",
+    "old": 0.708,
+    "new": 0.708,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Performage Trapeze Magician.chain 1.00 -> 0.83; Heavy Storm.play 1.00 -> 2.02",
+    "old": 0.684,
+    "new": 0.694,
+    "kept": true
+   },
+   {
+    "iteration": 4,
+    "change": "Raiden, Hand of the Lightsworn.play 1.00 -> 0.60; Abyss Dweller.play 1.00 -> 1.30; Performage Trick Clown.pick 0.00 -> 1109.71",
+    "old": 0.698,
+    "new": 0.566,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "set_below_atk 1500.00 -> 1965.43; Lumina, Lightsworn Summoner.keep 0.00 -> 143.00; Foolish Burial.pick 0.00 -> 87.67",
+    "old": 0.702,
+    "new": 0.694,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "chain_opp_turn 0.15 -> 0.00",
+    "old": 0.736,
+    "new": 0.74,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "PSY-Framelord Omega.chain 1.00 -> 0.56",
+    "old": 0.716,
+    "new": 0.716,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Naturia Beast.play 1.00 -> 2.39",
+    "old": 0.732,
+    "new": 0.736,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Performage Trick Clown.chain 1.00 -> 0.63",
+    "old": 0.704,
+    "new": 0.704,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Foolish Burial.play 1.00 -> 0.12",
+    "old": 0.722,
+    "new": 0.726,
+    "kept": true
+   },
+   {
+    "iteration": 11,
+    "change": "One for One.chain 1.00 -> 1.22; Dark Hole.keep 0.00 -> 194.33",
+    "old": 0.706,
+    "new": 0.706,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Glow-Up Bulb.pick 0.00 -> 1230.00; chain_vs_opponent 0.65 -> 0.56",
+    "old": 0.736,
+    "new": 0.728,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Goblindbergh.chain 1.00 -> 1.23; chain_on_own 0.15 -> 0.30; chain_own_turn 0.25 -> 0.22",
+    "old": 0.748,
+    "new": 0.736,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Performage Trick Clown.chain 1.00 -> 0.87",
+    "old": 0.698,
+    "new": 0.698,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Lyla, Lightsworn Sorceress.play 1.00 -> 1.92; Performage Hat Tricker.chain 1.00 -> 0.84; chain_vs_opponent 0.65 -> 0.57",
+    "old": 0.704,
+    "new": 0.714,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Charge of the Light Brigade.keep 0.00 -> 167.64",
+    "old": 0.746,
+    "new": 0.746,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Daigusto Emeral.pick 0.00 -> 917.93; Lavalval Chain.keep 0.00 -> 109.12; Heroic Challenger - Thousand Blades.play 1.00 -> 0.23",
+    "old": 0.704,
+    "new": 0.702,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Pot of Avarice.pick 0.00 -> 2412.93",
+    "old": 0.702,
+    "new": 0.702,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "chain_vs_attack 0.60 -> 0.45",
+    "old": 0.714,
+    "new": 0.714,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "PSY-Framelord Omega.pick 0.00 -> 989.48",
+    "old": 0.732,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "PSY-Framelord Omega.play 1.00 -> 0.53",
+    "old": 0.722,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Bujintei Tsukuyomi.pick 0.00 -> 200.58; One for One.keep 0.00 -> -666.43",
+    "old": 0.692,
+    "new": 0.692,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Lavalval Chain.keep 0.00 -> 1181.15; Crimson Blader.pick 0.00 -> 126.66; Lumina, Lightsworn Summoner.chain 1.00 -> 4.98",
+    "old": 0.716,
+    "new": 0.716,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "chain_vs_opponent 0.65 -> 0.62",
+    "old": 0.734,
+    "new": 0.734,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Wulf, Lightsworn Beast.play 1.00 -> 0.88; Heavy Storm.pick 0.00 -> -484.32",
+    "old": 0.706,
+    "new": 0.706,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Charge of the Light Brigade.pick 0.00 -> -734.15; Monster Reborn.chain 1.00 -> 1.04",
+    "old": 0.758,
+    "new": 0.75,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Raiden, Hand of the Lightsworn.keep 0.00 -> 17.22",
+    "old": 0.72,
+    "new": 0.718,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "PSY-Framelord Omega.play 1.00 -> 0.46",
+    "old": 0.708,
+    "new": 0.714,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Performage Trapeze Magician.pick 0.00 -> -242.97; Wulf, Lightsworn Beast.play 1.00 -> 2.56",
+    "old": 0.692,
+    "new": 0.692,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Crimson Blader.pick 0.00 -> 634.15",
+    "old": 0.71,
+    "new": 0.71,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Bujintei Tsukuyomi.pick 0.00 -> -1693.08",
+    "old": 0.72,
+    "new": 0.72,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Black Rose Dragon.keep 0.00 -> -68.21; Heavy Storm.pick 0.00 -> -205.82",
+    "old": 0.71,
+    "new": 0.708,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Heavy Storm.chain 1.00 -> 0.31",
+    "old": 0.75,
+    "new": 0.75,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "One for One.keep 0.00 -> -496.05; Twin Twisters.chain 1.00 -> 2.89",
+    "old": 0.748,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "attack_margin 0.00 -> -722.93",
+    "old": 0.678,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "chain_vs_attack 0.60 -> 0.70; Felis, Lightsworn Archer.chain 1.00 -> 0.15; battle_eagerness 1.00 -> 0.76",
+    "old": 0.694,
+    "new": 0.678,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Abyss Dweller.keep 0.00 -> -359.30; Performage Trapeze Magician.chain 0.83 -> 1.97",
+    "old": 0.726,
+    "new": 0.722,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.71",
+    "old": 0.714,
+    "new": 0.654,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Lumina, Lightsworn Summoner.chain 1.00 -> 1.39",
+    "old": 0.728,
+    "new": 0.728,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Glow-Up Bulb.pick 0.00 -> 1006.08",
+    "old": 0.734,
+    "new": 0.706,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Blackwing - Zephyros the Elite.play 1.00 -> 0.56; set_below_atk 1500.00 -> 1198.43; chain_opp_turn 0.00 -> 0.00",
+    "old": 0.714,
+    "new": 0.71,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> 126.96; Performage Damage Juggler.chain 1.00 -> 0.86",
+    "old": 0.732,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Twin Twisters.chain 1.00 -> 0.21; chain_opp_turn 0.00 -> 0.15",
+    "old": 0.714,
+    "new": 0.71,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "attack_margin 0.00 -> -124.22",
+    "old": 0.732,
+    "new": 0.724,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Glow-Up Bulb.chain 1.00 -> 0.67; chain_vs_opponent 0.65 -> 0.46; chain_vs_attack 0.60 -> 0.85",
+    "old": 0.724,
+    "new": 0.726,
+    "kept": true
+   },
+   {
+    "iteration": 46,
+    "change": "Raiden, Hand of the Lightsworn.keep 0.00 -> -473.89",
+    "old": 0.714,
+    "new": 0.716,
+    "kept": true
+   },
+   {
+    "iteration": 47,
+    "change": "Monster Reborn.pick 0.00 -> 1015.64; chain_vs_attack 0.85 -> 0.55",
+    "old": 0.764,
+    "new": 0.766,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 1.70",
+    "old": 0.722,
+    "new": 0.706,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Performage Damage Juggler.keep 0.00 -> -1851.69",
+    "old": 0.748,
+    "new": 0.748,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Monster Reborn.play 1.00 -> 1.05",
+    "old": 0.728,
+    "new": 0.724,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Performage Trick Clown.chain 1.00 -> 0.55",
+    "old": 0.714,
+    "new": 0.712,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "chain_vs_summon 0.75 -> 0.60; Performage Trick Clown.pick 0.00 -> -747.84",
+    "old": 0.704,
+    "new": 0.72,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Felis, Lightsworn Archer.chain 1.00 -> 3.83",
+    "old": 0.718,
+    "new": 0.718,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Lyla, Lightsworn Sorceress.keep 0.00 -> -93.06",
+    "old": 0.732,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Black Rose Dragon.chain 1.00 -> 2.59; Blackwing - Zephyros the Elite.chain 1.00 -> 2.35; Performage Trapeze Magician.keep 0.00 -> 1035.68",
+    "old": 0.76,
+    "new": 0.76,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "PSY-Framelord Omega.play 1.00 -> 1.07; Heavy Storm.play 2.02 -> 4.40",
+    "old": 0.752,
+    "new": 0.678,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Naturia Beast.chain 1.00 -> 1.20",
+    "old": 0.682,
+    "new": 0.678,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "chain_vs_summon 0.75 -> 0.88",
+    "old": 0.742,
+    "new": 0.742,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Monster Reborn.chain 1.00 -> 1.66; Crimson Blader.keep 0.00 -> -293.76; Glow-Up Bulb.play 1.00 -> 1.36",
+    "old": 0.734,
+    "new": 0.736,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Photon Thrasher.pick 0.00 -> 639.77; Scarlight Red Dragon Archfiend.chain 1.00 -> 1.23; Bujintei Tsukuyomi.keep 0.00 -> 76.56",
+    "old": 0.712,
+    "new": 0.708,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "battle_eagerness 1.00 -> 0.54; chain_vs_opponent 0.46 -> 0.62",
+    "old": 0.714,
+    "new": 0.662,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Wulf, Lightsworn Beast.play 1.00 -> 0.86; Dark Hole.play 1.00 -> 0.54",
+    "old": 0.714,
+    "new": 0.712,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Pot of Avarice.play 1.00 -> 1.07",
+    "old": 0.744,
+    "new": 0.744,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Twin Twisters.keep 0.00 -> 119.54",
+    "old": 0.712,
+    "new": 0.712,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Performage Damage Juggler.chain 1.00 -> 1.74",
+    "old": 0.724,
+    "new": 0.724,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Photon Thrasher.keep 0.00 -> -1169.15",
+    "old": 0.764,
+    "new": 0.76,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "chain_vs_attack 0.85 -> 0.54",
+    "old": 0.706,
+    "new": 0.706,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "chain_vs_opponent 0.46 -> 0.25",
+    "old": 0.738,
+    "new": 0.734,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -236.04; battle_eagerness 1.00 -> 2.58; attack_margin 0.00 -> -248.37",
+    "old": 0.69,
+    "new": 0.72,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "chain_on_own 0.15 -> 0.04; battle_eagerness 1.00 -> 1.21; Daigusto Emeral.pick 0.00 -> 1019.34",
+    "old": 0.716,
+    "new": 0.714,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "chain_vs_summon 0.75 -> 0.79; Performage Trapeze Magician.chain 0.83 -> 0.45",
+    "old": 0.674,
+    "new": 0.672,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Lumina, Lightsworn Summoner.keep 0.00 -> 350.97; Treacherous Trap Hole.pick 0.00 -> 1561.90; chain_vs_attack 0.85 -> 1.00",
+    "old": 0.708,
+    "new": 0.71,
+    "kept": true
+   },
+   {
+    "iteration": 73,
+    "change": "Heroic Challenger - Thousand Blades.keep 0.00 -> -57.07",
+    "old": 0.734,
+    "new": 0.734,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Wulf, Lightsworn Beast.chain 1.00 -> 1.14; Minerva, the Exalted Lightsworn.play 1.00 -> 0.26",
+    "old": 0.718,
+    "new": 0.726,
+    "kept": true
+   },
+   {
+    "iteration": 75,
+    "change": "chain_on_own 0.15 -> 0.03",
+    "old": 0.712,
+    "new": 0.71,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Daigusto Emeral.keep 0.00 -> 1116.41; Performage Trick Clown.pick 0.00 -> 2089.26",
+    "old": 0.732,
+    "new": 0.718,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Charge of the Light Brigade.play 1.00 -> 1.69",
+    "old": 0.714,
+    "new": 0.724,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Twin Twisters.pick 0.00 -> -771.06",
+    "old": 0.704,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "Reinforcement of the Army.keep 0.00 -> -1023.46; Blackwing - Zephyros the Elite.play 1.00 -> 1.75",
+    "old": 0.706,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Performage Trick Clown.pick 0.00 -> 379.77; One for One.play 1.00 -> 0.76; Castel, the Skyblaster Musketeer.chain 1.00 -> 0.69",
+    "old": 0.712,
+    "new": 0.716,
+    "kept": true
+   },
+   {
+    "iteration": 81,
+    "change": "Black Rose Dragon.pick 0.00 -> 65.51",
+    "old": 0.686,
+    "new": 0.686,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "Black Rose Dragon.keep 0.00 -> -1800.20; chain_vs_attack 1.00 -> 0.87",
+    "old": 0.722,
+    "new": 0.722,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "Glow-Up Bulb.pick 0.00 -> -128.81; Treacherous Trap Hole.pick 1561.90 -> 3231.53",
+    "old": 0.74,
+    "new": 0.74,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "Pot of Avarice.keep 0.00 -> -700.96; Dark Hole.chain 1.00 -> 0.32; Performage Trapeze Magician.chain 0.83 -> 0.96",
+    "old": 0.738,
+    "new": 0.74,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Performage Hat Tricker.play 1.00 -> 2.10",
+    "old": 0.726,
+    "new": 0.71,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "PSY-Framelord Omega.chain 1.00 -> 0.44",
+    "old": 0.708,
+    "new": 0.71,
+    "kept": true
+   },
+   {
+    "iteration": 87,
+    "change": "Performage Hat Tricker.play 1.00 -> 1.42",
+    "old": 0.68,
+    "new": 0.67,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "Performage Trapeze Magician.chain 0.83 -> 0.46",
+    "old": 0.71,
+    "new": 0.704,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "Monster Reborn.pick 0.00 -> -357.68; Michael, the Arch-Lightsworn.pick 0.00 -> 473.08",
+    "old": 0.728,
+    "new": 0.728,
+    "kept": false
+   },
+   {
+    "iteration": 90,
+    "change": "Black Rose Dragon.chain 1.00 -> 1.92",
+    "old": 0.732,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "One for One.play 0.76 -> 0.59",
+    "old": 0.66,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "Solar Recharge.play 1.00 -> 0.46; Felis, Lightsworn Archer.play 1.00 -> 1.78; chain_opp_turn 0.00 -> 0.00",
+    "old": 0.682,
+    "new": 0.704,
+    "kept": true
+   },
+   {
+    "iteration": 93,
+    "change": "attack_margin 0.00 -> 293.42",
+    "old": 0.726,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "PSY-Framelord Omega.chain 0.44 -> 0.83",
+    "old": 0.714,
+    "new": 0.716,
+    "kept": true
+   },
+   {
+    "iteration": 95,
+    "change": "Minerva, the Exalted Lightsworn.keep 0.00 -> 292.11",
+    "old": 0.68,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 96,
+    "change": "Twin Twisters.play 1.00 -> 0.58; set_below_atk 1500.00 -> 1688.60",
+    "old": 0.674,
+    "new": 0.696,
+    "kept": true
+   },
+   {
+    "iteration": 97,
+    "change": "Bujintei Tsukuyomi.pick 0.00 -> 1022.61",
+    "old": 0.722,
+    "new": 0.722,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "Scarlight Red Dragon Archfiend.play 1.00 -> 0.17",
+    "old": 0.722,
+    "new": 0.714,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "Twin Twisters.pick 0.00 -> 30.24",
+    "old": 0.744,
+    "new": 0.74,
+    "kept": false
+   },
+   {
+    "iteration": 100,
+    "change": "Lyla, Lightsworn Sorceress.keep 0.00 -> 912.81; chain_vs_opponent 0.46 -> 0.62; Michael, the Arch-Lightsworn.chain 1.00 -> 5.78",
+    "old": 0.676,
+    "new": 0.678,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "Scarlight Red Dragon Archfiend.play 1.00 -> 0.53",
+    "old": 0.676,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 102,
+    "change": "Wulf, Lightsworn Beast.keep 0.00 -> 1483.14; Daigusto Emeral.pick 0.00 -> 5.86; Photon Thrasher.keep 0.00 -> -1305.55",
+    "old": 0.708,
+    "new": 0.708,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "Heroic Challenger - Thousand Blades.pick 0.00 -> -1306.35",
+    "old": 0.688,
+    "new": 0.7,
+    "kept": true
+   },
+   {
+    "iteration": 104,
+    "change": "Castel, the Skyblaster Musketeer.chain 0.69 -> 0.91",
+    "old": 0.746,
+    "new": 0.746,
+    "kept": false
+   },
+   {
+    "iteration": 105,
+    "change": "Abyss Dweller.keep 0.00 -> -1831.18",
+    "old": 0.744,
+    "new": 0.742,
+    "kept": false
+   },
+   {
+    "iteration": 106,
+    "change": "Monster Reborn.chain 1.00 -> 1.00",
+    "old": 0.736,
+    "new": 0.736,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "Wulf, Lightsworn Beast.keep 0.00 -> 1229.43",
+    "old": 0.724,
+    "new": 0.722,
+    "kept": false
+   },
+   {
+    "iteration": 108,
+    "change": "Heroic Challenger - Thousand Blades.keep 0.00 -> 1178.27; Black Rose Dragon.keep 0.00 -> 1103.67; Lumina, Lightsworn Summoner.play 1.00 -> 0.88",
+    "old": 0.75,
+    "new": 0.742,
+    "kept": false
+   },
+   {
+    "iteration": 109,
+    "change": "battle_eagerness 1.00 -> 1.20; Foolish Burial.chain 1.00 -> 1.19; Crimson Blader.pick 0.00 -> 63.51",
+    "old": 0.734,
+    "new": 0.74,
+    "kept": true
+   },
+   {
+    "iteration": 110,
+    "change": "One for One.keep 0.00 -> 590.41; Black Rose Dragon.chain 1.00 -> 0.50",
+    "old": 0.764,
+    "new": 0.764,
+    "kept": false
+   },
+   {
+    "iteration": 111,
+    "change": "Lavalval Chain.play 1.00 -> 1.70; Castel, the Skyblaster Musketeer.keep 0.00 -> 1869.85",
+    "old": 0.724,
+    "new": 0.702,
+    "kept": false
+   },
+   {
+    "iteration": 112,
+    "change": "Wulf, Lightsworn Beast.pick 0.00 -> -1391.79",
+    "old": 0.762,
+    "new": 0.776,
+    "kept": true
+   },
+   {
+    "iteration": 113,
+    "change": "Performage Trapeze Magician.keep 0.00 -> -70.70",
+    "old": 0.742,
+    "new": 0.742,
+    "kept": false
+   },
+   {
+    "iteration": 114,
+    "change": "chain_vs_summon 0.75 -> 0.75; Lavalval Chain.play 1.00 -> 0.70; Dark Hole.play 1.00 -> 1.77",
+    "old": 0.732,
+    "new": 0.738,
+    "kept": true
+   },
+   {
+    "iteration": 115,
+    "change": "Photon Thrasher.keep 0.00 -> -1377.17",
+    "old": 0.724,
+    "new": 0.734,
+    "kept": false
+   },
+   {
+    "iteration": 116,
+    "change": "Naturia Beast.chain 1.00 -> 0.59; Abyss Dweller.pick 0.00 -> 359.01",
+    "old": 0.77,
+    "new": 0.768,
+    "kept": false
+   },
+   {
+    "iteration": 117,
+    "change": "Glow-Up Bulb.keep 0.00 -> -353.30",
+    "old": 0.754,
+    "new": 0.742,
+    "kept": false
+   },
+   {
+    "iteration": 118,
+    "change": "attack_margin 0.00 -> 161.84",
+    "old": 0.782,
+    "new": 0.78,
+    "kept": false
+   },
+   {
+    "iteration": 119,
+    "change": "PSY-Framelord Omega.keep 0.00 -> -450.02",
+    "old": 0.718,
+    "new": 0.718,
+    "kept": false
+   },
+   {
+    "iteration": 120,
+    "change": "Honest.play 1.00 -> 6.32; Raiden, Hand of the Lightsworn.pick 0.00 -> -1820.73; Performage Trapeze Magician.play 1.00 -> 2.55",
+    "old": 0.734,
+    "new": 0.71,
+    "kept": false
+   },
+   {
+    "iteration": 121,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -312.26; Black Rose Dragon.play 1.00 -> 1.27; Pot of Avarice.pick 0.00 -> 678.63",
+    "old": 0.746,
+    "new": 0.744,
+    "kept": false
+   },
+   {
+    "iteration": 122,
+    "change": "Monster Reborn.keep 0.00 -> 1595.30; Treacherous Trap Hole.keep 0.00 -> -1310.05; Heroic Challenger - Thousand Blades.chain 1.00 -> 1.11",
+    "old": 0.756,
+    "new": 0.762,
+    "kept": true
+   },
+   {
+    "iteration": 123,
+    "change": "Performage Hat Tricker.pick 0.00 -> 28.06; Treacherous Trap Hole.pick 1561.90 -> 2400.92; Lavalval Chain.keep 0.00 -> 1661.94",
+    "old": 0.75,
+    "new": 0.75,
+    "kept": false
+   },
+   {
+    "iteration": 124,
+    "change": "Honest.play 1.00 -> 0.57",
+    "old": 0.754,
+    "new": 0.754,
+    "kept": false
+   },
+   {
+    "iteration": 125,
+    "change": "One for One.play 0.76 -> 0.23; Foolish Burial.play 0.12 -> 0.27",
+    "old": 0.774,
+    "new": 0.776,
+    "kept": false
+   },
+   {
+    "iteration": 126,
+    "change": "battle_eagerness 1.20 -> 0.44",
+    "old": 0.728,
+    "new": 0.71,
+    "kept": false
+   },
+   {
+    "iteration": 127,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.53",
+    "old": 0.758,
+    "new": 0.636,
+    "kept": false
+   },
+   {
+    "iteration": 128,
+    "change": "Honest.chain 1.00 -> 2.10",
+    "old": 0.724,
+    "new": 0.724,
+    "kept": false
+   },
+   {
+    "iteration": 129,
+    "change": "One for One.keep 0.00 -> 1716.15; Wulf, Lightsworn Beast.play 1.00 -> 7.23",
+    "old": 0.738,
+    "new": 0.738,
+    "kept": false
+   },
+   {
+    "iteration": 130,
+    "change": "Castel, the Skyblaster Musketeer.pick 0.00 -> 167.26",
+    "old": 0.76,
+    "new": 0.76,
+    "kept": false
+   },
+   {
+    "iteration": 131,
+    "change": "One for One.play 0.76 -> 0.34",
+    "old": 0.742,
+    "new": 0.742,
+    "kept": false
+   },
+   {
+    "iteration": 132,
+    "change": "Performage Damage Juggler.keep 0.00 -> -1172.69",
+    "old": 0.768,
+    "new": 0.768,
+    "kept": false
+   },
+   {
+    "iteration": 133,
+    "change": "attack_margin 0.00 -> 156.06; Performage Hat Tricker.keep 0.00 -> 745.22; Treacherous Trap Hole.chain 1.00 -> 4.35",
+    "old": 0.748,
+    "new": 0.744,
+    "kept": false
+   },
+   {
+    "iteration": 134,
+    "change": "Abyss Dweller.pick 0.00 -> 514.25; Performage Trick Clown.chain 1.00 -> 1.58",
+    "old": 0.76,
+    "new": 0.76,
+    "kept": false
+   },
+   {
+    "iteration": 135,
+    "change": "Goblindbergh.chain 1.00 -> 1.03",
+    "old": 0.774,
+    "new": 0.774,
+    "kept": false
+   },
+   {
+    "iteration": 136,
+    "change": "Crimson Blader.chain 1.00 -> 0.58",
+    "old": 0.76,
+    "new": 0.76,
+    "kept": false
+   },
+   {
+    "iteration": 137,
+    "change": "Castel, the Skyblaster Musketeer.pick 0.00 -> 782.13; Performage Trick Clown.keep 0.00 -> 189.41",
+    "old": 0.772,
+    "new": 0.768,
+    "kept": false
+   },
+   {
+    "iteration": 138,
+    "change": "Felis, Lightsworn Archer.keep 0.00 -> -1676.18; Lyla, Lightsworn Sorceress.play 1.00 -> 1.09",
+    "old": 0.776,
+    "new": 0.744,
+    "kept": false
+   },
+   {
+    "iteration": 139,
+    "change": "Charge of the Light Brigade.pick 0.00 -> 1162.63; Performage Damage Juggler.pick 0.00 -> -835.32",
+    "old": 0.746,
+    "new": 0.748,
+    "kept": true
+   },
+   {
+    "iteration": 140,
+    "change": "battle_eagerness 1.20 -> 0.72",
+    "old": 0.744,
+    "new": 0.746,
+    "kept": false
+   },
+   {
+    "iteration": 141,
+    "change": "chain_own_turn 0.25 -> 0.17",
+    "old": 0.772,
+    "new": 0.78,
+    "kept": true
+   },
+   {
+    "iteration": 142,
+    "change": "Heroic Challenger - Thousand Blades.chain 1.11 -> 3.31; Naturia Beast.keep 0.00 -> 1713.79; Honest.pick 0.00 -> 739.10",
+    "old": 0.738,
+    "new": 0.738,
+    "kept": false
+   },
+   {
+    "iteration": 143,
+    "change": "Goblindbergh.play 1.00 -> 2.67; Black Rose Dragon.chain 1.00 -> 1.73",
+    "old": 0.738,
+    "new": 0.702,
+    "kept": false
+   },
+   {
+    "iteration": 144,
+    "change": "Performage Damage Juggler.keep 0.00 -> -289.30; Michael, the Arch-Lightsworn.chain 1.00 -> 0.87",
+    "old": 0.756,
+    "new": 0.756,
+    "kept": false
+   },
+   {
+    "iteration": 145,
+    "change": "Dark Hole.keep 0.00 -> 421.98; Heavy Storm.chain 1.00 -> 1.64; Glow-Up Bulb.keep 0.00 -> -1482.00",
+    "old": 0.778,
+    "new": 0.75,
+    "kept": false
+   },
+   {
+    "iteration": 146,
+    "change": "Raiden, Hand of the Lightsworn.keep -473.89 -> -1385.91; Honest.pick 0.00 -> -172.66",
+    "old": 0.774,
+    "new": 0.76,
+    "kept": false
+   },
+   {
+    "iteration": 147,
+    "change": "Twin Twisters.chain 1.00 -> 5.89",
+    "old": 0.748,
+    "new": 0.75,
+    "kept": false
+   },
+   {
+    "iteration": 148,
+    "change": "Performage Trapeze Magician.play 1.00 -> 0.31; Michael, the Arch-Lightsworn.pick 0.00 -> 1558.63; Michael, the Arch-Lightsworn.play 1.00 -> 3.20",
+    "old": 0.754,
+    "new": 0.772,
+    "kept": false
+   },
+   {
+    "iteration": 149,
+    "change": "Foolish Burial.play 0.12 -> 0.10; Lavalval Chain.play 0.70 -> 1.41",
+    "old": 0.768,
+    "new": 0.692,
+    "kept": false
+   },
+   {
+    "iteration": 150,
+    "change": "set_below_atk 1688.60 -> 1504.69",
+    "old": 0.748,
+    "new": 0.754,
+    "kept": true
+   },
+   {
+    "iteration": 151,
+    "change": "Michael, the Arch-Lightsworn.play 1.00 -> 0.96; Foolish Burial.play 0.12 -> 0.20",
+    "old": 0.746,
+    "new": 0.748,
+    "kept": false
+   },
+   {
+    "iteration": 152,
+    "change": "Heroic Challenger - Thousand Blades.chain 1.11 -> 0.30",
+    "old": 0.744,
+    "new": 0.744,
+    "kept": false
+   },
+   {
+    "iteration": 153,
+    "change": "Performage Damage Juggler.pick -835.32 -> -2556.26",
+    "old": 0.744,
+    "new": 0.744,
+    "kept": false
+   },
+   {
+    "iteration": 154,
+    "change": "Honest.keep 0.00 -> -1255.58; Wulf, Lightsworn Beast.chain 1.14 -> 1.46",
+    "old": 0.736,
+    "new": 0.736,
+    "kept": false
+   },
+   {
+    "iteration": 155,
+    "change": "Charge of the Light Brigade.pick 1162.63 -> 1857.30; Lyla, Lightsworn Sorceress.pick 0.00 -> -880.77; Scarlight Red Dragon Archfiend.pick 0.00 -> 141.65",
+    "old": 0.74,
+    "new": 0.738,
+    "kept": false
+   },
+   {
+    "iteration": 156,
+    "change": "Black Rose Dragon.keep 0.00 -> -402.59",
+    "old": 0.754,
+    "new": 0.754,
+    "kept": false
+   },
+   {
+    "iteration": 157,
+    "change": "Heavy Storm.play 2.02 -> 1.29; chain_on_own 0.15 -> 0.10; Photon Thrasher.keep 0.00 -> 269.07",
+    "old": 0.724,
+    "new": 0.728,
+    "kept": true
+   },
+   {
+    "iteration": 158,
+    "change": "chain_on_own 0.10 -> 0.14; Scarlight Red Dragon Archfiend.pick 0.00 -> 505.14; Honest.pick 0.00 -> 440.32",
+    "old": 0.768,
+    "new": 0.768,
+    "kept": false
+   },
+   {
+    "iteration": 159,
+    "change": "Lyla, Lightsworn Sorceress.play 1.00 -> 1.93",
+    "old": 0.756,
+    "new": 0.776,
+    "kept": false
+   },
+   {
+    "iteration": 160,
+    "change": "Reinforcement of the Army.chain 1.00 -> 1.00; Lavalval Chain.chain 1.00 -> 0.84; Castel, the Skyblaster Musketeer.keep 0.00 -> 148.48",
+    "old": 0.728,
+    "new": 0.732,
+    "kept": true
+   },
+   {
+    "iteration": 161,
+    "change": "Abyss Dweller.pick 0.00 -> -855.23; Bujintei Tsukuyomi.pick 0.00 -> -482.37; Castel, the Skyblaster Musketeer.pick 0.00 -> 2481.16",
+    "old": 0.732,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 162,
+    "change": "Castel, the Skyblaster Musketeer.keep 148.48 -> 854.85; Daigusto Emeral.pick 0.00 -> -224.21",
+    "old": 0.732,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 163,
+    "change": "Honest.pick 0.00 -> 328.87; chain_opp_turn 0.00 -> 0.17",
+    "old": 0.75,
+    "new": 0.748,
+    "kept": false
+   },
+   {
+    "iteration": 164,
+    "change": "Lavalval Chain.keep 0.00 -> -754.39",
+    "old": 0.732,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 165,
+    "change": "chain_on_own 0.10 -> 0.00",
+    "old": 0.73,
+    "new": 0.738,
+    "kept": true
+   },
+   {
+    "iteration": 166,
+    "change": "Lyla, Lightsworn Sorceress.chain 1.00 -> 1.73",
+    "old": 0.756,
+    "new": 0.756,
+    "kept": false
+   },
+   {
+    "iteration": 167,
+    "change": "Black Rose Dragon.keep 0.00 -> 228.63",
+    "old": 0.746,
+    "new": 0.746,
+    "kept": false
+   },
+   {
+    "iteration": 168,
+    "change": "Pot of Avarice.chain 1.00 -> 0.99; Reinforcement of the Army.play 1.00 -> 1.41",
+    "old": 0.768,
+    "new": 0.758,
+    "kept": false
+   },
+   {
+    "iteration": 169,
+    "change": "Scarlight Red Dragon Archfiend.pick 0.00 -> 48.65",
+    "old": 0.734,
+    "new": 0.734,
+    "kept": false
+   },
+   {
+    "iteration": 170,
+    "change": "chain_own_turn 0.17 -> 0.14",
+    "old": 0.738,
+    "new": 0.748,
+    "kept": true
+   },
+   {
+    "iteration": 171,
+    "change": "attack_margin 0.00 -> -184.40",
+    "old": 0.72,
+    "new": 0.714,
+    "kept": false
+   },
+   {
+    "iteration": 172,
+    "change": "Pot of Avarice.keep 0.00 -> -172.97; Charge of the Light Brigade.play 1.00 -> 2.86",
+    "old": 0.768,
+    "new": 0.772,
+    "kept": true
+   },
+   {
+    "iteration": 173,
+    "change": "Glow-Up Bulb.keep 0.00 -> 161.39",
+    "old": 0.742,
+    "new": 0.742,
+    "kept": false
+   },
+   {
+    "iteration": 174,
+    "change": "chain_on_own 0.00 -> 0.11",
+    "old": 0.748,
+    "new": 0.748,
+    "kept": false
+   },
+   {
+    "iteration": 175,
+    "change": "chain_vs_opponent 0.46 -> 0.35",
+    "old": 0.748,
+    "new": 0.748,
+    "kept": false
+   },
+   {
+    "iteration": 176,
+    "change": "chain_opp_turn 0.00 -> 0.06; Minerva, the Exalted Lightsworn.play 0.26 -> 0.32",
+    "old": 0.77,
+    "new": 0.766,
+    "kept": false
+   },
+   {
+    "iteration": 177,
+    "change": "chain_vs_summon 0.75 -> 0.81",
+    "old": 0.738,
+    "new": 0.738,
+    "kept": false
+   },
+   {
+    "iteration": 178,
+    "change": "Raiden, Hand of the Lightsworn.chain 1.00 -> 0.75; Reinforcement of the Army.chain 1.00 -> 0.32",
+    "old": 0.716,
+    "new": 0.716,
+    "kept": false
+   },
+   {
+    "iteration": 179,
+    "change": "Heroic Challenger - Thousand Blades.keep 0.00 -> 70.79",
+    "old": 0.766,
+    "new": 0.766,
+    "kept": false
+   },
+   {
+    "iteration": 180,
+    "change": "Lavalval Chain.play 0.70 -> 0.55",
+    "old": 0.712,
+    "new": 0.718,
+    "kept": true
+   },
+   {
+    "iteration": 181,
+    "change": "Black Rose Dragon.play 1.00 -> 0.35; Felis, Lightsworn Archer.play 1.78 -> 1.72",
+    "old": 0.73,
+    "new": 0.73,
+    "kept": false
+   },
+   {
+    "iteration": 182,
+    "change": "Raiden, Hand of the Lightsworn.play 1.00 -> 0.98; Performage Trick Clown.play 1.00 -> 1.49; Photon Thrasher.play 1.00 -> 1.85",
+    "old": 0.764,
+    "new": 0.766,
+    "kept": false
+   },
+   {
+    "iteration": 183,
+    "change": "Glow-Up Bulb.keep 0.00 -> -195.68; Twin Twisters.play 0.58 -> 0.82",
+    "old": 0.736,
+    "new": 0.728,
+    "kept": false
+   },
+   {
+    "iteration": 184,
+    "change": "Dark Hole.chain 1.00 -> 0.39; Castel, the Skyblaster Musketeer.keep 148.48 -> -2142.65",
+    "old": 0.768,
+    "new": 0.764,
+    "kept": false
+   },
+   {
+    "iteration": 185,
+    "change": "Lyla, Lightsworn Sorceress.keep 0.00 -> -79.32",
+    "old": 0.72,
+    "new": 0.72,
+    "kept": false
+   },
+   {
+    "iteration": 186,
+    "change": "Black Rose Dragon.play 1.00 -> 0.88",
+    "old": 0.764,
+    "new": 0.764,
+    "kept": false
+   }
+  ]
+ }
+}
