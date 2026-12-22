@@ -59,7 +59,7 @@ window.playPage = async (app, _arg, params) => {
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const decks = Store.decks;
   const last = { me: LS.get("play.me", ""), ai: LS.get("play.ai", "") };
-  const pickMe = (deckByName(params.get("deck")) || {}).name || (decks.some(d => d.name === last.me) ? last.me : decks[0].name);
+  const pickMe = (deckByName(params.get("deck")) || activeVersion(deckByName(last.me) || decks[0])).name; // the version showing on the Decks page
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
   const sel = { me: pickMe, ai: pickAi, level: LS.get("play.level", "basic") === "think" ? "think" : "basic" };
   app.innerHTML = `<div class="head"><div><h1>Play</h1><div class="muted">You against the computer. Every finished duel is added to your results.</div></div></div>${playTabs("play")}
@@ -77,8 +77,9 @@ window.playPage = async (app, _arg, params) => {
   const drawDecks = () => {
     $("#pdecks").innerHTML = [["me", "Your deck"], ["ai", "Opponent's deck"]].map(([k, label]) => {
       const x = deckByName(sel[k]), ids = [...new Set(sortCards(x.main))].slice(0, 12);
-      return `<div class="pdeck">${deckButton("p" + k, x, label)}<div class="mini">${ids.map(id => imgTag(id)).join("")}</div><div class="small muted pnote" data-note="${k}"></div></div>`;
+      return `<div class="pdeck">${deckButton("p" + k, x, label)}${versionTabs(x)}<div class="mini">${ids.map(id => imgTag(id)).join("")}</div><div class="small muted pnote" data-note="${k}"></div></div>`;
     }).join('<span class="vs">VS</span>');
+    $$("#pdecks [data-ver]").forEach(b => b.onclick = () => { const k = $$("#pdecks .pdeck").indexOf(b.closest(".pdeck")) ? "ai" : "me"; sel[k] = b.dataset.ver; if (k === "me") { useVersion(deckByName(sel.me)); drawRules(); } drawDecks(); notes(); });
     $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });
     $("#pai").onclick = () => pickDecks({ title: "Opponent's deck", selected: [sel.ai], random: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
   };

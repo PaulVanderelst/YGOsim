@@ -14,7 +14,7 @@ Everything you do there is saved in this repository, and tests and training run 
   Each deck is shown with the artwork of one of its cards; tap the image on the deck's page or in the editor to change it
   (stored as a `#cover <card id>` line in the deck file).
   Decks marked 📦 *in my crate* are the ones you own (`decks/crate.json`); they come first. The others are training opponents.
-- **Versions**: versions of one deck form a *family* (Decks page groups them). Three levels: **era** (Volcanic 2011 vs 2015),
+- **Versions**: versions of one deck form a *family*: one tile on the Decks page with a switch; the version used last (per device) is the one shown there, in Play and in the deck picker. Three levels: **era** (Volcanic 2011 vs 2015),
   **variant**, a twist (Hero Volcanic vs pure Volcanic), and **tweak**, a slight change (more traps vs more monsters).
   Each version is its own deck file with its own trained player. On a deck's *Versions* tab: the version tree, "New version"
   (copies the deck and its trained player), card differences between versions, and their results side by side;
