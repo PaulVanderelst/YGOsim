@@ -224,6 +224,8 @@
   }
  },
  "training": {
+  "list": "18bcf37e",
+  "finished": "2026-12-22T12:48:30Z",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -3050,6 +3052,15 @@
     "old": 0.6423,
     "new": 0.6135,
     "kept": false
+   }
+  ],
+  "log": [
+   {
+    "at": "2026-12-22T12:48:30Z",
+    "before": 0.6242,
+    "after": 0.6311,
+    "minutes": 189,
+    "opponents": 26
    }
   ]
  }

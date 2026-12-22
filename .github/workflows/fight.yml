@@ -1,6 +1,6 @@
-name: Fight
+name: Meta test
 
-run-name: "Fight: ${{ inputs.name }}"
+run-name: "Test: ${{ inputs.name }}"
 
 on:
   workflow_dispatch:
@@ -56,12 +56,13 @@ jobs:
           DECKS: ${{ inputs.decks }}
           OPPONENTS: ${{ inputs.opponents }}
           NAME: ${{ inputs.name }}
+          MACHINES: ${{ inputs.agent == 'search' && '256' || '40' }}
         run: |
-          pairs=$(python3 scripts/fight_plan.py "$MODE" "$DECKS" "$OPPONENTS")
+          pairs=$(python3 scripts/fight_plan.py "$MODE" "$DECKS" "$OPPONENTS" decks "$MACHINES")
           slug=$(echo "$NAME" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//;s/-$//' | cut -c1-40)
           echo "pairs=$pairs" >> "$GITHUB_OUTPUT"
           echo "run_id=$(date -u +%Y%m%d-%H%M%S)-${slug:-fight}" >> "$GITHUB_OUTPUT"
-          echo "Matchups: $(echo "$pairs" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')" >> "$GITHUB_STEP_SUMMARY"
+          echo "Machines: $(echo "$pairs" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')" >> "$GITHUB_STEP_SUMMARY"
 
   play:
     needs: plan
@@ -71,37 +72,40 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        pair: ${{ fromJSON(needs.plan.outputs.pairs) }}
-    name: ${{ matrix.pair.a }} vs ${{ matrix.pair.b }}
+        batch: ${{ fromJSON(needs.plan.outputs.pairs) }}
+    name: Part ${{ matrix.batch.part }} of ${{ matrix.batch.of }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-sim
       - name: Play
         shell: bash
         env:
-          A: ${{ matrix.pair.a }}
-          B: ${{ matrix.pair.b }}
-          I: ${{ matrix.pair.i }}
+          PAIRS: ${{ matrix.batch.pairs }}
           GAMES: ${{ inputs.games }}
           AGENT: ${{ inputs.agent }}
           BRAINS: ${{ inputs.brains }}
           RULES: ${{ inputs.rules }}
           SEED: ${{ inputs.seed }}
         run: |
-          extra=()
-          if [ "$BRAINS" = "true" ] && [ "$AGENT" != "random" ]; then
-            [ -f "decks/$A.brain.json" ] && extra+=(--brain-a "decks/$A.brain.json")
-            [ -f "decks/$B.brain.json" ] && extra+=(--brain-b "decks/$B.brain.json")
-          fi
-          ./run --cdb vendor/cdb --scripts vendor/scripts \
-            --deck-a "decks/$A.ydk" --deck-b "decks/$B.ydk" --games "$GAMES" \
-            --seed "$((SEED * 1000 + I))" --agent-a "$AGENT" --agent-b "$AGENT" --rules "$RULES" \
-            "${extra[@]}" --out "out/m-$I"
-          python3 scripts/report.py "out/m-$I" >> "$GITHUB_STEP_SUMMARY"
+          bad=0
+          while read -r I A B; do
+            extra=()
+            if [ "$BRAINS" = "true" ] && [ "$AGENT" != "random" ]; then
+              [ -f "decks/$A.brain.json" ] && extra+=(--brain-a "decks/$A.brain.json")
+              [ -f "decks/$B.brain.json" ] && extra+=(--brain-b "decks/$B.brain.json")
+            fi
+            echo "$A vs $B"
+            ./run --cdb vendor/cdb --scripts vendor/scripts \
+              --deck-a "decks/$A.ydk" --deck-b "decks/$B.ydk" --games "$GAMES" \
+              --seed "$((SEED * 1000 + I))" --agent-a "$AGENT" --agent-b "$AGENT" --rules "$RULES" \
+              "${extra[@]}" --out "out/m-$I" < /dev/null || { echo "::warning::$A vs $B failed"; rm -rf "out/m-$I"; bad=1; }
+          done <<< "$PAIRS"
+          exit $bad
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: m-${{ matrix.pair.i }}
-          path: out/m-${{ matrix.pair.i }}/
+          name: m-${{ matrix.batch.part }}
+          path: out/
           retention-days: 30
 
   collect:

@@ -8,7 +8,7 @@ and card database ([ProjectIgnis/BabelCDB](https://github.com/ProjectIgnis/Babel
 ## The interface
 
 A web app on GitHub Pages (`site/`), at `https://paulvanderelst.github.io/ygosim/` once Pages is on.
-Everything you do there is saved in this repository, and fights and training run as GitHub Actions.
+Everything you do there is saved in this repository, and tests and training run as GitHub Actions.
 
 - **Decks**: build decks with card search, import a text list, check against the format's banlist, duplicate, delete.
   Each deck is shown with the artwork of one of its cards; tap the image on the deck's page or in the editor to change it
@@ -17,19 +17,22 @@ Everything you do there is saved in this repository, and fights and training run
   **variant**, a twist (Hero Volcanic vs pure Volcanic), and **tweak**, a slight change (more traps vs more monsters).
   Each version is its own deck file with its own trained player. On a deck's *Versions* tab: the version tree, "New version"
   (copies the deck and its trained player), card differences between versions, and their results side by side;
-  "Compare versions" starts a fight of all versions against the field. In the files: `#family`, `#era`, `#variant`, `#tweak`
+  "Compare versions" starts a test of all versions against the field. In the files: `#family`, `#era`, `#variant`, `#tweak`
   and `#parent` header lines in the `.ydk` (`# family Volcanic` etc. in a `.txt` list). Without them a deck is its own family.
 - **Choosing decks**: every page uses the same picture picker (`pickDecks` in `site/app.js`): search by deck, version or card
   name, filter by trained / legal, recently used decks first.
-- **Play**: duel the computer yourself. Pick your deck and its deck; it plays with that deck's trained brain.
+- **Play** (how am I doing?): duel the computer yourself. Pick your deck and its deck; it plays with that deck's trained player.
   The engine runs in your browser (WebAssembly, built from `web/` by the *Build browser engine* workflow);
   card scripts come from ProjectIgnis/CardScripts. "Decide for me" lets the rule-based player answer one question for you.
-- **Fight**: *gauntlet* (one or more decks against a chosen set of opponents) or *round robin* (everyone vs everyone).
-  Each matchup runs on its own GitHub machine in parallel; results land in `results/runs/<id>/`.
-- **Results**: running jobs, finished fights, ranking and matchup table, and per deck: win rate going first/second,
-  game length, how games end, and per-card statistics.
-- **Deck page**: the cards, all fights of the deck with its card statistics, what its trained player learned (and a
-  button to train it), and its versions.
+  Every finished duel is saved in `results/duels.json` and shown under *My results* and on the deck's *My duels* tab.
+  Surrendering counts as a loss; a duel you leave halfway is not counted.
+- **Training** (are the computer players good?): which decks have an up-to-date trained player, which ones need training (new, or the
+  list changed since), and what is training now. *Automatic training* does this every night for the decks that need it; the switch on
+  the page turns that workflow on and off.
+- **Meta** (how good is each deck?): tier list from computer-vs-computer tests. It uses the newest result of every matchup over all
+  tests (rule-based player, trained); a deck's number is its average win rate over its opponents, and it is ranked once it has met half
+  of the other decks. Tests run on GitHub, their progress and results show on the page; results land in `results/runs/<id>/`.
+- **Deck page**: the cards, your duels with it, its matchups and card statistics, its training, and its versions.
 - **Formats**: official TCG lists 2013-10 to 2015-11 (from the YGOPro project history) and the personal list (2015-11 TCG plus the house changes from Banlist.xlsx, first player draws). Opens on the changes compared with another list, shown as card images; rules MR2 before April 2014, MR3 after, `mr3-draw` = MR3 with first player drawing. Add or edit lists: paste an EDOPro `.lflist.conf` or edit cards one by one.
 
 ### One-time setup
@@ -44,8 +47,9 @@ Everything you do there is saved in this repository, and fights and training run
 
 | Workflow | What it does |
 |---|---|
-| Fight | Gauntlet or round robin; commits `results/runs/<id>/run.json` and one file per matchup |
+| Meta test (`fight.yml`) | Some decks against opponents, or all against all, shared out over up to 40 machines; commits `results/runs/<id>/run.json` and one file per matchup |
 | Train deck | Teaches one deck's player against opponents; commits `decks/<deck>.brain.json` |
+| Automatic training | Every night: starts a training for each deck that is new or whose list changed since its last one (`scripts/auto_train.py`) |
 | Benchmark players | Mirror matches of two players on every deck, one machine per deck (to test a player change) |
 | Convert decklists | `decks/*.txt` → `decks/*.ydk` on push |
 | Publish interface | Builds the card data and deploys `site/` to GitHub Pages (on changes to `site/`, and weekly for new cards) |

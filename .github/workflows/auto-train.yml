@@ -1,0 +1,29 @@
+name: Automatic training
+
+# Every night: train the decks that are new or whose list changed since their last training.
+# Switched on and off from the Training page (it enables / disables this workflow).
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only list the decks that need training'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          flags=(); [ "$DRY" = "true" ] && flags+=(--dry-run)
+          python3 scripts/auto_train.py "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

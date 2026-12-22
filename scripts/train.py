@@ -12,6 +12,7 @@ Usage:
 """
 import argparse
 import copy
+import datetime
 import json
 import math
 import os
@@ -20,6 +21,8 @@ import shutil
 import subprocess
 import tempfile
 import time
+
+from decksig import signature
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--run", default="./run")
@@ -179,19 +182,27 @@ n = args.validate_games * len(opponents)
 se = math.sqrt(max(before * (1 - before), after * (1 - after), 0.01) / n)
 print("validation over %d games: before %.1f%%, after %.1f%% (+/- %.1f%%)" % (n, 100 * before, 100 * after, 196 * se))
 
-old_training = brain.get("training", {})
-brain["training"] = {
+old = load_brain()
+old_training = old.get("training", {})
+worse = after + 1.96 * se < before
+finished = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+training = {
+    "list": signature(deck_path), "finished": finished,
     "opponents": opponents, "rules": args.rules, "games_per_eval": args.games,
     "iterations": it, "kept_changes": accepted, "minutes": round((time.time() - start) / 60, 1),
     "validation": {"games": n, "win_rate_before": round(before, 4), "win_rate_after": round(after, 4),
                    "margin95": round(1.96 * se, 4)},
     "sessions": old_training.get("sessions", 0) + 1,
+    "log": (old_training.get("log", []) + [{"at": finished, "before": round(before, 4), "after": round(before if worse else after, 4),
+                                            "minutes": round((time.time() - start) / 60), "opponents": len(opponents)}])[-50:],
     "history": (old_training.get("history", []) + history)[-500:],
 }
 # Only keep a brain that is not worse than before.
-if after + 1.96 * se < before:
+if worse:
     print("learned brain is worse on fresh games; keeping the old one")
-else:
-    json.dump(brain, open(brain_path, "w"), indent=1)
-    print("wrote", brain_path)
+    brain = old
+    training["validation"]["win_rate_after"] = round(before, 4)
+brain["training"] = training
+json.dump(brain, open(brain_path, "w"), indent=1)
+print("wrote", brain_path)
 shutil.rmtree(tmp, ignore_errors=True)

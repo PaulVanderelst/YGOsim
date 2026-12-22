@@ -175,6 +175,8 @@
   }
  },
  "training": {
+  "list": "d56dcd78",
+  "finished": "2026-12-21T21:19:52Z",
   "opponents": [
    "geargia",
    "hand-worm",
@@ -1559,6 +1561,15 @@
     "old": 0.36,
     "new": 0.3633,
     "kept": true
+   }
+  ],
+  "log": [
+   {
+    "at": "2026-12-21T21:19:52Z",
+    "before": 0.266,
+    "after": 0.343,
+    "minutes": 186,
+    "opponents": 5
    }
   ]
  }

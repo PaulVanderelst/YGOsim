@@ -12,6 +12,8 @@ import math
 import os
 import sys
 
+from decksig import signature
+
 src, run_dir, meta_path = sys.argv[1], sys.argv[2], sys.argv[3]
 meta = json.load(open(meta_path))
 os.makedirs(os.path.join(run_dir, "matchups"), exist_ok=True)
@@ -143,8 +145,10 @@ ranking.sort(key=lambda r: (-r["win_rate"], -r["matchups_won"]))
 for i, r in enumerate(ranking):
     r["rank"] = i + 1
 
+lists = {n: signature("decks/%s.ydk" % n) for n in decks if os.path.exists("decks/%s.ydk" % n)}
 run = dict(meta)
 run.update({
+    "lists": lists,
     "matchups": matchups, "ranking": ranking, "deck_stats": deck_stats,
     "games_total": sum(m["games"] for m in matchups),
     "errors_total": sum(m["errors"] for m in matchups),

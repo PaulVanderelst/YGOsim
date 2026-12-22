@@ -62,7 +62,7 @@ window.playPage = async (app, _arg, params) => {
   const pickMe = (deckByName(params.get("deck")) || {}).name || (decks.some(d => d.name === last.me) ? last.me : decks[0].name);
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
   const sel = { me: pickMe, ai: pickAi };
-  app.innerHTML = `<div class="head"><div><h1>Play</h1><div class="muted">Challenge the computer player in a real duel. It plays with the deck's trained brain (🧠).</div></div></div>
+  app.innerHTML = `<div class="head"><div><h1>Play</h1><div class="muted">You against the computer. Every finished duel is added to your results.</div></div></div>${playTabs("play")}
     <div class="panel"><div id="pdecks" class="pdecks"></div>
     <div class="form" style="margin-top:14px">
       <label class="field">Who goes first<select id="pfirst"><option value="r">random</option><option value="me">you</option><option value="ai">the computer</option></select></label>
@@ -76,12 +76,21 @@ window.playPage = async (app, _arg, params) => {
   const drawDecks = () => {
     $("#pdecks").innerHTML = [["me", "Your deck"], ["ai", "Opponent's deck"]].map(([k, label]) => {
       const x = deckByName(sel[k]), ids = [...new Set(sortCards(x.main))].slice(0, 12);
-      return `<div class="pdeck">${deckButton("p" + k, x, label)}<div class="mini">${ids.map(id => imgTag(id)).join("")}</div></div>`;
+      return `<div class="pdeck">${deckButton("p" + k, x, label)}<div class="mini">${ids.map(id => imgTag(id)).join("")}</div><div class="small muted pnote" data-note="${k}"></div></div>`;
     }).join('<span class="vs">VS</span>');
-    $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], onPick: n => { sel.me = n; drawRules(); drawDecks(); } });
-    $("#pai").onclick = () => pickDecks({ title: "Opponent's deck", selected: [sel.ai], random: true, onPick: n => { sel.ai = n; drawDecks(); } });
+    $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });
+    $("#pai").onclick = () => pickDecks({ title: "Opponent's deck", selected: [sel.ai], random: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
   };
-  drawRules(); drawDecks();
+  let duels = [];
+  const notes = async () => {
+    const at = sel.ai, brain = deckByName(at).hasBrain ? await loadBrain(at) : null, v = brain && brain.training && brain.training.validation;
+    const me = $("[data-note=me]", app), ai = $("[data-note=ai]", app); if (!me || !ai || sel.ai !== at) return;
+    const a = tally(duels.filter(x => x.me === sel.me)), b = tally(duels.filter(x => x.me === sel.me && x.ai === at));
+    me.innerHTML = a.n ? `Your results: <b>${score(a)}</b> with this deck${b.n ? `, <b>${score(b)}</b> against ${esc(at)}` : ""}` : "You haven't finished a duel with this deck yet";
+    ai.innerHTML = brain ? `🧠 Trained player${v ? `, wins ${pct(v.win_rate_after, 0)} against the other decks` : ""}` : `Not trained yet: an easier opponent. <a href="#/training">Train it</a>`;
+  };
+  drawRules(); drawDecks(); notes();
+  loadDuels().then(x => { duels = x; notes(); }).catch(() => {});
   $("#pgo").onclick = async () => {
     const me = deckByName(sel.me), ai = deckByName(sel.ai);
     LS.set("play.me", me.name); LS.set("play.ai", ai.name); LS.set("play.askAll", $("#pask").checked ? "1" : "0"); LS.set("play.ack", $("#pack").checked ? "1" : "0");
@@ -106,7 +115,7 @@ async function startDuel(app, me, ai, meFirst, rules, askAll) {
   const decks = meFirst ? [me, ai] : [ai, me];
   const brain = brainKV(await loadBrain(ai.name));
   S = { human, me, ai, rules, askAll, meFirst, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false,
-    ack: LS.get("play.ack", "1") === "1", paneOpen: LS.get("play.pane", "closed") === "open", skip: false };
+    ack: LS.get("play.ack", "1") === "1", paneOpen: LS.get("play.pane", "closed") === "open", skip: false, helped: 0 };
   app.innerHTML = `<div class="duel">
     <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
     <div class="dpanel"><div id="dq" class="dq"><p class="muted">Starting…</p></div>
@@ -114,8 +123,8 @@ async function startDuel(app, me, ai, meFirst, rules, askAll) {
         <button class="btn small" id="dquit">⚑ Surrender</button><button class="btn small" id="dlogbtn">Log</button>
         <button class="btn small" id="dack" title="Show the opponent's moves one by one, or all at once"></button></div>
       <div id="dlog" class="dlog"></div></div></div>`;
-  $("#dauto").onclick = () => { if (S.q && !S.busy) send("auto"); };
-  $("#dquit").onclick = () => { if (!S.ended && confirm("Surrender this duel?")) finish(1 - S.human, 0); };
+  $("#dauto").onclick = () => { if (S.q && !S.busy) { S.helped++; send("auto"); } };
+  $("#dquit").onclick = () => { if (!S.ended && confirm("Surrender this duel? It counts as a loss.")) finish(1 - S.human, 0, true); };
   $("#dlogbtn").onclick = () => $(".duel").classList.toggle("showlog");
   const drawAck = () => { $("#dack").textContent = S.ack ? "👣 Opponent: step by step" : "⏩ Opponent: all at once"; };
   $("#dack").onclick = () => { S.ack = !S.ack; LS.set("play.ack", S.ack ? "1" : "0"); drawAck(); };
@@ -166,7 +175,8 @@ async function onState(st) {
   ask(st.q);
 }
 
-function finish(winner, reason) {
+function finish(winner, reason, gaveUp = false) {
+  if (S.ended) return;
   S.ended = true; S.q = null; S.actKeys = S.pickKeys = S.picked = null; S.onCardClick = null;
   drawBoard();
   window.onbeforeunload = null;
@@ -174,9 +184,23 @@ function finish(winner, reason) {
   const won = winner === S.human, draw = winner === 2;
   const why = STR && STR.victory[reason] ? ` (${STR.victory[reason]})` : "";
   $("#dq").innerHTML = `<div class="result ${won ? "won" : draw ? "" : "lost"}"><h2>${draw ? "Draw" : won ? "You win!" : "You lose"}</h2><div class="muted">Turn ${S.turn}${esc(why)}</div>
-    <div class="row" style="margin-top:10px"><button class="btn primary" id="again">Rematch</button><button class="btn" id="swap">Rematch, other player first</button><a class="btn" href="#/play">Change decks</a></div></div>`;
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="again">Rematch</button><button class="btn" id="swap">Rematch, other player first</button><button class="btn" id="change">Change decks</button></div><div id="drec" class="small section"></div></div>`;
+  $("#change").onclick = () => { if (location.hash === "#/play") route(); else location.hash = "#/play"; };
+  saveDuel({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), me: S.me.name, ai: S.ai.name, r: draw ? "d" : won ? "w" : "l", first: S.meFirst, turns: S.turn,
+    why: gaveUp ? "surrendered" : (STR && STR.victory[reason]) || "", rules: S.rules, list: deckSig(S.me), ...(S.helped ? { helped: S.helped } : {}) });
   $("#again").onclick = () => startDuel($("#app"), S.me, S.ai, S.meFirst, S.rules, S.askAll);
   $("#swap").onclick = () => startDuel($("#app"), S.me, S.ai, !S.meFirst, S.rules, S.askAll);
+}
+
+// Adds the duel to your results and shows how you stand with this deck.
+async function saveDuel(duel) {
+  const saving = changeDuels(duel);
+  const list = await loadDuels().catch(() => [duel]), box = $("#drec");
+  if (!box) return;
+  const a = tally(list.filter(x => x.me === duel.me)), b = tally(list.filter(x => x.me === duel.me && x.ai === duel.ai));
+  box.innerHTML = `<div>${esc(duel.me)}: <b>${score(a)}</b> · against ${esc(duel.ai)}: <b>${score(b)}</b> · <a href="#/record">My results</a></div><div class="muted" id="dsaved">Saving…</div>`;
+  const ok = await saving, el = $("#dsaved");
+  if (el) el.textContent = ok ? "✓ Saved to your results" : cfg.token ? "Saved in this browser; it will be sent to GitHub later" : "Saved in this browser only (no GitHub token in Settings)";
 }
 
 // One opponent move, shown over the field until you tap it.

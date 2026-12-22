@@ -13673,5 +13673,23 @@
   }
  },
  "games_total": 60000,
- "errors_total": 0
+ "errors_total": 0,
+ "lists": {
+  "bujin": "ccd524ae",
+  "zombie-gogogo": "d1ac0b51",
+  "qliphort": "13ada4a8",
+  "hand-worm": "18bcf37e",
+  "hat": "45aed379",
+  "mermail": "8641629b",
+  "satellarknight": "089e4fe6",
+  "shaddoll": "4cf19820",
+  "dragon-rulers": "36c2f1bd",
+  "fire-fist": "4161e82d",
+  "geargia": "2f271e1d",
+  "hyperion-agents": "a0de3455",
+  "hero-volcanic": "26720811",
+  "scrap": "d56dcd78",
+  "burning-abyss": "07be047c",
+  "nekroz": "f3218b83"
+ }
 }

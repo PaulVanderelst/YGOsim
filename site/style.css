@@ -476,3 +476,61 @@ button.dtile.addt { border-style: dashed; border-color: var(--accent); backgroun
   .deckbar #dsort { flex: 1; }
   .deckbar .fchips { width: 100%; }
 }
+
+/* ---------------------------------------------------------------- play results, training, meta */
+summary { cursor: pointer; }
+summary h2 { display: inline; }
+.btn small { opacity: .75; font-weight: 400; }
+.notice.good { background: #e3f4ea; border-color: #bfe3cd; color: var(--good); }
+.prog { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.prog .bar { flex: 1; height: 8px; border-radius: 4px; }
+.prog .bar i { display: block; height: 100%; background: var(--accent); }
+.prog span { flex: none; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 20px; height: 20px; border-radius: 5px; font: 700 11px/20px system-ui; text-align: center; color: #fff; background: var(--muted); }
+.dots i.w { background: var(--good); } .dots i.l { background: var(--bad); }
+.duelrow { display: grid; grid-template-columns: 52px minmax(0, 1.1fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+.duelrow:first-child { border-top: 0; }
+.duelrow .tag { text-align: center; }
+.duelrow .who { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tcount { flex: 1 1 260px; }
+.tcount > b { font-size: 20px; }
+.trow { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); color: var(--ink); }
+.trow:first-of-type { border-top: 0; }
+a.trow:hover { text-decoration: none; background: var(--accent-soft); }
+.trow > .dname { flex: 0 1 220px; min-width: 0; }
+.trow .tinfo { flex: 1; min-width: 0; }
+.trow .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wr { font-weight: 700; }
+.jobcard { border-left: 4px solid var(--accent); margin-bottom: 12px; }
+.tier { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 8px; }
+.tname2 { flex: 0 0 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6px; background: #eeece7; }
+.tname2 small { color: var(--muted); font-size: 11px; }
+.tier.t0 .tname2 { background: #f6e3b0; } .tier.t1 .tname2 { background: #cfe9d9; } .tier.t2 .tname2 { background: #dcd9f5; } .tier.t3 .tname2 { background: #f3d9d5; }
+.tdecks { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; padding: 8px; min-width: 0; }
+.tdeck { position: relative; min-width: 0; text-align: center; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; padding-bottom: 4px; }
+.tdeck:hover { border-color: var(--accent); text-decoration: none; }
+.tdeck .art { width: 100%; }
+.tdeck b { display: block; font-size: 15px; line-height: 1.4; }
+.tdeck small { display: block; font-size: 11px; line-height: 1.2; padding: 0 4px; overflow-wrap: anywhere; }
+.tdeck .flag { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; font-size: 12px; line-height: 20px; }
+.mugrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; }
+.mu { display: flex; align-items: center; gap: 8px; color: var(--ink); min-width: 0; }
+.mu span:not(.dthumb):not(.art):not(.tname) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu b { padding: 4px 8px; border-radius: 6px; min-width: 48px; text-align: center; }
+.scrollx { overflow-x: auto; }
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs a { white-space: nowrap; flex: none; }
+.pnote { margin-top: 6px; }
+@media (max-width: 700px) {
+  .hidem { display: none; }
+  .duelrow { grid-template-columns: 48px minmax(0, 1fr) auto; row-gap: 2px; }
+  .duelrow .what { grid-column: 2; grid-row: 2; }
+  .duelrow .btn { grid-column: 3; grid-row: 1 / span 2; }
+  .tname2 { flex-basis: 62px; }
+  .tdecks { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; padding: 6px; }
+  .trow { flex-wrap: wrap; }
+  .trow .tinfo { flex: 1 1 140px; }
+  .prog { flex-direction: column; align-items: stretch; gap: 3px; }
+  .prog .bar { flex: none; }
+}

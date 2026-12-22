@@ -1,6 +1,6 @@
 name: Train deck
 
-run-name: "Train: ${{ inputs.deck }}"
+run-name: "Train: ${{ inputs.deck }} · ${{ inputs.minutes }} min"
 
 on:
   workflow_dispatch:

@@ -4093,5 +4093,13 @@
   }
  },
  "games_total": 2500,
- "errors_total": 0
+ "errors_total": 0,
+ "lists": {
+  "hand-worm": "18bcf37e",
+  "zombie-gogogo": "d1ac0b51",
+  "hyperion-agents": "a0de3455",
+  "hero-volcanic": "26720811",
+  "geargia": "2f271e1d",
+  "scrap": "d56dcd78"
+ }
 }

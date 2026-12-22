@@ -19039,5 +19039,33 @@
   }
  },
  "games_total": 24000,
- "errors_total": 0
+ "errors_total": 0,
+ "lists": {
+  "lightsworn-performage": "6f48e50e",
+  "lightsworn-rulers": "bc037141",
+  "hand-worm": "18bcf37e",
+  "gadget": "a278054a",
+  "zombie-gogogo": "d1ac0b51",
+  "bujin": "ccd524ae",
+  "hat": "45aed379",
+  "shaddoll": "4cf19820",
+  "hyperion-agents": "a0de3455",
+  "fire-fist": "87d23077",
+  "qliphort": "13ada4a8",
+  "geargia": "2f271e1d",
+  "quickdraw": "a023e94f",
+  "dragon-rulers": "36c2f1bd",
+  "mermail": "8641629b",
+  "six-samurai": "3bebd8b2",
+  "madolche-speedroid": "b9b84da7",
+  "satellarknight": "089e4fe6",
+  "volcanic-control": "1500d8c4",
+  "hero-volcanic": "513838d1",
+  "madolche-tg": "f3f33569",
+  "burning-abyss": "07be047c",
+  "nekroz": "f3218b83",
+  "quickdraw-mathematician": "600e928b",
+  "scrap": "d56dcd78",
+  "scrap-raptor": "8f3fb1eb"
+ }
 }

@@ -2487,5 +2487,11 @@
   }
  },
  "games_total": 1500,
- "errors_total": 0
+ "errors_total": 0,
+ "lists": {
+  "hand-worm": "91515b0e",
+  "scrap": "d56dcd78",
+  "geargia": "cc4cd174",
+  "hero-volcanic": "142508f9"
+ }
 }

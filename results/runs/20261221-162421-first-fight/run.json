@@ -1190,5 +1190,9 @@
   }
  },
  "games_total": 500,
- "errors_total": 0
+ "errors_total": 0,
+ "lists": {
+  "scrap": "d56dcd78",
+  "hero-volcanic": "142508f9"
+ }
 }
