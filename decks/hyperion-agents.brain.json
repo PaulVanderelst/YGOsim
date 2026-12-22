@@ -1,13 +1,13 @@
 {
  "deck": "hyperion-agents",
  "global": {
-  "attack_margin": 0.0,
-  "battle_eagerness": 0.895,
+  "attack_margin": -124.183,
+  "battle_eagerness": 1.492,
   "chain_vs_opponent": 0.66,
   "chain_on_own": 0.15,
-  "chain_vs_attack": 0.6,
+  "chain_vs_attack": 0.597,
   "chain_opp_turn": 0.15,
-  "chain_own_turn": 0.152,
+  "chain_own_turn": 0.25,
   "chain_vs_summon": 0.948,
   "set_below_atk": 1757.373
  },
@@ -21,7 +21,7 @@
   },
   "64734921": {
    "play": 3.08,
-   "chain": 1.904,
+   "chain": 3.961,
    "pick": 0.0,
    "keep": 0.0,
    "name": "The Agent of Creation - Venus"
@@ -34,7 +34,7 @@
    "name": "Herald of the Arc Light"
   },
   "26593852": {
-   "play": 1.519,
+   "play": 2.705,
    "chain": 0.462,
    "pick": 0.0,
    "keep": 0.0,
@@ -85,7 +85,7 @@
   "17266660": {
    "play": 1.0,
    "chain": 0.514,
-   "pick": 0.0,
+   "pick": 2171.098,
    "keep": 0.0,
    "name": "Herald of Orange Light"
   },
@@ -116,11 +116,48 @@
    "pick": 0.0,
    "keep": 1292.243,
    "name": "Mind Control"
+  },
+  "97077563": {
+   "play": 1.0,
+   "chain": 1.939,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Call of the Haunted"
+  },
+  "55794644": {
+   "play": 0.754,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Master Hyperion"
+  },
+  "73580471": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Black Rose Dragon",
+   "aim": -1
+  },
+  "19613556": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 428.976,
+   "keep": 0.0,
+   "name": "Heavy Storm"
+  },
+  "83764718": {
+   "play": 0.745,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Monster Reborn"
   }
  },
  "training": {
   "list": "a0de3455",
-  "finished": "2026-12-22T12:48:51Z",
+  "player": 3,
+  "finished": "2026-12-22T21:24:10+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -131,6 +168,8 @@
    "hand-worm",
    "hat",
    "hero-volcanic",
+   "infernity",
+   "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
    "madolche-speedroid",
@@ -145,22 +184,39 @@
    "scrap-raptor",
    "shaddoll",
    "six-samurai",
-   "volcanic-2013-hero-more-traps",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
-  "rules": "mr3",
+  "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 104,
-  "kept_changes": 16,
-  "minutes": 189.2,
+  "iterations": 81,
+  "kept_changes": 8,
+  "minutes": 193.0,
   "validation": {
-   "games": 10400,
-   "win_rate_before": 0.4875,
-   "win_rate_after": 0.4977,
-   "margin95": 0.0096
+   "games": 11600,
+   "win_rate_before": 0.4391,
+   "win_rate_after": 0.4662,
+   "margin95": 0.0091
   },
-  "sessions": 1,
+  "sessions": 2,
+  "log": [
+   {
+    "at": "2026-12-22T12:48:51Z",
+    "before": 0.4875,
+    "after": 0.4977,
+    "minutes": 189,
+    "opponents": 26
+   },
+   {
+    "at": "2026-12-22T21:24:10+00:00",
+    "before": 0.4391,
+    "after": 0.4662,
+    "minutes": 193,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -889,15 +945,573 @@
     "old": 0.5212,
     "new": 0.5212,
     "kept": false
-   }
-  ],
-  "log": [
+   },
    {
-    "at": "2026-12-22T12:48:51Z",
-    "before": 0.4875,
-    "after": 0.4977,
-    "minutes": 189,
-    "opponents": 26
+    "iteration": 1,
+    "change": "chain_vs_summon 0.95 -> 0.96",
+    "old": 0.4397,
+    "new": 0.4397,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Clear Wing Synchro Dragon.chain 1.00 -> 0.44",
+    "old": 0.4379,
+    "new": 0.4379,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Leviair the Sea Dragon.keep 0.00 -> 194.92",
+    "old": 0.4586,
+    "new": 0.4586,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Castel, the Skyblaster Musketeer.aim +1 -> +0",
+    "old": 0.4241,
+    "new": 0.4241,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "set_below_atk 1757.37 -> 1608.51",
+    "old": 0.4483,
+    "new": 0.4483,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Mystical Shine Ball.keep 0.00 -> -826.66",
+    "old": 0.4172,
+    "new": 0.4155,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "The Agent of Creation - Venus.play 3.08 -> 2.43",
+    "old": 0.4517,
+    "new": 0.4569,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Ally of Justice Catastor.keep 0.00 -> 838.84; The Agent of Mystery - Earth.keep 0.00 -> -726.50",
+    "old": 0.4586,
+    "new": 0.4534,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Mind Control.aim +1 -> +0; chain_vs_attack 0.60 -> 0.67",
+    "old": 0.4138,
+    "new": 0.4121,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Stardust Dragon.play 1.00 -> 2.08; Armades, Keeper of Boundaries.pick -1280.77 -> -1525.86",
+    "old": 0.4052,
+    "new": 0.4052,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Call of the Haunted.pick 0.00 -> 696.02; Herald of the Arc Light.keep 0.00 -> 1990.19; Monster Reborn.play 1.00 -> 1.01",
+    "old": 0.4345,
+    "new": 0.4362,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "chain_vs_summon 0.95 -> 0.91; chain_vs_summon 0.91 -> 0.74",
+    "old": 0.4345,
+    "new": 0.431,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Herald of Orange Light.pick 0.00 -> 2171.10",
+    "old": 0.4052,
+    "new": 0.4155,
+    "kept": true
+   },
+   {
+    "iteration": 14,
+    "change": "Master Hyperion.aim +1 -> -1",
+    "old": 0.4414,
+    "new": 0.4328,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Crimson Blader.play 1.00 -> 0.76; Ally of Justice Catastor.chain 0.46 -> 0.16; Master Hyperion.chain 1.00 -> 0.35",
+    "old": 0.4241,
+    "new": 0.4241,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Herald of the Arc Light.chain 1.72 -> 2.39",
+    "old": 0.4328,
+    "new": 0.4328,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "chain_vs_attack 0.60 -> 0.66; T.G. Striker.chain 1.00 -> 1.21",
+    "old": 0.4103,
+    "new": 0.4121,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Stardust Dragon.pick 0.00 -> 1787.02; battle_eagerness 0.90 -> 0.88; Call of the Haunted.keep 0.00 -> 1480.96",
+    "old": 0.4793,
+    "new": 0.4793,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Number 101: Silent Honor ARK.aim +1 -> -1; Clear Wing Synchro Dragon.aim +1 -> -1",
+    "old": 0.4276,
+    "new": 0.4276,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Solemn Judgment.keep 0.00 -> 1931.33; Solemn Warning.pick 0.00 -> -1166.68; Archlord Kristya.keep 0.00 -> -834.20",
+    "old": 0.4586,
+    "new": 0.4569,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "T.G. Striker.play 1.00 -> 0.76; chain_vs_attack 0.60 -> 0.64; Mystical Shine Ball.chain 1.00 -> 2.00",
+    "old": 0.4414,
+    "new": 0.4362,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Solemn Judgment.chain 1.00 -> 1.55",
+    "old": 0.4397,
+    "new": 0.4397,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Leviair the Sea Dragon.pick 0.00 -> -1226.13; The Agent of Mystery - Earth.chain 1.00 -> 1.24; Crimson Blader.keep -444.54 -> -38.98",
+    "old": 0.4414,
+    "new": 0.4414,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Solemn Warning.keep 0.00 -> 1577.39",
+    "old": 0.4414,
+    "new": 0.4414,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Call of the Haunted.chain 1.00 -> 1.30; chain_own_turn 0.15 -> 0.25",
+    "old": 0.4414,
+    "new": 0.4517,
+    "kept": true
+   },
+   {
+    "iteration": 26,
+    "change": "Compulsory Evacuation Device.aim +1 -> -1",
+    "old": 0.4655,
+    "new": 0.4172,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "set_below_atk 1757.37 -> 1866.61",
+    "old": 0.4448,
+    "new": 0.431,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "TG1-EM1.play 1.07 -> 1.01; Master Hyperion.play 1.00 -> 1.00; chain_vs_attack 0.60 -> 0.61",
+    "old": 0.4017,
+    "new": 0.3983,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "The Agent of Creation - Venus.pick 0.00 -> -1123.82; Ancient Fairy Dragon.pick 0.00 -> 1120.57; Herald of Orange Light.play 1.00 -> 0.59",
+    "old": 0.4569,
+    "new": 0.4448,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "chain_opp_turn 0.15 -> 0.26",
+    "old": 0.4414,
+    "new": 0.4379,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "chain_opp_turn 0.15 -> 0.18",
+    "old": 0.4466,
+    "new": 0.4345,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Crimson Blader.pick 0.00 -> -2278.33; Mystical Space Typhoon.aim +1 -> +0",
+    "old": 0.4259,
+    "new": 0.4086,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Crimson Blader.play 1.00 -> 1.59; The Agent of Mystery - Earth.pick 0.00 -> 146.78",
+    "old": 0.4224,
+    "new": 0.4241,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Mind Control.aim +1 -> -1; chain_vs_opponent 0.66 -> 0.50",
+    "old": 0.431,
+    "new": 0.4259,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "chain_vs_attack 0.60 -> 0.63",
+    "old": 0.4121,
+    "new": 0.4103,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "TG1-EM1.play 1.07 -> 1.96; battle_eagerness 0.90 -> 0.56",
+    "old": 0.4259,
+    "new": 0.4293,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Clear Wing Synchro Dragon.pick 0.00 -> -959.58",
+    "old": 0.4397,
+    "new": 0.4397,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Herald of Pure Light.pick 0.00 -> -910.79",
+    "old": 0.4052,
+    "new": 0.4034,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "The Agent of Creation - Venus.chain 1.90 -> 3.96; Ally of Justice Catastor.play 1.52 -> 2.70",
+    "old": 0.4672,
+    "new": 0.4707,
+    "kept": true
+   },
+   {
+    "iteration": 40,
+    "change": "Mystical Shine Ball.play 1.21 -> 1.48",
+    "old": 0.4345,
+    "new": 0.4345,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Mystical Space Typhoon.aim +1 -> +0; chain_opp_turn 0.15 -> 0.00",
+    "old": 0.4483,
+    "new": 0.4603,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 1.02",
+    "old": 0.4293,
+    "new": 0.4293,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Black Rose Dragon.chain 1.00 -> 1.30",
+    "old": 0.4552,
+    "new": 0.4552,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Armades, Keeper of Boundaries.chain 1.00 -> 0.54; TG1-EM1.keep 0.00 -> -2589.94; Herald of Orange Light.keep 0.00 -> 537.87",
+    "old": 0.4224,
+    "new": 0.4172,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Castel, the Skyblaster Musketeer.pick 0.00 -> 1109.97",
+    "old": 0.4121,
+    "new": 0.4121,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Abyss Dweller.play 1.00 -> 2.03; Call of the Haunted.pick 0.00 -> 148.70; Clear Wing Synchro Dragon.aim +1 -> -1",
+    "old": 0.45,
+    "new": 0.4517,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Armades, Keeper of Boundaries.play 1.00 -> 0.57",
+    "old": 0.4603,
+    "new": 0.4603,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Archlord Kristya.chain 1.00 -> 1.14",
+    "old": 0.4362,
+    "new": 0.4362,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Monster Reborn.chain 1.00 -> 0.65; Mystical Space Typhoon.aim +1 -> -1; chain_vs_summon 0.95 -> 0.70",
+    "old": 0.4414,
+    "new": 0.4379,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Solemn Judgment.keep 0.00 -> 422.80",
+    "old": 0.4293,
+    "new": 0.4293,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Leviair the Sea Dragon.aim -1 -> +0",
+    "old": 0.4276,
+    "new": 0.4276,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "chain_vs_summon 0.95 -> 1.00",
+    "old": 0.3931,
+    "new": 0.3931,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 2.65",
+    "old": 0.4207,
+    "new": 0.4207,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "T.G. Hyper Librarian.pick 0.00 -> 357.56",
+    "old": 0.4379,
+    "new": 0.4379,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Call of the Haunted.play 1.00 -> 1.14",
+    "old": 0.4293,
+    "new": 0.4293,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Master Hyperion.play 1.00 -> 0.75",
+    "old": 0.4241,
+    "new": 0.4328,
+    "kept": true
+   },
+   {
+    "iteration": 57,
+    "change": "Black Rose Dragon.aim +1 -> -1; Call of the Haunted.chain 1.30 -> 1.94; Heavy Storm.pick 0.00 -> 428.98",
+    "old": 0.4397,
+    "new": 0.4431,
+    "kept": true
+   },
+   {
+    "iteration": 58,
+    "change": "T.G. Hyper Librarian.keep 0.00 -> -2582.76",
+    "old": 0.4328,
+    "new": 0.4328,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "chain_own_turn 0.25 -> 0.00",
+    "old": 0.4517,
+    "new": 0.4655,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "battle_eagerness 0.90 -> 1.10; Monster Reborn.play 1.00 -> 0.75",
+    "old": 0.4707,
+    "new": 0.4793,
+    "kept": true
+   },
+   {
+    "iteration": 61,
+    "change": "Honest.chain 0.93 -> 1.05; Honest.pick 0.00 -> 289.61; Archlord Kristya.chain 1.00 -> 3.71",
+    "old": 0.4534,
+    "new": 0.4517,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Herald of Orange Light.pick 2171.10 -> 2401.26; Castel, the Skyblaster Musketeer.aim +1 -> +0",
+    "old": 0.4569,
+    "new": 0.4569,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Ghostrick Alucard.chain 1.00 -> 1.03",
+    "old": 0.4448,
+    "new": 0.4448,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "chain_vs_attack 0.60 -> 0.60",
+    "old": 0.3948,
+    "new": 0.3966,
+    "kept": true
+   },
+   {
+    "iteration": 65,
+    "change": "battle_eagerness 1.10 -> 1.49; attack_margin 0.00 -> -124.18",
+    "old": 0.4431,
+    "new": 0.4569,
+    "kept": true
+   },
+   {
+    "iteration": 66,
+    "change": "Honest.keep 0.00 -> -900.44",
+    "old": 0.4914,
+    "new": 0.4828,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Number 101: Silent Honor ARK.aim +1 -> +0; chain_own_turn 0.25 -> 0.39",
+    "old": 0.4483,
+    "new": 0.4483,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Castel, the Skyblaster Musketeer.pick 0.00 -> -1502.98",
+    "old": 0.4931,
+    "new": 0.4914,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "chain_on_own 0.15 -> 0.23",
+    "old": 0.4828,
+    "new": 0.481,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "set_below_atk 1757.37 -> 1706.70; The Agent of Mystery - Earth.play 1.00 -> 0.70; Master Hyperion.aim +1 -> -1",
+    "old": 0.4707,
+    "new": 0.4207,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Leviair the Sea Dragon.aim -1 -> +1",
+    "old": 0.4741,
+    "new": 0.4741,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Mind Control.aim +1 -> +0",
+    "old": 0.4328,
+    "new": 0.4328,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Monster Reborn.play 0.74 -> 1.01; Mystical Shine Ball.chain 1.00 -> 1.95; Monster Reborn.keep 0.00 -> -302.88",
+    "old": 0.4897,
+    "new": 0.4793,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Mystical Shine Ball.pick 0.00 -> -128.60",
+    "old": 0.4569,
+    "new": 0.4569,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Herald of Orange Light.play 1.00 -> 1.00",
+    "old": 0.4793,
+    "new": 0.4793,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Heavy Storm.pick 428.98 -> -941.19; Mystical Space Typhoon.pick 0.00 -> 937.36; Castel, the Skyblaster Musketeer.aim +1 -> +0",
+    "old": 0.4724,
+    "new": 0.4724,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Mind Control.aim +1 -> +0; Honest.keep 0.00 -> 1595.17; Black Rose Dragon.chain 1.00 -> 5.57",
+    "old": 0.4966,
+    "new": 0.4948,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "chain_vs_summon 0.95 -> 1.00",
+    "old": 0.4638,
+    "new": 0.4638,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "chain_vs_summon 0.95 -> 1.00; Number 101: Silent Honor ARK.play 1.00 -> 1.87; Master Hyperion.chain 1.00 -> 0.27",
+    "old": 0.4741,
+    "new": 0.4741,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "T.G. Warwolf.play 1.00 -> 1.32; Herald of the Arc Light.play 1.00 -> 1.27; Abyss Dweller.chain 1.00 -> 0.85",
+    "old": 0.4862,
+    "new": 0.4621,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Crimson Blader.pick 0.00 -> 171.66",
+    "old": 0.4534,
+    "new": 0.4534,
+    "kept": false
    }
   ]
  }
