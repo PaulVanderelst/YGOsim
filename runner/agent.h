@@ -5,7 +5,9 @@
 #pragma once
 #include <memory>
 #include <numeric>
+#ifndef YGOSIM_WEB
 #include <nlohmann/json.hpp>
+#endif
 #include "common.h"
 
 namespace ygosim {
@@ -120,6 +122,29 @@ struct Brain {
 		return it == cards.end() ? def : it->second;
 	}
 
+	// Compact text form, used by the browser build: "g <name> <value>" and "c <code> <play> <chain> <pick> <keep>" lines.
+	static Brain parse_kv(const std::string& text) {
+		Brain b;
+		std::istringstream in(text);
+		std::string kind;
+		while (in >> kind) {
+			if (kind == "g") {
+				std::string k; double v; in >> k >> v;
+				if (k == "attack_margin") b.attack_margin = v; else if (k == "battle_eagerness") b.battle_eagerness = v;
+				else if (k == "chain_vs_opponent") b.chain_vs_opponent = v; else if (k == "chain_on_own") b.chain_on_own = v;
+				else if (k == "chain_vs_attack") b.chain_vs_attack = v; else if (k == "chain_opp_turn") b.chain_opp_turn = v;
+				else if (k == "chain_own_turn") b.chain_own_turn = v; else if (k == "chain_vs_summon") b.chain_vs_summon = v;
+				else if (k == "set_below_atk") b.set_below_atk = v;
+			} else if (kind == "c") {
+				uint32_t code; CardBrain c; in >> code >> c.play >> c.chain >> c.pick >> c.keep;
+				b.cards[code] = c;
+			} else {
+				std::string rest; std::getline(in, rest);
+			}
+		}
+		return b;
+	}
+#ifndef YGOSIM_WEB
 	static Brain load(const std::string& path) {
 		Brain b;
 		std::ifstream f(path);
@@ -148,6 +173,7 @@ struct Brain {
 		}
 		return b;
 	}
+#endif
 };
 
 struct Act {

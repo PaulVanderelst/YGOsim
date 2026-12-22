@@ -7,7 +7,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#ifndef YGOSIM_WEB
 #include <filesystem>
+#endif
 #include <fstream>
 #include <map>
 #include <mutex>
@@ -17,13 +19,17 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#ifndef YGOSIM_WEB
 #include <sqlite3.h>
+#endif
 #include "ocgapi.h"
 #include "ocgapi_constants.h"
 
 namespace ygosim {
 
+#ifndef YGOSIM_WEB
 namespace fs = std::filesystem;
+#endif
 
 // ---------------------------------------------------------------- card data
 struct Card {
@@ -39,6 +45,7 @@ inline std::set<uint32_t> g_locks_special;
 inline std::set<uint32_t> g_board_wipes;
 inline std::vector<uint32_t> g_codes; // cards that can be declared (Mind Crush etc.)
 
+#ifndef YGOSIM_WEB
 inline void load_cards(const std::string& path) {
 	sqlite3* db = nullptr;
 	if (sqlite3_open_v2(path.c_str(), &db, SQLITE_OPEN_READONLY, nullptr) != SQLITE_OK) {
@@ -92,9 +99,15 @@ inline void load_cards(const std::string& path) {
 	sqlite3_close(db);
 }
 
+#endif
+
+// In the browser build, cards are looked up on demand from the page's card list.
+inline const Card* (*g_card_fallback)(uint32_t code) = nullptr;
+
 inline const Card* card_info(uint32_t code) {
 	auto it = g_cards.find(code);
-	return it == g_cards.end() ? nullptr : &it->second;
+	if (it != g_cards.end()) return &it->second;
+	return g_card_fallback ? g_card_fallback(code) : nullptr;
 }
 
 inline std::string card_name(uint32_t code) {
@@ -113,6 +126,7 @@ inline bool is_monster(uint32_t code) {
 }
 
 // ---------------------------------------------------------------- card scripts
+#ifndef YGOSIM_WEB
 inline std::map<std::string, std::string> g_script_paths;
 inline std::unordered_map<std::string, std::string> g_script_text;
 inline std::mutex g_script_mutex; // games run on several threads
@@ -132,20 +146,23 @@ inline void index_scripts(const std::string& root) {
 	}
 }
 
+#endif
+
 inline void card_reader(void*, uint32_t code, OCG_CardData* data) {
 	static uint16_t zero = 0;
-	auto it = g_cards.find(code);
-	if (it == g_cards.end()) {
+	const Card* c = card_info(code);
+	if (!c) {
 		std::memset(data, 0, sizeof(*data));
 		data->code = code;
 		data->setcodes = &zero;
 		return;
 	}
-	*data = it->second.data;
+	*data = c->data;
 }
 
 inline void card_reader_done(void*, OCG_CardData*) {}
 
+#ifndef YGOSIM_WEB
 inline bool load_script(OCG_Duel duel, const std::string& base) {
 	const std::string* text = nullptr;
 	{
@@ -170,6 +187,8 @@ inline int script_reader(void*, OCG_Duel duel, const char* name) {
 	if (p != std::string::npos) n = n.substr(p + 1);
 	return load_script(duel, n) ? 1 : 0;
 }
+
+#endif
 
 inline std::atomic<int> g_log_count{0};
 inline int g_log_limit = 20;
@@ -255,6 +274,7 @@ inline uint64_t splitmix(uint64_t& x) {
 	return z ^ (z >> 31);
 }
 
+#ifndef YGOSIM_WEB
 // ---------------------------------------------------------------- creating a duel
 // decks[0] goes first. Returns nullptr on failure.
 inline OCG_Duel create_duel(const Deck* decks[2], uint64_t seed, uint64_t flags = DUEL_MODE_MR3) {
@@ -296,6 +316,8 @@ inline OCG_Duel create_duel(const Deck* decks[2], uint64_t seed, uint64_t flags 
 	}
 	return duel;
 }
+
+#endif
 
 // ---------------------------------------------------------------- board queries
 struct FieldCard {

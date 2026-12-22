@@ -1,0 +1,429 @@
+// Browser build of the simulator: you play one side, the rule-based player (with the deck's brain)
+// plays the other. Compiled to WebAssembly with Emscripten (web/build.sh); driven by site/engine/worker.js.
+//
+// Exported functions (all strings are UTF-8, results are JSON):
+//   ygs_start(config)   new duel; config lines: seed / flags / human player / deck0 main / deck0 extra /
+//                       deck1 main / deck1 extra, then "BRAIN" and the AI brain in Brain::parse_kv form
+//   ygs_step()          run until you have to decide or the duel ends: {"events","q","board","winner"}
+//   ygs_respond(p, n)   your answer to the pending question (raw engine response bytes)
+//   ygs_auto()          let the rule-based player answer your pending question for you
+#define YGOSIM_WEB
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#else
+#include "emscripten_stub.h" // native tests (web/test_native.cpp)
+#endif
+#include <memory>
+#include <string>
+#include "../runner/agent.h"
+
+using namespace ygosim;
+
+// ---------------------------------------------------------------- calls into the page
+EM_JS(int, js_card, (uint32_t code, int32_t* out), { return Module.ygsCard(code, out) ? 1 : 0; });
+EM_JS(char*, js_script, (const char* name), {
+	const s = Module.ygsScript(UTF8ToString(name));
+	if (s === null || s === undefined) return 0;
+	const n = lengthBytesUTF8(s) + 1;
+	const p = _malloc(n);
+	stringToUTF8(s, p, n);
+	return p;
+});
+EM_JS(void, js_log, (const char* s), { if (Module.ygsLog) Module.ygsLog(UTF8ToString(s)); });
+
+// Card data comes from the page: [alias, setcode x4, type, atk, def, level(raw), race, attribute, flags]
+static const Card* web_card(uint32_t code) {
+	int32_t v[12] = {0};
+	if (!js_card(code, v)) return nullptr;
+	Card& c = g_cards[code];
+	std::memset(&c.data, 0, sizeof(c.data));
+	c.data.code = code;
+	c.data.alias = (uint32_t)v[0];
+	c.setcodes.clear();
+	for (int i = 1; i <= 4; i++) if (v[i]) c.setcodes.push_back((uint16_t)v[i]);
+	c.setcodes.push_back(0);
+	c.data.setcodes = c.setcodes.data();
+	c.data.type = (uint32_t)v[5];
+	c.data.attack = v[6];
+	c.data.defense = v[7];
+	uint32_t lv = (uint32_t)v[8];
+	c.data.level = lv & 0xff;
+	c.data.lscale = (lv >> 24) & 0xff;
+	c.data.rscale = (lv >> 16) & 0xff;
+	c.data.race = (uint64_t)(uint32_t)v[9];
+	c.data.attribute = (uint32_t)v[10];
+	if (c.data.type & TYPE_LINK) { c.data.link_marker = (uint32_t)c.data.defense; c.data.defense = 0; }
+	c.name = std::to_string(code);
+	if (v[11] & 1) g_locks_special.insert(code);
+	if (v[11] & 2) g_board_wipes.insert(code);
+	return &c;
+}
+
+static std::unordered_map<std::string, std::string> g_scripts;
+static bool web_load_script(OCG_Duel duel, const std::string& name) {
+	auto it = g_scripts.find(name);
+	if (it == g_scripts.end()) {
+		char* s = js_script(name.c_str());
+		if (!s) return false;
+		it = g_scripts.emplace(name, std::string(s)).first;
+		free(s);
+	}
+	return OCG_LoadScript(duel, it->second.data(), (uint32_t)it->second.size(), name.c_str()) != 0;
+}
+static int web_script_reader(void*, OCG_Duel duel, const char* name) {
+	std::string n(name);
+	auto p = n.find_last_of("/\\");
+	if (p != std::string::npos) n = n.substr(p + 1);
+	return web_load_script(duel, n) ? 1 : 0;
+}
+static void web_log(void*, const char* s, int type) {
+	std::string m = "[engine " + std::to_string(type) + "] " + s;
+	js_log(m.c_str());
+}
+
+// ---------------------------------------------------------------- tiny JSON helpers
+static std::string js_str(const std::string& s) {
+	std::string o = "\"";
+	for (char c : s) {
+		if (c == '"' || c == '\\') { o += '\\'; o += c; }
+		else if ((unsigned char)c < 0x20) { char b[8]; snprintf(b, sizeof b, "\\u%04x", c); o += b; }
+		else o += c;
+	}
+	return o + "\"";
+}
+static std::string hex(const std::vector<uint8_t>& v) {
+	static const char* d = "0123456789abcdef";
+	std::string o;
+	for (uint8_t b : v) { o += d[b >> 4]; o += d[b & 15]; }
+	return o;
+}
+
+// ---------------------------------------------------------------- the duel
+struct Game {
+	OCG_Duel duel = nullptr;
+	GameView view;
+	std::unique_ptr<HeuristicAgent> ai;     // the opponent
+	std::unique_ptr<HeuristicAgent> helper; // answers for you on request
+	uint8_t human = 0;
+	int lp[2] = {8000, 8000};
+	std::vector<uint8_t> req;
+	uint8_t req_type = 0;
+	bool waiting = false;   // a question for the human is pending
+	bool retry = false;
+	int winner = -1;        // 0/1 player, 2 draw
+	int reason = -1;
+	std::vector<uint32_t> deck_cards[2];
+	std::string events;     // JSON items collected since the last step
+	int attempts = 0;
+};
+static Game G;
+static std::string g_out;
+
+static void event(const std::string& json) {
+	if (!G.events.empty()) G.events += ",";
+	G.events += json;
+}
+
+struct QCard { uint32_t code = 0, pos = 0; int32_t atk = 0, def = 0; int overlays = 0; bool present = false; };
+static std::vector<QCard> query(uint8_t player, uint32_t loc) {
+	OCG_QueryInfo q = {};
+	q.flags = QUERY_CODE | QUERY_POSITION | QUERY_ATTACK | QUERY_DEFENSE | QUERY_OVERLAY_CARD;
+	q.con = player;
+	q.loc = loc;
+	uint32_t len = 0;
+	const uint8_t* b = (const uint8_t*)OCG_DuelQueryLocation(G.duel, &len, &q);
+	std::vector<QCard> out;
+	if (!b || len < 4) return out;
+	Rd r(b, len);
+	r.get<uint32_t>();
+	while (r.ok && r.i < r.n) {
+		QCard c;
+		uint16_t sz = r.get<uint16_t>();
+		if (sz == 0) { out.push_back(c); continue; }
+		c.present = true;
+		for (;;) {
+			if (!r.ok) break;
+			uint32_t flag = r.get<uint32_t>();
+			size_t body = sz >= 4 ? sz - 4 : 0;
+			if (flag == QUERY_END) break;
+			if (flag == QUERY_OVERLAY_CARD && body >= 4) {
+				size_t start = r.i;
+				c.overlays = (int)r.get<uint32_t>();
+				r.i = start;
+				r.skip(body);
+			} else if (body == 4) {
+				uint32_t v = r.get<uint32_t>();
+				if (flag == QUERY_CODE) c.code = v;
+				else if (flag == QUERY_POSITION) c.pos = v;
+				else if (flag == QUERY_ATTACK) c.atk = (int32_t)v;
+				else if (flag == QUERY_DEFENSE) c.def = (int32_t)v;
+			} else r.skip(body);
+			sz = r.get<uint16_t>();
+		}
+		out.push_back(c);
+	}
+	return out;
+}
+
+static std::string board_json() {
+	std::string o = "[";
+	for (uint8_t p = 0; p < 2; p++) {
+		bool mine = p == G.human;
+		auto cards = [&](uint32_t loc, bool zone, bool hide_facedown, bool hide_all) {
+			std::string s = "[";
+			auto v = query(p, loc);
+			for (size_t i = 0; i < v.size(); i++) {
+				const QCard& c = v[i];
+				if (i) s += ",";
+				if (!c.present) { s += "null"; continue; }
+				bool hidden = hide_all || (hide_facedown && !(c.pos & POS_FACEUP));
+				s += "{\"c\":" + std::to_string(hidden ? 0 : c.code) + ",\"p\":" + std::to_string(c.pos);
+				if (zone) s += ",\"a\":" + std::to_string(c.atk) + ",\"d\":" + std::to_string(c.def) + ",\"o\":" + std::to_string(c.overlays);
+				s += "}";
+			}
+			(void)zone;
+			return s + "]";
+		};
+		if (p) o += ",";
+		o += "{\"lp\":" + std::to_string(G.lp[p]);
+		o += ",\"deck\":" + std::to_string(OCG_DuelQueryCount(G.duel, p, LOCATION_DECK));
+		o += ",\"extra\":" + cards(LOCATION_EXTRA, false, true, !mine);
+		o += ",\"hand\":" + cards(LOCATION_HAND, false, false, !mine);
+		o += ",\"m\":" + cards(LOCATION_MZONE, true, !mine, false);
+		o += ",\"s\":" + cards(LOCATION_SZONE, true, !mine, false);
+		o += ",\"gy\":" + cards(LOCATION_GRAVE, false, false, false);
+		o += ",\"ban\":" + cards(LOCATION_REMOVED, false, true, false);
+		o += "}";
+	}
+	return o + "]";
+}
+
+static void handle_message(uint8_t t, const uint8_t* pl, size_t pln) {
+	Rd r(pl, pln);
+	GameView& v = G.view;
+	switch (t) {
+	case MSG_WIN: {
+		uint8_t w = r.get<uint8_t>();
+		G.reason = r.get<uint8_t>();
+		G.winner = w > 1 ? 2 : w;
+		event("{\"t\":\"win\",\"p\":" + std::to_string(G.winner) + ",\"r\":" + std::to_string(G.reason) + "}");
+		break;
+	}
+	case MSG_NEW_TURN:
+		v.turn++;
+		v.turn_player = r.get<uint8_t>() & 1;
+		v.attack_declared = false;
+		G.ai->on_new_turn();
+		G.helper->on_new_turn();
+		event("{\"t\":\"turn\",\"n\":" + std::to_string(v.turn) + ",\"p\":" + std::to_string(v.turn_player) + "}");
+		break;
+	case MSG_NEW_PHASE:
+		v.phase = r.get<uint16_t>();
+		v.summoned_by = 2;
+		event("{\"t\":\"phase\",\"ph\":" + std::to_string(v.phase) + "}");
+		break;
+	case MSG_HINT: {
+		uint8_t ht = r.get<uint8_t>(), hp = r.get<uint8_t>();
+		uint64_t d = r.get<uint64_t>();
+		if (ht == HINT_SELECTMSG && hp <= 1) v.hint[hp] = d;
+		if (r.ok && hp <= 1) event("{\"t\":\"hint\",\"h\":" + std::to_string(ht) + ",\"p\":" + std::to_string(hp) + ",\"d\":" + std::to_string(d) + "}");
+		break;
+	}
+	case MSG_DRAW: {
+		uint8_t p = r.get<uint8_t>() & 1;
+		uint32_t cnt = r.get<uint32_t>();
+		std::string codes;
+		for (uint32_t i = 0; i < cnt && r.ok; i++) {
+			uint32_t code = r.get<uint32_t>(); r.get<uint32_t>();
+			if (i) codes += ",";
+			codes += std::to_string(p == G.human ? code : 0);
+		}
+		event("{\"t\":\"draw\",\"p\":" + std::to_string(p) + ",\"c\":[" + codes + "]}");
+		break;
+	}
+	case MSG_SUMMONING: case MSG_SPSUMMONING: case MSG_FLIPSUMMONING: {
+		uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r);
+		if (r.ok && l.con <= 1) v.summoned_by = l.con;
+		const char* k = t == MSG_SUMMONING ? "summon" : t == MSG_SPSUMMONING ? "spsummon" : "flip";
+		event(std::string("{\"t\":\"") + k + "\",\"p\":" + std::to_string(l.con) + ",\"c\":" + std::to_string(code) + "}");
+		break;
+	}
+	case MSG_SET: {
+		uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r);
+		event("{\"t\":\"set\",\"p\":" + std::to_string(l.con) + ",\"c\":" + std::to_string(l.con == G.human ? code : 0) + "}");
+		break;
+	}
+	case MSG_CHAINING: {
+		uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); uint8_t tc = r.get<uint8_t>();
+		r.get<uint8_t>(); r.get<uint32_t>(); uint64_t desc = r.get<uint64_t>();
+		uint8_t who = tc <= 1 ? tc : l.con;
+		v.chain.push_back(who);
+		v.summoned_by = 2;
+		event("{\"t\":\"chain\",\"p\":" + std::to_string(who) + ",\"c\":" + std::to_string(code) + ",\"d\":" + std::to_string(desc) + "}");
+		break;
+	}
+	case MSG_CHAIN_END: v.chain.clear(); break;
+	case MSG_ATTACK: {
+		Loc a = read_loc(r); Loc d = read_loc(r);
+		v.attack_declared = true;
+		event("{\"t\":\"attack\",\"p\":" + std::to_string(a.con) + ",\"from\":" + std::to_string(a.seq) + ",\"to\":" + std::to_string(d.loc ? (int)d.seq : -1) + "}");
+		break;
+	}
+	case MSG_DAMAGE: case MSG_PAY_LPCOST: {
+		uint8_t p = r.get<uint8_t>() & 1; uint32_t val = r.get<uint32_t>();
+		G.lp[p] -= (int)val;
+		event("{\"t\":\"" + std::string(t == MSG_DAMAGE ? "damage" : "cost") + "\",\"p\":" + std::to_string(p) + ",\"v\":" + std::to_string(val) + "}");
+		break;
+	}
+	case MSG_RECOVER: {
+		uint8_t p = r.get<uint8_t>() & 1; uint32_t val = r.get<uint32_t>();
+		G.lp[p] += (int)val;
+		event("{\"t\":\"recover\",\"p\":" + std::to_string(p) + ",\"v\":" + std::to_string(val) + "}");
+		break;
+	}
+	case MSG_LPUPDATE: { uint8_t p = r.get<uint8_t>() & 1; G.lp[p] = (int)r.get<uint32_t>(); break; }
+	case MSG_MOVE: {
+		uint32_t code = r.get<uint32_t>(); Loc from = read_loc(r), to = read_loc(r);
+		if (!r.ok) break;
+		bool vis = (to.loc & (LOCATION_GRAVE | LOCATION_REMOVED)) && !(to.loc == LOCATION_REMOVED && (to.pos & POS_FACEDOWN));
+		if ((from.loc & LOCATION_ONFIELD) || (to.loc & (LOCATION_GRAVE | LOCATION_REMOVED)))
+			event("{\"t\":\"move\",\"p\":" + std::to_string(from.con) + ",\"c\":" + std::to_string(vis || from.con == G.human ? code : 0) +
+				",\"from\":" + std::to_string(from.loc) + ",\"to\":" + std::to_string(to.loc) + "}");
+		break;
+	}
+	default: break;
+	}
+}
+
+static void run() {
+	if (!G.duel) return;
+	for (int iter = 0; iter < 100000 && G.winner < 0; iter++) {
+		int st = OCG_DuelProcess(G.duel);
+		uint32_t len = 0;
+		const uint8_t* buf = (const uint8_t*)OCG_DuelGetMessage(G.duel, &len);
+		uint32_t pos = 0;
+		uint8_t lt = 0;
+		const uint8_t* lp_ = nullptr;
+		size_t ll = 0;
+		while (buf && pos + 5 <= len) {
+			uint32_t m;
+			std::memcpy(&m, buf + pos, 4);
+			if (m == 0 || pos + 4 + m > len) break;
+			uint8_t t = buf[pos + 4];
+			handle_message(t, buf + pos + 5, m - 1);
+			lt = t; lp_ = buf + pos + 5; ll = m - 1;
+			pos += 4 + m;
+			if (G.winner >= 0) break;
+		}
+		if (G.winner >= 0 || st == OCG_DUEL_STATUS_END) break;
+		if (st == OCG_DUEL_STATUS_AWAITING) {
+			bool retry = lt == MSG_RETRY;
+			if (!retry) { G.req_type = lt; G.req.assign(lp_, lp_ + ll); G.attempts = 0; }
+			else G.attempts++;
+			uint8_t who = G.req.empty() ? 0 : (G.req[0] & 1);
+			if (G.req_type == MSG_SELECT_IDLECMD || G.req_type == MSG_SELECT_BATTLECMD) G.view.summoned_by = 2;
+			// questions with nothing to decide are answered for you
+			bool trivial = G.req_type == MSG_SORT_CHAIN || G.req_type == MSG_SORT_CARD || G.req_type == MSG_SELECT_COUNTER;
+			if (G.req_type == MSG_SELECT_CHAIN && G.req.size() >= 15) {
+				uint32_t cnt; std::memcpy(&cnt, G.req.data() + 11, 4);
+				if (cnt == 0) trivial = true;
+			}
+			if (who == G.human && !trivial && G.attempts < 20) { G.waiting = true; G.retry = retry; return; }
+			HeuristicAgent* a = who == G.human ? G.helper.get() : G.ai.get();
+			std::vector<uint8_t> resp = a->respond(G.req_type, G.req.data(), G.req.size(), G.attempts, G.view);
+			OCG_DuelSetResponse(G.duel, resp.data(), (uint32_t)resp.size());
+		}
+	}
+}
+
+extern "C" {
+
+EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
+	if (G.duel) { OCG_DestroyDuel(G.duel); G.duel = nullptr; }
+	G = Game();
+	g_card_fallback = web_card;
+	std::istringstream in(config);
+	std::string line;
+	auto next = [&]() { std::getline(in, line); return line; };
+	uint64_t seed = std::strtoull(next().c_str(), nullptr, 10);
+	uint64_t flags = std::strtoull(next().c_str(), nullptr, 10);
+	G.human = (uint8_t)(std::atoi(next().c_str()) & 1);
+	std::vector<uint32_t> lists[4];
+	for (int k = 0; k < 4; k++) {
+		std::istringstream ls(next());
+		std::string tok;
+		while (std::getline(ls, tok, ',')) if (!tok.empty()) lists[k].push_back((uint32_t)std::strtoul(tok.c_str(), nullptr, 10));
+	}
+	std::string brain_text, rest;
+	bool in_brain = false;
+	while (std::getline(in, rest)) { if (rest == "BRAIN") { in_brain = true; continue; } if (in_brain) brain_text += rest + "\n"; }
+	Brain brain = Brain::parse_kv(brain_text);
+	G.ai = std::make_unique<HeuristicAgent>(seed * 31 + 7, brain);
+	G.helper = std::make_unique<HeuristicAgent>(seed * 31 + 11);
+	for (int p = 0; p < 2; p++) {
+		G.deck_cards[p] = lists[2 * p];
+		G.deck_cards[p].insert(G.deck_cards[p].end(), lists[2 * p + 1].begin(), lists[2 * p + 1].end());
+		G.view.deck_cards[p] = &G.deck_cards[p];
+	}
+
+	OCG_DuelOptions opts;
+	std::memset(&opts, 0, sizeof(opts));
+	uint64_t s = seed;
+	for (int i = 0; i < 4; i++) opts.seed[i] = splitmix(s);
+	opts.flags = flags;
+	opts.team1 = {8000, 5, 1};
+	opts.team2 = {8000, 5, 1};
+	opts.cardReader = card_reader;
+	opts.scriptReader = web_script_reader;
+	opts.logHandler = web_log;
+	opts.cardReaderDone = card_reader_done;
+	if (OCG_CreateDuel(&G.duel, &opts) != OCG_DUEL_CREATION_SUCCESS) { G.duel = nullptr; return 1; }
+	G.view.duel = G.duel;
+	if (!web_load_script(G.duel, "constant.lua") || !web_load_script(G.duel, "utility.lua")) return 2;
+	std::mt19937_64 rng(seed);
+	for (int p = 0; p < 2; p++) {
+		std::vector<uint32_t> mainDeck = lists[2 * p];
+		std::shuffle(mainDeck.begin(), mainDeck.end(), rng);
+		for (int z = 0; z < 2; z++) {
+			const std::vector<uint32_t>& l = z == 0 ? mainDeck : lists[2 * p + 1];
+			for (uint32_t code : l) {
+				OCG_NewCardInfo info = {};
+				info.team = (uint8_t)p; info.duelist = 0; info.code = code; info.con = (uint8_t)p;
+				info.loc = z == 0 ? LOCATION_DECK : LOCATION_EXTRA; info.seq = 0; info.pos = POS_FACEDOWN_DEFENSE;
+				OCG_DuelNewCard(G.duel, &info);
+			}
+		}
+	}
+	OCG_StartDuel(G.duel);
+	return 0;
+}
+
+EMSCRIPTEN_KEEPALIVE const char* ygs_step() {
+	G.events.clear();
+	G.waiting = false;
+	run();
+	std::string q = "null";
+	if (G.waiting && G.winner < 0)
+		q = "{\"t\":" + std::to_string(G.req_type) + ",\"p\":\"" + hex(G.req) + "\",\"retry\":" + (G.retry ? "true" : "false") +
+		    ",\"hint\":" + std::to_string(G.view.hint[G.human]) + "}";
+	g_out = "{\"events\":[" + G.events + "],\"q\":" + q + ",\"board\":" + (G.duel ? board_json() : "null") +
+	        ",\"winner\":" + std::to_string(G.winner) + ",\"reason\":" + std::to_string(G.reason) +
+	        ",\"turn\":" + std::to_string(G.view.turn) + ",\"tp\":" + std::to_string(G.view.turn_player) +
+	        ",\"phase\":" + std::to_string(G.view.phase) + ",\"human\":" + std::to_string(G.human) + "}";
+	return g_out.c_str();
+}
+
+EMSCRIPTEN_KEEPALIVE void ygs_respond(const uint8_t* p, int n) {
+	if (!G.duel || !G.waiting) return;
+	OCG_DuelSetResponse(G.duel, p, (uint32_t)n);
+	G.waiting = false;
+}
+
+EMSCRIPTEN_KEEPALIVE void ygs_auto() {
+	if (!G.duel || !G.waiting) return;
+	std::vector<uint8_t> resp = G.helper->respond(G.req_type, G.req.data(), G.req.size(), G.attempts, G.view);
+	OCG_DuelSetResponse(G.duel, resp.data(), (uint32_t)resp.size());
+	G.waiting = false;
+}
+
+} // extern "C"
