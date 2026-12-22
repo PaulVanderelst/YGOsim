@@ -70,7 +70,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 15  # GitHub gives about 20 at once; leave some for publishing the site
       matrix:
         batch: ${{ fromJSON(needs.plan.outputs.pairs) }}
     name: Part ${{ matrix.batch.part }} of ${{ matrix.batch.of }}
