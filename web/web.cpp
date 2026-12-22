@@ -191,7 +191,7 @@ static std::string board_json() {
 		if (p) o += ",";
 		o += "{\"lp\":" + std::to_string(G.lp[p]);
 		o += ",\"deck\":" + std::to_string(OCG_DuelQueryCount(G.duel, p, LOCATION_DECK));
-		o += ",\"extra\":" + cards(LOCATION_EXTRA, false, true, !mine);
+		o += ",\"extra\":" + cards(LOCATION_EXTRA, false, false, !mine); // yours: all visible; the opponent's: hidden
 		o += ",\"hand\":" + cards(LOCATION_HAND, false, false, !mine);
 		o += ",\"m\":" + cards(LOCATION_MZONE, true, !mine, false);
 		o += ",\"s\":" + cards(LOCATION_SZONE, true, !mine, false);
