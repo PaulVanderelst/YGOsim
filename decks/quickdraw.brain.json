@@ -3,12 +3,12 @@
  "global": {
   "attack_margin": 0.0,
   "battle_eagerness": 1.0,
-  "chain_vs_opponent": 0.65,
-  "chain_on_own": 0.15,
+  "chain_vs_opponent": 0.451,
+  "chain_on_own": 0,
   "chain_vs_attack": 0.6,
   "chain_opp_turn": 0.15,
   "chain_own_turn": 0.25,
-  "chain_vs_summon": 0.75,
+  "chain_vs_summon": 0.815,
   "set_below_atk": 1500.0
  },
  "cards": {
@@ -21,14 +21,14 @@
   },
   "9748752": {
    "play": 1.584,
-   "chain": 1.0,
+   "chain": 0.88,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Caius the Shadow Monarch"
   },
   "286392": {
    "play": 1.041,
-   "chain": 1.0,
+   "chain": 4.157,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Jet Warrior"
@@ -39,44 +39,127 @@
    "pick": -935.85,
    "keep": 0.0,
    "name": "Level Eater"
+  },
+  "83764718": {
+   "play": 0.714,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Monster Reborn"
+  },
+  "42810973": {
+   "play": 1.0,
+   "chain": 1.047,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Junk Archer"
+  },
+  "53855409": {
+   "play": 0.439,
+   "chain": 1.345,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Doppelwarrior"
+  },
+  "76774528": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 20.631,
+   "keep": 0.0,
+   "name": "Scrap Dragon"
+  },
+  "98777036": {
+   "play": 0.674,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Tragoedia"
+  },
+  "50321796": {
+   "play": 0.346,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Brionac, Dragon of the Ice Barrier"
+  },
+  "37675907": {
+   "play": 0.565,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Accel Synchron"
+  },
+  "14943837": {
+   "play": 0.657,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 755.25,
+   "name": "Debris Dragon"
   }
  },
  "training": {
   "list": "a023e94f",
-  "finished": "2026-12-22T11:08:08Z",
+  "player": 3,
+  "finished": "2026-12-22T22:34:40+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
    "dragon-rulers",
    "fire-fist",
+   "gadget",
    "geargia",
    "hand-worm",
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-speedroid",
+   "madolche-tg",
    "mermail",
    "nekroz",
    "qliphort",
+   "quickdraw-mathematician",
    "satellarknight",
    "scrap",
+   "scrap-raptor",
    "shaddoll",
    "six-samurai",
-   "volcanic-2013-hero-more-traps",
-   "volcanic-2015-pure",
+   "sylvan",
+   "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
-  "games_per_eval": 40,
-  "iterations": 42,
-  "kept_changes": 2,
-  "minutes": 107.6,
+  "games_per_eval": 20,
+  "iterations": 57,
+  "kept_changes": 9,
+  "minutes": 222.8,
   "validation": {
-   "games": 7600,
-   "win_rate_before": 0.5433,
-   "win_rate_after": 0.5675,
-   "margin95": 0.0112
+   "games": 11600,
+   "win_rate_before": 0.4675,
+   "win_rate_after": 0.5048,
+   "margin95": 0.0091
   },
-  "sessions": 1,
+  "sessions": 2,
+  "log": [
+   {
+    "at": "2026-12-22T11:08:08Z",
+    "before": 0.5433,
+    "after": 0.5675,
+    "minutes": 108,
+    "opponents": 19
+   },
+   {
+    "at": "2026-12-22T22:34:40+00:00",
+    "before": 0.4675,
+    "after": 0.5048,
+    "minutes": 223,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -371,15 +454,405 @@
     "old": 0.5921,
     "new": 0.6026,
     "kept": false
-   }
-  ],
-  "log": [
+   },
    {
-    "at": "2026-12-22T11:08:08Z",
-    "before": 0.5433,
-    "after": 0.5675,
-    "minutes": 108,
-    "opponents": 19
+    "iteration": 1,
+    "change": "Dandylion.chain 1.00 -> 0.27; Caius the Shadow Monarch.pick 0.00 -> -112.99",
+    "old": 0.45,
+    "new": 0.45,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Monster Reborn.play 1.00 -> 0.71",
+    "old": 0.4552,
+    "new": 0.4655,
+    "kept": true
+   },
+   {
+    "iteration": 3,
+    "change": "Book of Moon.play 1.04 -> 1.09",
+    "old": 0.5034,
+    "new": 0.5034,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Trishula, Dragon of the Ice Barrier.play 1.00 -> 0.58; Tytannial, Princess of Camellias.chain 1.00 -> 2.07; chain_vs_opponent 0.65 -> 0.75",
+    "old": 0.4707,
+    "new": 0.4638,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Stardust Charge Warrior.chain 1.00 -> 1.41; Junk Archer.keep 0.00 -> 1655.99",
+    "old": 0.4948,
+    "new": 0.4948,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Junk Archer.chain 1.00 -> 1.05; Doppelwarrior.play 1.00 -> 0.44",
+    "old": 0.5034,
+    "new": 0.5138,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "Level Eater.keep 0.00 -> 188.76",
+    "old": 0.4776,
+    "new": 0.4759,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "chain_on_own 0.15 -> 0.00; Doppelwarrior.chain 1.00 -> 1.35; Caius the Shadow Monarch.chain 1.00 -> 0.88",
+    "old": 0.4431,
+    "new": 0.4483,
+    "kept": true
+   },
+   {
+    "iteration": 9,
+    "change": "Brionac, Dragon of the Ice Barrier.play 1.00 -> 0.77",
+    "old": 0.4897,
+    "new": 0.4879,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Dark Hole.play 1.00 -> 0.37; Tragoedia.aim +1 -> -1; Sangan.keep 0.00 -> 1424.34",
+    "old": 0.4897,
+    "new": 0.4672,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "T.G. Hyper Librarian.play 1.00 -> 0.42; Stardust Dragon.keep 0.00 -> -525.24; Debris Dragon.play 1.00 -> 1.11",
+    "old": 0.4793,
+    "new": 0.4724,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Junk Berserker.keep 0.00 -> 1194.56; Lonefire Blossom.chain 1.00 -> 1.89; Junk Destroyer.aim +1 -> +0",
+    "old": 0.4862,
+    "new": 0.4879,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "chain_vs_summon 0.75 -> 0.68; One for One.chain 1.00 -> 0.89",
+    "old": 0.4655,
+    "new": 0.4655,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Caius the Shadow Monarch.chain 0.88 -> 0.42",
+    "old": 0.5017,
+    "new": 0.5017,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "T.G. Hyper Librarian.chain 1.00 -> 2.29",
+    "old": 0.4845,
+    "new": 0.4845,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Level Eater.chain 1.00 -> 1.00",
+    "old": 0.5276,
+    "new": 0.5276,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "attack_margin 0.00 -> 38.58",
+    "old": 0.5052,
+    "new": 0.5052,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Stardust Dragon.chain 1.00 -> 0.64",
+    "old": 0.4483,
+    "new": 0.4466,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Book of Moon.chain 1.00 -> 0.33; Spore.keep 0.00 -> 825.03",
+    "old": 0.4862,
+    "new": 0.4776,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Scrap Dragon.pick 0.00 -> 20.63",
+    "old": 0.4414,
+    "new": 0.4448,
+    "kept": true
+   },
+   {
+    "iteration": 21,
+    "change": "Pot of Avarice.pick 0.00 -> -248.06; Tytannial, Princess of Camellias.play 1.00 -> 1.95; chain_opp_turn 0.15 -> 0.30",
+    "old": 0.4862,
+    "new": 0.4793,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "attack_margin 0.00 -> 273.13; One for One.pick 0.00 -> 1568.48; Tragoedia.keep 0.00 -> -1180.11",
+    "old": 0.4655,
+    "new": 0.4276,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Formula Synchron.keep 0.00 -> 490.01",
+    "old": 0.4776,
+    "new": 0.4776,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "One for One.chain 1.00 -> 0.80; Trishula, Dragon of the Ice Barrier.keep 0.00 -> -13.35",
+    "old": 0.4621,
+    "new": 0.4621,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Dark Hole.play 1.00 -> 0.35",
+    "old": 0.4759,
+    "new": 0.4672,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Tragoedia.play 1.00 -> 0.67",
+    "old": 0.4397,
+    "new": 0.4483,
+    "kept": true
+   },
+   {
+    "iteration": 27,
+    "change": "chain_own_turn 0.25 -> 0.06",
+    "old": 0.4741,
+    "new": 0.4741,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "chain_vs_summon 0.75 -> 0.81; Brionac, Dragon of the Ice Barrier.play 1.00 -> 0.35",
+    "old": 0.4828,
+    "new": 0.4845,
+    "kept": true
+   },
+   {
+    "iteration": 29,
+    "change": "chain_on_own 0.00 -> 0.00",
+    "old": 0.4828,
+    "new": 0.4828,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "attack_margin 0.00 -> -475.71; Brionac, Dragon of the Ice Barrier.aim +1 -> -1; Quickdraw Synchron.keep 0.00 -> 58.06",
+    "old": 0.4776,
+    "new": 0.4759,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Accel Synchron.play 1.00 -> 0.56; Jet Warrior.chain 1.00 -> 4.16",
+    "old": 0.5,
+    "new": 0.5017,
+    "kept": true
+   },
+   {
+    "iteration": 32,
+    "change": "Caius the Shadow Monarch.play 1.58 -> 0.47",
+    "old": 0.4621,
+    "new": 0.4552,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "T.G. Hyper Librarian.chain 1.00 -> 0.77",
+    "old": 0.4845,
+    "new": 0.4845,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "attack_margin 0.00 -> -273.26",
+    "old": 0.4776,
+    "new": 0.4776,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Glow-Up Bulb.play 1.00 -> 1.41; Tragoedia.pick 0.00 -> -790.76",
+    "old": 0.4793,
+    "new": 0.4483,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Junk Archer.keep 0.00 -> 274.62; chain_on_own 0.00 -> 0.00; Tuning.play 1.00 -> 2.23",
+    "old": 0.5172,
+    "new": 0.5241,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Dark Hole.keep 0.00 -> -1251.75",
+    "old": 0.5241,
+    "new": 0.5241,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Mystical Space Typhoon.keep 0.00 -> -2189.40",
+    "old": 0.4603,
+    "new": 0.4586,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Foolish Burial.keep 0.00 -> 823.52",
+    "old": 0.5069,
+    "new": 0.5069,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Caius the Shadow Monarch.play 1.58 -> 1.41",
+    "old": 0.5224,
+    "new": 0.5224,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Stardust Dragon.chain 1.00 -> 3.99; Pot of Avarice.pick 0.00 -> -1141.54; Brionac, Dragon of the Ice Barrier.aim +1 -> -1",
+    "old": 0.4724,
+    "new": 0.4724,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Nitro Warrior.pick 0.00 -> 976.17",
+    "old": 0.5207,
+    "new": 0.5172,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Nitro Warrior.pick 0.00 -> 574.20; chain_vs_opponent 0.65 -> 0.53",
+    "old": 0.4983,
+    "new": 0.5017,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "chain_vs_opponent 0.65 -> 0.45; Debris Dragon.keep 0.00 -> 755.25",
+    "old": 0.5052,
+    "new": 0.5086,
+    "kept": true
+   },
+   {
+    "iteration": 45,
+    "change": "Caius the Shadow Monarch.chain 0.88 -> 0.65; chain_opp_turn 0.15 -> 0.28",
+    "old": 0.5069,
+    "new": 0.5069,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Debris Dragon.play 1.00 -> 0.66",
+    "old": 0.4672,
+    "new": 0.4793,
+    "kept": true
+   },
+   {
+    "iteration": 47,
+    "change": "Debris Dragon.chain 1.00 -> 0.58",
+    "old": 0.5,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Formula Synchron.pick 0.00 -> -2381.83; Trishula, Dragon of the Ice Barrier.chain 1.00 -> 0.86",
+    "old": 0.4776,
+    "new": 0.4776,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Card Trooper.chain 1.00 -> 2.54",
+    "old": 0.5103,
+    "new": 0.5103,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "chain_vs_attack 0.60 -> 0.39; Quickdraw Synchron.play 1.00 -> 1.29",
+    "old": 0.5138,
+    "new": 0.4897,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Formula Synchron.chain 1.00 -> 1.02; Mystical Space Typhoon.play 1.00 -> 1.15; Spore.play 1.00 -> 0.56",
+    "old": 0.5293,
+    "new": 0.5362,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Spore.chain 1.00 -> 0.82",
+    "old": 0.5293,
+    "new": 0.5293,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "chain_vs_attack 0.60 -> 0.87; Stardust Charge Warrior.pick 0.00 -> 806.28",
+    "old": 0.481,
+    "new": 0.4862,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "chain_vs_opponent 0.45 -> 0.34; Mystical Space Typhoon.aim +1 -> -1",
+    "old": 0.5155,
+    "new": 0.4828,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Glow-Up Bulb.pick 0.00 -> 128.09; chain_own_turn 0.25 -> 0.06; chain_opp_turn 0.15 -> 0.32",
+    "old": 0.4966,
+    "new": 0.4966,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Pot of Avarice.aim -1 -> +1; Pot of Avarice.keep 0.00 -> 590.67",
+    "old": 0.5224,
+    "new": 0.5224,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Mystical Space Typhoon.keep 0.00 -> 1815.04; Dark Hole.pick 0.00 -> 138.40; Foolish Burial.chain 1.00 -> 0.95",
+    "old": 0.5155,
+    "new": 0.5138,
+    "kept": false
    }
   ]
  }
