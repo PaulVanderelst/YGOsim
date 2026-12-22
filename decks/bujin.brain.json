@@ -1,61 +1,61 @@
 {
  "deck": "bujin",
  "global": {
-  "attack_margin": 162.254,
+  "attack_margin": -21.561,
   "battle_eagerness": 3.297,
   "chain_vs_opponent": 0.757,
   "chain_on_own": 0.15,
-  "chain_vs_attack": 0.653,
+  "chain_vs_attack": 0.762,
   "chain_opp_turn": 0.385,
-  "chain_own_turn": 0.25,
-  "chain_vs_summon": 0.75,
+  "chain_own_turn": 0.113,
+  "chain_vs_summon": 0.947,
   "set_below_atk": 999.864
  },
  "cards": {
   "73906480": {
-   "play": 1.0,
+   "play": 1.311,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": -753.001,
+   "keep": 40.184,
    "name": "Bujincarnation"
   },
   "59251766": {
    "play": 2.107,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": -608.325,
+   "keep": 754.385,
    "name": "Bujingi Hare"
   },
   "63746411": {
-   "play": 1.0,
+   "play": 0.957,
    "chain": 0.546,
-   "pick": 0.0,
+   "pick": -539.278,
    "keep": 0.0,
    "name": "Number 106: Giant Hand"
   },
   "5818294": {
    "play": 1.0,
-   "chain": 1.0,
+   "chain": 1.049,
    "pick": 692.081,
    "keep": 0.0,
    "name": "Bujingi Turtle"
   },
   "21044178": {
-   "play": 0.43,
-   "chain": 1.0,
+   "play": 0.171,
+   "chain": 2.297,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Abyss Dweller"
   },
   "82633039": {
-   "play": 0.745,
+   "play": 0.746,
    "chain": 0.534,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": -504.526,
    "name": "Castel, the Skyblaster Musketeer"
   },
   "53582587": {
-   "play": 0.594,
+   "play": 0.303,
    "chain": 0.382,
    "pick": 0.0,
    "keep": 0.0,
@@ -77,13 +77,13 @@
   },
   "32202803": {
    "play": 1.0,
-   "chain": 0.474,
+   "chain": 0.629,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Bujingi Wolf"
   },
   "95169481": {
-   "play": 1.0,
+   "play": 0.804,
    "chain": 1.0,
    "pick": 1417.076,
    "keep": 0.0,
@@ -91,7 +91,7 @@
   },
   "75840616": {
    "play": 1.0,
-   "chain": 0.762,
+   "chain": 0.803,
    "pick": 0.0,
    "keep": 1623.791,
    "name": "Bujintei Susanowo"
@@ -104,10 +104,10 @@
    "name": "Fire Formation - Tenki"
   },
   "50078509": {
-   "play": 1.0,
+   "play": 1.406,
    "chain": 1.0,
    "pick": 63.809,
-   "keep": 1045.54,
+   "keep": 1920.527,
    "name": "Fiendish Chain"
   },
   "48739166": {
@@ -125,7 +125,7 @@
    "name": "Bujin Yamato"
   },
   "94380860": {
-   "play": 1.0,
+   "play": 0.378,
    "chain": 1.0,
    "pick": 0.0,
    "keep": -247.435,
@@ -134,9 +134,72 @@
   "83764718": {
    "play": 1.0,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": -791.471,
    "keep": 754.263,
    "name": "Monster Reborn"
+  },
+  "29401950": {
+   "play": 0.743,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Bottomless Trap Hole"
+  },
+  "27243130": {
+   "play": 0.46,
+   "chain": 1.777,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Forbidden Lance"
+  },
+  "51735257": {
+   "play": 0.798,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 50: Blackship of Corn"
+  },
+  "12014404": {
+   "play": 0.902,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Gagaga Cowboy"
+  },
+  "53129443": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 616.296,
+   "keep": 0.0,
+   "name": "Dark Hole"
+  },
+  "84749824": {
+   "play": 0.458,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Solemn Warning"
+  },
+  "26329679": {
+   "play": 0.714,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Constellar Omega"
+  },
+  "78474168": {
+   "play": 0.399,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Breakthrough Skill"
+  },
+  "69723159": {
+   "play": 4.706,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Bujingi Quilin"
   }
  },
  "training": {
@@ -144,31 +207,42 @@
    "burning-abyss",
    "dragon-rulers",
    "fire-fist",
+   "gadget",
    "geargia",
    "hand-worm",
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-speedroid",
+   "madolche-tg",
    "mermail",
    "nekroz",
    "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
    "satellarknight",
    "scrap",
+   "scrap-raptor",
    "shaddoll",
+   "six-samurai",
+   "volcanic-2013-hero-more-traps",
+   "volcanic-control",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
-  "games_per_eval": 30,
-  "iterations": 106,
+  "games_per_eval": 20,
+  "iterations": 132,
   "kept_changes": 19,
-  "minutes": 181.9,
+  "minutes": 183.3,
   "validation": {
-   "games": 6000,
-   "win_rate_before": 0.6553,
-   "win_rate_after": 0.6812,
-   "margin95": 0.012
+   "games": 10400,
+   "win_rate_before": 0.6353,
+   "win_rate_after": 0.6693,
+   "margin95": 0.0093
   },
-  "sessions": 1,
+  "sessions": 2,
   "history": [
    {
     "iteration": 1,
@@ -911,6 +985,930 @@
     "old": 0.66,
     "new": 0.6778,
     "kept": true
+   },
+   {
+    "iteration": 1,
+    "change": "Diamond Dire Wolf.play 1.00 -> 0.80",
+    "old": 0.6231,
+    "new": 0.6288,
+    "kept": true
+   },
+   {
+    "iteration": 2,
+    "change": "Castel, the Skyblaster Musketeer.chain 0.53 -> 0.21; Gagaga Cowboy.keep 0.00 -> 970.03; Bujingi Sinyou.play 1.00 -> 1.34",
+    "old": 0.6635,
+    "new": 0.6577,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Lightning Chidori.keep 0.00 -> -869.93",
+    "old": 0.6346,
+    "new": 0.6346,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Abyss Dweller.chain 1.00 -> 0.85; Bujin Yamato.pick 0.00 -> 1091.40",
+    "old": 0.5942,
+    "new": 0.5712,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Mystical Space Typhoon.pick 0.00 -> 795.95; Breakthrough Skill.play 1.00 -> 1.19; Bujintei Susanowo.keep 1623.79 -> 320.28",
+    "old": 0.6,
+    "new": 0.6173,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Bottomless Trap Hole.play 1.00 -> 0.74",
+    "old": 0.6058,
+    "new": 0.6096,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "Castel, the Skyblaster Musketeer.play 0.74 -> 0.72; Dimensional Prison.chain 1.00 -> 0.75; Number 50: Blackship of Corn.play 1.00 -> 1.82",
+    "old": 0.65,
+    "new": 0.6058,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Bujingi Hare.play 2.11 -> 2.01; Bujintei Susanowo.pick 0.00 -> -354.20; Fiendish Chain.play 1.00 -> 0.18",
+    "old": 0.6327,
+    "new": 0.6423,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Bujingi Sinyou.play 1.00 -> 0.21; set_below_atk 999.86 -> 1409.83; Bujingi Sinyou.play 0.21 -> 0.08",
+    "old": 0.6212,
+    "new": 0.6154,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "battle_eagerness 3.30 -> 2.60",
+    "old": 0.6192,
+    "new": 0.6192,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Bujincarnation.play 1.00 -> 1.31; Monster Reborn.pick 0.00 -> -791.47; Torrential Tribute.play 0.59 -> 0.23",
+    "old": 0.5923,
+    "new": 0.6038,
+    "kept": true
+   },
+   {
+    "iteration": 12,
+    "change": "Fire Formation - Tenki.keep 0.00 -> -871.83",
+    "old": 0.6442,
+    "new": 0.6423,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Bujingi Crane.keep 0.00 -> 315.52; Honest.keep 0.00 -> -368.35; chain_on_own 0.15 -> 0.15",
+    "old": 0.6154,
+    "new": 0.6154,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Castel, the Skyblaster Musketeer.chain 0.53 -> 0.37; Abyss Dweller.chain 1.00 -> 1.04",
+    "old": 0.6462,
+    "new": 0.6462,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "attack_margin 162.25 -> -21.56",
+    "old": 0.6538,
+    "new": 0.6635,
+    "kept": true
+   },
+   {
+    "iteration": 16,
+    "change": "Lightning Chidori.keep 0.00 -> -536.10",
+    "old": 0.6577,
+    "new": 0.6577,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Number 103: Ragnazero.pick 0.00 -> 2892.60",
+    "old": 0.6365,
+    "new": 0.6365,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Bujintei Tsukuyomi.play 1.00 -> 0.97; chain_vs_opponent 0.76 -> 0.49",
+    "old": 0.6577,
+    "new": 0.6404,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "battle_eagerness 3.30 -> 5.60",
+    "old": 0.6481,
+    "new": 0.6212,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Bujincarnation.keep -753.00 -> -598.34; attack_margin -21.56 -> 270.93",
+    "old": 0.6673,
+    "new": 0.6442,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Number 106: Giant Hand.play 1.00 -> 2.75; attack_margin -21.56 -> -47.99; Bujingi Turtle.keep 0.00 -> 1703.15",
+    "old": 0.6231,
+    "new": 0.5558,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Number 101: Silent Honor ARK.keep -796.94 -> -416.27",
+    "old": 0.6538,
+    "new": 0.6538,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Abyss Dweller.play 0.43 -> 0.23; Forbidden Lance.play 1.00 -> 0.46; Forbidden Lance.chain 1.00 -> 1.78",
+    "old": 0.6212,
+    "new": 0.6462,
+    "kept": true
+   },
+   {
+    "iteration": 24,
+    "change": "Breakthrough Skill.pick 0.00 -> -290.30; Dark Hole.keep 0.00 -> 871.86",
+    "old": 0.6365,
+    "new": 0.6288,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Solemn Warning.play 1.00 -> 0.54; Fire Formation - Tenki.play 1.00 -> 2.11; Forbidden Lance.play 0.46 -> 0.34",
+    "old": 0.6481,
+    "new": 0.6577,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Bujingi Quilin.pick 0.00 -> -254.59; Dark Hole.play 1.00 -> 0.53",
+    "old": 0.6423,
+    "new": 0.6423,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Number 101: Silent Honor ARK.keep -796.94 -> 837.47; Bujintei Kagutsuchi.play 1.00 -> 1.92; Lightning Chidori.play 1.00 -> 1.43",
+    "old": 0.6115,
+    "new": 0.6115,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Number 50: Blackship of Corn.keep 0.00 -> -329.15",
+    "old": 0.6135,
+    "new": 0.6135,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Number 103: Ragnazero.play 1.00 -> 0.26; Bujintei Kagutsuchi.pick -1567.88 -> -383.14",
+    "old": 0.6423,
+    "new": 0.6423,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Torrential Tribute.play 0.23 -> 0.30; Number 50: Blackship of Corn.play 1.00 -> 0.80",
+    "old": 0.6808,
+    "new": 0.6827,
+    "kept": true
+   },
+   {
+    "iteration": 31,
+    "change": "Bujintei Tsukuyomi.pick 0.00 -> -20.75; chain_vs_opponent 0.76 -> 0.73",
+    "old": 0.6538,
+    "new": 0.6519,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Bujintei Tsukuyomi.pick 0.00 -> -2367.93",
+    "old": 0.6462,
+    "new": 0.6462,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Bujingi Wolf.chain 0.47 -> 0.17; Bujintei Tsukuyomi.chain 1.00 -> 2.33",
+    "old": 0.6462,
+    "new": 0.6462,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Bujingi Wolf.pick 0.00 -> -383.45; Bujingi Wolf.play 1.00 -> 7.12",
+    "old": 0.6212,
+    "new": 0.6327,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "chain_vs_opponent 0.76 -> 0.63",
+    "old": 0.6712,
+    "new": 0.6558,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Number 106: Giant Hand.keep 0.00 -> 2486.74",
+    "old": 0.6423,
+    "new": 0.6423,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Abyss Dweller.pick 0.00 -> 125.76",
+    "old": 0.65,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Bujingi Sinyou.chain 1.00 -> 1.56; Bujingi Turtle.pick 692.08 -> 1296.92; Lightning Chidori.keep 0.00 -> 746.23",
+    "old": 0.6365,
+    "new": 0.625,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Number 103: Ragnazero.keep -247.44 -> 550.92",
+    "old": 0.6154,
+    "new": 0.6154,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "chain_vs_attack 0.65 -> 0.60; Honest.pick 0.00 -> -991.74",
+    "old": 0.6346,
+    "new": 0.6308,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Breakthrough Skill.pick 0.00 -> -1072.86; Bujin Yamato.play 1.17 -> 1.48; chain_opp_turn 0.39 -> 0.33",
+    "old": 0.6788,
+    "new": 0.675,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Constellar Omega.keep 0.00 -> 1174.72",
+    "old": 0.6519,
+    "new": 0.6519,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "battle_eagerness 3.30 -> 6.17; Lightning Chidori.chain 1.00 -> 0.69; Bujingi Turtle.play 1.00 -> 0.93",
+    "old": 0.6231,
+    "new": 0.6115,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Abyss Dweller.pick 0.00 -> 174.62; Bujingi Turtle.keep 0.00 -> -726.68; Bujingi Hare.keep -608.33 -> -101.58",
+    "old": 0.6519,
+    "new": 0.6558,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Bujingi Sinyou.play 1.00 -> 1.11",
+    "old": 0.6173,
+    "new": 0.6135,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Abyss Dweller.play 0.23 -> 0.17",
+    "old": 0.6385,
+    "new": 0.6404,
+    "kept": true
+   },
+   {
+    "iteration": 47,
+    "change": "Bujingi Sinyou.pick -1478.72 -> -927.01",
+    "old": 0.6269,
+    "new": 0.6269,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "battle_eagerness 3.30 -> 7.87",
+    "old": 0.6654,
+    "new": 0.6442,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Number 50: Blackship of Corn.pick 0.00 -> -156.76",
+    "old": 0.6538,
+    "new": 0.6538,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Bujingi Turtle.keep 0.00 -> 668.26; Abyss Dweller.keep 0.00 -> 231.21",
+    "old": 0.6404,
+    "new": 0.6404,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Bujingi Hare.keep -608.33 -> 754.39",
+    "old": 0.6654,
+    "new": 0.6692,
+    "kept": true
+   },
+   {
+    "iteration": 52,
+    "change": "Number 103: Ragnazero.chain 1.00 -> 0.82",
+    "old": 0.6346,
+    "new": 0.6346,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "chain_vs_opponent 0.76 -> 0.56; chain_opp_turn 0.39 -> 0.34",
+    "old": 0.6558,
+    "new": 0.6481,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "chain_own_turn 0.25 -> 0.17; Abyss Dweller.play 0.17 -> 0.19; Number 50: Blackship of Corn.chain 1.00 -> 0.38",
+    "old": 0.6808,
+    "new": 0.6788,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "chain_vs_attack 0.65 -> 0.62",
+    "old": 0.6942,
+    "new": 0.6923,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Castel, the Skyblaster Musketeer.chain 0.53 -> 1.10; Diamond Dire Wolf.play 0.80 -> 0.17",
+    "old": 0.6481,
+    "new": 0.6442,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Honest.keep 0.00 -> 87.38",
+    "old": 0.6096,
+    "new": 0.6077,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Bujin Yamato.pick 0.00 -> 698.28; Bujintei Kagutsuchi.pick -1567.88 -> -3808.32",
+    "old": 0.6635,
+    "new": 0.6327,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "chain_vs_summon 0.75 -> 0.71",
+    "old": 0.6558,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Castel, the Skyblaster Musketeer.keep 0.00 -> -12.94; Daigusto Emeral.pick 0.00 -> 566.44",
+    "old": 0.6923,
+    "new": 0.6923,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Lightning Chidori.keep 0.00 -> -661.13; Diamond Dire Wolf.play 0.80 -> 1.03; Fiendish Chain.play 1.00 -> 2.18",
+    "old": 0.6596,
+    "new": 0.6538,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "battle_eagerness 3.30 -> 1.71; Number 106: Giant Hand.keep 0.00 -> -310.61",
+    "old": 0.6788,
+    "new": 0.6808,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Dark Hole.chain 1.00 -> 1.06",
+    "old": 0.6365,
+    "new": 0.6365,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Abyss Dweller.keep 0.00 -> 2721.13; Castel, the Skyblaster Musketeer.play 0.74 -> 1.51; Daigusto Emeral.keep 0.00 -> -3128.64",
+    "old": 0.6269,
+    "new": 0.5096,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "battle_eagerness 3.30 -> 7.26",
+    "old": 0.6423,
+    "new": 0.6365,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Monster Reborn.keep 754.26 -> 865.66; Monster Reborn.keep 865.66 -> -314.84; Forbidden Lance.chain 1.78 -> 0.89",
+    "old": 0.6481,
+    "new": 0.6462,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Honest.keep 0.00 -> 650.97; set_below_atk 999.86 -> 1233.72; Torrential Tribute.pick 0.00 -> 1090.82",
+    "old": 0.6712,
+    "new": 0.6712,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Daigusto Emeral.keep 0.00 -> 44.09; chain_vs_attack 0.65 -> 0.65; Dark Hole.chain 1.00 -> 0.50",
+    "old": 0.6519,
+    "new": 0.6519,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Bujingi Turtle.keep 0.00 -> -323.89",
+    "old": 0.6885,
+    "new": 0.6885,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Dark Hole.play 1.00 -> 1.57",
+    "old": 0.6558,
+    "new": 0.6692,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "battle_eagerness 3.30 -> 1.09; Bujintei Susanowo.play 1.00 -> 2.22",
+    "old": 0.6769,
+    "new": 0.6923,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Bujingi Turtle.play 1.00 -> 0.95",
+    "old": 0.6673,
+    "new": 0.6654,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "attack_margin -21.56 -> -187.74",
+    "old": 0.6365,
+    "new": 0.6385,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Bujincarnation.keep -753.00 -> 40.18; Gagaga Cowboy.play 1.00 -> 0.90",
+    "old": 0.6365,
+    "new": 0.6442,
+    "kept": true
+   },
+   {
+    "iteration": 75,
+    "change": "Honest.pick 0.00 -> -140.22; Bujingi Quilin.keep 0.00 -> 1380.38; Gagaga Cowboy.chain 1.00 -> 0.83",
+    "old": 0.6788,
+    "new": 0.6769,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Bujingi Crane.pick 0.00 -> -618.36; Fiendish Chain.keep 1045.54 -> 2307.57; Bujintei Kagutsuchi.play 1.00 -> 2.11",
+    "old": 0.6673,
+    "new": 0.6577,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Number 50: Blackship of Corn.pick 0.00 -> 156.73",
+    "old": 0.625,
+    "new": 0.625,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Bujintei Tsukuyomi.pick 0.00 -> -851.83; Gagaga Cowboy.play 0.90 -> 1.39",
+    "old": 0.6558,
+    "new": 0.5731,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "Daigusto Emeral.play 1.00 -> 0.85; Daigusto Emeral.chain 1.00 -> 1.86",
+    "old": 0.6538,
+    "new": 0.6538,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Monster Reborn.play 1.00 -> 0.29",
+    "old": 0.6365,
+    "new": 0.6327,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Dark Hole.pick 0.00 -> 616.30; Bujingi Wolf.chain 0.47 -> 0.63",
+    "old": 0.6712,
+    "new": 0.6731,
+    "kept": true
+   },
+   {
+    "iteration": 82,
+    "change": "battle_eagerness 3.30 -> 3.41; Daigusto Emeral.chain 1.00 -> 0.86",
+    "old": 0.6404,
+    "new": 0.6404,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "set_below_atk 999.86 -> 1137.43; Abyss Dweller.keep 0.00 -> -372.00; battle_eagerness 3.30 -> 6.18",
+    "old": 0.6308,
+    "new": 0.6288,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "Castel, the Skyblaster Musketeer.play 0.74 -> 0.22; Bottomless Trap Hole.keep 0.00 -> 1046.89",
+    "old": 0.6654,
+    "new": 0.6692,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Abyss Dweller.chain 1.00 -> 2.30; Bujintei Susanowo.chain 0.76 -> 0.80",
+    "old": 0.6365,
+    "new": 0.6385,
+    "kept": true
+   },
+   {
+    "iteration": 86,
+    "change": "chain_opp_turn 0.39 -> 0.35",
+    "old": 0.6481,
+    "new": 0.6423,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Solemn Warning.play 1.00 -> 0.46; Castel, the Skyblaster Musketeer.keep 0.00 -> -504.53",
+    "old": 0.6596,
+    "new": 0.6635,
+    "kept": true
+   },
+   {
+    "iteration": 88,
+    "change": "Fiendish Chain.play 1.00 -> 0.59; battle_eagerness 3.30 -> 3.92; attack_margin -21.56 -> 121.19",
+    "old": 0.6558,
+    "new": 0.6385,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "Constellar Omega.play 1.00 -> 0.71; Number 106: Giant Hand.play 1.00 -> 0.96; Number 106: Giant Hand.pick 0.00 -> -539.28",
+    "old": 0.6385,
+    "new": 0.6404,
+    "kept": true
+   },
+   {
+    "iteration": 90,
+    "change": "Breakthrough Skill.keep 0.00 -> 619.98",
+    "old": 0.6192,
+    "new": 0.6192,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "Abyss Dweller.pick 0.00 -> -1377.15; chain_vs_attack 0.65 -> 0.51; battle_eagerness 3.30 -> 1.49",
+    "old": 0.6327,
+    "new": 0.6365,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "chain_own_turn 0.25 -> 0.34",
+    "old": 0.6596,
+    "new": 0.6712,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "Fiendish Chain.keep 1045.54 -> 2660.92",
+    "old": 0.625,
+    "new": 0.625,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "Honest.pick 0.00 -> 391.00",
+    "old": 0.6269,
+    "new": 0.6269,
+    "kept": false
+   },
+   {
+    "iteration": 95,
+    "change": "Number 103: Ragnazero.chain 1.00 -> 0.29",
+    "old": 0.6481,
+    "new": 0.6481,
+    "kept": false
+   },
+   {
+    "iteration": 96,
+    "change": "attack_margin -21.56 -> -22.26",
+    "old": 0.6519,
+    "new": 0.6519,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "Bujintei Susanowo.play 1.00 -> 1.24; Diamond Dire Wolf.play 0.80 -> 2.35",
+    "old": 0.6865,
+    "new": 0.5423,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "Solemn Warning.chain 1.00 -> 1.78",
+    "old": 0.5962,
+    "new": 0.5962,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "Bujintei Susanowo.keep 1623.79 -> 1318.91",
+    "old": 0.6481,
+    "new": 0.6481,
+    "kept": false
+   },
+   {
+    "iteration": 100,
+    "change": "Bujintei Tsukuyomi.play 1.00 -> 1.14; Honest.play 1.00 -> 0.41; Bujintei Kagutsuchi.play 1.00 -> 0.41",
+    "old": 0.6615,
+    "new": 0.6115,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "Diamond Dire Wolf.chain 1.00 -> 1.85; Forbidden Lance.keep 0.00 -> 556.14; Number 106: Giant Hand.chain 0.55 -> 0.40",
+    "old": 0.6538,
+    "new": 0.6538,
+    "kept": false
+   },
+   {
+    "iteration": 102,
+    "change": "Fire Formation - Tenki.play 1.00 -> 0.57; Honest.play 1.00 -> 0.78",
+    "old": 0.6712,
+    "new": 0.6673,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "Bujingi Crane.play 1.00 -> 1.11",
+    "old": 0.6654,
+    "new": 0.6577,
+    "kept": false
+   },
+   {
+    "iteration": 104,
+    "change": "Dark Hole.keep 0.00 -> 317.94; Dark Hole.pick 616.30 -> -520.09; Breakthrough Skill.keep 0.00 -> -1052.90",
+    "old": 0.6481,
+    "new": 0.6481,
+    "kept": false
+   },
+   {
+    "iteration": 105,
+    "change": "Forbidden Lance.play 0.46 -> 0.15",
+    "old": 0.6135,
+    "new": 0.6192,
+    "kept": false
+   },
+   {
+    "iteration": 106,
+    "change": "Number 50: Blackship of Corn.pick 0.00 -> -1682.90",
+    "old": 0.625,
+    "new": 0.625,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "Solemn Warning.keep 0.00 -> 1430.72; Number 103: Ragnazero.play 1.00 -> 3.72; battle_eagerness 3.30 -> 1.14",
+    "old": 0.6577,
+    "new": 0.6385,
+    "kept": false
+   },
+   {
+    "iteration": 108,
+    "change": "attack_margin -21.56 -> -187.17; Number 101: Silent Honor ARK.keep -796.94 -> 915.82; Bujingi Hare.play 2.11 -> 1.80",
+    "old": 0.65,
+    "new": 0.6596,
+    "kept": false
+   },
+   {
+    "iteration": 109,
+    "change": "Bujingi Wolf.pick 0.00 -> 1091.47",
+    "old": 0.6346,
+    "new": 0.6404,
+    "kept": false
+   },
+   {
+    "iteration": 110,
+    "change": "chain_vs_attack 0.65 -> 0.83; Abyss Dweller.play 0.17 -> 0.21; battle_eagerness 3.30 -> 2.84",
+    "old": 0.6231,
+    "new": 0.6365,
+    "kept": false
+   },
+   {
+    "iteration": 111,
+    "change": "Dimensional Prison.chain 1.00 -> 0.65; Bujintei Kagutsuchi.pick -1567.88 -> -1672.16; Abyss Dweller.chain 2.30 -> 2.38",
+    "old": 0.6673,
+    "new": 0.6615,
+    "kept": false
+   },
+   {
+    "iteration": 112,
+    "change": "Bujingi Turtle.chain 1.00 -> 1.05",
+    "old": 0.6558,
+    "new": 0.6577,
+    "kept": true
+   },
+   {
+    "iteration": 113,
+    "change": "Bujin Yamato.chain 1.00 -> 1.78",
+    "old": 0.6308,
+    "new": 0.6308,
+    "kept": false
+   },
+   {
+    "iteration": 114,
+    "change": "Breakthrough Skill.play 1.00 -> 0.40; Fiendish Chain.keep 1045.54 -> 1920.53; Castel, the Skyblaster Musketeer.play 0.74 -> 0.75",
+    "old": 0.6635,
+    "new": 0.6673,
+    "kept": true
+   },
+   {
+    "iteration": 115,
+    "change": "chain_own_turn 0.25 -> 0.14",
+    "old": 0.6231,
+    "new": 0.6346,
+    "kept": false
+   },
+   {
+    "iteration": 116,
+    "change": "Bujingi Quilin.chain 1.00 -> 0.80",
+    "old": 0.6135,
+    "new": 0.6135,
+    "kept": false
+   },
+   {
+    "iteration": 117,
+    "change": "Fiendish Chain.pick 63.81 -> -185.96",
+    "old": 0.6558,
+    "new": 0.6558,
+    "kept": false
+   },
+   {
+    "iteration": 118,
+    "change": "Constellar Omega.keep 0.00 -> 1020.40",
+    "old": 0.675,
+    "new": 0.675,
+    "kept": false
+   },
+   {
+    "iteration": 119,
+    "change": "Bujintei Tsukuyomi.pick 0.00 -> 161.62; Bujingi Hare.play 2.11 -> 1.59; Mystical Space Typhoon.keep 0.00 -> -384.97",
+    "old": 0.6288,
+    "new": 0.6269,
+    "kept": false
+   },
+   {
+    "iteration": 120,
+    "change": "Abyss Dweller.play 0.17 -> 0.21; Castel, the Skyblaster Musketeer.play 0.75 -> 1.07; Bujingi Sinyou.pick -1478.72 -> -1974.43",
+    "old": 0.6846,
+    "new": 0.5692,
+    "kept": false
+   },
+   {
+    "iteration": 121,
+    "change": "chain_on_own 0.15 -> 0.21; Number 106: Giant Hand.chain 0.55 -> 0.33",
+    "old": 0.6481,
+    "new": 0.6519,
+    "kept": false
+   },
+   {
+    "iteration": 122,
+    "change": "chain_vs_summon 0.75 -> 0.95",
+    "old": 0.6288,
+    "new": 0.6423,
+    "kept": true
+   },
+   {
+    "iteration": 123,
+    "change": "chain_on_own 0.15 -> 0.00; Daigusto Emeral.pick 0.00 -> 103.79; chain_vs_summon 0.95 -> 1.00",
+    "old": 0.6481,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 124,
+    "change": "Bujingi Wolf.play 1.00 -> 0.85; attack_margin -21.56 -> -70.93",
+    "old": 0.6365,
+    "new": 0.6346,
+    "kept": false
+   },
+   {
+    "iteration": 125,
+    "change": "Bujingi Crane.play 1.00 -> 1.93",
+    "old": 0.65,
+    "new": 0.6404,
+    "kept": false
+   },
+   {
+    "iteration": 126,
+    "change": "Bujingi Hare.pick 0.00 -> -1748.02; Bottomless Trap Hole.chain 1.00 -> 0.45; Bujingi Turtle.keep 0.00 -> -2388.26",
+    "old": 0.6846,
+    "new": 0.6808,
+    "kept": false
+   },
+   {
+    "iteration": 127,
+    "change": "Lightning Chidori.play 1.00 -> 1.82",
+    "old": 0.6212,
+    "new": 0.6212,
+    "kept": false
+   },
+   {
+    "iteration": 128,
+    "change": "Dark Hole.keep 0.00 -> 1640.99",
+    "old": 0.675,
+    "new": 0.6769,
+    "kept": false
+   },
+   {
+    "iteration": 129,
+    "change": "chain_own_turn 0.25 -> 0.11; Fiendish Chain.play 1.00 -> 1.41",
+    "old": 0.6577,
+    "new": 0.6942,
+    "kept": true
+   },
+   {
+    "iteration": 130,
+    "change": "Number 103: Ragnazero.play 1.00 -> 0.38",
+    "old": 0.6192,
+    "new": 0.6308,
+    "kept": true
+   },
+   {
+    "iteration": 131,
+    "change": "Bujingi Quilin.play 1.00 -> 4.71; chain_vs_attack 0.65 -> 0.76",
+    "old": 0.6462,
+    "new": 0.6654,
+    "kept": true
+   },
+   {
+    "iteration": 132,
+    "change": "set_below_atk 999.86 -> 1155.47; Forbidden Lance.pick 0.00 -> 269.55",
+    "old": 0.7077,
+    "new": 0.7019,
+    "kept": false
    }
   ]
  }
