@@ -3,12 +3,12 @@
  "global": {
   "attack_margin": -440.755,
   "battle_eagerness": 1.029,
-  "chain_vs_opponent": 0.65,
+  "chain_vs_opponent": 0.709,
   "chain_on_own": 0,
   "chain_vs_attack": 0.576,
-  "chain_opp_turn": 0,
-  "chain_own_turn": 0.36,
-  "chain_vs_summon": 0.985,
+  "chain_opp_turn": 0.058,
+  "chain_own_turn": 0.249,
+  "chain_vs_summon": 1,
   "set_below_atk": 1316.465
  },
  "cards": {
@@ -21,7 +21,7 @@
   },
   "71587526": {
    "play": 1.0,
-   "chain": 1.0,
+   "chain": 0.607,
    "pick": 0.0,
    "keep": -618.547,
    "name": "Karma Cut"
@@ -35,7 +35,7 @@
   },
   "27243130": {
    "play": 1.509,
-   "chain": 0.632,
+   "chain": 0.659,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Forbidden Lance"
@@ -44,7 +44,7 @@
    "play": 1.295,
    "chain": 0.468,
    "pick": 0.0,
-   "keep": -1158.42,
+   "keep": 104.654,
    "name": "Dark Hole"
   },
   "20758643": {
@@ -93,14 +93,14 @@
    "play": 1.0,
    "chain": 2.499,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": 2096.495,
    "name": "Solemn Warning"
   },
   "734741": {
    "play": 1.0,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": -120.818,
+   "keep": 1047.542,
    "name": "Rubic, Malebranche of the Burning Abyss"
   },
   "47728740": {
@@ -133,13 +133,13 @@
   },
   "84764038": {
    "play": 7.737,
-   "chain": 1.0,
+   "chain": 4.672,
    "pick": 1313.251,
    "keep": -1618.93,
    "name": "Scarm, Malebranche of the Burning Abyss"
   },
   "70342110": {
-   "play": 1.0,
+   "play": 1.35,
    "chain": 1.0,
    "pick": 2036.497,
    "keep": 0.0,
@@ -179,11 +179,27 @@
    "pick": 0.0,
    "keep": 0.0,
    "name": "Torrential Tribute"
+  },
+  "62709239": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "The Phantom Knights of Break Sword",
+   "aim": -1
+  },
+  "81439173": {
+   "play": 0.43,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Foolish Burial"
   }
  },
  "training": {
-  "list": "07be047c",
-  "finished": "2026-12-22T12:50:55Z",
+  "list": "105371f8",
+  "player": 3,
+  "finished": "2026-12-22T22:25:31+00:00",
   "opponents": [
    "bujin",
    "dragon-rulers",
@@ -194,6 +210,8 @@
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
    "madolche-speedroid",
@@ -208,22 +226,39 @@
    "scrap-raptor",
    "shaddoll",
    "six-samurai",
-   "volcanic-2013-hero-more-traps",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 89,
-  "kept_changes": 18,
-  "minutes": 191.2,
+  "iterations": 57,
+  "kept_changes": 8,
+  "minutes": 261.6,
   "validation": {
-   "games": 10400,
-   "win_rate_before": 0.3044,
-   "win_rate_after": 0.3209,
-   "margin95": 0.009
+   "games": 11600,
+   "win_rate_before": 0.4932,
+   "win_rate_after": 0.5134,
+   "margin95": 0.0091
   },
-  "sessions": 2,
+  "sessions": 3,
+  "log": [
+   {
+    "at": "2026-12-22T12:50:55Z",
+    "before": 0.3044,
+    "after": 0.3209,
+    "minutes": 191,
+    "opponents": 26
+   },
+   {
+    "at": "2026-12-22T22:25:31+00:00",
+    "before": 0.4932,
+    "after": 0.5134,
+    "minutes": 262,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -1421,15 +1456,405 @@
     "old": 0.3288,
     "new": 0.3288,
     "kept": false
-   }
-  ],
-  "log": [
+   },
    {
-    "at": "2026-12-22T12:50:55Z",
-    "before": 0.3044,
-    "after": 0.3209,
-    "minutes": 191,
-    "opponents": 26
+    "iteration": 1,
+    "change": "Foolish Burial.chain 1.00 -> 1.08; Dimensional Prison.pick 2036.50 -> 1460.10",
+    "old": 0.4931,
+    "new": 0.4931,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "battle_eagerness 1.03 -> 0.92",
+    "old": 0.4897,
+    "new": 0.4534,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "attack_margin -440.75 -> -710.90",
+    "old": 0.4517,
+    "new": 0.4379,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Mystical Space Typhoon.pick 0.00 -> -55.58; Scarm, Malebranche of the Burning Abyss.play 7.74 -> 7.15; Dante, Traveler of the Burning Abyss.pick 0.00 -> 543.98",
+    "old": 0.5,
+    "new": 0.4931,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Mechquipped Angineer.pick 0.00 -> 499.08; chain_vs_summon 0.98 -> 1.00",
+    "old": 0.4914,
+    "new": 0.4914,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Number 17: Leviathan Dragon.chain 1.00 -> 5.38",
+    "old": 0.4776,
+    "new": 0.4776,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Mechquipped Angineer.chain 1.00 -> 0.46",
+    "old": 0.469,
+    "new": 0.469,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Dark Hole.keep -1158.42 -> 157.05; The Phantom Knights of Break Sword.aim +1 -> -1",
+    "old": 0.4707,
+    "new": 0.4724,
+    "kept": true
+   },
+   {
+    "iteration": 9,
+    "change": "set_below_atk 1316.46 -> 747.86; chain_on_own 0.00 -> 0.00",
+    "old": 0.4931,
+    "new": 0.4914,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Number 17: Leviathan Dragon.chain 1.00 -> 0.95",
+    "old": 0.4672,
+    "new": 0.4672,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Dark Hole.keep 157.05 -> 104.65; Karma Cut.chain 1.00 -> 0.61; Scarm, Malebranche of the Burning Abyss.chain 1.00 -> 4.67",
+    "old": 0.4707,
+    "new": 0.4724,
+    "kept": true
+   },
+   {
+    "iteration": 12,
+    "change": "chain_vs_attack 0.58 -> 0.55; chain_on_own 0.00 -> 0.14; Dante, Traveler of the Burning Abyss.chain 1.00 -> 1.33",
+    "old": 0.4879,
+    "new": 0.5034,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Dimensional Prison.play 1.00 -> 0.83",
+    "old": 0.481,
+    "new": 0.481,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Pot of Duality.pick 0.00 -> -54.30; Fiendish Chain.keep 0.00 -> 1479.06",
+    "old": 0.5345,
+    "new": 0.5345,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "chain_vs_summon 0.98 -> 1.00; Breakthrough Skill.aim +1 -> -1",
+    "old": 0.4569,
+    "new": 0.4569,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Ghostrick Alucard.chain 1.00 -> 0.52",
+    "old": 0.5052,
+    "new": 0.5052,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Wind-Up Zenmaines.keep 0.00 -> -163.61; Tour Guide From the Underworld.play 1.00 -> 1.22; chain_opp_turn 0.00 -> 0.03",
+    "old": 0.5086,
+    "new": 0.4914,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "battle_eagerness 1.03 -> 3.88; Virgil, Rock Star of the Burning Abyss.chain 1.00 -> 1.54; chain_vs_attack 0.58 -> 0.50",
+    "old": 0.4621,
+    "new": 0.4397,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Number 49: Fortune Tune.pick 0.00 -> 239.10; chain_vs_opponent 0.65 -> 0.30; Number 17: Leviathan Dragon.play 1.00 -> 1.14",
+    "old": 0.5052,
+    "new": 0.4397,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Alich, Malebranche of the Burning Abyss.chain 0.32 -> 0.70",
+    "old": 0.5138,
+    "new": 0.5138,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "chain_vs_opponent 0.65 -> 0.71",
+    "old": 0.4793,
+    "new": 0.4828,
+    "kept": true
+   },
+   {
+    "iteration": 22,
+    "change": "Virgil, Rock Star of the Burning Abyss.aim +1 -> +0; chain_vs_summon 0.98 -> 1.00; Dimensional Prison.play 1.00 -> 0.77",
+    "old": 0.4414,
+    "new": 0.4448,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Dimensional Prison.play 1.00 -> 1.35",
+    "old": 0.4983,
+    "new": 0.5034,
+    "kept": true
+   },
+   {
+    "iteration": 24,
+    "change": "Compulsory Evacuation Device.pick 0.00 -> -955.91",
+    "old": 0.4655,
+    "new": 0.4638,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Fiendish Chain.aim +1 -> -1",
+    "old": 0.5,
+    "new": 0.4569,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Temtempo the Percussion Djinn.aim +1 -> -1",
+    "old": 0.4776,
+    "new": 0.4776,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "battle_eagerness 1.03 -> 0.66; The Phantom Knights of Break Sword.pick 0.00 -> 1815.39; chain_vs_attack 0.58 -> 0.20",
+    "old": 0.4724,
+    "new": 0.4052,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Number 47: Nightmare Shark.keep 0.00 -> -746.79",
+    "old": 0.5241,
+    "new": 0.5241,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Dante, Traveler of the Burning Abyss.pick 0.00 -> -185.66; attack_margin -440.75 -> -302.96; Alich, Malebranche of the Burning Abyss.keep 0.00 -> -1412.03",
+    "old": 0.4897,
+    "new": 0.5034,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "chain_own_turn 0.36 -> 0.25",
+    "old": 0.4897,
+    "new": 0.4914,
+    "kept": true
+   },
+   {
+    "iteration": 31,
+    "change": "Leviair the Sea Dragon.aim -1 -> +0",
+    "old": 0.5052,
+    "new": 0.5052,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Forbidden Lance.play 1.51 -> 3.20; Foolish Burial.play 1.00 -> 1.88",
+    "old": 0.4741,
+    "new": 0.4621,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "chain_vs_attack 0.58 -> 0.49; set_below_atk 1316.46 -> 1195.84",
+    "old": 0.4621,
+    "new": 0.4621,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Dimensional Prison.play 1.35 -> 1.63; Farfa, Malebranche of the Burning Abyss.play 1.00 -> 0.50",
+    "old": 0.481,
+    "new": 0.4793,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Foolish Burial.play 1.00 -> 0.43; Rubic, Malebranche of the Burning Abyss.keep -120.82 -> 1047.54",
+    "old": 0.4672,
+    "new": 0.5086,
+    "kept": true
+   },
+   {
+    "iteration": 36,
+    "change": "Temtempo the Percussion Djinn.keep 0.00 -> -742.28",
+    "old": 0.5517,
+    "new": 0.5517,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Dark Hole.chain 0.47 -> 0.66; chain_vs_opponent 0.71 -> 0.48",
+    "old": 0.5603,
+    "new": 0.5603,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Fiendish Rhino Warrior.play 1.00 -> 1.11",
+    "old": 0.4931,
+    "new": 0.5069,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Fiendish Chain.pick 0.00 -> 258.55; chain_opp_turn 0.00 -> 0.00",
+    "old": 0.5,
+    "new": 0.4948,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Number 47: Nightmare Shark.chain 1.00 -> 0.35; Ghostrick Alucard.chain 1.00 -> 0.62; Downerd Magician.keep 0.00 -> 709.66",
+    "old": 0.5121,
+    "new": 0.5121,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Dimensional Prison.pick 2036.50 -> 3193.39; The Phantom Knights of Break Sword.pick 0.00 -> 462.90; Compulsory Evacuation Device.chain 1.00 -> 0.73",
+    "old": 0.4914,
+    "new": 0.4966,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Virgil, Rock Star of the Burning Abyss.aim +1 -> -1",
+    "old": 0.4672,
+    "new": 0.4672,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Mechquipped Angineer.keep 0.00 -> -1555.66; Fiendish Chain.keep 0.00 -> 498.56; Dante, Traveler of the Burning Abyss.aim -1 -> +1",
+    "old": 0.5086,
+    "new": 0.5172,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Leviair the Sea Dragon.keep 0.00 -> 258.84",
+    "old": 0.5017,
+    "new": 0.5017,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Dimensional Prison.play 1.35 -> 4.10",
+    "old": 0.5,
+    "new": 0.4879,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "chain_vs_attack 0.58 -> 0.39; Temtempo the Percussion Djinn.pick 0.00 -> 189.77",
+    "old": 0.4879,
+    "new": 0.4845,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Breakthrough Skill.chain 1.22 -> 0.45; Fiendish Rhino Warrior.keep 0.00 -> 290.83; chain_vs_attack 0.58 -> 0.45",
+    "old": 0.5241,
+    "new": 0.5034,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "battle_eagerness 1.03 -> 0.70; Graff, Malebranche of the Burning Abyss.keep 0.00 -> 747.50; Foolish Burial.keep 0.00 -> 1638.36",
+    "old": 0.5293,
+    "new": 0.4845,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "set_below_atk 1316.46 -> 1267.24",
+    "old": 0.519,
+    "new": 0.519,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Number 49: Fortune Tune.pick 0.00 -> -885.90; Number 17: Leviathan Dragon.keep 0.00 -> -1495.47",
+    "old": 0.4603,
+    "new": 0.4586,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Solemn Warning.keep 0.00 -> 2096.49; chain_opp_turn 0.00 -> 0.06",
+    "old": 0.5069,
+    "new": 0.5103,
+    "kept": true
+   },
+   {
+    "iteration": 52,
+    "change": "Leviair the Sea Dragon.aim -1 -> +0",
+    "old": 0.4948,
+    "new": 0.4948,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Number 47: Nightmare Shark.aim -1 -> +0; Muzurhythm the String Djinn.chain 1.00 -> 1.02",
+    "old": 0.4931,
+    "new": 0.4931,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Mechquipped Angineer.pick 0.00 -> -942.05; chain_vs_opponent 0.71 -> 0.79",
+    "old": 0.5138,
+    "new": 0.5138,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Fiendish Chain.keep 0.00 -> 137.68; chain_opp_turn 0.06 -> 0.07",
+    "old": 0.5017,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "chain_vs_summon 0.98 -> 1.00; Forbidden Lance.chain 0.63 -> 0.66",
+    "old": 0.4983,
+    "new": 0.5017,
+    "kept": true
+   },
+   {
+    "iteration": 57,
+    "change": "Dimensional Prison.play 1.35 -> 0.61; battle_eagerness 1.03 -> 1.75",
+    "old": 0.4948,
+    "new": 0.5052,
+    "kept": false
    }
   ]
  }
