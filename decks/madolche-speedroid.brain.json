@@ -4,9 +4,9 @@
   "attack_margin": 0.0,
   "battle_eagerness": 1.0,
   "chain_vs_opponent": 0.46,
-  "chain_on_own": 0.018,
-  "chain_vs_attack": 0.593,
-  "chain_opp_turn": 0,
+  "chain_on_own": 0,
+  "chain_vs_attack": 0.538,
+  "chain_opp_turn": 0.078,
   "chain_own_turn": 0.053,
   "chain_vs_summon": 1,
   "set_below_atk": 1500.0
@@ -16,7 +16,7 @@
    "play": 1.0,
    "chain": 1.0,
    "pick": -1161.001,
-   "keep": 0.0,
+   "keep": 18.195,
    "name": "Madolchepalooza"
   },
   "95992081": {
@@ -24,7 +24,8 @@
    "chain": 1.0,
    "pick": 0.0,
    "keep": 0.0,
-   "name": "Leviair the Sea Dragon"
+   "name": "Leviair the Sea Dragon",
+   "aim": 0
   },
   "12980373": {
    "play": 0.663,
@@ -34,7 +35,7 @@
    "name": "Madolche Mewfeuille"
   },
   "31437713": {
-   "play": 1.0,
+   "play": 0.299,
    "chain": 1.0,
    "pick": 598.148,
    "keep": 0.0,
@@ -43,7 +44,7 @@
   "81275020": {
    "play": 1.0,
    "chain": 1.0,
-   "pick": 660.387,
+   "pick": 1917.829,
    "keep": 0.0,
    "name": "Speedroid Terrortop"
   },
@@ -79,7 +80,7 @@
    "play": 1.0,
    "chain": 1.275,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": -407.876,
    "name": "Abyss Dweller"
   },
   "53932291": {
@@ -93,7 +94,7 @@
    "play": 1.0,
    "chain": 2.103,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": -1039.963,
    "name": "Cairngorgon, Antiluminescent Knight"
   },
   "58120309": {
@@ -111,7 +112,7 @@
    "name": "Breakthrough Skill"
   },
   "84749824": {
-   "play": 0.427,
+   "play": 0.219,
    "chain": 1.0,
    "pick": 0.0,
    "keep": 0.0,
@@ -121,7 +122,7 @@
    "play": 0.344,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": 2570.338,
    "name": "Madolche Chateau"
   },
   "44311445": {
@@ -140,13 +141,13 @@
   },
   "94192409": {
    "play": 1.0,
-   "chain": 0.73,
+   "chain": 0.881,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Compulsory Evacuation Device"
   },
   "80604091": {
-   "play": 1.0,
+   "play": 0.892,
    "chain": 1.705,
    "pick": 0.0,
    "keep": 0.0,
@@ -154,7 +155,7 @@
   },
   "36361633": {
    "play": 1.0,
-   "chain": 3.91,
+   "chain": 3.432,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Threatening Roar"
@@ -165,11 +166,41 @@
    "pick": -387.133,
    "keep": 0.0,
    "name": "Twin Twisters"
+  },
+  "34507039": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 365.337,
+   "name": "Wiretap"
+  },
+  "11868731": {
+   "play": 0.646,
+   "chain": 0.616,
+   "pick": 0.0,
+   "keep": 2204.886,
+   "name": "Madolche Magileine"
+  },
+  "34680482": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -1647.345,
+   "name": "Madolche Anjelly"
+  },
+  "93568288": {
+   "play": 0.764,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 80: Rhapsody in Berserk",
+   "aim": 1
   }
  },
  "training": {
   "list": "b9b84da7",
-  "finished": "2026-12-22T12:44:41Z",
+  "player": 3,
+  "finished": "2026-12-22T21:28:06+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -181,6 +212,8 @@
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
    "madolche-tg",
@@ -194,22 +227,39 @@
    "scrap-raptor",
    "shaddoll",
    "six-samurai",
-   "volcanic-2013-hero-more-traps",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 125,
-  "kept_changes": 21,
-  "minutes": 184.9,
+  "iterations": 55,
+  "kept_changes": 11,
+  "minutes": 190.5,
   "validation": {
-   "games": 10400,
-   "win_rate_before": 0.3592,
-   "win_rate_after": 0.4623,
-   "margin95": 0.0096
+   "games": 11600,
+   "win_rate_before": 0.4191,
+   "win_rate_after": 0.4275,
+   "margin95": 0.009
   },
-  "sessions": 1,
+  "sessions": 2,
+  "log": [
+   {
+    "at": "2026-12-22T12:44:41Z",
+    "before": 0.3592,
+    "after": 0.4623,
+    "minutes": 185,
+    "opponents": 26
+   },
+   {
+    "at": "2026-12-22T21:28:06+00:00",
+    "before": 0.4191,
+    "after": 0.4275,
+    "minutes": 190,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -1085,15 +1135,391 @@
     "old": 0.475,
     "new": 0.4808,
     "kept": true
-   }
-  ],
-  "log": [
+   },
    {
-    "at": "2026-12-22T12:44:41Z",
-    "before": 0.3592,
-    "after": 0.4623,
-    "minutes": 185,
-    "opponents": 26
+    "iteration": 1,
+    "change": "chain_vs_opponent 0.46 -> 0.48",
+    "old": 0.4397,
+    "new": 0.4293,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Madolche Chateau.play 0.34 -> 0.37",
+    "old": 0.4155,
+    "new": 0.4155,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "chain_opp_turn 0.00 -> 0.08; Wiretap.keep 0.00 -> 365.34",
+    "old": 0.3638,
+    "new": 0.3655,
+    "kept": true
+   },
+   {
+    "iteration": 4,
+    "change": "Abyss Dweller.keep 0.00 -> -407.88; chain_on_own 0.02 -> 0.00; Cairngorgon, Antiluminescent Knight.keep 0.00 -> -1039.96",
+    "old": 0.381,
+    "new": 0.3828,
+    "kept": true
+   },
+   {
+    "iteration": 5,
+    "change": "Madolche Queen Tiaramisu.keep 0.00 -> -902.81",
+    "old": 0.3672,
+    "new": 0.3672,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Solemn Strike.pick 0.00 -> 1112.58; Twin Twisters.play 1.00 -> 2.54",
+    "old": 0.4121,
+    "new": 0.3879,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Compulsory Evacuation Device.chain 0.73 -> 0.88",
+    "old": 0.4672,
+    "new": 0.4724,
+    "kept": true
+   },
+   {
+    "iteration": 8,
+    "change": "Madolche Mewfeuille.keep 562.98 -> 981.93; Madolche Magileine.keep 0.00 -> 382.00; chain_vs_opponent 0.46 -> 0.34",
+    "old": 0.4086,
+    "new": 0.3966,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Madolchepalooza.chain 1.00 -> 1.23; Madolche Puddingcess Chocolat-a-la-Mode.play 0.54 -> 0.56",
+    "old": 0.3862,
+    "new": 0.381,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Madolche Magileine.chain 1.00 -> 0.62",
+    "old": 0.4466,
+    "new": 0.4483,
+    "kept": true
+   },
+   {
+    "iteration": 11,
+    "change": "Solemn Strike.chain 1.00 -> 0.73; Madolche Chateau.chain 1.00 -> 0.77; Wiretap.chain 1.00 -> 0.72",
+    "old": 0.4138,
+    "new": 0.4086,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "chain_vs_summon 1.00 -> 1.00; Twin Twisters.aim +1 -> +0; Madolchepalooza.keep 0.00 -> 454.92",
+    "old": 0.4138,
+    "new": 0.3948,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Breakthrough Skill.aim +1 -> +0",
+    "old": 0.4241,
+    "new": 0.4241,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Madolche Anjelly.keep 0.00 -> -1647.35; Madolchepalooza.keep 0.00 -> 18.20",
+    "old": 0.4293,
+    "new": 0.4328,
+    "kept": true
+   },
+   {
+    "iteration": 15,
+    "change": "Cairngorgon, Antiluminescent Knight.keep -1039.96 -> 608.68; chain_vs_attack 0.59 -> 0.66; Solemn Warning.chain 1.00 -> 0.41",
+    "old": 0.4328,
+    "new": 0.4362,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Threatening Roar.chain 3.91 -> 3.43; Madolche Chateau.keep 0.00 -> 2570.34; Ultimate Offering.play 1.00 -> 0.89",
+    "old": 0.4379,
+    "new": 0.4397,
+    "kept": true
+   },
+   {
+    "iteration": 17,
+    "change": "Cairngorgon, Antiluminescent Knight.play 1.00 -> 1.93; Number 82: Heartlandraco.chain 1.00 -> 0.62",
+    "old": 0.4207,
+    "new": 0.4207,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "set_below_atk 1500.00 -> 1704.01",
+    "old": 0.4414,
+    "new": 0.4052,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Number 80: Rhapsody in Berserk.pick 0.00 -> -443.02",
+    "old": 0.4207,
+    "new": 0.4207,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "chain_opp_turn 0.08 -> 0.07; Madolchepalooza.pick -1161.00 -> -1584.73",
+    "old": 0.4121,
+    "new": 0.4172,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Madolchepalooza.keep 18.20 -> -85.43; M-X-Saber Invoker.chain 1.00 -> 4.44; Speedroid Terrortop.chain 1.00 -> 0.66",
+    "old": 0.431,
+    "new": 0.431,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Solemn Warning.play 0.43 -> 0.22; Madolche Magileine.play 1.00 -> 0.65; Leviair the Sea Dragon.aim -1 -> +0",
+    "old": 0.431,
+    "new": 0.4345,
+    "kept": true
+   },
+   {
+    "iteration": 23,
+    "change": "Breakthrough Skill.aim +1 -> +0; chain_vs_summon 1.00 -> 1.00",
+    "old": 0.4259,
+    "new": 0.4259,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "attack_margin 0.00 -> 104.98; Number 80: Rhapsody in Berserk.aim -1 -> +0",
+    "old": 0.4103,
+    "new": 0.4069,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Compulsory Evacuation Device.chain 0.88 -> 1.26; Upstart Goblin.chain 1.00 -> 1.23",
+    "old": 0.4017,
+    "new": 0.4017,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Madolche Mewfeuille.chain 1.00 -> 0.78; chain_vs_summon 1.00 -> 0.99; Ultimate Offering.pick 0.00 -> 2019.67",
+    "old": 0.4397,
+    "new": 0.4362,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "chain_vs_attack 0.59 -> 0.64",
+    "old": 0.4034,
+    "new": 0.4034,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Number 82: Heartlandraco.play 1.00 -> 0.30",
+    "old": 0.4328,
+    "new": 0.4362,
+    "kept": true
+   },
+   {
+    "iteration": 29,
+    "change": "battle_eagerness 1.00 -> 0.47; Madolche Puddingcess Chocolat-a-la-Mode.play 0.54 -> 0.44",
+    "old": 0.4293,
+    "new": 0.4224,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Speedroid Terrortop.pick 660.39 -> 1280.76; Number 80: Rhapsody in Berserk.aim -1 -> +1",
+    "old": 0.4207,
+    "new": 0.4224,
+    "kept": true
+   },
+   {
+    "iteration": 31,
+    "change": "Wiretap.keep 365.34 -> -596.45",
+    "old": 0.4259,
+    "new": 0.431,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Leviair the Sea Dragon.aim +0 -> +1; Number 80: Rhapsody in Berserk.aim +1 -> -1; Madolche Queen Tiaramisu.chain 1.00 -> 3.33",
+    "old": 0.4103,
+    "new": 0.4103,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Madolche Mewfeuille.play 0.66 -> 0.29",
+    "old": 0.4103,
+    "new": 0.4069,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Heroic Champion - Gandiva.keep 0.00 -> 634.66; attack_margin 0.00 -> -18.04",
+    "old": 0.4121,
+    "new": 0.4207,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "chain_vs_attack 0.59 -> 0.54",
+    "old": 0.4086,
+    "new": 0.4103,
+    "kept": true
+   },
+   {
+    "iteration": 36,
+    "change": "Madolche Ticket.play 1.00 -> 0.68; Madolche Hootcake.aim -1 -> +1",
+    "old": 0.4483,
+    "new": 0.4534,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Twin Twisters.aim +1 -> -1",
+    "old": 0.4069,
+    "new": 0.3828,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Breakthrough Skill.pick 0.00 -> -663.41",
+    "old": 0.3983,
+    "new": 0.4,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Solemn Warning.chain 1.00 -> 10.22; Ultimate Offering.keep 0.00 -> 829.14; Madolche Ticket.play 1.00 -> 2.25",
+    "old": 0.4414,
+    "new": 0.4276,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Starlight Road.pick 1405.35 -> 1965.51; Number 80: Rhapsody in Berserk.play 1.00 -> 2.87; Madolche Puddingcess Chocolat-a-la-Mode.chain 1.00 -> 0.48",
+    "old": 0.4259,
+    "new": 0.3431,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Wiretap.pick 0.00 -> 764.25; Madolche Chateau.pick 0.00 -> -776.03; chain_on_own 0.00 -> 0.11",
+    "old": 0.4172,
+    "new": 0.4121,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Ghostrick Alucard.pick 0.00 -> 1352.98; Madolche Magileine.chain 0.62 -> 0.71",
+    "old": 0.4052,
+    "new": 0.4052,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "chain_opp_turn 0.08 -> 0.24; Heroic Champion - Gandiva.play 1.00 -> 1.44; battle_eagerness 1.00 -> 1.62",
+    "old": 0.4241,
+    "new": 0.3897,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Abyss Dweller.play 1.00 -> 0.97",
+    "old": 0.3931,
+    "new": 0.3931,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Madolche Magileine.keep 0.00 -> 2204.89; Number 80: Rhapsody in Berserk.play 1.00 -> 0.76; Speedroid Terrortop.pick 1280.76 -> 1917.83",
+    "old": 0.4466,
+    "new": 0.45,
+    "kept": true
+   },
+   {
+    "iteration": 46,
+    "change": "Madolche Hootcake.aim -1 -> +1; Madolche Queen Tiaramisu.aim -1 -> +1",
+    "old": 0.4466,
+    "new": 0.4466,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Compulsory Evacuation Device.aim +1 -> +0",
+    "old": 0.4362,
+    "new": 0.4172,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "chain_own_turn 0.05 -> 0.22",
+    "old": 0.4052,
+    "new": 0.4052,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "battle_eagerness 1.00 -> 0.78; Number 80: Rhapsody in Berserk.keep 0.00 -> 514.15",
+    "old": 0.4517,
+    "new": 0.4241,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Heroic Champion - Excalibur.play 1.00 -> 1.11; Cairngorgon, Antiluminescent Knight.pick 0.00 -> -483.84; Upstart Goblin.play 1.02 -> 0.73",
+    "old": 0.4172,
+    "new": 0.4,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "chain_vs_opponent 0.46 -> 0.18",
+    "old": 0.4241,
+    "new": 0.3828,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Compulsory Evacuation Device.aim +1 -> +0",
+    "old": 0.4241,
+    "new": 0.4086,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Madolche Chateau.play 0.34 -> 0.52; Ghostrick Alucard.chain 1.00 -> 0.44; set_below_atk 1500.00 -> 1480.54",
+    "old": 0.4155,
+    "new": 0.4155,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Solemn Judgment.play 1.00 -> 0.44; Madolche Magileine.pick 0.00 -> 1853.11",
+    "old": 0.3931,
+    "new": 0.3138,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Speedroid Terrortop.keep 0.00 -> -1256.39; Solemn Strike.pick 0.00 -> -870.15; Number 47: Nightmare Shark.aim -1 -> +1",
+    "old": 0.4345,
+    "new": 0.4328,
+    "kept": false
    }
   ]
  }
