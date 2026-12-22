@@ -1,0 +1,1444 @@
+{
+ "deck": "qliphort",
+ "lines": [
+  {
+   "score": 0.799,
+   "gain": 0.8367,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     53129443,
+     0,
+     2
+    ],
+    [
+     0,
+     37991342,
+     0,
+     2
+    ],
+    [
+     1,
+     37991342,
+     0,
+     8
+    ]
+   ],
+   "text": "Activate Dark Hole → Normal Summon Qliphort Helix → Special Summon Qliphort Helix"
+  },
+  {
+   "score": 0.7173,
+   "gain": 0.755,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     2,
+     91907707,
+     0,
+     4
+    ],
+    [
+     5,
+     98645731,
+     103437546029056,
+     8
+    ],
+    [
+     0,
+     37991342,
+     0,
+     2
+    ]
+   ],
+   "text": "Change position Qliphort Carrier → Activate Pot of Duality → Normal Summon Qliphort Helix"
+  },
+  {
+   "score": 0.6807,
+   "gain": 0.7184,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     17639150,
+     1068,
+     2
+    ],
+    [
+     5,
+     53129443,
+     0,
+     8
+    ],
+    [
+     0,
+     90885155,
+     0,
+     2
+    ]
+   ],
+   "text": "Activate Saqlifice → Activate Dark Hole → Normal Summon Qliphort Shell"
+  },
+  {
+   "score": 0.6251,
+   "gain": 0.6628,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     0,
+     90885155,
+     0,
+     2
+    ],
+    [
+     5,
+     64496451,
+     1160,
+     2
+    ],
+    [
+     5,
+     37991342,
+     1160,
+     2
+    ],
+    [
+     1,
+     37991342,
+     0,
+     8
+    ]
+   ],
+   "text": "Normal Summon Qliphort Shell → Activate Qliphort Disk → Activate Qliphort Helix → Special Summon Qliphort Helix"
+  },
+  {
+   "score": 0.5876,
+   "gain": 0.6253,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     0,
+     90885155,
+     0,
+     2
+    ],
+    [
+     1,
+     51194046,
+     0,
+     8
+    ]
+   ],
+   "text": "Normal Summon Qliphort Shell → Special Summon Qliphort Monolith"
+  },
+  {
+   "score": 0.5614,
+   "gain": 0.5991,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     51194046,
+     1160,
+     2
+    ],
+    [
+     1,
+     51194046,
+     0,
+     8
+    ],
+    [
+     5,
+     65518099,
+     68700706177024,
+     8
+    ],
+    [
+     0,
+     64496451,
+     0,
+     2
+    ]
+   ],
+   "text": "Activate Qliphort Monolith → Special Summon Qliphort Monolith → Activate Qliphort Scout → Normal Summon Qliphort Disk"
+  },
+  {
+   "score": 0.5511,
+   "gain": 0.5887,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     0,
+     91907707,
+     0,
+     2
+    ],
+    [
+     5,
+     13073850,
+     1160,
+     2
+    ],
+    [
+     1,
+     13073850,
+     0,
+     8
+    ],
+    [
+     5,
+     17639150,
+     1068,
+     8
+    ]
+   ],
+   "text": "Normal Summon Qliphort Carrier → Activate Qliphort Stealth → Special Summon Qliphort Stealth → Activate Saqlifice"
+  },
+  {
+   "score": 0.5364,
+   "gain": 0.574,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     0,
+     64496451,
+     0,
+     2
+    ],
+    [
+     5,
+     37991342,
+     1160,
+     2
+    ],
+    [
+     5,
+     91907707,
+     1160,
+     2
+    ],
+    [
+     1,
+     37991342,
+     0,
+     8
+    ]
+   ],
+   "text": "Normal Summon Qliphort Disk → Activate Qliphort Helix → Activate Qliphort Carrier → Special Summon Qliphort Helix"
+  },
+  {
+   "score": 0.5343,
+   "gain": 0.572,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     64496451,
+     1160,
+     2
+    ],
+    [
+     1,
+     64496451,
+     0,
+     8
+    ],
+    [
+     5,
+     65518099,
+     68700706177024,
+     8
+    ],
+    [
+     0,
+     13073850,
+     0,
+     2
+    ]
+   ],
+   "text": "Activate Qliphort Disk → Special Summon Qliphort Disk → Activate Qliphort Scout → Normal Summon Qliphort Stealth"
+  },
+  {
+   "score": 0.5102,
+   "gain": 0.5478,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     65518099,
+     1160,
+     2
+    ],
+    [
+     0,
+     90885155,
+     0,
+     2
+    ],
+    [
+     5,
+     51194046,
+     1160,
+     2
+    ],
+    [
+     1,
+     51194046,
+     0,
+     8
+    ]
+   ],
+   "text": "Activate Qliphort Scout → Normal Summon Qliphort Shell → Activate Qliphort Monolith → Special Summon Qliphort Monolith"
+  },
+  {
+   "score": 0.501,
+   "gain": 0.5387,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     0,
+     91907707,
+     0,
+     2
+    ],
+    [
+     5,
+     64496451,
+     1160,
+     2
+    ],
+    [
+     5,
+     37991342,
+     1160,
+     2
+    ],
+    [
+     1,
+     64496451,
+     0,
+     8
+    ]
+   ],
+   "text": "Normal Summon Qliphort Carrier → Activate Qliphort Disk → Activate Qliphort Helix → Special Summon Qliphort Disk"
+  },
+  {
+   "score": 0.4833,
+   "gain": 0.5209,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     65518099,
+     1160,
+     2
+    ],
+    [
+     5,
+     51194046,
+     1160,
+     2
+    ],
+    [
+     5,
+     53129443,
+     0,
+     8
+    ],
+    [
+     5,
+     65518099,
+     68700706177024,
+     8
+    ],
+    [
+     1,
+     65518099,
+     0,
+     8
+    ],
+    [
+     5,
+     17639150,
+     1068,
+     2
+    ]
+   ],
+   "text": "Activate Qliphort Scout → Activate Qliphort Monolith → Activate Dark Hole → Activate Qliphort Scout → Special Summon Qliphort Scout → Activate Saqlifice"
+  },
+  {
+   "score": 0.4365,
+   "gain": 0.4742,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     37991342,
+     1160,
+     2
+    ],
+    [
+     0,
+     91907707,
+     0,
+     2
+    ]
+   ],
+   "text": "Activate Qliphort Helix → Normal Summon Qliphort Carrier"
+  },
+  {
+   "score": 0.4357,
+   "gain": 0.4734,
+   "seen": 2,
+   "won": 1.0,
+   "steps": [
+    [
+     1,
+     13073850,
+     0,
+     8
+    ],
+    [
+     0,
+     51194046,
+     0,
+     2
+    ]
+   ],
+   "text": "Special Summon Qliphort Stealth → Normal Summon Qliphort Monolith"
+  },
+  {
+   "score": 0.4301,
+   "gain": 0.4678,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     13073850,
+     1160,
+     2
+    ],
+    [
+     5,
+     91907707,
+     1160,
+     2
+    ],
+    [
+     5,
+     65518099,
+     1160,
+     2
+    ],
+    [
+     1,
+     91907707,
+     0,
+     8
+    ],
+    [
+     5,
+     53129443,
+     0,
+     2
+    ],
+    [
+     5,
+     65518099,
+     68700706177024,
+     8
+    ],
+    [
+     0,
+     90885155,
+     0,
+     2
+    ]
+   ],
+   "text": "Activate Qliphort Stealth → Activate Qliphort Carrier → Activate Qliphort Scout → Special Summon Qliphort Carrier → Activate Dark Hole → Activate Qliphort Scout → Normal Summon Qliphort Shell"
+  },
+  {
+   "score": 0.4268,
+   "gain": 0.4644,
+   "seen": 2,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     51194046,
+     1160,
+     2
+    ],
+    [
+     1,
+     37991342,
+     0,
+     8
+    ]
+   ],
+   "text": "Activate Qliphort Monolith → Special Summon Qliphort Helix"
+  },
+  {
+   "score": 0.4268,
+   "gain": 0.4644,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     65518099,
+     1160,
+     2
+    ],
+    [
+     1,
+     65518099,
+     0,
+     8
+    ],
+    [
+     5,
+     17639150,
+     1068,
+     8
+    ],
+    [
+     5,
+     65518099,
+     68700706177024,
+     8
+    ],
+    [
+     0,
+     13073850,
+     0,
+     2
+    ]
+   ],
+   "text": "Activate Qliphort Scout → Special Summon Qliphort Scout → Activate Saqlifice → Activate Qliphort Scout → Normal Summon Qliphort Stealth"
+  },
+  {
+   "score": 0.4132,
+   "gain": 0.4509,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     51194046,
+     1160,
+     2
+    ],
+    [
+     5,
+     51194046,
+     1160,
+     2
+    ],
+    [
+     5,
+     90885155,
+     1160,
+     2
+    ],
+    [
+     1,
+     90885155,
+     0,
+     8
+    ]
+   ],
+   "text": "Activate Qliphort Monolith → Activate Qliphort Monolith → Activate Qliphort Shell → Special Summon Qliphort Shell"
+  },
+  {
+   "score": 0.3897,
+   "gain": 0.4274,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     1,
+     65518099,
+     0,
+     8
+    ],
+    [
+     5,
+     65518099,
+     68700706177024,
+     8
+    ],
+    [
+     0,
+     90885155,
+     0,
+     2
+    ]
+   ],
+   "text": "Special Summon Qliphort Scout → Activate Qliphort Scout → Normal Summon Qliphort Shell"
+  },
+  {
+   "score": 0.3838,
+   "gain": 0.4215,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     65518099,
+     1160,
+     2
+    ],
+    [
+     5,
+     98645731,
+     103437546029056,
+     2
+    ],
+    [
+     5,
+     65518099,
+     68700706177024,
+     8
+    ]
+   ],
+   "text": "Activate Qliphort Scout → Activate Pot of Duality → Activate Qliphort Scout"
+  },
+  {
+   "score": 0.3748,
+   "gain": 0.4125,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     65518099,
+     68700706177024,
+     8
+    ],
+    [
+     0,
+     13073850,
+     0,
+     2
+    ],
+    [
+     1,
+     91907707,
+     0,
+     8
+    ]
+   ],
+   "text": "Activate Qliphort Scout → Normal Summon Qliphort Stealth → Special Summon Qliphort Carrier"
+  },
+  {
+   "score": 0.3657,
+   "gain": 0.4034,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     65518099,
+     1160,
+     2
+    ],
+    [
+     5,
+     17639150,
+     1068,
+     2
+    ]
+   ],
+   "text": "Activate Qliphort Scout → Activate Saqlifice"
+  },
+  {
+   "score": 0.3624,
+   "gain": 0.4,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     1,
+     65518099,
+     0,
+     8
+    ],
+    [
+     0,
+     91907707,
+     0,
+     2
+    ]
+   ],
+   "text": "Special Summon Qliphort Scout → Normal Summon Qliphort Carrier"
+  },
+  {
+   "score": 0.3601,
+   "gain": 0.3978,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     1,
+     91907707,
+     0,
+     8
+    ],
+    [
+     5,
+     65518099,
+     68700706177024,
+     8
+    ],
+    [
+     0,
+     51194046,
+     0,
+     2
+    ],
+    [
+     2,
+     90885155,
+     0,
+     4
+    ],
+    [
+     2,
+     51194046,
+     0,
+     4
+    ]
+   ],
+   "text": "Special Summon Qliphort Carrier → Activate Qliphort Scout → Normal Summon Qliphort Monolith → Change position Qliphort Shell → Change position Qliphort Monolith"
+  },
+  {
+   "score": 0.3561,
+   "gain": 0.3938,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     0,
+     13073850,
+     0,
+     2
+    ],
+    [
+     5,
+     37991342,
+     1160,
+     2
+    ],
+    [
+     5,
+     91907707,
+     1160,
+     2
+    ]
+   ],
+   "text": "Normal Summon Qliphort Stealth → Activate Qliphort Helix → Activate Qliphort Carrier"
+  },
+  {
+   "score": 0.3547,
+   "gain": 0.3924,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     3,
+     37991342,
+     0,
+     2
+    ],
+    [
+     1,
+     65518099,
+     0,
+     8
+    ]
+   ],
+   "text": "Set Qliphort Helix → Special Summon Qliphort Scout"
+  },
+  {
+   "score": 0.3512,
+   "gain": 0.3889,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     53129443,
+     0,
+     2
+    ],
+    [
+     0,
+     37991342,
+     0,
+     2
+    ],
+    [
+     5,
+     65518099,
+     1160,
+     2
+    ],
+    [
+     5,
+     65518099,
+     68700706177024,
+     8
+    ],
+    [
+     5,
+     90885155,
+     1160,
+     2
+    ]
+   ],
+   "text": "Activate Dark Hole → Normal Summon Qliphort Helix → Activate Qliphort Scout → Activate Qliphort Scout → Activate Qliphort Shell"
+  },
+  {
+   "score": 0.3509,
+   "gain": 0.3886,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     1,
+     13073850,
+     0,
+     8
+    ],
+    [
+     2,
+     64496451,
+     0,
+     4
+    ]
+   ],
+   "text": "Special Summon Qliphort Stealth → Change position Qliphort Disk"
+  },
+  {
+   "score": 0.3465,
+   "gain": 0.3841,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     37991342,
+     1160,
+     2
+    ],
+    [
+     5,
+     13073850,
+     1160,
+     2
+    ],
+    [
+     5,
+     53129443,
+     0,
+     2
+    ],
+    [
+     1,
+     37991342,
+     0,
+     8
+    ],
+    [
+     0,
+     51194046,
+     0,
+     2
+    ]
+   ],
+   "text": "Activate Qliphort Helix → Activate Qliphort Stealth → Activate Dark Hole → Special Summon Qliphort Helix → Normal Summon Qliphort Monolith"
+  },
+  {
+   "score": 0.3374,
+   "gain": 0.3751,
+   "seen": 2,
+   "won": 1.0,
+   "steps": [
+    [
+     0,
+     13073850,
+     0,
+     2
+    ],
+    [
+     2,
+     37991342,
+     0,
+     4
+    ]
+   ],
+   "text": "Normal Summon Qliphort Stealth → Change position Qliphort Helix"
+  },
+  {
+   "score": 0.3353,
+   "gain": 0.3729,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     78474168,
+     82286129184768,
+     16
+    ],
+    [
+     1,
+     37991342,
+     0,
+     8
+    ],
+    [
+     5,
+     17639150,
+     1068,
+     8
+    ]
+   ],
+   "text": "Activate Breakthrough Skill → Special Summon Qliphort Helix → Activate Saqlifice"
+  },
+  {
+   "score": 0.3311,
+   "gain": 0.3687,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     0,
+     13073850,
+     0,
+     2
+    ],
+    [
+     5,
+     78474168,
+     82286129184768,
+     16
+    ]
+   ],
+   "text": "Normal Summon Qliphort Stealth → Activate Breakthrough Skill"
+  },
+  {
+   "score": 0.3302,
+   "gain": 0.3679,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     0,
+     90885155,
+     0,
+     2
+    ],
+    [
+     1,
+     37991342,
+     0,
+     8
+    ]
+   ],
+   "text": "Normal Summon Qliphort Shell → Special Summon Qliphort Helix"
+  },
+  {
+   "score": 0.3292,
+   "gain": 0.3669,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     91907707,
+     1160,
+     2
+    ],
+    [
+     0,
+     90885155,
+     0,
+     2
+    ],
+    [
+     5,
+     90885155,
+     1160,
+     2
+    ],
+    [
+     1,
+     90885155,
+     0,
+     8
+    ]
+   ],
+   "text": "Activate Qliphort Carrier → Normal Summon Qliphort Shell → Activate Qliphort Shell → Special Summon Qliphort Shell"
+  },
+  {
+   "score": 0.3285,
+   "gain": 0.3662,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     0,
+     51194046,
+     0,
+     2
+    ],
+    [
+     1,
+     91907707,
+     0,
+     8
+    ]
+   ],
+   "text": "Normal Summon Qliphort Monolith → Special Summon Qliphort Carrier"
+  },
+  {
+   "score": 0.3267,
+   "gain": 0.3643,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     1,
+     65518099,
+     0,
+     8
+    ],
+    [
+     0,
+     13073850,
+     0,
+     2
+    ],
+    [
+     5,
+     65518099,
+     68700706177024,
+     8
+    ]
+   ],
+   "text": "Special Summon Qliphort Scout → Normal Summon Qliphort Stealth → Activate Qliphort Scout"
+  },
+  {
+   "score": 0.3252,
+   "gain": 0.3629,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     1,
+     91907707,
+     0,
+     8
+    ],
+    [
+     2,
+     51194046,
+     0,
+     4
+    ],
+    [
+     2,
+     90885155,
+     0,
+     4
+    ]
+   ],
+   "text": "Special Summon Qliphort Carrier → Change position Qliphort Monolith → Change position Qliphort Shell"
+  },
+  {
+   "score": 0.3239,
+   "gain": 0.3616,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     0,
+     13073850,
+     0,
+     2
+    ],
+    [
+     5,
+     51194046,
+     1160,
+     2
+    ],
+    [
+     5,
+     37991342,
+     1160,
+     2
+    ]
+   ],
+   "text": "Normal Summon Qliphort Stealth → Activate Qliphort Monolith → Activate Qliphort Helix"
+  },
+  {
+   "score": 0.3169,
+   "gain": 0.3546,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     53129443,
+     0,
+     8
+    ],
+    [
+     0,
+     13073850,
+     0,
+     2
+    ]
+   ],
+   "text": "Activate Dark Hole → Normal Summon Qliphort Stealth"
+  },
+  {
+   "score": 0.3147,
+   "gain": 0.3524,
+   "seen": 1,
+   "won": 1.0,
+   "steps": [
+    [
+     5,
+     37991342,
+     1160,
+     2
+    ],
+    [
+     5,
+     64496451,
+     1160,
+     2
+    ],
+    [
+     0,
+     91907707,
+     0,
+     2
+    ]
+   ],
+   "text": "Activate Qliphort Helix → Activate Qliphort Disk → Normal Summon Qliphort Carrier"
+  }
+ ],
+ "order": [],
+ "weakness": {
+  "decisions": 9268,
+  "mistakes": 1976,
+  "rate": 0.2132,
+  "avg_gap": 0.0341,
+  "top": [
+   {
+    "did": "don't chain",
+    "better": "chain Mystical Space Typhoon",
+    "times": 126,
+    "gap": 0.13,
+    "cost": 16.376,
+    "cards": [
+     5318639
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Main Phase 2",
+    "better": "End turn",
+    "times": 136,
+    "gap": 0.1095,
+    "cost": 14.89,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "End turn",
+    "times": 110,
+    "gap": 0.1109,
+    "cost": 12.1952,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Fiendish Chain",
+    "times": 95,
+    "gap": 0.1173,
+    "cost": 11.1481,
+    "cards": [
+     50078509
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Skill Drain",
+    "times": 72,
+    "gap": 0.1191,
+    "cost": 8.5733,
+    "cards": [
+     82732705
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "chain Solemn Strike",
+    "better": "don't chain",
+    "times": 34,
+    "gap": 0.1936,
+    "cost": 6.5839,
+    "cards": [
+     40605147
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Breakthrough Skill",
+    "times": 57,
+    "gap": 0.1082,
+    "cost": 6.1663,
+    "cards": [
+     78474168
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Forbidden Lance",
+    "times": 40,
+    "gap": 0.1459,
+    "cost": 5.8375,
+    "cards": [
+     27243130
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Wiretap",
+    "better": "End turn",
+    "times": 30,
+    "gap": 0.1642,
+    "cost": 4.925,
+    "cards": [
+     34507039
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Solemn Strike",
+    "better": "End turn",
+    "times": 30,
+    "gap": 0.1542,
+    "cost": 4.6245,
+    "cards": [
+     40605147
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Breakthrough Skill",
+    "better": "End turn",
+    "times": 28,
+    "gap": 0.165,
+    "cost": 4.6194,
+    "cards": [
+     78474168
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Solemn Warning",
+    "better": "End turn",
+    "times": 20,
+    "gap": 0.1678,
+    "cost": 3.3557,
+    "cards": [
+     84749824
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Compulsory Evacuation Device",
+    "times": 27,
+    "gap": 0.1237,
+    "cost": 3.3398,
+    "cards": [
+     94192409
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Set Mystical Space Typhoon",
+    "better": "End turn",
+    "times": 18,
+    "gap": 0.1791,
+    "cost": 3.2244,
+    "cards": [
+     5318639
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Qliphort Scout",
+    "better": "Battle Phase",
+    "times": 16,
+    "gap": 0.1929,
+    "cost": 3.087,
+    "cards": [
+     65518099
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Fiendish Chain",
+    "better": "don't chain",
+    "times": 22,
+    "gap": 0.1388,
+    "cost": 3.054,
+    "cards": [
+     50078509
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Wiretap",
+    "times": 19,
+    "gap": 0.1521,
+    "cost": 2.8898,
+    "cards": [
+     34507039
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "chain Breakthrough Skill",
+    "better": "don't chain",
+    "times": 22,
+    "gap": 0.1311,
+    "cost": 2.8837,
+    "cards": [
+     78474168
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Skill Drain",
+    "better": "End turn",
+    "times": 21,
+    "gap": 0.1294,
+    "cost": 2.7167,
+    "cards": [
+     82732705
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "attack with Qliphort Carrier",
+    "better": "End turn",
+    "times": 11,
+    "gap": 0.2393,
+    "cost": 2.6322,
+    "cards": [
+     91907707
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Wiretap",
+    "better": "don't chain",
+    "times": 17,
+    "gap": 0.149,
+    "cost": 2.5332,
+    "cards": [
+     34507039
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Torrential Tribute",
+    "better": "don't chain",
+    "times": 13,
+    "gap": 0.1908,
+    "cost": 2.4798,
+    "cards": [
+     53582587
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Activate Qliphort Carrier",
+    "better": "Normal Summon Qliphort Carrier",
+    "times": 9,
+    "gap": 0.2755,
+    "cost": 2.4796,
+    "cards": [
+     91907707,
+     91907707
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Dimensional Prison",
+    "better": "End turn",
+    "times": 21,
+    "gap": 0.1177,
+    "cost": 2.4721,
+    "cards": [
+     70342110
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Solemn Warning",
+    "better": "don't chain",
+    "times": 16,
+    "gap": 0.1501,
+    "cost": 2.4015,
+    "cards": [
+     84749824
+    ],
+    "when": "opponent's turn"
+   }
+  ]
+ },
+ "sources": {
+  "search_turns": 2015,
+  "fast_turns": 8051,
+  "judged": 9268
+ },
+ "test": {
+  "variant": "lines + order",
+  "games": 600,
+  "wins_with": 332,
+  "wins_without": 268,
+  "kept": true
+ }
+}
