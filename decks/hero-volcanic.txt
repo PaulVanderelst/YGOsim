@@ -1,4 +1,4 @@
-# format 2013-10-tcg
+# format personal
 # family Volcanic
 # era 2013
 # variant Hero
@@ -27,11 +27,11 @@
 1 Daigusto Emeral
 1 Diamond Dire Wolf
 1 Gagaga Cowboy
-1 Number 101: Silent Honor ARK
-2 Masked HERO Dark Law
-1 Masked HERO Anki
-1 Masked HERO Divine Wind
 1 Masked HERO Acid
+1 Masked HERO Anki
+2 Masked HERO Dark Law
+1 Masked HERO Divine Wind
 1 Masked HERO Goka
 1 Masked HERO Vapor
+1 Number 101: Silent Honor ARK
 1 Number 106: Giant Hand
