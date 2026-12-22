@@ -28,6 +28,7 @@ struct SearchConfig {
 };
 inline SearchConfig g_search;
 inline FILE* g_search_log = nullptr; // YGOSIM_SEARCH_LOG: where the search player disagreed with the rules
+inline FILE* g_audit_log = nullptr;  // YGOSIM_AUDIT: every judged decision of the "audit" player (JSON lines)
 inline std::mutex g_search_log_mutex;
 
 // Card behind an option of a question (0 if none), e.g. the card an idle-command option plays.
@@ -200,8 +201,38 @@ struct SearchAgent : HeuristicAgent {
 	const Brain* brains[2] = {nullptr, nullptr}; // brains of engine players 0 and 1 (for play-outs)
 	int lp[2] = {8000, 8000};                    // kept up to date by the runner
 	long searched = 0, rollouts_run = 0;
+	bool audit = false;          // weakness finding: judge the fast player's choices with look-ahead, but play them
+	std::string deck_name;
 	explicit SearchAgent(uint64_t s, Brain b = Brain()) : HeuristicAgent(s, std::move(b)) {}
-	const char* name() const override { return "search"; }
+	const char* name() const override { return audit ? "audit" : "search"; }
+
+	// One judged decision: what the fast player chose, what looked best, and how much worse its choice scored.
+	void audit_line(uint8_t type, const uint8_t* p, size_t n, const GameView& v, const std::vector<uint8_t>& base,
+	                const std::vector<uint8_t>& best, double gap, size_t options) {
+		auto describe = [&](const std::vector<uint8_t>& r) {
+			int32_t val = 0;
+			if (r.size() >= 4) std::memcpy(&val, r.data(), 4);
+			std::string s = "{\"v\":" + std::to_string(val) + ",\"card\":" + std::to_string(option_card(type, p, n, r));
+			if (type == MSG_SELECT_IDLECMD) { IdleStep st = idle_step(p, n, val); s += ",\"t\":" + std::to_string(st.t) + ",\"desc\":" + std::to_string(st.desc); }
+			if (type == MSG_SELECT_BATTLECMD) {  // the card that activates (t 0) or attacks (t 1)
+				int t = val & 0xffff, idx = val >> 16;
+				uint32_t code = 0;
+				Rd r(p, n);
+				r.get<uint8_t>();
+				uint32_t c = r.get<uint32_t>();
+				for (uint32_t i = 0; i < c && r.ok; i++) { uint32_t k = r.get<uint32_t>(); r.skip(15); if (t == 0 && (int)i == idx) code = k; }
+				uint32_t a = r.get<uint32_t>();
+				for (uint32_t i = 0; i < a && r.ok; i++) { uint32_t k = r.get<uint32_t>(); r.skip(4); if (t == 1 && (int)i == idx) code = k; }
+				s = "{\"v\":" + std::to_string(val) + ",\"card\":" + std::to_string(code) + ",\"t\":" + std::to_string(t);
+			}
+			return s + "}";
+		};
+		std::lock_guard<std::mutex> lock(g_search_log_mutex);
+		fprintf(g_audit_log, "{\"deck\":\"%s\",\"type\":%d,\"turn\":%d,\"phase\":%d,\"own_turn\":%s,\"options\":%zu,\"chosen\":%s,\"best\":%s,\"gap\":%.4f}\n",
+		        deck_name.c_str(), type, v.turn, v.phase, v.turn_player == (n ? (p[0] & 1) : 0) ? "true" : "false", options,
+		        describe(base).c_str(), describe(best).c_str(), gap);
+		fflush(g_audit_log);
+	}
 
 	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) override {
 		if (attempt > 0) return HeuristicAgent::respond(type, p, n, attempt, v);
@@ -280,6 +311,11 @@ struct SearchAgent : HeuristicAgent {
 			if (m > best_v) { best_v = m; best = (int)o; }
 		}
 		if (best < 0) return base;
+		if (audit) {
+			size_t bi = (size_t)(std::find(opts.begin(), opts.end(), base) - opts.begin());
+			if (g_audit_log && bi < opts.size()) audit_line(type, p, n, v, base, opts[best], best_v - 0.02 * (opts[best] == base) - (mean(bi) - 0.02), opts.size());
+			return base;  // the fast player's choice is played; we only judged it
+		}
 		if (g_search_log && opts[best] != base && (type == MSG_SELECT_IDLECMD || type == MSG_SELECT_CHAIN)) {
 			uint32_t chosen = option_card(type, p, n, opts[best]), dropped = option_card(type, p, n, base);
 			std::lock_guard<std::mutex> lock(g_search_log_mutex);

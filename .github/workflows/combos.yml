@@ -1,0 +1,105 @@
+name: Learn combos / find weaknesses
+
+run-name: "${{ inputs.mode == 'weaknesses' && 'Weakness check' || inputs.mode == 'combos' && 'Combo learning' || 'Combos + weaknesses' }}: ${{ inputs.deck }}"
+
+# Combo learning: the look-ahead player plays the deck; its turns that gained clearly more than the fast player's
+#   usual turn become "lines" of the deck's combo book, and many fast games give "play A before B" rules.
+#   The book is tried in mirror matches (with vs without) and kept only if it wins more.
+# Weakness check: the fast player plays while the look-ahead player judges each of its decisions; clearly worse
+#   choices are collected into a report (decks/<deck>.book.json, "weakness"), which training then focuses on.
+
+on:
+  workflow_dispatch:
+    inputs:
+      deck:
+        description: 'Deck (name from decks/)'
+        required: true
+      mode:
+        description: 'combos, weaknesses or both'
+        default: 'both'
+      minutes:
+        description: 'Minutes of look-ahead games (each part)'
+        default: '45'
+      rules:
+        description: 'Rules: mr2, mr3, mr4, mr5, mr3-draw'
+        default: 'mr3-draw'
+      test_games:
+        description: 'Mirror games to test the book (twice)'
+        default: '300'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: combos-${{ inputs.deck }}
+  cancel-in-progress: false
+
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-sim
+      - name: Play and judge
+        shell: bash
+        env:
+          DECK: ${{ inputs.deck }}
+          MODE: ${{ inputs.mode }}
+          MINUTES: ${{ inputs.minutes }}
+          RULES: ${{ inputs.rules }}
+        run: |
+          m=${MINUTES%.*}; [ -z "$m" ] && m=45; [ "$m" -gt 150 ] && m=150
+          mapfile -t OPP < <(ls decks/*.ydk | xargs -n1 basename | sed 's/\.ydk$//' | grep -vx "$DECK")
+          brain() { [ -f "decks/$1.brain.json" ] && echo "--brain-$2 decks/$1.brain.json"; }
+          book() { [ -f "decks/$1.book.json" ] && echo "--book-$2 decks/$1.book.json"; }
+          play() { # agent, seed, opponent, games
+            ./run --cdb vendor/cdb --scripts vendor/scripts --deck-a "decks/$DECK.ydk" --deck-b "decks/$3.ydk" \
+              --agent-a "$1" --games "$4" --seed "$2" --rules "$RULES" $(brain "$DECK" a) $(brain "$3" b) $(book "$3" b) \
+              --out "out/$1-$2" > /dev/null 2>&1 || echo "run failed: $1 vs $3"
+          }
+          mkdir -p out
+          # fast games: many turns for the "A before B" rules (cheap)
+          for o in "${OPP[@]}"; do YGOSIM_LINES=fast.jsonl play heuristic $RANDOM "$o" 40; done
+          if [ "$MODE" != "weaknesses" ]; then
+            end=$(( $(date +%s) + m * 60 )); i=0
+            while [ "$(date +%s)" -lt "$end" ]; do
+              o=${OPP[$(( RANDOM % ${#OPP[@]} ))]}
+              YGOSIM_LINES=deep.jsonl play search $((GITHUB_RUN_ID % 100000 + i)) "$o" 2; i=$((i + 1))
+            done
+            echo "look-ahead games: $((2 * i))"
+          fi
+          if [ "$MODE" != "combos" ]; then
+            end=$(( $(date +%s) + m * 60 )); i=0
+            while [ "$(date +%s)" -lt "$end" ]; do
+              o=${OPP[$(( RANDOM % ${#OPP[@]} ))]}
+              YGOSIM_AUDIT=audit.jsonl play audit $((GITHUB_RUN_ID % 100000 + 50000 + i)) "$o" 2; i=$((i + 1))
+            done
+            echo "judged games: $((2 * i))"
+          fi
+          touch deep.jsonl audit.jsonl
+      - name: Build and test the book
+        shell: bash
+        env:
+          DECK: ${{ inputs.deck }}
+          RULES: ${{ inputs.rules }}
+          TEST: ${{ inputs.test_games }}
+        run: |
+          python3 scripts/book.py --deck "$DECK" --lines deep.jsonl fast.jsonl --audit audit.jsonl \
+            --rules "$RULES" --test "$TEST" | tee book.log
+          { echo '## Combo book and weaknesses'; echo '```'; cat book.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save
+        shell: bash
+        env:
+          DECK: ${{ inputs.deck }}
+        run: |
+          git config user.name "ygosim-bot"
+          git config user.email "ygosim-bot@users.noreply.github.com"
+          git add "decks/$DECK.book.json"
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -q -m "Combo book / weaknesses: $DECK"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase && git push -q && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

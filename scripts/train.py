@@ -127,7 +127,8 @@ def mutate(brain):
             c["aim"] = new
             changes.append("%s.aim %+d -> %+d" % (names.get(code, code), old, new))
         else:
-            code = rnd.choice(codes)
+            # half of the time, a card from the weakness report (decks/<deck>.book.json): train where it errs
+            code = rnd.choice(focus) if focus and rnd.random() < 0.5 else rnd.choice(codes)
             c = b["cards"].setdefault(str(code), dict(CARD_DEFAULTS, name=names.get(code, str(code))))
             k = rnd.choice(list(CARD_DEFAULTS))
             old = c.get(k, CARD_DEFAULTS[k])
@@ -139,6 +140,15 @@ def mutate(brain):
             changes.append("%s.%s %.2f -> %.2f" % (names.get(code, code), k, old, new))
     return b, "; ".join(changes)
 
+
+# Cards the weakness check found the player misusing (see scripts/book.py): training changes them more often.
+focus = []
+_bk = os.path.join(args.decks_dir, args.deck + ".book.json")
+if os.path.exists(_bk):
+    for m in (json.load(open(_bk)).get("weakness") or {}).get("top", [])[:12]:
+        focus += [c for c in m.get("cards", []) if c in codes and c not in focus]
+    if focus:
+        print("focus on cards from the weakness check:", ", ".join(names.get(c, str(c)) for c in focus))
 
 tmp = tempfile.mkdtemp(prefix="train-")
 
@@ -157,6 +167,10 @@ def evaluate(brain, seed, games):
         ob = os.path.join(args.decks_dir, opp + ".brain.json")
         if os.path.exists(ob) and opp != args.deck:
             cmd += ["--brain-b", ob]
+        for side, d in (("a", args.deck), ("b", opp)):  # combo books play along
+            bk = os.path.join(args.decks_dir, d + ".book.json")
+            if os.path.exists(bk):
+                cmd += ["--book-" + side, bk]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
         s = json.load(open(os.path.join(out, "summary.json")))
         wins += s["wins_a"] + 0.5 * s["draws"]

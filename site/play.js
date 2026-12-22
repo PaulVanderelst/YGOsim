@@ -46,6 +46,13 @@ const i32 = (...xs) => { const b = new Uint8Array(4 * xs.length), v = new DataVi
 const cardsResp = idx => { const b = new Uint8Array(8 + 2 * idx.length), v = new DataView(b.buffer); v.setInt32(0, 1, true); v.setUint32(4, idx.length, true); idx.forEach((x, k) => v.setUint16(8 + 2 * k, x, true)); return b; };
 const whose = con => con === S.human ? "your" : "opponent's";
 const where = o => o.loc === L.MZONE || o.loc === L.SZONE ? `${whose(o.con)} field` : `${whose(o.con)} ${LOCNAME[o.loc] || "card"}`;
+// Combo book in the engine's text form: "L score t code desc ..." lines and "O first second margin" rules.
+function bookKV(b) {
+  if (!b) return "";
+  const out = (b.lines || []).map(l => "L " + (l.score || 0) + " " + l.steps.map(s => [s[0], s[1], s[2], s[3] || 0].join(" ")).join(" "));
+  for (const o of b.order || []) out.push(`O ${o[0]} ${o[1]} ${o[2]}`);
+  return out.join("\n");
+}
 function brainKV(b) {
   if (!b) return "";
   const out = Object.entries(b.global || {}).map(([k, v]) => `g ${k} ${v}`);
@@ -117,7 +124,7 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, level) {
   await loadPlayData();
   const human = meFirst ? 0 : 1;
   const decks = meFirst ? [me, ai] : [ai, me];
-  const brain = brainKV(await loadBrain(ai.name)), think = level === "think", yourBrain = think ? brainKV(await loadBrain(me.name)) : "";
+  const brain = brainKV(await loadBrain(ai.name)) + "\n" + bookKV(await loadBook(ai.name)), think = level === "think", yourBrain = think ? brainKV(await loadBrain(me.name)) : "";
   const duel = S = { human, me, ai, rules, askAll, meFirst, level, queue: Promise.resolve(), sent: 0, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false,
     ack: LS.get("play.ack", "1") === "1", paneOpen: LS.get("play.pane", "closed") === "open", skip: false, helped: 0 };
   app.innerHTML = `<div class="duel">

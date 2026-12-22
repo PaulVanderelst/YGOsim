@@ -9,6 +9,7 @@
 #include <nlohmann/json.hpp>
 #endif
 #include "common.h"
+#include "book.h"
 
 namespace ygosim {
 
@@ -807,12 +808,18 @@ struct HeuristicAgent : Agent {
 	std::map<uint32_t, int> activations;    // effect uses this turn, by card
 	bool choosing_attack_target = false;
 	bool pendulum_summoning = false;         // the next card selection is a Pendulum Summon: take as many as allowed
+	const Book* book = nullptr;              // combo book of the deck (optional)
+	int line = -1;                           // line of the book being followed this turn
+	size_t line_pos = 0;                     // next step of that line
+	std::set<int> lines_done;                // lines already started this turn
+	int actions_this_turn = 0;               // main-phase actions taken this turn
 	int32_t attacker_atk = 0;
 
 	void on_new_turn() override {
 		idle_decisions = 0;
 		activations.clear();
 		choosing_attack_target = false;
+		line = -1; line_pos = 0; lines_done.clear(); actions_this_turn = 0;
 	}
 
 	struct Board {
@@ -899,7 +906,7 @@ struct HeuristicAgent : Agent {
 				uint32_t code = r.get<uint32_t>();
 				uint64_t desc = 0;
 				uint8_t loc = 0;
-				if (extra == 10 || extra == 15) {
+				if (extra == 6 || extra == 15) {   // con, loc, seq (+ description and mode for activations)
 					r.get<uint8_t>(); loc = r.get<uint8_t>(); r.get<uint32_t>();
 					if (extra == 15) { desc = r.get<uint64_t>(); r.get<uint8_t>(); } // activate: the effect's description
 				} else r.skip(extra);
@@ -1005,6 +1012,69 @@ struct HeuristicAgent : Agent {
 		if (s2 > s1)
 			for (size_t i = s5; i < s6; i++) if (g_locks_special.count(opts[i].code)) opts[i].w *= 0.05;
 
+		// Combo book: "A before B" rules, then follow a remembered line of strong play.
+		int book_pick = -1;
+		static const bool book_off = std::getenv("YGOSIM_NO_BOOK") != nullptr;
+		if (book && !book_off && v.turn_player == me) {
+			size_t n_main = opts.size();
+			for (size_t i = 0; i < n_main; i++)
+				for (size_t j = 0; j < n_main; j++)
+					if (i != j && opts[i].code != opts[j].code && opts[i].w > 0 && book->before.count({opts[i].code, opts[j].code})) opts[j].w *= 0.3;
+			auto type_of = [&](size_t i) { return (int)(opts[i].value & 0xffff); };
+			auto find_step = [&](const Book::Step& st) -> int {
+				for (size_t i = 0; i < n_main; i++)
+					if (type_of(i) == st.t && opts[i].code == st.code && (st.t != 5 || !st.desc || opts[i].desc == st.desc) &&
+					    (!st.loc || !opts[i].loc || st.loc == opts[i].loc) && opts[i].w > 0) return (int)i;
+				return -1;
+			};
+			if (line >= 0) {
+				book_pick = line_pos < book->lines[(size_t)line].steps.size() ? find_step(book->lines[(size_t)line].steps[line_pos]) : -1;
+				if (book_pick < 0) {
+					static const bool dbg2 = std::getenv("YGOSIM_BOOK_DEBUG") != nullptr;
+					if (dbg2 && line_pos < book->lines[(size_t)line].steps.size()) {
+						auto& st = book->lines[(size_t)line].steps[line_pos];
+						fprintf(stderr, "  break: wanted t%d %s desc %llu loc %d; offered:", st.t, card_name(st.code).c_str(), (unsigned long long)st.desc, st.loc);
+						for (size_t i = 0; i < n_main; i++) fprintf(stderr, " [t%d %s %llu loc %d w%.1f]", type_of(i), card_name(opts[i].code).c_str(), (unsigned long long)opts[i].desc, opts[i].loc, opts[i].w);
+						fprintf(stderr, "\n");
+					}
+					line = -1;  // the line can't go on: back to the rules
+				}
+			}
+			if (line < 0 && actions_this_turn == 0) {  // lines are whole turns: start them at the beginning
+				std::map<uint32_t, std::set<uint32_t>> where;  // location -> our cards there
+				for (uint32_t loc : {LOCATION_HAND, LOCATION_MZONE, LOCATION_SZONE, LOCATION_EXTRA, LOCATION_GRAVE})
+					for (uint32_t c : query_codes(v.duel, me, loc)) if (c) where[loc].insert(c);
+				// Each step's card must be where the step found it: on the field (or put there by an earlier step of
+				// the line), in hand or Extra Deck. One card in hand may be missing: the line may search it.
+				auto feasible = [&](const Book::Line& L) {
+					std::set<uint32_t> placed;
+					int missing = 0;
+					bool searched = false;
+					for (auto& st : L.steps) {
+						bool ok;
+						if (st.loc & (LOCATION_MZONE | LOCATION_SZONE)) ok = where[st.loc].count(st.code) || placed.count(st.code);
+						else if (st.loc == LOCATION_HAND || st.loc == LOCATION_EXTRA) ok = where[st.loc].count(st.code) > 0;
+						else ok = true;
+						if (!ok && (st.loc & (LOCATION_MZONE | LOCATION_SZONE))) return false;
+						if (!ok && (!searched || ++missing > 1)) return false;  // only a card an earlier activation may have searched
+						if (st.t <= 5) placed.insert(st.code);
+						if (st.t == 5 && g_searchers.count(st.code)) searched = true;
+					}
+					return true;
+				};
+				double best_score = -1e9;
+				for (size_t L = 0; L < book->lines.size(); L++) {
+					if (lines_done.count((int)L) || !feasible(book->lines[L])) continue;
+					int k = find_step(book->lines[L].steps[0]);
+					if (k >= 0 && book->lines[L].score > best_score) { best_score = book->lines[L].score; line = (int)L; book_pick = k; }
+				}
+				if (line >= 0) { line_pos = 0; lines_done.insert(line); }
+			}
+			if (book_pick >= 0) opts[(size_t)book_pick].w = 60;
+			static const bool dbg = std::getenv("YGOSIM_BOOK_DEBUG") != nullptr;
+			if (dbg) fprintf(stderr, "turn %d: line %d step %zu -> option %d (%s)\n", v.turn, line, line_pos, book_pick, book_pick >= 0 ? card_name(opts[(size_t)book_pick].code).c_str() : "-");
+		}
+
 		// Done playing? Move on.
 		double phase_w = (idle_decisions > 25) ? 1000 : 0.6;
 		if (bp && v.turn > 1) opts.push_back({0, 6, (can_attack_well ? phase_w * 3 : phase_w) * brain.battle_eagerness});
@@ -1023,8 +1093,11 @@ struct HeuristicAgent : Agent {
 			while (best < opts.size() && opts[best].w <= 0) best++;
 			if (best >= opts.size()) return i32(ep ? 7 : 6);
 		}
+		if (book_pick >= 0) best = (size_t)book_pick;  // a remembered line is followed, not explored around
+		if (best < s6) actions_this_turn++;
 		if (best >= s5 && best < s6) activations[opts[best].code]++;
 		if (best >= s1 && best < s2 && opts[best].loc == LOCATION_SZONE) pendulum_summoning = true;
+		if (line >= 0) { if ((int)best == book_pick) line_pos++; else line = -1; }
 		return i32(opts[best].value);
 	}
 

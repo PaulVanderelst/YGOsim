@@ -93,6 +93,8 @@ jobs:
             if [ "$BRAINS" = "true" ] && [ "$AGENT" != "random" ]; then
               [ -f "decks/$A.brain.json" ] && extra+=(--brain-a "decks/$A.brain.json")
               [ -f "decks/$B.brain.json" ] && extra+=(--brain-b "decks/$B.brain.json")
+              [ -f "decks/$A.book.json" ] && extra+=(--book-a "decks/$A.book.json")  # combo books go with the learned players
+              [ -f "decks/$B.book.json" ] && extra+=(--book-b "decks/$B.book.json")
             fi
             echo "$A vs $B"
             ./run --cdb vendor/cdb --scripts vendor/scripts \

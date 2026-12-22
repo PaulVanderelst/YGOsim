@@ -171,3 +171,32 @@ paired comparison can detect it.
 Normal Summoning its Pendulum monsters), always takes the Pendulum Summon, and summons as many monsters as allowed
 (the one-at-a-time selection used to stop after one). Qliphort vs Bujin, Shaddoll, Fire Fist, Nekroz, HAT:
 605 → 632 / 1000.
+
+## Combo book and weakness check (22 Dec 2026)
+
+A brain holds numbers per card, which can't express *order* ("search with Scout, set scales, then Pendulum
+Summon"). Two dedicated trainings (workflow **Learn combos / find weaknesses**, buttons on a deck's Training tab)
+add that:
+
+**Combo learning** → `decks/<deck>.book.json`
+- *Lines*: the look-ahead player plays the deck for ~45 minutes. Every own turn is recorded (`YGOSIM_LINES`):
+  its main-phase actions (action, card, effect, where the card was) and how much the position improved (the
+  look-ahead player's position score). Turns that improved the position clearly more than the fast player's
+  average turn become lines. The fast player starts a line at the beginning of a turn when every card of it is
+  where the line needs it (a card in hand may be missing only if an earlier step searches the deck), then follows
+  it step by step, always taking the next step, and falls back to its rules when a step isn't possible.
+- *Order* ("statistics of A before B"): from ~1000 fast games, card pairs used in both orders in at least 12
+  turns each, where one order improved the position clearly more (t ≥ 2.5): the other order is avoided.
+- *Test*: the book (lines + order, lines only, order only) plays mirror matches against the same deck without
+  it; the best variant is confirmed on other games and kept only if it wins both times. Lines found in later
+  sessions are added to the earlier ones.
+
+**Weakness check** → `"weakness"` in the same file
+- The fast player plays (`--agent-a audit`), and before each of its decisions the look-ahead player scores every
+  option. A choice that scores ≥ 0.05 worse than the best one is a mistake (`YGOSIM_AUDIT`).
+- The report groups them ("Activate X → better: Normal Summon Y, 7×, −0.12") by cost (count × gap).
+- The next normal training changes the cards named in the report half of the time, so it works on what's wrong.
+
+Bad play is detected in three ways now: the misplay counter in every fight (own cards hit by own harmful effects),
+the weakness check (choices the look-ahead player judges clearly worse), and the tests that only keep a change
+when it wins more on the same games.

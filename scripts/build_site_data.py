@@ -40,7 +40,8 @@ from cardtext import summon_flags, target_flags  # noqa: E402
 
 # ---- data for the play page (site/engine/worker.js): every card the engine may ask about, incl. tokens
 # and alternate artworks, as code -> [alias, [4 setcodes], type, atk, def, level(raw), race, attribute, flags]
-# flags: 1 = "cannot special summon the turn you activate" lock, 2 = board wipe (as the native runner).
+# flags: 1 = "cannot special summon the turn you activate" lock, 2 = board wipe (as the native runner),
+# 4/8/256 + zone bits 16-64 + 128 = targeting (cardtext.py), 512/1024 = summon effect / pump, 2048 = searches its deck.
 eng = {}
 strs = {}
 for cid, alias, setcode, typ, atk, df, lv, race, attr, desc, *s16 in con.execute(
@@ -54,6 +55,8 @@ for cid, alias, setcode, typ, atk, df, lv, race, attr, desc, *s16 in con.execute
         flags |= 2
     flags |= summon_flags(desc, typ & 1)
     flags |= target_flags(desc)  # targeting side/zone, read from the text like the native player
+    if "add" in low and "from your deck" in low:
+        flags |= 2048  # searches its deck (combo book lines may fetch a card)
     eng[cid] = [alias, [(setcode >> (16 * k)) & 0xffff for k in range(4)], typ, atk, df, lv, race, attr, flags]
     s = [x or "" for x in s16]
     while s and not s[-1]:

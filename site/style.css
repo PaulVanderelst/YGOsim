@@ -571,3 +571,11 @@ a.trow:hover { text-decoration: none; background: var(--accent-soft); }
 .plevel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 14px; }
 .plevel .seg button, .toolbar .seg [data-level] { padding: 8px 14px; font-size: 14px; }
 .seg button:disabled { opacity: .45; cursor: default; }
+
+/* combo book */
+.bline { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 6px 0; }
+.bline .tile { width: 44px; }
+.bstep { display: inline-flex; flex-direction: column; align-items: center; width: 52px; }
+.bstep small { font-size: 9px; color: var(--muted); text-align: center; line-height: 1.1; }
+.barrow { color: var(--muted); font-size: 12px; }
+table.compact td .tile { width: 40px; display: inline-block; margin-right: 2px; }

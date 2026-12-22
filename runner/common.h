@@ -43,6 +43,7 @@ inline std::map<uint32_t, Card> g_cards;
 inline std::set<uint32_t> g_locks_special;
 // Cards that destroy every monster on the field (Dark Hole, ...): only worth it when the opponent loses more.
 inline std::set<uint32_t> g_board_wipes;
+inline std::set<uint32_t> g_searchers;   // "add ... from your Deck": a line using it may need a card not yet in hand
 // Targeting effects, read from the card text: which side the card should target and where.
 // aim: +1 the opponent's cards (negate, destroy, banish...), -1 your own (gains ATK, revive...), 0 unknown.
 // zone: 1 monster, 2 Spell/Trap, 3 any card on the field, 4 graveyard. Same rules as scripts/cardtext.py.
@@ -141,6 +142,7 @@ inline void load_cards(const std::string& path) {
 				g_board_wipes.insert(id);
 			if ((c.data.type & TYPE_MONSTER) && has_summon_effect(d)) g_summon_effect.insert(id);
 			if ((c.data.type & TYPE_MONSTER) && has_pump(d)) g_pump[id] = 1500;
+			if (d.find("add") != std::string::npos && d.find("from your deck") != std::string::npos) g_searchers.insert(id);
 			TargetInfo ti;
 			if (classify_target(d, ti)) {
 				g_targets[id] = ti;
@@ -420,6 +422,34 @@ inline std::vector<uint32_t> query_codes(OCG_Duel duel, uint8_t player, uint32_t
 	}
 	return out;
 }
+// One main-phase action, decoded from the question (MSG_SELECT_IDLECMD) and the answer.
+// t: 0 normal summon, 1 special summon, 2 change position, 3 set monster, 4 set spell/trap, 5 activate,
+//    6 battle phase, 7 end turn, 8 shuffle hand. desc: the activated effect (card << 20 | index).
+struct IdleStep { int t = -1; uint32_t code = 0; uint64_t desc = 0; uint8_t loc = 0; };
+inline IdleStep idle_step(const uint8_t* p, size_t n, int32_t answer) {
+	IdleStep s;
+	s.t = answer & 0xffff;
+	uint32_t want = (uint32_t)answer >> 16;
+	if (s.t > 5) return s;
+	Rd r(p, n);
+	r.get<uint8_t>();
+	static const size_t extra[6] = {6, 6, 3, 6, 6, 15};
+	for (int t = 0; t <= 5 && r.ok; t++) {
+		uint32_t c = r.get<uint32_t>();
+		for (uint32_t i = 0; i < c && r.ok; i++) {
+			uint32_t code = r.get<uint32_t>();
+			if (t == s.t && i == want) {
+				s.code = code;
+				r.get<uint8_t>(); s.loc = r.get<uint8_t>();
+				if (t == 5) { r.get<uint32_t>(); s.desc = r.get<uint64_t>(); }
+				return s;
+			}
+			r.skip(extra[t]);
+		}
+	}
+	return s;
+}
+
 inline bool is_pendulum(uint32_t code) { const Card* c = card_info(code); return c && (c->data.type & TYPE_PENDULUM); }
 inline int pend_scale(uint32_t code) { const Card* c = card_info(code); return c ? (int)c->data.lscale : 0; }
 inline int card_level(uint32_t code) { const Card* c = card_info(code); return c ? (int)(c->data.level & 0xff) : 0; }

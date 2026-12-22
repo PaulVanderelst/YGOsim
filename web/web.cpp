@@ -80,6 +80,7 @@ static const Card* web_card(uint32_t code) {
 	if (v[11] & 2) g_board_wipes.insert(code);
 	if (v[11] & 512) g_summon_effect.insert(code);
 	if (v[11] & 1024) g_pump[code] = 1500;
+	if (v[11] & 2048) g_searchers.insert(code);
 	if (v[11] & (4 | 8 | 256)) { // targeting: 4 aim at opponent, 8 at own, 256 two-sided; bits 16-64 zone; 128 face-up
 		TargetInfo t;
 		t.aim = (v[11] & 4) ? 1 : (v[11] & 8) ? -1 : 0;
@@ -448,7 +449,10 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 	G.brains[1 - G.human] = brain;
 	G.brains[G.human] = Brain::parse_kv(your_brain);
 	G.think_seed = seed ^ 0x7468696e6bULL;
+	static Book book;
+	book = Book::parse_kv(brain_text);  // "L" and "O" lines of the combo book come with the brain
 	G.ai = std::make_unique<HeuristicAgent>(seed * 31 + 7, brain);
+	G.ai->book = book.empty() ? nullptr : &book;
 	G.helper = std::make_unique<HeuristicAgent>(seed * 31 + 11);
 	for (int p = 0; p < 2; p++) {
 		G.deck_cards[p] = lists[2 * p];

@@ -11,6 +11,9 @@
 //   --turn-limit N     a game still going after N turns is a draw (default 100)
 //   --rules R          mr2 | mr3 | mr4 | mr5 (default mr3); add -draw (mr3-draw) for "first player draws"
 //   --brain-a FILE     learned values for deck A's heuristic player (decks/<deck>.brain.json)
+//   --book-a FILE      combo book for deck A (decks/<deck>.book.json); --book-b for deck B
+//   --agent-a audit    plays like heuristic but judges each choice with look-ahead (YGOSIM_AUDIT=file)
+//   YGOSIM_LINES=file  record each own turn's main-phase actions, position change and result (for scripts/book.py)
 //   --brain-b FILE     same for deck B
 //   search player:     --agent-a search [--search-rollouts 6] [--search-horizon 2] [--search-options 12]
 //                      [--search-procs CORES] [--search-chains 1] [--search-fair 1]  (plays one game at a time, rollouts in parallel)
@@ -130,6 +133,10 @@ static std::string decision_text(uint8_t type, const std::vector<uint8_t>& req, 
 static uint64_t g_rules = DUEL_MODE_MR3;
 static std::string g_rules_name = "mr3";
 static const Brain* g_brain[2] = {nullptr, nullptr}; // by deck side
+static const Book* g_book[2] = {nullptr, nullptr};   // combo books, by deck side
+static FILE* g_lines = nullptr;                        // YGOSIM_LINES: each own turn's main-phase actions (JSON lines)
+static std::string jstr(const std::string& s);
+static std::mutex g_lines_mutex;
 
 static GameResult play_game(const Deck& A, const Deck& B, const std::string& kindA, const std::string& kindB,
                             int game, uint64_t seed) {
@@ -144,15 +151,18 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 	for (int p = 0; p < 2; p++) {
 		const std::string& kind = side_of[p] == 0 ? kindA : kindB;
 		uint64_t s = seed * 7919 + (p ? 101 : 13);
-		if (kind == "search") {
+		if (kind == "search" || kind == "audit") {
 			auto sa = std::make_unique<SearchAgent>(s, g_brain[side_of[p]] ? *g_brain[side_of[p]] : Brain());
 			sa->brains[0] = g_brain[side_of[0]];
 			sa->brains[1] = g_brain[side_of[1]];
+			sa->audit = kind == "audit";
+			sa->deck_name = decks[p]->name;
 			searchers[p] = sa.get();
 			agents[p] = std::move(sa);
 		} else {
 			agents[p] = make_agent(kind, s, g_brain[side_of[p]]);
 		}
+		if (auto* h = dynamic_cast<HeuristicAgent*>(agents[p].get())) h->book = g_book[side_of[p]];
 	}
 
 	OCG_Duel duel = create_duel(decks, seed, g_rules);
@@ -196,6 +206,25 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 		if (trace) fprintf(trace, "Game %d: player 0 = %s (%s), player 1 = %s (%s)\n", game, decks[0]->name.c_str(),
 			agents[0]->name(), decks[1]->name.c_str(), agents[1]->name());
 	}
+	// Turn recorder (YGOSIM_LINES): each player's main-phase actions in its own turns, and how the position changed.
+	struct TurnRec { int turn = 0; double start = 0; std::vector<uint32_t> hand; std::vector<IdleStep> steps; };
+	TurnRec cur_turn[2];
+	bool rec_open[2] = {false, false};
+	std::vector<std::pair<int, std::string>> turn_lines;  // (engine player, JSON without the result)
+	auto close_turn = [&](int p) {
+		if (!rec_open[p]) return;
+		rec_open[p] = false;
+		double end = position_value(duel, (uint8_t)p, lp);
+		std::string js = "{\"deck\":" + jstr(decks[p]->name) + ",\"agent\":" + jstr(side_of[p] == 0 ? kindA : kindB) + ",\"first\":" + (p == 0 ? "true" : "false") +
+			",\"turn\":" + std::to_string(cur_turn[p].turn) + ",\"gain\":" + std::to_string(end - cur_turn[p].start) + ",\"hand\":[";
+		for (size_t i = 0; i < cur_turn[p].hand.size(); i++) js += (i ? "," : "") + std::to_string(cur_turn[p].hand[i]);
+		js += "],\"steps\":[";
+		for (size_t i = 0; i < cur_turn[p].steps.size(); i++) {
+			const IdleStep& st = cur_turn[p].steps[i];
+			js += (i ? ",[" : "[") + std::to_string(st.t) + "," + std::to_string(st.code) + "," + std::to_string(st.desc) + "," + std::to_string(st.loc) + "]";
+		}
+		turn_lines.push_back({p, js + "]"});
+	};
 	auto end_turn_bookkeeping = [&]() {
 		if (res.turns > 0) { dg[view.turn_player].own_turns++; if (!acted[view.turn_player]) dg[view.turn_player].idle_turns++; dg[view.turn_player].hand_end_sum += hand[view.turn_player]; }
 		acted[0] = acted[1] = false;
@@ -232,6 +261,7 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 			}
 			case MSG_NEW_TURN:
 				end_turn_bookkeeping();
+				if (g_lines) { close_turn(0); close_turn(1); }
 				if (trace) fprintf(trace, "\n=== turn %d (LP %d / %d)\n", res.turns + 1, lp[0], lp[1]);
 				res.turns++;
 				view.turn = res.turns;
@@ -411,6 +441,18 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 			if (last_type == MSG_SELECT_PLACE || last_type == MSG_SELECT_DISFIELD) who = last_req[0] & 1;
 			if (searchers[who]) { searchers[who]->lp[0] = lp[0]; searchers[who]->lp[1] = lp[1]; }
 			std::vector<uint8_t> resp = agents[who]->respond(last_type, last_req.data(), last_req.size(), attempts, view);
+			if (g_lines && last_type == MSG_SELECT_IDLECMD && attempts == 0 && who == view.turn_player && resp.size() >= 4) {
+				if (!rec_open[who]) {
+					rec_open[who] = true;
+					cur_turn[who] = TurnRec();
+					cur_turn[who].turn = view.turn;
+					cur_turn[who].start = position_value(duel, who, lp);
+					cur_turn[who].hand = query_codes(duel, who, LOCATION_HAND);
+				}
+				int32_t val; std::memcpy(&val, resp.data(), 4);
+				IdleStep st = idle_step(last_req.data(), last_req.size(), val);
+				if (st.t >= 0 && st.t <= 5) cur_turn[who].steps.push_back(st);
+			}
 			if (g_diag) {
 				Diag& x = dg[who];
 				x.decisions++;
@@ -447,6 +489,15 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 	}
 	res.side[side_of[0]].lp = lp[0];
 	res.side[side_of[1]].lp = lp[1];
+	if (g_lines && !res.error) {
+		close_turn(0); close_turn(1);
+		std::lock_guard<std::mutex> lock(g_lines_mutex);
+		for (auto& [p, js] : turn_lines) {
+			double won = res.winner_side == side_of[p] ? 1.0 : res.winner_side == 1 - side_of[p] ? 0.0 : 0.5;
+			fprintf(g_lines, "%s,\"won\":%.1f}\n", js.c_str(), won);
+		}
+		fflush(g_lines);
+	}
 	OCG_DestroyDuel(duel);
 	return res;
 }
@@ -649,8 +700,8 @@ int main(int argc, char** argv) {
 	}
 	bool any_search = false;
 	for (const char* k : {"--agent-a", "--agent-b"}) {
-		if (a[k] == "search") { any_search = true; continue; }
-		if (!make_agent(a[k], 0)) { fprintf(stderr, "unknown agent '%s' (use random, heuristic, heuristic-v1 or search)\n", a[k].c_str()); return 2; }
+		if (a[k] == "search" || a[k] == "audit") { any_search = true; continue; }
+		if (!make_agent(a[k], 0)) { fprintf(stderr, "unknown agent '%s' (use random, heuristic, heuristic-v1, search or audit)\n", a[k].c_str()); return 2; }
 	}
 	if (a.count("--search-rollouts")) g_search.rollouts = std::max(1, std::atoi(a["--search-rollouts"].c_str()));
 	if (a.count("--search-horizon")) g_search.horizon = std::max(1, std::atoi(a["--search-horizon"].c_str()));
@@ -658,6 +709,8 @@ int main(int argc, char** argv) {
 	if (a.count("--search-chains")) g_search.chains = a["--search-chains"] != "0";
 	if (a.count("--search-fair")) g_search.fair = a["--search-fair"] != "0";
 	if (const char* sl = std::getenv("YGOSIM_SEARCH_LOG")) g_search_log = std::fopen(sl, "a");
+	if (const char* al = std::getenv("YGOSIM_AUDIT")) g_audit_log = std::fopen(al, "a");
+	if (const char* ll = std::getenv("YGOSIM_LINES")) g_lines = std::fopen(ll, "a");
 	g_search.procs = a.count("--search-procs") ? std::max(1, std::atoi(a["--search-procs"].c_str())) : (int)std::max(1u, std::thread::hardware_concurrency());
 	if (any_search) a["--threads"] = "1"; // copying the game with fork() needs a single-threaded program
 	load_cards(a["--cdb"] + "/cards.cdb");
@@ -680,6 +733,11 @@ int main(int argc, char** argv) {
 	for (int sd = 0; sd < 2; sd++) {
 		std::string k = sd == 0 ? "--brain-a" : "--brain-b";
 		if (a.count(k) && !a[k].empty()) { brains[sd] = Brain::load(a[k]); g_brain[sd] = &brains[sd]; }
+	}
+	Book books[2];
+	for (int sd = 0; sd < 2; sd++) {
+		std::string k = sd == 0 ? "--book-a" : "--book-b";
+		if (a.count(k) && !a[k].empty()) { books[sd] = Book::load(a[k]); g_book[sd] = &books[sd]; }
 	}
 	printf("cards: %zu, scripts: %zu, games: %d, threads: %d, %s (%s) vs %s (%s)\n", g_cards.size(),
 		g_script_paths.size(), games, threads, A.name.c_str(), a["--agent-a"].c_str(), B.name.c_str(), a["--agent-b"].c_str());

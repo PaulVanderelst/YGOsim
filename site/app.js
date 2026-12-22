@@ -422,7 +422,7 @@ async function saveCover(d, id) {
   }
   d.cover = id;
 }
-const Store = { decks: null, formats: null, runs: null, runCache: new Map(), brains: new Map() };
+const Store = { decks: null, formats: null, runs: null, runCache: new Map(), brains: new Map(), books: new Map() };
 // decks/crate.json lists the decks the user owns ("my crate"); all others are training opponents.
 async function loadCrate() { const c = await getJSON("decks/crate.json").catch(() => null); return new Set((c && c.decks) || []); }
 // change(set) edits the newest saved crate; the loaded decks are then marked accordingly
@@ -440,11 +440,12 @@ async function loadDecks(force = false) {
   const names = files.filter(f => f.name.endsWith(".ydk")).map(f => f.name.slice(0, -4));
   const brainSet = new Set(files.filter(f => f.name.endsWith(".brain.json")).map(f => f.name.slice(0, -11)));
   const txtSet = new Set(files.filter(f => f.name.endsWith(".txt")).map(f => f.name.slice(0, -4)));
+  const bookSet = new Set(files.filter(f => f.name.endsWith(".book.json")).map(f => f.name.slice(0, -10)));
   const crate = await loadCrate();
   const decks = await Promise.all(names.map(async n => {
     const f = await getFile(`decks/${n}.ydk`);
     const d = parseYdk(f ? f.text : "", n);
-    d.sha = f && f.sha; d.hasBrain = brainSet.has(n); d.hasTxt = txtSet.has(n); d.mine = crate.has(n);
+    d.sha = f && f.sha; d.hasBrain = brainSet.has(n); d.hasTxt = txtSet.has(n); d.mine = crate.has(n); d.hasBook = bookSet.has(n);
     return d;
   }));
   Store.decks = decks.sort((a, b) => a.name.localeCompare(b.name));
@@ -503,6 +504,11 @@ async function loadSummary(id) {
   if (!(await repoTree()).map.has(path)) return loadRun(id);
   if (!Store.runCache.has(k)) Store.runCache.set(k, getJSON(path).catch(e => { Store.runCache.delete(k); throw e; }));
   return Store.runCache.get(k);
+}
+// Combo book and weakness report of a deck (decks/<deck>.book.json, made by the "Learn combos" workflow)
+async function loadBook(name) {
+  if (!Store.books.has(name)) Store.books.set(name, getJSON(`decks/${name}.book.json`).catch(() => null));
+  return Store.books.get(name);
 }
 async function loadBrain(name) {
   if (!Store.brains.has(name)) Store.brains.set(name, getJSON(`decks/${name}.brain.json`).catch(() => null));
@@ -1140,6 +1146,36 @@ async function versionsTab(el, d) {
       return `<tr><td>${esc(v ? versionLabel(v) : x.deck)}</td><td><a href="#/deck/${encodeURIComponent(x.deck)}?tab=versions">${esc(x.deck)}</a></td><td class="wr" style="${heat(x.win_rate)}">${pct(x.win_rate)}</td><td>${x.win_rate === top ? "best" : sign(x.win_rate - top)}</td><td>#${x.rank} of ${best.ranking.length}</td></tr>`; }).join("")}</table>`;
 }
 
+// Combo book and weakness report of a deck, with the two dedicated trainings (workflow combos.yml)
+const ACTION_WORDS = { 0: "Normal Summon", 1: "Special Summon", 2: "Change position", 3: "Set", 4: "Set", 5: "Activate" };
+async function drawBookBox(box, d) {
+  const book = await loadBook(d.name);
+  const rules = (formatOf(d) && formatOf(d).rules) || "mr3-draw";
+  const t = book && book.test, w = book && book.weakness;
+  const step = s => `<span class="bstep" title="${esc(ACTION_WORDS[s[0]] || "")} ${esc(card(s[1]).name)}">${tile(s[1])}<small>${esc(ACTION_WORDS[s[0]] || "?")}</small></span>`;
+  box.innerHTML = `<h3>Combos and weaknesses</h3>
+    <p class="small muted">Two special trainings on GitHub (about 1–1.5 hours each). <b>Learn combos</b>: the look-ahead player plays this deck;
+    its best turns become a combo book the computer follows, kept only if it wins more. <b>Find weaknesses</b>: the computer plays while the
+    look-ahead player judges each decision; the clearly worse ones are listed here, and the next normal training focuses on those cards.</p>
+    <div class="row"><button class="btn" data-mode="combos">🧩 Learn combos</button><button class="btn" data-mode="weaknesses">🔎 Find weaknesses</button><button class="btn" data-mode="both">Both</button></div>
+    ${!book ? '<p class="muted small" style="margin-top:8px">Nothing learned yet.</p>' : `
+    <div class="grid2 section"><div><h4>Combo book ${t ? `<span class="small muted">· tested: ${t.wins_with}–${t.wins_without} vs. without (${t.games} games), ${t.kept ? "kept" : "not kept"}</span>` : ""}</h4>
+      ${(book.lines || []).length ? (book.lines || []).slice(0, 10).map(l => `<div class="bline">${l.steps.map(step).join('<span class="barrow">→</span>')}<span class="small muted">+${(l.gain ?? 0).toFixed(2)}${l.seen > 1 ? ` · seen ${l.seen}×` : ""}</span></div>`).join("") : '<p class="muted small">No line kept yet.</p>'}
+      ${(book.order || []).length ? `<h4 style="margin-top:10px">Play first</h4>${book.order.slice(0, 8).map(o => `<div class="bline">${tile(o[0])}<span class="barrow">before</span>${tile(o[1])}<span class="small muted">+${o[2].toFixed(2)} · ${o[3]} turns</span></div>`).join("")}` : ""}</div>
+    <div><h4>Weaknesses</h4>${w && w.decisions ? `<div class="stats"><div class="stat"><b>${pct(w.rate)}</b><span>of ${w.decisions} judged decisions clearly worse than the best</span></div></div>
+      <table class="compact">${(w.top || []).slice(0, 10).map(m => `<tr><td>${m.cards.map(c => tile(c)).join("")}</td><td class="small"><b>${esc(m.did)}</b> → better: ${esc(m.better)}<br><span class="muted">${m.times}× · ${esc(m.when)} · −${m.gap.toFixed(2)}</span></td></tr>`).join("")}</table>`
+      : '<p class="muted small">No weakness check yet.</p>'}</div></div>`}`;
+  $$(".tile", box).forEach(x => x.onclick = () => showCard(+x.dataset.id));
+  $$("[data-mode]", box).forEach(b => b.onclick = async () => {
+    if (needToken()) return;
+    b.disabled = true;
+    try {
+      await dispatch("combos.yml", { deck: d.name, mode: b.dataset.mode, minutes: "45", rules, test_games: "300" });
+      toast("Started on GitHub – results appear here when it's done");
+    } catch (e) { toast("Could not start: " + e.message, true); b.disabled = false; }
+  });
+}
+
 pages.deck = async (app, name, params) => {
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const d = Store.decks.find(x => x.name === name);
@@ -1276,6 +1312,8 @@ async function brainPanel(el, d) {
     $$("[data-rm]", box).forEach(b => b.onclick = () => { topp = topp.filter(n => n !== b.dataset.rm); if (!topp.length) topp = null; drawOpp(); });
     const every = $("[data-every]", box); if (every) every.onclick = e => { e.preventDefault(); topp = null; drawOpp(); };
   };
+  el.insertAdjacentHTML("beforeend", '<div class="section" id="bookbox"></div>');
+  drawBookBox($("#bookbox", el), d);
   drawOpp();
   if ($("#tquick", el)) $("#tquick", el).onclick = async e => {
     if (needToken()) return;
