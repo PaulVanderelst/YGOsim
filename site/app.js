@@ -33,12 +33,9 @@ const fmtDate = s => { try { return new Date(s).toLocaleString(undefined, { date
 const slug = s => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
 const img = id => `https://images.ygoprodeck.com/images/cards_small/${id}.jpg`;
 const imgTag = (id, cls = "") => `<img class="${cls}" loading="lazy" src="${img(id)}" alt="" onerror="this.style.visibility='hidden'">`;
-// Artwork only (square). If the cropped picture is missing, the artwork is cut out of the full card picture.
-const artTag = id => `<span class="art k-${kind(card(id))}"><span class="tname">${esc(card(id).name)}</span><img loading="lazy" src="https://images.ygoprodeck.com/images/cards_cropped/${+id}.jpg" alt="" onerror="artFail(this,${+id})"></span>`;
-function artFail(el, id) {
-  if (el.classList.contains("full")) { el.remove(); return; }
-  el.classList.add("full"); el.src = img(id);
-}
+// Artwork only (square), cut out of the small card picture: much lighter than the separate artwork files, and the card
+// lists use the same pictures.
+const artTag = id => `<span class="art k-${kind(card(id))}"><span class="tname">${esc(card(id).name)}</span><img class="full" loading="lazy" decoding="async" src="${img(+id)}" alt="" onerror="this.remove()"></span>`;
 function toast(msg, err = false) {
   const t = $("#toast");
   t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.hidden = false;
@@ -73,26 +70,89 @@ async function gh(path, opts = {}) {
 const repoPath = p => `/repos/${cfg.owner}/${cfg.repo}${p}`;
 const enc = p => p.split("/").map(encodeURIComponent).join("/");
 async function getBranch() {
-  if (!cfg.branch) { const r = await gh(repoPath("")); if (!r) throw new Error(`Repository ${cfg.owner}/${cfg.repo} not found (or the token has no access).`); cfg.branch = r.default_branch; cfg.repoInfo = r; }
-  return cfg.branch;
+  return cfg.branch ||= LS.get(`branch.${cfg.owner}/${cfg.repo}`, "") || "main"; // fetchTree corrects a wrong guess
 }
-// The whole file list in one request; files are then read from GitHub's file server (fast, no rate limit)
-// at the exact commit, so they are never stale. Large files are kept in the browser cache by content id.
+async function checkRepo() {
+  const r = await gh(repoPath("")); if (!r) throw new Error(`Repository ${cfg.owner}/${cfg.repo} not found (or the token has no access).`);
+  cfg.branch = r.default_branch; cfg.repoInfo = r; LS.set(`branch.${cfg.owner}/${cfg.repo}`, cfg.branch);
+}
+// The whole file list, then files are read from GitHub's file server (fast, no rate limit) at the exact commit,
+// so they are never stale. A list older than a minute is still used at once while a new one is fetched (refreshTree).
 async function repoTree(force = false) {
-  if (Store.tree && !force && Date.now() - Store.treeAt < 60000) return Store.tree;
+  if (Store.tree && !force) {
+    if (Date.now() - Store.treeAt > 60000 && !Store.refreshing) refreshTree();
+    return Store.tree;
+  }
   if (!Store.treePromise || force) {
-    Store.treePromise = (async () => {
-      const br = await getBranch();
-      const b = await gh(repoPath(`/branches/${encodeURIComponent(br)}`));
-      const commit = b.commit.sha;
-      const t = await gh(repoPath(`/git/trees/${commit}?recursive=1`));
-      const map = new Map();
-      for (const e of t.tree) map.set(e.path, { type: e.type === "tree" ? "dir" : "file", sha: e.sha });
-      Store.tree = { commit, map }; Store.treeAt = Date.now();
-      return Store.tree;
-    })().finally(() => { Store.treePromise = null; });
+    const mine = Store.treePromise = fetchTree().then(t => { if (Store.treePromise === mine) { Store.tree = t; Store.treeAt = Date.now(); saveSnapshot(); } return t; })
+      .finally(() => { if (Store.treePromise === mine) Store.treePromise = null; });
   }
   return Store.treePromise;
+}
+async function fetchTree(again = false) {
+  const br = await getBranch(), ref = encodeURIComponent(br);
+  let [b, t] = await Promise.all([gh(repoPath(`/branches/${ref}`)), gh(repoPath(`/git/trees/${ref}?recursive=1`))]);
+  if (!b) { await checkRepo(); if (again) throw new Error(`Branch ${cfg.branch} not found.`); return fetchTree(true); }
+  // a commit landed between the two answers: read the list of exactly this commit
+  if (!t || !b.commit.commit || t.sha !== b.commit.commit.tree.sha) t = await gh(repoPath(`/git/trees/${b.commit.sha}?recursive=1`));
+  const map = new Map();
+  for (const e of t.tree) map.set(e.path, { type: e.type === "tree" ? "dir" : "file", sha: e.sha });
+  return { commit: b.commit.sha, map };
+}
+// ---- last known state, kept on this device: pages open from it at once, then refreshTree brings them up to date
+const SNAP = () => `${location.origin}/__ygosim_snapshot/${cfg.owner}/${cfg.repo}`;
+function saveSnapshot() {
+  clearTimeout(saveSnapshot.t);
+  saveSnapshot.t = setTimeout(async () => {
+    const t = Store.tree; if (!t) return;
+    try {
+      const files = [], keep = new Set();
+      for (const [p, e] of t.map) {
+        if (!/^(decks|formats|results)(\/|$)/.test(p)) continue;
+        const text = e.type === "file" ? blobMem.get(e.sha) : undefined;
+        files.push([p, e.type, e.sha, text !== undefined && text.length <= 20000 ? text : null]);
+        keep.add(blobKey(e.sha));
+      }
+      await (await caches.open("ygosim-snapshot")).put(SNAP(), new Response(JSON.stringify({ commit: t.commit, files })));
+      const c = await caches.open("ygosim-blobs"); // forget large files that no longer exist
+      for (const q of await c.keys()) if (!keep.has(q.url)) c.delete(q);
+    } catch {}
+  }, 1500);
+}
+async function readSnapshot() {
+  try {
+    const x = await (await caches.open("ygosim-snapshot")).match(SNAP()); if (!x) return false;
+    const { commit, files } = await x.json(), map = new Map();
+    for (const [p, type, sha, text] of files) { map.set(p, { type, sha }); if (text !== null) blobMem.set(sha, text); }
+    if (Store.tree) return false; // the network was faster
+    Store.tree = { commit, map }; Store.treeAt = 0;
+    return true;
+  } catch { return false; }
+}
+// Fetches the newest file list; when something changed, reloads that data and redraws the page (unless you are busy on it).
+function refreshTree() {
+  const old = Store.tree;
+  return Store.refreshing = (async () => {
+    let t;
+    try { t = await repoTree(true); } catch (e) { Store.treeAt = Date.now(); toast(`Showing the last saved data: ${e.message}`, true); return; }
+    await applyTree(old, t);
+  })().finally(() => { Store.refreshing = null; });
+}
+async function applyTree(old, t) {
+  if (!old) return;
+  const changed = [];
+  for (const [p, e] of t.map) if ((old.map.get(p) || {}).sha !== e.sha) changed.push(p);
+  for (const p of old.map.keys()) if (!t.map.has(p) && /^(decks|formats|results)\//.test(p)) changed.push(p);
+  const any = re => changed.some(p => re.test(p)), data = any(/^(decks|formats|results)\//);
+  if (!data) return;
+  await routing.catch(() => {}); // a page that is still being drawn from the old data finishes first
+  for (const p of changed) if (p.endsWith(".brain.json")) Store.brains.delete(p.slice(6, -11));
+  if (any(/^decks\//)) await loadDecks(true);
+  if (any(/^formats\//)) await loadFormats(true);
+  if (any(/^results\/runs/)) Store.runs = null;
+  if (any(/^results\/duels/)) Store.duels = null;
+  const page = location.hash.slice(2).split(/[/?]/)[0] || "decks";
+  if (["decks", "deck", "meta", "training", "record", "run", "play"].includes(page) && !touched && !$(".modal") && !$(".duel")) { const y = scrollY; await route(); scrollTo(0, y); }
 }
 async function listDir(path) {
   const t = await repoTree(), pre = path.replace(/\/$/, "") + "/", out = [];
@@ -123,6 +183,7 @@ async function getFile(path) {
       text = typeof raw === "string" ? raw : JSON.stringify(raw);
     }
     if (text.length > 20000) blobCachePut(e.sha, text);
+    else saveSnapshot();
   }
   blobMem.set(e.sha, text);
   return { text, sha: e.sha };
@@ -169,9 +230,19 @@ const RACES = ["Warrior", "Spellcaster", "Fairy", "Fiend", "Zombie", "Machine", 
 const DB = { byId: new Map(), list: [], loaded: false };
 async function loadCards() {
   if (DB.loaded) return;
-  const r = await fetch("data/cards.json");
-  if (!r.ok) throw new Error("Card list (data/cards.json) is missing. It is built when the site is deployed.");
-  const { cards } = await r.json();
+  return DB.promise ||= readCards().catch(e => { DB.promise = null; throw e; });
+}
+// The list is kept on this device and used at once; a newer one is fetched afterwards for the next visit.
+async function readCards() {
+  const url = new URL("data/cards.json", location.href).href, c = await caches.open("ygosim-data").catch(() => null), have = c && await c.match(url);
+  const get = async () => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("Card list (data/cards.json) is missing. It is built when the site is deployed.");
+    if (c) c.put(url, r.clone()).catch(() => {});
+    return r;
+  };
+  const { cards } = await (have || await get()).json();
+  if (have) setTimeout(() => get().catch(() => {}), 5000);
   for (const [id, name, type, atk, def, level, race, attr] of cards) {
     const c = { id, name, type, atk, def, level, race, attr, text: "", lname: name.toLowerCase() };
     DB.byId.set(id, c); DB.list.push(c);
@@ -399,6 +470,13 @@ async function loadRun(id) {
   if (!Store.runCache.has(id)) Store.runCache.set(id, getJSON(`results/runs/${id}/run.json`).catch(e => { Store.runCache.delete(id); throw e; }));
   return Store.runCache.get(id);
 }
+// Ranking and matchups of a test without the card statistics (a small file next to run.json).
+async function loadSummary(id) {
+  const path = `results/runs/${id}/summary.json`, k = "s:" + id;
+  if (!(await repoTree()).map.has(path)) return loadRun(id);
+  if (!Store.runCache.has(k)) Store.runCache.set(k, getJSON(path).catch(e => { Store.runCache.delete(k); throw e; }));
+  return Store.runCache.get(k);
+}
 async function loadBrain(name) {
   if (!Store.brains.has(name)) Store.brains.set(name, getJSON(`decks/${name}.brain.json`).catch(() => null));
   return Store.brains.get(name);
@@ -603,7 +681,7 @@ const startTraining = d => dispatch("train.yml", { deck: d.name, opponents: "all
 // ------------------------------------------------------------------ the meta: newest result of every matchup, over all tests
 async function loadMeta() {
   const ids = await loadRunList(), decks = Store.decks;
-  const runs = (await Promise.all(ids.slice(0, 40).map(id => loadRun(id).catch(() => null)))).filter(r => r && r.agent === "heuristic" && r.brains);
+  const runs = (await Promise.all(ids.slice(0, 40).map(id => loadSummary(id).catch(() => null)))).filter(r => r && r.agent === "heuristic" && r.brains);
   const pairs = new Map(), exists = new Set(decks.map(d => d.name)), seen = new Map(), listed = new Map();
   for (const r of runs) {
     for (const m of r.matchups) {
@@ -773,6 +851,8 @@ pages.decks = async (app) => {
 };
 
 pages.edit = async (app, name) => {
+  // Edit the newest version, never the saved one. (Not Store.refreshing: that waits for this page to be drawn.)
+  if (Store.treePromise || !Store.tree || Date.now() - Store.treeAt > 60000) { await (Store.treePromise || repoTree(true)).catch(() => {}); Store.decks = null; }
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const existing = name ? Store.decks.find(d => d.name === name) : null;
   if (name && !existing) { app.innerHTML = `<div class="panel empty">Deck “${esc(name)}” not found.</div>`; return; }
@@ -982,7 +1062,7 @@ async function versionsTab(el, d) {
   drawDiff();
   // the latest fight that includes the most versions: same opponents, so the numbers compare fairly
   const runs = await loadRunList().catch(() => []);
-  const loaded = (await Promise.all(runs.slice(0, 30).map(id => loadRun(id).catch(() => null)))).filter(Boolean);
+  const loaded = (await Promise.all(runs.slice(0, 30).map(id => loadSummary(id).catch(() => null)))).filter(Boolean);
   const names = new Set(vs.map(x => x.name));
   let best = null, bestN = 0;
   for (const r of loaded) { const n = (r.ranking || []).filter(x => names.has(x.deck)).length; if (n > bestN) { best = r; bestN = n; } }
@@ -1034,17 +1114,20 @@ pages.deck = async (app, name, params) => {
   } else if (tab === "stats") {
     el.innerHTML = '<p class="muted">Loading results…</p>';
     const meta = await loadMeta(), m = meta.byDeck.get(name), rows = [];
-    for (const r of await Promise.all((await loadRunList()).map(id => loadRun(id).catch(() => null)))) if (r && r.deck_stats && r.deck_stats[name]) rows.push(r);
+    for (const r of await Promise.all((await loadRunList()).map(id => loadSummary(id).catch(() => null)))) if (r && r.ranking.some(x => x.deck === name)) rows.push(r);
     const test = `<a class="btn" href="#/test?deck=${encodeURIComponent(name)}">⚔ Test this deck</a>`;
     if (!rows.length) { el.innerHTML = `<div class="panel empty">This deck has not been tested against the others yet.<p>${test}</p></div>`; return; }
     el.innerHTML = `${m.opp.length ? `<div class="panel"><div class="row spread"><div class="stats"><div class="stat"><b>${pct(m.rate)}</b><span>average win rate</span></div><div class="stat"><b>${m.ranked ? `#${m.rank} of ${meta.ranked}` : "–"}</b><span>${m.ranked ? "in the meta" : "not ranked yet"}</span></div>
         <div class="stat"><b>${m.opp.filter(o => o.rate > 0.5).length}–${m.opp.filter(o => o.rate <= 0.5).length}</b><span>good–bad matchups</span></div></div>${test}</div>
         ${m.changed ? '<div class="notice section">The list changed since the last test, so these numbers are for the previous version.</div>' : ""}
         <h3 class="section">Matchups, best to worst</h3><div class="mugrid">${m.opp.map(o => `<a class="mu" href="#/deck/${encodeURIComponent(o.name)}?tab=stats" title="${o.games} games · ${fmtDate(o.run.created)}">${deckThumb(o.name)}<span>${esc(o.name)}</span><b style="${heat(o.rate)}">${pct(o.rate, 0)}</b></a>`).join("")}</div></div>` : ""}
-      <div class="row spread section"><h2 style="margin:0">Details of one test</h2><label class="field" style="min-width:min(320px,100%)"><select id="runsel" aria-label="Test">${rows.map((r, i) => `<option value="${i}">${esc(r.name)} · ${fmtDate(r.created)} · ${pct(r.deck_stats[name].win_rate)}</option>`).join("")}</select></label></div><div id="dstats" class="section"></div>`;
-    const show = i => deckStats($("#dstats"), rows[i], name);
+      <div class="row spread section"><h2 style="margin:0">Details of one test</h2><label class="field" style="min-width:min(320px,100%)"><select id="runsel" aria-label="Test">${rows.map((r, i) => `<option value="${i}">${esc(r.name)} · ${fmtDate(r.created)} · ${pct(r.ranking.find(x => x.deck === name).win_rate)}</option>`).join("")}</select></label></div><div id="dstats" class="section"></div>`;
+    const show = async i => {
+      const box = $("#dstats"); box.innerHTML = '<p class="muted">Loading…</p>';
+      const run = await loadRun(rows[i].id); if (box.isConnected && +$("#runsel").value === i) deckStats(box, run, name);
+    };
     $("#runsel").onchange = e => show(+e.target.value);
-    show(0);
+    await show(0);
   } else {
     el.innerHTML = '<div class="panel" id="brain"></div>';
     brainPanel($("#brain"), d);
@@ -1268,6 +1351,7 @@ pages.record = async (app) => {
 
 // ------------------------------------------------------------------ Training: are the computer players good?
 pages.training = async (app) => {
+  let first = loadJobs(); first.catch(() => {});
   const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const brains = new Map(await Promise.all(decks.map(async d => [d.name, d.hasBrain ? await loadBrain(d.name) : null])));
   app.innerHTML = `<div class="head"><div><h1>Training</h1><div class="muted">Makes the computer good at each deck. It plays thousands of games and keeps what wins more often. These are the opponents you meet in Play.</div></div></div>
@@ -1275,7 +1359,8 @@ pages.training = async (app) => {
   let auto = null, busySeen = null;
   const drawPage = async () => {
     let jobs = [], err = "";
-    try { jobs = (await loadJobs()).filter(j => j.train); } catch (e) { err = e.message; }
+    try { jobs = (await (first || loadJobs())).filter(j => j.train); } catch (e) { err = e.message; }
+    first = null;
     if (!$("#tsum")) return false;
     const busy = new Map(), last = new Map();
     for (const j of jobs) { if (j.busy && !busy.has(j.name)) busy.set(j.name, j); if (!j.busy && !last.has(j.name)) last.set(j.name, j); }
@@ -1338,7 +1423,7 @@ pages.meta = async (app) => {
     ${names.length ? `<details class="panel section"><summary><h2>All matchups</h2></summary><p class="small muted">Win rate of the deck on the left against the deck on top. Newest result of each matchup.</p><div class="scrollx"><table class="matrix"><thead><tr><th></th>${names.map(n => `<th title="${esc(n)}">${deckThumb(n)}</th>`).join("")}</tr></thead><tbody>
       ${names.map(a => `<tr><th class="rowh small"><span class="dname">${deckThumb(a)}${esc(a)}</span></th>${names.map(b => { const c = a !== b && cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${esc(a)} vs ${esc(b)} · ${c.games} games · ${fmtDate(c.run.created)}">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:#f3f2ee"></td>'; }).join("")}</tr>`).join("")}</tbody></table></div></details>` : ""}
     <div class="panel section"><h2>Past tests</h2><div id="mlist"></div></div>`;
-  const runs = (await Promise.all((await loadRunList()).map(id => loadRun(id).catch(() => null)))).filter(Boolean);
+  const runs = (await Promise.all((await loadRunList()).map(id => loadSummary(id).catch(() => null)))).filter(Boolean);
   if (!$("#mlist")) return;
   const listRow = r => { const u = underTest(r), top = r.ranking.find(x => !u || u.has(x.deck)); return `<a class="trow" href="#/run/${encodeURIComponent(r.id)}"><span class="grow"><b>${esc(r.name)}</b><small class="muted">${fmtDate(r.created)} · ${r.games_total.toLocaleString()} games</small></span>${top ? `<span class="dname small">${deckThumb(top.deck)}${esc(top.deck)} <b>${pct(top.win_rate, 0)}</b></span>` : ""}</a>`; };
   $("#mlist").innerHTML = runs.length ? runs.slice(0, 5).map(listRow).join("") + (runs.length > 5 ? `<details><summary class="small">${runs.length - 5} older tests</summary>${runs.slice(5).map(listRow).join("")}</details>` : "") : '<p class="muted">No tests yet.</p>';
@@ -1505,7 +1590,7 @@ pages.settings = async (app) => {
     LS.set("owner", cfg.owner); LS.set("repo", cfg.repo); LS.set("token", cfg.token);
     Object.assign(Store, { decks: null, formats: null, runs: null, tree: null }); Store.runCache.clear(); Store.brains.clear();
     try {
-      await getBranch();
+      await checkRepo();
       if (!cfg.token) { $("#smsg").innerHTML = `<span class="pos">Connected to ${esc(cfg.repoInfo.full_name)} (read only, no token).</span>`; }
       else {
         $("#smsg").innerHTML = '<span class="muted">Connected, checking what the token may do…</span>';
@@ -1549,6 +1634,7 @@ function updateConn() {
   el.textContent = `${cfg.owner}/${cfg.repo}${cfg.token ? "" : " · read only"}`;
 }
 async function route() {
+  touched = false;
   window.onbeforeunload = null;
   const app = $("#app"); app.onclick = null;
   const [path, query] = location.hash.slice(1).split("?");
@@ -1564,7 +1650,14 @@ async function route() {
     app.innerHTML = `<div class="notice err">${esc(e.message)}</div>${e.status === 404 || /not found/i.test(e.message) || e.status === 401 ? '<p><a class="btn" href="#/settings">Check settings</a></p>' : ""}`;
   }
 }
-window.addEventListener("hashchange", route);
+let routing = Promise.resolve(), touched = false; // touched: you did something on this page since it was drawn
+for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => { touched = true; }, { capture: true, passive: true });
+window.addEventListener("hashchange", () => { routing = route(); });
 updateConn();
-route();
-syncDuels();
+(async () => {
+  loadCards().catch(() => {});
+  if (await readSnapshot()) refreshTree();
+  routing = route();
+  await routing;
+  syncDuels();
+})();

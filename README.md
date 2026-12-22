@@ -32,6 +32,8 @@ Everything you do there is saved in this repository, and tests and training run 
 - **Meta** (how good is each deck?): tier list from computer-vs-computer tests. It uses the newest result of every matchup over all
   tests (rule-based player, trained); a deck's number is its average win rate over its opponents, and it is ranked once it has met half
   of the other decks. Tests run on GitHub, their progress and results show on the page; results land in `results/runs/<id>/`.
+- **Speed**: the site keeps the last known decks, formats and results on the device, opens pages from them at once and refreshes in
+  the background (`readSnapshot` / `refreshTree` in `site/app.js`); the deck editor always waits for the newest version.
 - **Deck page**: the cards, your duels with it, its matchups and card statistics, its training, and its versions.
 - **Formats**: official TCG lists 2013-10 to 2015-11 (from the YGOPro project history) and the personal list (2015-11 TCG plus the house changes from Banlist.xlsx, first player draws). Opens on the changes compared with another list, shown as card images; rules MR2 before April 2014, MR3 after, `mr3-draw` = MR3 with first player drawing. Add or edit lists: paste an EDOPro `.lflist.conf` or edit cards one by one.
 
@@ -47,7 +49,7 @@ Everything you do there is saved in this repository, and tests and training run 
 
 | Workflow | What it does |
 |---|---|
-| Meta test (`fight.yml`) | Some decks against opponents, or all against all, shared out over up to 40 machines; commits `results/runs/<id>/run.json` and one file per matchup |
+| Meta test (`fight.yml`) | Some decks against opponents, or all against all, shared out over up to 40 machines; commits `run.json`, `summary.json` (small, for lists) and `matchups.json` in `results/runs/<id>/` |
 | Train deck | Teaches one deck's player against opponents; commits `decks/<deck>.brain.json` |
 | Automatic training | Every night: starts a training for each deck that is new or whose list changed since its last one (`scripts/auto_train.py`) |
 | Benchmark players | Mirror matches of two players on every deck, one machine per deck (to test a player change) |

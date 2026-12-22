@@ -3,7 +3,8 @@
 
 Usage: fight_collect.py <downloaded_dir> <run_dir> <meta.json>
   downloaded_dir  folder with one sub folder per matchup, each holding summary.json
-  run_dir         where to write run.json and matchups/<a>__<b>.json
+  run_dir         where to write run.json (everything the site shows), summary.json (the same without card statistics:
+                  small, for lists and the tier list) and matchups.json (the full statistics of every matchup)
   meta.json       name, mode, settings, Actions run id/url (written by the workflow)
 """
 import glob
@@ -13,10 +14,11 @@ import os
 import sys
 
 from decksig import signature
+from runfiles import write_run
 
 src, run_dir, meta_path = sys.argv[1], sys.argv[2], sys.argv[3]
 meta = json.load(open(meta_path))
-os.makedirs(os.path.join(run_dir, "matchups"), exist_ok=True)
+os.makedirs(run_dir, exist_ok=True)
 
 
 def wilson(k, n):
@@ -33,14 +35,12 @@ matchups = []
 summaries = []
 for path in sorted(glob.glob(os.path.join(src, "**", "summary.json"), recursive=True)):
     s = json.load(open(path))
-    fname = "%s__%s.json" % (s["deck_a"], s["deck_b"])
-    json.dump(s, open(os.path.join(run_dir, "matchups", fname), "w"), indent=1)
     summaries.append(s)
     matchups.append({
         "a": s["deck_a"], "b": s["deck_b"], "games": s["games_played"], "errors": s["errors"],
         "wins_a": s["wins_a"], "wins_b": s["wins_b"], "draws": s["draws"],
         "win_rate_a": s["win_rate_a"]["rate"], "ci95_a": s["win_rate_a"]["ci95"],
-        "avg_turns": s["turns"]["mean"], "file": "matchups/" + fname,
+        "avg_turns": s["turns"]["mean"],
     })
 
 # Per deck: totals, ranking, merged card statistics and game shape.
@@ -153,7 +153,7 @@ run.update({
     "games_total": sum(m["games"] for m in matchups),
     "errors_total": sum(m["errors"] for m in matchups),
 })
-json.dump(run, open(os.path.join(run_dir, "run.json"), "w"), indent=1)
+write_run(run_dir, run, summaries)
 
 # Short markdown for the Actions run page
 print("## %s\n" % meta.get("name", "Fight"))
