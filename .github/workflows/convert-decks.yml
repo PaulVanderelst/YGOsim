@@ -27,4 +27,10 @@ jobs:
           git config user.name "ygosim-bot"
           git config user.email "ygosim-bot@users.noreply.github.com"
           git add decks/*.ydk
-          git diff --cached --quiet || (git commit -m "Update converted decklists" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Update converted decklists"
+          for i in 1 2 3 4 5; do  # deck saves can land seconds apart: rebase and retry
+            git pull -q --rebase && git push -q && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
