@@ -9,7 +9,7 @@
 // decisions that turned out better than expected more likely, the others less likely, in small safe steps (PPO).
 // Opponents: itself, the rule-based player with its trained brains, and earlier versions of itself.
 #include <chrono>
-#include <condition_variable>
+#include <functional>
 #include <thread>
 #include "net.h"
 #include "search.h"
@@ -20,6 +20,23 @@ static std::vector<Deck> g_decks;
 static std::vector<Brain> g_brains;
 static std::vector<Book> g_books;
 static uint64_t g_flags = DUEL_MODE_MR3;
+
+// A few card combinations make the engine loop forever inside one step; nothing can interrupt it. The watchdog notices that no
+// game has ended for a while and calls `g_stuck` (save what we have and stop the program).
+static std::atomic<long> g_alive{0};
+static std::atomic<bool> g_watch{false};
+static std::function<void()> g_stuck;
+static void watchdog(int seconds) {
+	std::thread([seconds] {
+		long last = -1; int same = 0;
+		for (;;) {
+			std::this_thread::sleep_for(std::chrono::seconds(1));
+			long now = g_alive;
+			same = (now == last && g_watch) ? same + 1 : 0; last = now;
+			if (same >= seconds) { printf("a game is stuck in the engine: stopping here\n"); fflush(stdout); g_stuck(); fflush(stdout); _exit(75); }
+		}
+	}).detach();
+}
 
 struct Seat { int deck; const Net* net; double temp; std::vector<Decision>* rec; long decided = 0, differs = 0; };
 
@@ -84,6 +101,7 @@ static double play(Seat seat[2], uint64_t seed) {
 			OCG_DuelSetResponse(duel, a.data(), (uint32_t)a.size());
 		}
 	}
+	g_alive++;
 	OCG_DestroyDuel(duel);
 	for (int p = 0; p < 2; p++) if (na[p]) { seat[p].decided = na[p]->decided; seat[p].differs = na[p]->differs; }
 	return result == -2 ? 0.5 : result;
@@ -176,9 +194,10 @@ static PpoStats ppo(Net& net, Adam& opt, std::vector<Decision>& data, int thread
 }
 
 struct Eval { std::vector<double> win; std::vector<int> n; long decided = 0, differs = 0; };
+static Eval* g_eval = nullptr;
 // `a` (no exploration) against `b` (nullptr = rule-based player with brains). same = mirror matches, else random deck pairs.
 static Eval evaluate(const Net* a, const Net* b, int per_deck, bool same, const std::vector<int>& decks, int threads, uint64_t seed) {
-	Eval e; e.win.assign(g_decks.size(), 0); e.n.assign(g_decks.size(), 0);
+	static Eval e; e = Eval(); g_eval = &e; e.win.assign(g_decks.size(), 0); e.n.assign(g_decks.size(), 0);
 	std::atomic<int> next{0}; std::mutex mu; int total = per_deck * (int)decks.size();
 	parallel(threads, [&](int) {
 		for (;;) {
@@ -241,12 +260,16 @@ int main(int argc, char** argv) {
 		if (ag != "heuristic") { if (!other.load_file(ag)) { fprintf(stderr, "cannot read %s\n", ag.c_str()); return 1; } other.add_cards(codes); b = &other; }
 		std::string js = "{\"decks\":{";
 		bool same = num("mirror", 1) > 0;
-		Eval e = evaluate(&net, b, (int)num("games", 40), same, all, threads, seed);
-		double w = 0; int n = 0;
-		for (int d : all) { w += e.win[(size_t)d]; n += e.n[(size_t)d]; printf("%-26s %5.1f%% of %d\n", names[(size_t)d].c_str(), 100 * e.win[(size_t)d] / std::max(1, e.n[(size_t)d]), e.n[(size_t)d]);
-			js += (d == all[0] ? "" : ",") + ("\"" + names[(size_t)d] + "\":[" + std::to_string(e.win[(size_t)d]) + "," + std::to_string(e.n[(size_t)d]) + "]"); }
-		printf("TOTAL net vs %s (%s): %.1f%% of %d games (+/- %.1f), goes against the rules in %.1f%% of decisions\n", ag.c_str(), same ? "same deck" : "random decks", 100 * w / std::max(1, n), n, 98 / std::sqrt((double)std::max(1, n)), 100.0 * (double)e.differs / (double)std::max(1L, e.decided));
-		if (a.count("json")) { std::ofstream f(a["json"]); f << js << "},\"wins\":" << w << ",\"games\":" << n << "}\n"; }
+		auto report = [&](const Eval& e) {
+			double w = 0; int n = 0;
+			for (int d : all) { w += e.win[(size_t)d]; n += e.n[(size_t)d]; printf("%-26s %5.1f%% of %d\n", names[(size_t)d].c_str(), 100 * e.win[(size_t)d] / std::max(1, e.n[(size_t)d]), e.n[(size_t)d]);
+				js += (d == all[0] ? "" : ",") + ("\"" + names[(size_t)d] + "\":[" + std::to_string(e.win[(size_t)d]) + "," + std::to_string(e.n[(size_t)d]) + "]"); }
+			printf("TOTAL net vs %s (%s): %.1f%% of %d games (+/- %.1f), goes against the rules in %.1f%% of decisions\n", ag.c_str(), same ? "same deck" : "random decks", 100 * w / std::max(1, n), n, 98 / std::sqrt((double)std::max(1, n)), 100.0 * (double)e.differs / (double)std::max(1L, e.decided));
+			if (a.count("json")) { std::ofstream f(a["json"]); f << js << "},\"wins\":" << w << ",\"games\":" << n << "}\n"; }
+		};
+		g_stuck = [&] { report(*g_eval); fflush(stdout); _exit(0); };  // report the games that did finish
+		g_watch = true; watchdog(60);
+		report(evaluate(&net, b, (int)num("games", 40), same, all, threads, seed));
 		return 0;
 	}
 	// ---- training
@@ -262,8 +285,11 @@ int main(int argc, char** argv) {
 	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
 	long games = 0, decisions = 0;
 	double rw = 0; int rn = 0;            // running score against the rule-based player (with exploration)
+	g_stuck = [&] { net.save_file(a["out"], false); };  // the network is not being changed while games are played
+	watchdog(60);
 	for (int it = 1; secs() < minutes * 60; it++) {
 		std::atomic<int> next{0}; std::mutex mu; std::vector<Decision> data;
+		g_alive++; g_watch = true;
 		uint64_t base = rng(); double w = 0, len = 0; int wn = 0, err = 0; double tp = secs();
 		parallel(threads, [&](int) {
 			for (;;) {
@@ -284,6 +310,7 @@ int main(int argc, char** argv) {
 				if (!on) { w += learner == 0 ? r : 1 - r; wn++; }
 			}
 		});
+		g_watch = false;
 		double tl = secs();
 		if (data.size() < 100) continue;
 		PpoStats s = ppo(net, opt, data, threads, (int)num("epochs", 4), (size_t)num("minibatch", 1024), it <= warm ? 1e-3f : lr, ent, rng, it <= warm);

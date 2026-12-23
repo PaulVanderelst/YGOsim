@@ -45,7 +45,7 @@ jobs:
   play:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       matrix:
@@ -65,7 +65,11 @@ jobs:
           scripts/selfplay.sh fetch state
           case "$MINUTES" in ''|*[!0-9]*) MINUTES=25;; esac; [ "$MINUTES" -gt 90 ] && MINUTES=90
           pool=$(find state -path "*/pool/*.bin" | sort | paste -sd, -)
-          ./learn train --in state/latest.bin --pool "$pool" --out "net-$WORKER.bin" --minutes "$MINUTES" --seed "$((GITHUB_RUN_ID % 1000000 * 20 + WORKER))"
+          end=$(( $(date +%s) + MINUTES * 60 )); from=state/latest.bin; k=0
+          while left=$(( (end - $(date +%s)) / 60 )); [ "$left" -gt 0 ]; do   # again after a duel that got stuck
+            ./learn train --in "$from" --pool "$pool" --out "net-$WORKER.bin" --minutes "$left" --seed "$(( (GITHUB_RUN_ID % 1000000 * 20 + WORKER) * 10 + k ))" || true
+            from="net-$WORKER.bin"; k=$((k + 1)); [ "$k" -lt 9 ] || break
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: net-${{ matrix.worker }}
