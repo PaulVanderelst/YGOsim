@@ -1,0 +1,28 @@
+name: Night training
+
+# Keeps the learned player training every night. Each start looks whether self-play is already running; if not, it starts as many
+# generations as fit before the morning. Several starts per night, so a failed generation (or a delayed schedule) doesn't cost the night.
+# In the morning: an exam (workflow "Strength exam"). Switch off: Actions -> Night training -> Disable workflow.
+on:
+  schedule:            # UTC; Belgium is one hour later in winter, two in summer
+    - cron: '43 19 * * *'
+    - cron: '43 21 * * *'
+    - cron: '43 23 * * *'
+    - cron: '43 1 * * *'
+    - cron: '43 3 * * *'
+    - cron: '13 5 * * *'   # exam
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          CRON: ${{ github.event.schedule }}
+        run: python3 scripts/night.py "$CRON" | tee -a "$GITHUB_STEP_SUMMARY"

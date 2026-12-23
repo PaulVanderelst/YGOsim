@@ -62,7 +62,7 @@ static double play(Seat seat[2], uint64_t seed) {
 	auto began = std::chrono::steady_clock::now();
 	for (long iter = 0; iter < 60000 && result == -2; iter++) {
 		// a few card combinations loop for minutes: call it a draw
-		if ((iter & 63) == 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count() > 6) { result = 0.5; break; }
+		if ((iter & 63) == 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count() > 20) { result = 0.5; break; }
 		int st = OCG_DuelProcess(duel);
 		uint32_t len = 0;
 		const uint8_t* buf = (const uint8_t*)OCG_DuelGetMessage(duel, &len);
@@ -275,7 +275,7 @@ int main(int argc, char** argv) {
 	// ---- training
 	std::vector<Net> pool;
 	for (auto& f : split(a["pool"])) { Net x; if (x.load_file(f)) { x.add_cards(codes); pool.push_back(std::move(x)); } }
-	double minutes = num("minutes", 10); int batch = (int)num("games", 256);
+	double minutes = num("minutes", 10); int batch = (int)num("games", 512);
 	float lr = (float)num("lr", 8e-4), lambda = (float)num("lambda", 0.8), ent = (float)num("entropy", 0.0);
 	double p_rules = num("rules-share", 0.25), p_pool = pool.empty() ? 0 : num("pool-share", 0.15);
 	int warm = (int)num("warmup", 0);     // rounds that only learn to predict the winner
@@ -313,10 +313,10 @@ int main(int argc, char** argv) {
 		g_watch = false;
 		double tl = secs();
 		if (data.size() < 100) continue;
-		PpoStats s = ppo(net, opt, data, threads, (int)num("epochs", 4), (size_t)num("minibatch", 1024), it <= warm ? 1e-3f : lr, ent, rng, it <= warm);
+		PpoStats s = ppo(net, opt, data, threads, (int)num("epochs", 4), (size_t)num("minibatch", 2048), it <= warm ? 1e-3f : lr, ent, rng, it <= warm);
 		games += batch; decisions += (long)data.size();
 		rw = 0.9 * rw + w; rn = (int)(0.9 * rn) + wn;
-		if (it % 5 == 1) printf("%5.1f min  round %d  games %ld  decisions %ld  vs rules %.1f%%  value error %.3f of %.3f  entropy %.2f  kl %.4f  play %.0fs learn %.0fs%s\n", secs() / 60, it, games, decisions,
+		if (it % 10 == 1) printf("%5.1f min  round %d  games %ld  decisions %ld  vs rules %.1f%%  value error %.3f of %.3f  entropy %.2f  kl %.4f  play %.0fs learn %.0fs%s\n", secs() / 60, it, games, decisions,
 			100 * rw / std::max(1, rn), s.vloss / (double)s.n, s.var, s.ent / (double)s.n, s.kl / (double)s.n, tl - tp, secs() - tl, err ? " (engine errors)" : ""), fflush(stdout);
 		if (it % 20 == 0) net.save_file(a["out"], false);
 	}

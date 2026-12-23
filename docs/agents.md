@@ -298,4 +298,11 @@ New decks work at once (cards start from their printed properties) and get bette
 
 **With look-ahead**: with `--net FILE`, `search` plays its trial moves with the network and lets it judge the final position.
 
+**Speed (23 Dec, evening).** Two changes in the engine (`runner/engine.patch`): Lua's memory cleanup ran for every card group and took 85% of
+the time (408 games: 111 s -> 20 s, same results); and looking for Synchro/Xyz materials on a full board could take hours, which froze
+3-10 games per machine and generation: a script now stops after a fixed number of steps (counted, not timed, so duels stay repeatable).
+
+**Night plan.** *Night training* starts self-play every evening (20:43 Belgian winter time) and checks every two hours that it still runs,
+until 6:00; at 6:13 the *Strength exam* measures the network and the look-ahead player on every deck (`results/exam.json`).
+
 Not measured yet: strength against people. Meta tests, deck search and brain training still use the rule-based player.

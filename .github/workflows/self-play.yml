@@ -16,10 +16,10 @@ on:
         default: '10'
       minutes:
         description: 'Minutes of self-play per generation and machine'
-        default: '25'
+        default: '20'
       workers:
         description: 'Machines (4 cores each, max 18)'
-        default: '14'
+        default: '16'
 
 permissions:
   contents: write
