@@ -2,13 +2,13 @@
  "deck": "quickdraw-mathematician",
  "global": {
   "attack_margin": 138.651,
-  "battle_eagerness": 1.0,
+  "battle_eagerness": 2.156,
   "chain_vs_opponent": 0.65,
   "chain_on_own": 0,
   "chain_vs_attack": 0.795,
   "chain_opp_turn": 0.013,
-  "chain_own_turn": 0.388,
-  "chain_vs_summon": 0.75,
+  "chain_own_turn": 0.438,
+  "chain_vs_summon": 0.528,
   "set_below_atk": 594.768
  },
  "cards": {
@@ -118,16 +118,16 @@
    "name": "Junk Gardna"
   },
   "23571046": {
-   "play": 1.0,
+   "play": 1.33,
    "chain": 0.948,
-   "pick": -1125.863,
+   "pick": -1035.116,
    "keep": 0.0,
    "name": "Quillbolt Hedgehog"
   },
   "9742784": {
    "play": 1.0,
    "chain": 1.0,
-   "pick": -234.282,
+   "pick": -463.479,
    "keep": 0.0,
    "name": "Jet Synchron"
   },
@@ -140,7 +140,7 @@
   },
   "74860293": {
    "play": 1.0,
-   "chain": 1.0,
+   "chain": 2.978,
    "pick": 0.0,
    "keep": -263.287,
    "name": "Junk Destroyer"
@@ -200,11 +200,33 @@
    "pick": 0.0,
    "keep": 1160.529,
    "name": "Quickdraw Synchron"
+  },
+  "73580471": {
+   "play": 1.0,
+   "chain": 0.97,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Black Rose Dragon"
+  },
+  "5318639": {
+   "play": 1.109,
+   "chain": 1.0,
+   "pick": 117.089,
+   "keep": 0.0,
+   "name": "Mystical Space Typhoon"
+  },
+  "37675907": {
+   "play": 1.0,
+   "chain": 2.129,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Accel Synchron"
   }
  },
  "training": {
   "list": "600e928b",
-  "finished": "2026-12-22T16:17:40Z",
+  "player": 3,
+  "finished": "2026-12-23T00:44:55+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -216,6 +238,8 @@
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
    "madolche-speedroid",
@@ -229,21 +253,39 @@
    "scrap-raptor",
    "shaddoll",
    "six-samurai",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 149,
-  "kept_changes": 33,
-  "minutes": 180.8,
+  "iterations": 55,
+  "kept_changes": 7,
+  "minutes": 199.7,
   "validation": {
-   "games": 10000,
-   "win_rate_before": 0.3841,
-   "win_rate_after": 0.4307,
-   "margin95": 0.0097
+   "games": 11600,
+   "win_rate_before": 0.3594,
+   "win_rate_after": 0.3729,
+   "margin95": 0.0088
   },
-  "sessions": 1,
+  "sessions": 2,
+  "log": [
+   {
+    "at": "2026-12-22T16:17:40Z",
+    "before": 0.3841,
+    "after": 0.4307,
+    "minutes": 181,
+    "opponents": 25
+   },
+   {
+    "at": "2026-12-23T00:44:55+00:00",
+    "before": 0.3594,
+    "after": 0.3729,
+    "minutes": 200,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -1287,15 +1329,391 @@
     "old": 0.418,
     "new": 0.418,
     "kept": false
-   }
-  ],
-  "log": [
+   },
    {
-    "at": "2026-12-22T16:17:40Z",
-    "before": 0.3841,
-    "after": 0.4307,
-    "minutes": 181,
-    "opponents": 25
+    "iteration": 1,
+    "change": "Allure of Darkness.pick 764.87 -> -146.70; Quickdraw Synchron.play 1.00 -> 0.41",
+    "old": 0.3552,
+    "new": 0.3448,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Herald of the Arc Light.pick 0.00 -> 397.94",
+    "old": 0.3724,
+    "new": 0.3724,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Unknown Synchron.pick 0.00 -> -42.39",
+    "old": 0.3879,
+    "new": 0.3879,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "chain_vs_attack 0.80 -> 0.87",
+    "old": 0.3362,
+    "new": 0.3362,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Jet Synchron.pick -234.28 -> -463.48; Black Rose Dragon.chain 1.00 -> 0.97; Mystical Space Typhoon.pick 0.00 -> 117.09",
+    "old": 0.3431,
+    "new": 0.3466,
+    "kept": true
+   },
+   {
+    "iteration": 6,
+    "change": "Quillbolt Hedgehog.keep 0.00 -> 213.51",
+    "old": 0.3345,
+    "new": 0.3345,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Tatsunoko.keep 1471.85 -> 3000.56; Mystical Space Typhoon.keep 0.00 -> -923.96; Allure of Darkness.keep -528.36 -> -399.28",
+    "old": 0.3259,
+    "new": 0.3241,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "chain_on_own 0.00 -> 0.00",
+    "old": 0.3672,
+    "new": 0.3672,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Glow-Up Bulb.chain 1.00 -> 2.83; set_below_atk 594.77 -> 609.81",
+    "old": 0.3776,
+    "new": 0.3621,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Allure of Darkness.pick 764.87 -> 444.84",
+    "old": 0.3483,
+    "new": 0.3483,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "chain_vs_attack 0.80 -> 0.75",
+    "old": 0.3966,
+    "new": 0.3966,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Monster Reborn.pick 0.00 -> 1438.81; Quillbolt Hedgehog.pick -1125.86 -> -2452.30",
+    "old": 0.3724,
+    "new": 0.3724,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Black Rose Dragon.keep 0.00 -> 305.81; chain_opp_turn 0.01 -> 0.00",
+    "old": 0.3466,
+    "new": 0.3466,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Mystical Space Typhoon.aim +1 -> +0; Tuning.pick -2567.37 -> -1871.06",
+    "old": 0.35,
+    "new": 0.3293,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Dandylion.play 1.00 -> 2.21",
+    "old": 0.3741,
+    "new": 0.3621,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Herald of the Arc Light.keep 501.18 -> 756.69; set_below_atk 594.77 -> 589.86",
+    "old": 0.3672,
+    "new": 0.3672,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Tuning.play 2.84 -> 1.19; Mystical Space Typhoon.chain 1.00 -> 0.46",
+    "old": 0.3414,
+    "new": 0.319,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "set_below_atk 594.77 -> 867.67",
+    "old": 0.3655,
+    "new": 0.35,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Drill Warrior.keep 0.00 -> -651.12",
+    "old": 0.3276,
+    "new": 0.3276,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Junk Archer.chain 1.19 -> 1.74",
+    "old": 0.3862,
+    "new": 0.3862,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Junk Destroyer.chain 1.00 -> 2.98",
+    "old": 0.3603,
+    "new": 0.3638,
+    "kept": true
+   },
+   {
+    "iteration": 22,
+    "change": "chain_own_turn 0.39 -> 0.53; Pot of Avarice.aim -1 -> +1; Glow-Up Bulb.keep 0.00 -> -606.97",
+    "old": 0.319,
+    "new": 0.3707,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Pot of Avarice.aim -1 -> +0",
+    "old": 0.3379,
+    "new": 0.3379,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "chain_vs_attack 0.80 -> 0.80",
+    "old": 0.3552,
+    "new": 0.3552,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Quickdraw Synchron.play 1.00 -> 0.58; chain_vs_summon 0.75 -> 0.92",
+    "old": 0.331,
+    "new": 0.3052,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Quillbolt Hedgehog.pick -1125.86 -> -1035.12; battle_eagerness 1.00 -> 2.16",
+    "old": 0.3793,
+    "new": 0.3845,
+    "kept": true
+   },
+   {
+    "iteration": 27,
+    "change": "Jet Synchron.chain 1.00 -> 1.76",
+    "old": 0.3397,
+    "new": 0.3448,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Shooting Quasar Dragon.chain 1.00 -> 1.64; Accel Synchron.chain 1.00 -> 2.77; chain_vs_attack 0.80 -> 0.69",
+    "old": 0.3345,
+    "new": 0.3345,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Pot of Avarice.pick 0.00 -> -260.92; Quickdraw Synchron.keep 1160.53 -> 1698.40; Junk Synchron.pick 0.00 -> 975.31",
+    "old": 0.35,
+    "new": 0.3431,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Tuning.pick -2567.37 -> -4000.00",
+    "old": 0.3724,
+    "new": 0.3724,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "battle_eagerness 2.16 -> 1.37",
+    "old": 0.3517,
+    "new": 0.3517,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Quillbolt Hedgehog.play 1.00 -> 1.33; Accel Synchron.chain 1.00 -> 2.13",
+    "old": 0.3397,
+    "new": 0.3638,
+    "kept": true
+   },
+   {
+    "iteration": 33,
+    "change": "Dandylion.play 1.00 -> 1.54; Junk Synchron.pick 0.00 -> -497.68; Mystical Space Typhoon.keep 0.00 -> -123.19",
+    "old": 0.3397,
+    "new": 0.3379,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "chain_on_own 0.00 -> 0.00",
+    "old": 0.3983,
+    "new": 0.3983,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "chain_own_turn 0.39 -> 0.44",
+    "old": 0.3741,
+    "new": 0.381,
+    "kept": true
+   },
+   {
+    "iteration": 36,
+    "change": "Jet Warrior.aim +1 -> +0; chain_vs_opponent 0.65 -> 0.53; Reinforcement of the Army.keep 0.00 -> -160.82",
+    "old": 0.3621,
+    "new": 0.35,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Tatsunoko.play 3.49 -> 3.82",
+    "old": 0.3638,
+    "new": 0.3638,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "chain_vs_opponent 0.65 -> 0.71",
+    "old": 0.3431,
+    "new": 0.3431,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Mystical Space Typhoon.chain 1.00 -> 0.69; Pot of Avarice.keep 0.00 -> -570.20; Allure of Darkness.chain 1.05 -> 1.01",
+    "old": 0.3793,
+    "new": 0.3793,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "chain_vs_summon 0.75 -> 0.81; Mystical Space Typhoon.play 1.00 -> 1.11",
+    "old": 0.35,
+    "new": 0.3517,
+    "kept": true
+   },
+   {
+    "iteration": 41,
+    "change": "chain_vs_summon 0.81 -> 0.92",
+    "old": 0.3793,
+    "new": 0.3759,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Black Rose Dragon.aim +1 -> +0; Mystical Space Typhoon.aim +1 -> +0",
+    "old": 0.369,
+    "new": 0.3638,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "chain_own_turn 0.44 -> 0.42; set_below_atk 594.77 -> 264.00; Road Warrior.pick 0.00 -> -1273.09",
+    "old": 0.3759,
+    "new": 0.3724,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Charge of the Light Brigade.keep 0.00 -> 1360.17",
+    "old": 0.3397,
+    "new": 0.3397,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Quickdraw Synchron.pick 0.00 -> -1456.12",
+    "old": 0.381,
+    "new": 0.3793,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Shooting Quasar Dragon.pick 727.49 -> 1461.69; Junk Destroyer.keep -263.29 -> -1575.66; Accel Synchron.play 1.00 -> 1.48",
+    "old": 0.3655,
+    "new": 0.3638,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "chain_vs_summon 0.81 -> 0.53",
+    "old": 0.3862,
+    "new": 0.3879,
+    "kept": true
+   },
+   {
+    "iteration": 48,
+    "change": "Junk Synchron.keep 397.46 -> 285.63; Jet Warrior.play 1.00 -> 0.79",
+    "old": 0.3586,
+    "new": 0.3483,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Mystical Space Typhoon.pick 117.09 -> -1322.26",
+    "old": 0.3741,
+    "new": 0.3707,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Mystical Space Typhoon.pick 117.09 -> -1094.62",
+    "old": 0.3845,
+    "new": 0.3828,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "attack_margin 138.65 -> 389.23",
+    "old": 0.3759,
+    "new": 0.3569,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Junk Destroyer.keep -263.29 -> -1888.14",
+    "old": 0.3948,
+    "new": 0.3948,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Mathematician.keep 0.00 -> -354.59",
+    "old": 0.3466,
+    "new": 0.3466,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Brionac, Dragon of the Ice Barrier.aim +1 -> -1",
+    "old": 0.3448,
+    "new": 0.3448,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Pot of Avarice.aim -1 -> +0",
+    "old": 0.3534,
+    "new": 0.3534,
+    "kept": false
    }
   ]
  }
