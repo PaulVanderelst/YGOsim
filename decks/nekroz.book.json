@@ -1,0 +1,299 @@
+{
+ "deck": "nekroz",
+ "lines": [],
+ "order": [],
+ "weakness": {
+  "decisions": 11395,
+  "mistakes": 2790,
+  "rate": 0.2448,
+  "avg_gap": 0.0404,
+  "top": [
+   {
+    "did": "don't chain",
+    "better": "chain Nekroz of Gungnir",
+    "times": 187,
+    "gap": 0.1217,
+    "cost": 22.7523,
+    "cards": [
+     74122412
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Main Phase 2",
+    "better": "End turn",
+    "times": 164,
+    "gap": 0.1071,
+    "cost": 17.5634,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "End turn",
+    "times": 97,
+    "gap": 0.1268,
+    "cost": 12.2955,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "End turn",
+    "better": "Set Nekroz Kaleidoscope",
+    "times": 76,
+    "gap": 0.1334,
+    "cost": 10.1405,
+    "cards": [
+     51124303
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "Set Nekroz Kaleidoscope",
+    "times": 71,
+    "gap": 0.1352,
+    "cost": 9.6019,
+    "cards": [
+     51124303
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "choice 1",
+    "better": "choice 0",
+    "times": 65,
+    "gap": 0.14,
+    "cost": 9.1029,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "End turn",
+    "better": "Set Nekroz Mirror",
+    "times": 72,
+    "gap": 0.1254,
+    "cost": 9.0257,
+    "cards": [
+     14735698
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Nekroz of Clausolas",
+    "times": 57,
+    "gap": 0.1397,
+    "cost": 7.9647,
+    "cards": [
+     99185129
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "Set Nekroz Mirror",
+    "times": 50,
+    "gap": 0.1483,
+    "cost": 7.4141,
+    "cards": [
+     14735698
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "Set Nekroz Cycle",
+    "times": 36,
+    "gap": 0.1444,
+    "cost": 5.1969,
+    "cards": [
+     97211663
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Nekroz Kaleidoscope",
+    "better": "Activate Nekroz of Brionac",
+    "times": 27,
+    "gap": 0.1864,
+    "cost": 5.0338,
+    "cards": [
+     51124303,
+     26674724
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Nekroz Mirror",
+    "better": "End turn",
+    "times": 27,
+    "gap": 0.1731,
+    "cost": 4.674,
+    "cards": [
+     14735698
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Nekroz of Gungnir",
+    "better": "don't chain",
+    "times": 35,
+    "gap": 0.1308,
+    "cost": 4.5766,
+    "cards": [
+     74122412
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Dance Princess of the Nekroz",
+    "better": "Set Dance Princess of the Nekroz",
+    "times": 19,
+    "gap": 0.2246,
+    "cost": 4.2682,
+    "cards": [
+     52738610,
+     52738610
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Heavy Storm",
+    "better": "End turn",
+    "times": 17,
+    "gap": 0.2292,
+    "cost": 3.8959,
+    "cards": [
+     19613556
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "Change position Nekroz of Clausolas",
+    "times": 24,
+    "gap": 0.1581,
+    "cost": 3.7942,
+    "cards": [
+     99185129
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Bottomless Trap Hole",
+    "better": "don't chain",
+    "times": 22,
+    "gap": 0.1711,
+    "cost": 3.7634,
+    "cards": [
+     29401950
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "End turn",
+    "better": "Set Nekroz Cycle",
+    "times": 32,
+    "gap": 0.1118,
+    "cost": 3.5769,
+    "cards": [
+     97211663
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "Activate Nekroz of Brionac",
+    "times": 16,
+    "gap": 0.1945,
+    "cost": 3.1119,
+    "cards": [
+     26674724
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Nekroz Kaleidoscope",
+    "better": "End turn",
+    "times": 16,
+    "gap": 0.1939,
+    "cost": 3.1027,
+    "cards": [
+     51124303
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Dance Princess of the Nekroz",
+    "better": "Normal Summon Manju of the Ten Thousand Hands",
+    "times": 11,
+    "gap": 0.2681,
+    "cost": 2.9496,
+    "cards": [
+     52738610,
+     95492061
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Special Summon Number 101: Silent Honor ARK",
+    "better": "Special Summon Dark Rebellion Xyz Dragon",
+    "times": 14,
+    "gap": 0.207,
+    "cost": 2.8975,
+    "cards": [
+     48739166,
+     16195942
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Senju of the Thousand Hands",
+    "better": "Set Senju of the Thousand Hands",
+    "times": 14,
+    "gap": 0.2,
+    "cost": 2.8005,
+    "cards": [
+     23401839,
+     23401839
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Nekroz of Brionac",
+    "better": "End turn",
+    "times": 19,
+    "gap": 0.147,
+    "cost": 2.7934,
+    "cards": [
+     26674724
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Nekroz Mirror",
+    "better": "Battle Phase",
+    "times": 16,
+    "gap": 0.1623,
+    "cost": 2.5976,
+    "cards": [
+     14735698
+    ],
+    "when": "own turn"
+   }
+  ]
+ },
+ "sources": {
+  "search_turns": 998,
+  "fast_turns": 8380,
+  "judged": 11395
+ },
+ "test": {
+  "variant": "lines + order",
+  "games": 600,
+  "wins_with": 298,
+  "wins_without": 302,
+  "kept": false
+ }
+}
