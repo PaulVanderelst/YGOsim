@@ -682,7 +682,7 @@ function tally(duels) {
 }
 const score = t => `${t.w}–${t.l}${t.d ? "–" + t.d : ""}`;
 const groupBy = (list, f) => { const m = new Map(); for (const x of list) { const k = f(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
-const RES = { w: ["W", "Win", "good"], l: ["L", "Loss", "bad"], d: ["D", "Draw", "grey"] };
+const RES = { w: ["W", "Win", "good", "1–0 win"], l: ["L", "Loss", "bad", "0–1 loss"], d: ["D", "Draw", "grey", "½–½ draw"] };
 const dots = duels => `<span class="dots">${duels.map(x => `<i class="${x.r}" title="${esc(`${RES[x.r][1]}: ${x.me} vs ${x.ai}`)}">${RES[x.r][0]}</i>`).join("")}</span>`;
 const deckName = n => deckByName(n) ? `<a class="dname" href="#/deck/${encodeURIComponent(n)}">${deckThumb(n)}<b>${esc(n)}</b></a>` : `<span class="dname muted">${esc(n)} (deleted)</span>`;
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - new Date(t)) / 60000)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} day${Math.round(m / 1440) === 1 ? "" : "s"} ago`; };
@@ -694,13 +694,13 @@ function duelsView(el, all, by, redraw) {
     `<button type="button" data-level="${k}" class="${k === level ? "on" : ""}" ${l.length ? "" : "disabled"}>${n}${l.length ? ` · ${pct(tally(l).rate, 0)}` : ""}</button>`).join("")}</span></div>` : "";
   const t = tally(duels), first = tally(duels.filter(x => x.first)), second = tally(duels.filter(x => !x.first));
   const table = (title, key) => { const rows = [...groupBy(duels, x => x[key])].map(([k, v]) => [k, tally(v), v]).sort((a, b) => b[1].n - a[1].n || b[1].rate - a[1].rate);
-    return `<div class="panel"><h2>${title}</h2><table class="compact"><thead><tr><th>Deck</th><th class="num">W–L</th><th class="num">Win rate</th><th class="hidem">Last duels</th></tr></thead><tbody>${rows.map(([k, r, v]) =>
+    return `<div class="panel"><h2>${title}</h2><table class="compact"><thead><tr><th>Deck</th><th class="num" title="Your wins – the computer's wins">You–CPU</th><th class="num">Win rate</th><th class="hidem">Last duels</th></tr></thead><tbody>${rows.map(([k, r, v]) =>
       `<tr><td>${deckName(k)}</td><td class="num">${score(r)}</td><td class="num wr" style="${heat(r.rate)}">${pct(r.rate, 0)}</td><td class="hidem">${dots(v.slice(0, 5))}</td></tr>`).join("")}</tbody></table></div>`; };
-  el.innerHTML = levels + `<div class="panel"><div class="stats"><div class="stat"><b>${pct(t.rate, 0)}</b><span>your win rate</span></div><div class="stat"><b>${score(t)}</b><span>wins–losses in ${t.n} duel${t.n === 1 ? "" : "s"}</span></div>
+  el.innerHTML = levels + `<div class="panel"><div class="stats"><div class="stat"><b>${pct(t.rate, 0)}</b><span>your win rate</span></div><div class="stat"><b>${score(t)}</b><span>you–computer in ${t.n} duel${t.n === 1 ? "" : "s"}</span></div>
       <div class="stat"><b>${first.n ? pct(first.rate, 0) : "–"}</b><span>going first (${first.n})</span></div><div class="stat"><b>${second.n ? pct(second.rate, 0) : "–"}</b><span>going second (${second.n})</span></div>
       <div class="stat"><b>${(duels.reduce((a, x) => a + x.turns, 0) / t.n).toFixed(1)}</b><span>avg turns</span></div><div class="stat">${dots(duels.slice(0, 10))}<span>latest first</span></div></div></div>
     <div class="${by.length > 1 ? "grid2 " : ""}section">${by.map(([k, title]) => table(title, k)).join("")}</div>
-    <div class="panel section"><h2>All duels</h2><div class="duels">${duels.map(x => `<div class="duelrow"><span class="tag ${RES[x.r][2]}">${RES[x.r][1]}</span><span class="who">${deckThumb(x.me)}<span>${esc(x.me)}</span> <span class="muted">vs</span> ${deckThumb(x.ai)}<span>${esc(x.ai)}</span></span>
+    <div class="panel section"><h2>All duels</h2><div class="duels">${duels.map(x => `<div class="duelrow"><span class="tag ${RES[x.r][2]}" title="${RES[x.r][1]} · you–computer">${RES[x.r][3]}</span><span class="who">${deckThumb(x.me)}<span>${esc(x.me)}</span> <span class="muted">vs</span> ${deckThumb(x.ai)}<span>${esc(x.ai)}</span></span>
       <span class="muted small what">${agentOf(x) === "think" ? `<span class="tag">${AGENTS.think.icon} thinks ahead</span> ` : ""}turn ${x.turns} · went ${x.first ? "first" : "second"}${x.why ? " · " + esc(x.why) : ""}${x.helped ? ` · 🤖 helped ${x.helped}×` : ""} · ${fmtDate(x.at)}</span><button type="button" class="btn sm" data-del="${esc(x.id)}" title="Remove this duel from your results" aria-label="Remove this duel">×</button></div>`).join("")}</div></div>`;
   $$("[data-level]", el).forEach(b => b.onclick = () => { el.dataset.level = b.dataset.level; duelsView(el, all, by, redraw); });
   $$("[data-del]", el).forEach(b => b.onclick = async () => { if (!confirm("Remove this duel from your results?")) return; b.disabled = true; await changeDuels({ del: b.dataset.del }); redraw(); });
@@ -761,6 +761,18 @@ async function loadMeta() {
   rows.filter(r => r.ranked).forEach((r, i) => { r.rank = i + 1; });
   return { rows, runs, byDeck: new Map(rows.map(r => [r.deck, r])), ranked: rows.filter(r => r.ranked).length };
 }
+// The meta, loaded once per visit (pickers and the Play page read it)
+const getMeta = () => Store.metaP || (Store.metaP = loadMeta().then(m => (Store.meta = m)).catch(() => { Store.metaP = null; return null; }));
+// Win rate of deck a against deck b in the meta tests: { rate, games } or null
+function matchupOf(meta, a, b) {
+  const r = meta && meta.byDeck.get(a), o = r && r.opp.find(x => x.name === b);
+  return o ? { rate: o.rate, games: o.games } : null;
+}
+// Tier, meta win rate and rank of a deck, as on the Decks page ("" while unknown)
+function metaLine(meta, name) {
+  const m = meta && meta.byDeck.get(name);
+  return m && m.ranked ? `${tierBadge(m)} <b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank}</span>` : meta ? '<span class="muted">meta –</span>' : "";
+}
 const TIERS = [["S", 0.6, "60% or more"], ["A", 0.55, "55–60%"], ["B", 0.5, "50–55%"], ["C", 0.4, "40–50%"], ["D", 0, "under 40%"]];
 const tierOf = rate => TIERS.findIndex(t => rate >= t[1]);
 const tierBadge = m => { const t = tierOf(m.rate); return `<span class="tbadge t${t}" title="Tier: ${TIERS[t][0]}, ${TIERS[t][2]}">${TIERS[t][0]}</span>`; };
@@ -798,7 +810,7 @@ function deckTiles(names, { max = 12, add = "Choose" } = {}) {
 }
 function rememberDeck(name) { LS.set("recentDecks", [name, ...LS.get("recentDecks", "").split(",").filter(n => n && n !== name)].slice(0, 6).join(",")); }
 // Opens the picker. Single: onPick(name) at the first tap. Multi: tap to switch decks on and off, onPick(names) with Done.
-function pickDecks({ title, selected = [], multi = false, exclude = [], random = false, onPick }) {
+function pickDecks({ title, selected = [], multi = false, exclude = [], random = false, vs = "", vsIsMine = false, onPick }) {
   const decks = Store.decks.filter(d => !exclude.includes(d.name)), chosen = new Set(selected.filter(n => decks.some(d => d.name === n)));
   const m = document.createElement("div"), opener = document.activeElement;
   let query = "", filter = "all", shown = [];
@@ -812,7 +824,10 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
     ${multi ? `<div class="pfoot"><span class="row"><button type="button" class="btn sm" data-all>Select shown</button><button type="button" class="btn sm" data-none>Clear</button></span><button type="button" class="btn primary" data-done></button></div>`
       : random ? '<div class="pfoot"><button type="button" class="btn" data-random>🎲 Surprise me</button></div>' : ""}</div>`;
   const item = d => { const on = chosen.has(d.name), why = deckMatch(d, query);
-    return `<button type="button" class="pitem ${on ? "on" : ""}" data-deck="${esc(d.name)}" aria-pressed="${on}" title="${esc(d.name)}">${deckArt(d)}<span class="flags">${deckFlags(d)}</span>${on ? '<span class="tick">✓</span>' : ""}<b>${esc(d.name)}</b><small>${esc(why ? "has " + why : deckSub(d))}</small></button>`; };
+    return `<button type="button" class="pitem ${on ? "on" : ""}" data-deck="${esc(d.name)}" aria-pressed="${on}" title="${esc(d.name)}">${deckArt(d)}<span class="flags">${deckFlags(d)}</span>${on ? '<span class="tick">✓</span>' : ""}<b>${esc(d.name)}</b><small>${esc(why ? "has " + why : deckSub(d))}</small>${pstat(d)}</button>`; };
+  // what the Decks page shows (tier, meta win rate, rank) and, when choosing against a deck, the matchup
+  const pstat = d => { const meta = Store.meta, mu = vs && vs !== d.name && (vsIsMine ? matchupOf(meta, vs, d.name) : matchupOf(meta, d.name, vs)), line = metaLine(meta, d.name);
+    return line || mu ? `<small class="pstat">${line}${mu ? ` <span class="mu" title="${esc(vsIsMine ? vs : d.name)} against ${esc(vsIsMine ? d.name : vs)}: ${mu.games} games in the meta tests">· ${vsIsMine ? "you win" : "vs " + esc(vs)} <b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b></span>` : ""}</small>` : ""; };
   // one deck to pick: one picture per deck, with a switch for its versions
   const one = d => versionsOf(d).filter(x => decks.includes(x)).length < 2 ? item(d) : `<div class="pfam">${item(d).replace(`<b>${esc(d.name)}</b>`, () => `<b>${esc(famOf(d))}</b>`)}${versionTabs(d)}</div>`;
   const perDeck = list => [...groupBy(list, famOf).values()].map(v => activeVersion(v[0], v));
@@ -856,6 +871,7 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
   $("#pq", m).oninput = e => { query = e.target.value; draw(); $(".pbody", m).scrollTop = 0; };
   document.addEventListener("keydown", key); window.addEventListener("hashchange", close);
   document.body.style.overflow = "hidden"; document.body.appendChild(m); draw();
+  if (!Store.meta) getMeta().then(x => { if (x && m.isConnected) { const top = $(".pbody", m).scrollTop; draw(); $(".pbody", m).scrollTop = top; } });
   if (matchMedia("(hover: hover)").matches) $("#pq", m).focus(); // on touch screens the keyboard would hide the pictures
 }
 

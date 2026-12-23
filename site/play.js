@@ -98,12 +98,15 @@ window.playPage = async (app, _arg, params) => {
   const drawDecks = () => {
     $("#pdecks").innerHTML = [["me", "Your deck"], ["ai", "Opponent's deck"]].map(([k, label]) => {
       const x = deckByName(sel[k]), ids = [...new Set(sortCards(x.main))].slice(0, 12);
-      return `<div class="pdeck">${deckButton("p" + k, x, label)}${versionTabs(x)}<div class="mini">${ids.map(id => imgTag(id)).join("")}</div><div class="small muted pnote" data-note="${k}"></div></div>`;
-    }).join('<span class="vs">VS</span>');
+      return `<div class="pdeck">${deckButton("p" + k, x, label)}${versionTabs(x)}<div class="small pmeta">${metaLine(Store.meta, x.name)}</div><div class="mini">${ids.map(id => imgTag(id)).join("")}</div><div class="small muted pnote" data-note="${k}"></div></div>`;
+    }).join(`<span class="vs">VS${matchHtml()}</span>`);
     $$("#pdecks [data-ver]").forEach(b => b.onclick = () => { const k = $$("#pdecks .pdeck").indexOf(b.closest(".pdeck")) ? "ai" : "me"; sel[k] = b.dataset.ver; if (k === "me") { useVersion(deckByName(sel.me)); drawRules(); } drawDecks(); notes(); });
-    $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });
-    $("#pai").onclick = () => pickDecks({ title: "Opponent's deck", selected: [sel.ai], random: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
+    $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: sel.ai, onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });
+    $("#pai").onclick = () => pickDecks({ title: "Opponent's deck", selected: [sel.ai], random: true, vs: sel.me, vsIsMine: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
   };
+  // matchup of the two chosen decks in the meta tests
+  const matchHtml = () => { const mu = matchupOf(Store.meta, sel.me, sel.ai);
+    return mu ? `<span class="pmu" title="Win rate of ${esc(sel.me)} against ${esc(sel.ai)}: ${mu.games} computer-vs-computer games in the meta tests"><b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b><small>your deck wins</small></span>` : ""; };
   let duels = [];
   const drawLevel = () => { $$("[data-level]", app).forEach(b => { b.classList.toggle("on", b.dataset.level === sel.level); b.setAttribute("aria-pressed", b.dataset.level === sel.level); }); $("#plnote").textContent = AGENTS[sel.level].note; };
   $$("[data-level]", app).forEach(b => b.onclick = () => { sel.level = b.dataset.level; drawLevel(); notes(); });
@@ -115,6 +118,7 @@ window.playPage = async (app, _arg, params) => {
     ai.innerHTML = brain ? `🧠 Trained player${v ? `, wins ${pct(v.win_rate_after, 0)} against the other decks` : ""}` : `Not trained yet: an easier opponent. <a href="#/training">Train it</a>`;
   };
   drawRules(); drawDecks(); drawLevel(); notes();
+  if (!Store.meta) getMeta().then(x => { if (x && $("#pdecks")) drawDecks(); });
   loadDuels().then(x => { duels = x; notes(); }).catch(() => {});
   $("#pgo").onclick = async () => {
     const me = deckByName(sel.me), ai = deckByName(sel.ai);
