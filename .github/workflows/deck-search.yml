@@ -1,0 +1,158 @@
+name: Deck search
+
+run-name: "Deck search: ${{ inputs.name }} (${{ inputs.archetype }}) · ${{ inputs.islands }} × ${{ inputs.minutes }} min"
+
+# Finds the strongest list around an archetype: several searches run side by side from the starting lists
+# in search/<name>/seed-*.txt, then their best lists play each other's games, the winner gets a trained
+# player and is saved as decks/<name>.txt / .ydk / .brain.json.
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Deck name to create (folder search/<name>/ holds the starting lists and pool.txt)'
+        default: 'naturia'
+      archetype:
+        description: 'Archetype word in the card names'
+        default: 'Naturia'
+      min_archetype:
+        description: 'Least archetype cards in the main deck'
+        default: '12'
+      cover:
+        description: 'Card shown on the deck tile'
+        default: 'Naturia Beast'
+      islands:
+        description: 'Searches side by side (1-12)'
+        default: '8'
+      minutes:
+        description: 'Search time in minutes (max 230)'
+        default: '185'
+      games:
+        description: 'Games per opponent per try'
+        default: '24'
+      opponents:
+        description: 'Opponents: topN (best N decks of the meta), all, or names'
+        default: 'top12'
+      train_minutes:
+        description: 'Training of the winner (0 = none)'
+        default: '55'
+      format:
+        default: 'personal'
+      rules:
+        default: 'mr3-draw'
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      islands: ${{ steps.p.outputs.islands }}
+    steps:
+      - id: p
+        env:
+          N: ${{ inputs.islands }}
+        run: |
+          n=${N//[^0-9]/}; [ -z "$n" ] && n=8; [ "$n" -gt 12 ] && n=12; [ "$n" -lt 1 ] && n=1
+          echo "islands=$(python3 -c "import json;print(json.dumps(list(range(1,$n+1))))")" >> "$GITHUB_OUTPUT"
+
+  search:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 260
+    strategy:
+      fail-fast: false
+      matrix:
+        island: ${{ fromJSON(needs.plan.outputs.islands) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-sim
+      - name: Search
+        shell: bash
+        env:
+          NAME: ${{ inputs.name }}
+          ARCH: ${{ inputs.archetype }}
+          MINARCH: ${{ inputs.min_archetype }}
+          MINUTES: ${{ inputs.minutes }}
+          GAMES: ${{ inputs.games }}
+          OPP: ${{ inputs.opponents }}
+          FORMAT: ${{ inputs.format }}
+          RULES: ${{ inputs.rules }}
+          ISLAND: ${{ matrix.island }}
+        run: |
+          m=${MINUTES%.*}; [ -z "$m" ] && m=120; [ "$m" -gt 230 ] && m=230
+          seeds=(search/$NAME/seed-*.txt)
+          seed=${seeds[$(( (ISLAND - 1) % ${#seeds[@]} ))]}
+          shake=$(( (ISLAND - 1) / ${#seeds[@]} * 3 ))   # the first search of each starting list starts as written
+          pool=(); [ -f "search/$NAME/pool.txt" ] && pool=(--pool "search/$NAME/pool.txt")
+          python3 scripts/deckopt.py --seed-deck "$seed" --archetype "$ARCH" --min-arch "$MINARCH" "${pool[@]}" \
+            --format "$FORMAT" --rules "$RULES" --opponents "$OPP" --games "$GAMES" --minutes "$m" \
+            --seed "$(( GITHUB_RUN_ID % 100000 * 20 + ISLAND ))" --start-shake "$shake" --out "out/island-$ISLAND" | tee "out-$ISLAND.log"
+          { echo "## Search $ISLAND from $(basename "$seed")"; echo '```'; tail -n 70 "out-$ISLAND.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: island-${{ matrix.island }}
+          path: out/
+
+  final:
+    needs: search
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-sim
+      - uses: actions/download-artifact@v4
+        with:
+          path: found/
+      - name: Compare the best lists
+        shell: bash
+        env:
+          ARCH: ${{ inputs.archetype }}
+          OPP: ${{ inputs.opponents }}
+          FORMAT: ${{ inputs.format }}
+          RULES: ${{ inputs.rules }}
+        run: |
+          python3 scripts/deckopt.py --final found --archetype "$ARCH" --format "$FORMAT" --rules "$RULES" \
+            --opponents "$OPP" --games 60 --seed "$(( GITHUB_RUN_ID % 100000 ))" --out final | tee final.log
+          { echo '## Final comparison'; echo '```'; cat final.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save the deck
+        shell: bash
+        env:
+          NAME: ${{ inputs.name }}
+          COVER: ${{ inputs.cover }}
+          FORMAT: ${{ inputs.format }}
+        run: |
+          cover=$(python3 -c "
+          import sqlite3,sys; r=sqlite3.connect('vendor/cdb/cards.cdb').execute('select id from texts where name=?',(sys.argv[1],)).fetchone(); print(r[0] if r else '')" "$COVER")
+          { echo "# format $FORMAT"; [ -n "$cover" ] && echo "# cover $cover $COVER"; cat final/best.txt; } > "decks/$NAME.txt"
+          { echo "#created by YGOsim deck search"; echo "#format $FORMAT"; [ -n "$cover" ] && echo "#cover $cover"; grep -v '^#created' final/best.ydk; } > "decks/$NAME.ydk"
+          mkdir -p "results/deck-search/$NAME"
+          cp final/final.json "results/deck-search/$NAME/final.json"
+          for d in found/island-*/island-*; do [ -f "$d/search.json" ] && cp "$d/search.json" "results/deck-search/$NAME/$(basename "$d").json"; done
+          ls "results/deck-search/$NAME"
+      - name: Train the winner
+        if: inputs.train_minutes != '0'
+        shell: bash
+        env:
+          NAME: ${{ inputs.name }}
+          TM: ${{ inputs.train_minutes }}
+          RULES: ${{ inputs.rules }}
+        run: |
+          opp=$(python3 -c "import json;print(','.join(json.load(open('final/final.json'))['opponents']))")
+          python3 scripts/train.py --deck "$NAME" --opponents "$opp" --minutes "$TM" --games 40 --rules "$RULES" \
+            --check-minutes 15 --seed "$GITHUB_RUN_ID" | tee train.log
+          { echo '## Training'; echo '```'; tail -n 40 train.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        shell: bash
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          git config user.name "ygosim-bot"
+          git config user.email "ygosim-bot@users.noreply.github.com"
+          git add "decks/$NAME.txt" "decks/$NAME.ydk" "results/deck-search/$NAME"
+          [ -f "decks/$NAME.brain.json" ] && git add "decks/$NAME.brain.json"
+          git commit -q -m "Deck search: $NAME"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1

@@ -1,0 +1,45 @@
+# Extra cards the Naturia search may try (besides every Naturia card and every card already used in a deck of the repo).
+# Only cards legal in the format are used (personal: TCG release before 2016, banlist limits).
+Giant Rat
+Lonefire Blossom
+Glow-Up Bulb
+Spore
+Dandylion
+Rose Lover
+Debris Dragon
+Gigaplant
+Tytannial, Princess of Camellias
+Fossil Dyna Pachycephalo
+Thunder King Rai-Oh
+Effect Veiler
+Maxx "C"
+Swift Scarecrow
+Battle Fader
+Gorz the Emissary of Darkness
+Tragoedia
+Sangan
+Mystic Tomato
+Call of the Haunted
+Mirror Force
+Soul Charge
+Upstart Goblin
+Swords of Revealing Light
+Royal Oppression
+Mind Crush
+Dust Tornado
+Gozen Match
+Rivalry of Warlords
+Macro Cosmos
+Light-Imprisoning Mirror
+Shadow-Imprisoning Mirror
+Book of Moon
+Enemy Controller
+Forbidden Lance
+Mystical Space Typhoon
+Pot of Duality
+Fiendish Chain
+Dimensional Prison
+Bottomless Trap Hole
+Compulsory Evacuation Device
+Solemn Warning
+Torrential Tribute

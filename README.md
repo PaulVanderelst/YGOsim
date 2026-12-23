@@ -61,6 +61,7 @@ Everything you do there is saved in this repository, and tests and training run 
 | Meta test (`fight.yml`) | Some decks against opponents, or all against all, shared out over up to 40 machines; commits `run.json`, `summary.json` (small, for lists) and `matchups.json` in `results/runs/<id>/` |
 | Train deck | Teaches one deck's player against opponents; commits `decks/<deck>.brain.json` |
 | Automatic training | Every night: starts a training for each deck that is new or whose list changed since its last one (`scripts/auto_train.py`) |
+| Deck search (`deck-search.yml`) | Builds the strongest list around an archetype: several searches side by side swap cards (any legal card, other archetypes included) and keep what wins more against the best decks; the winner is compared on more games, trained and saved as `decks/<name>.*` (`scripts/deckopt.py`, starting lists in `search/<name>/`) |
 | Benchmark players | Mirror matches of two players on every deck, one machine per deck (to test a player change) |
 | Convert decklists | `decks/*.txt` → `decks/*.ydk` on push |
 | Publish interface | Builds the card data and deploys `site/` to GitHub Pages (on changes to `site/`, and weekly for new cards) |
@@ -153,4 +154,6 @@ are underrated until the players get smarter.
 - `scripts/train.py` – trains a deck's brain; `scripts/bench.py` – mirror benchmark of two players
 - `scripts/build_site_data.py` – card data for the interface and the Play page
 - `scripts/txt2ydk.py` – text decklist → `.ydk`
+- `scripts/deckopt.py` – deck search; `search/<name>/` – its starting lists and extra cards; `results/deck-search/<name>/` – what it found
+- `scripts/card_dates.py` – first TCG release date of every card (`formats/card-dates.json`, from the YGOJSON data) to keep newer cards out of a format
 - `scripts/report.py` – `summary.json` → markdown report
