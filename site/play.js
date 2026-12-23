@@ -23,7 +23,7 @@ async function loadPlayData() {
   if (ENG) return;
   const [e, s] = await Promise.all([fetch("data/engine-cards.json"), fetch("engine/strings.json")]);
   if (!e.ok) throw new Error("data/engine-cards.json is missing: it is built when the site is deployed.");
-  ENG = await e.json(); STR = await s.json();
+  ENG = await e.json(); STR = await s.json(); ENG.neg = new Set(ENG.negates || []);
 }
 const shown = code => (!DB.byId.has(+code) && ENG && ENG.cards[code] && ENG.cards[code][0]) ? ENG.cards[code][0] : +code;
 const cname = code => code ? card(shown(code)).name : "a face-down card";
@@ -45,6 +45,7 @@ class Rd {
   loc() { return { con: this.u8(), loc: this.u8(), seq: this.u32(), pos: this.u32() }; }
 }
 const i32 = (...xs) => { const b = new Uint8Array(4 * xs.length), v = new DataView(b.buffer); xs.forEach((x, k) => v.setInt32(4 * k, x, true)); return b; };
+const SPSUMMON_HINT = 509;            // "Select the card(s) to Special Summon"
 const cardsResp = idx => { const b = new Uint8Array(8 + 2 * idx.length), v = new DataView(b.buffer); v.setInt32(0, 1, true); v.setUint32(4, idx.length, true); idx.forEach((x, k) => v.setUint16(8 + 2 * k, x, true)); return b; };
 const whose = con => con === S.human ? "your" : "opponent's";
 const where = o => {
@@ -233,6 +234,10 @@ async function onState(st) {
   S.busy = !!st.partial; S.sent++;
   S.actKeys = S.pickKeys = S.picked = null; S.onCardClick = null;
   // replay the engine's steps: board after each one; stop on each opponent move until you tap
+  for (const e of (st.frames || []).flatMap(f => f.e).concat(st.events || [])) { // whose card or Summon is the newest one
+    if (["chain", "summon", "spsummon", "flip"].includes(e.t)) S.newest = e.p; else if (e.t === "phase" || e.t === "turn") S.newest = null;
+    if (e.t === "chain") S.newestText = descText(e.d); else if (e.t === "phase" || e.t === "summon") S.newestText = "";
+  }
   for (const f of st.frames || []) {
     S.nextBoard = f.b;
     noteRecent(f.e);
@@ -564,7 +569,7 @@ function askOptions(title, opts, extraButtons = [], sub = "", listAll = false) {
   });
   $("#dq").onclick = e => {
     const b = e.target.closest("[data-i]");
-    if (b) return send("respond", opts[+b.dataset.i].resp);
+    if (b) { const o = opts[+b.dataset.i]; if (o.pick) o.pick(); return send("respond", o.resp); }
     const x = e.target.closest("[data-x]");
     if (x) send("respond", extraButtons[+x.dataset.x].resp);
   };
@@ -638,6 +643,14 @@ function ask(q) {
   S.q = q;
   S.moment = q.t === M.IDLECMD || q.t === M.BATTLECMD ? "" : phaseMoment(0);
   const r = new Rd(q.p), t = q.t;
+  // Several monsters summoned at once: their positions are asked one after the other (with nothing but their zones between)
+  const run = S.posAsked && !(S.lastEvents || []).some(e => ["chain", "phase", "turn", "attack"].includes(e.t));
+  if (t !== M.PLACE && t !== M.DISFIELD) {
+    S.posAsked = t === M.POSITION;
+    if (t !== M.POSITION || !run && !q.retry) S.posAll = 0;
+    if (t !== M.POSITION) S.summoning = 0; // how many monsters you just chose to Special Summon
+  }
+  if (q.retry) S.posAll = 0;
   const retry = q.retry ? '<div class="notice err small">That choice was not valid, try again.</div>' : "";
   const loc10 = () => r.loc();
   switch (t) {
@@ -681,6 +694,12 @@ function ask(q) {
       S.moment = phaseMoment(timing);
       const n = r.u32(), opts = [];
       for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(), d = r.u64(); r.u8(); opts.push({ code, con: l.con, loc: l.loc, seq: l.seq, key: l.loc & (L.HAND | L.MZONE | L.SZONE) ? `${l.con}.${l.loc}.${l.seq}` : null, label: actLabel(d), where: where(l), resp: i32(i) }); }
+      // your own card or Summon: a card that would only negate it (Solemn Warning) isn't offered
+      if (S.newest === S.human && !forced && !q.retry) {
+        const keep = opts.filter(o => !(ENG.neg.has(o.code) && (!(ENG.cards[o.code] && ENG.cards[o.code][2] & 1) || /negat/i.test(o.label))));
+        if (!keep.length) return send("respond", i32(-1));
+        opts.splice(0, opts.length, ...keep);
+      }
       // timely (from the engine): how many of these fit this moment: anything while a chain is being built or an attack is
       // declared, effects that just triggered (Scrap Factory), cards meant for this phase. Those are always asked.
       const interesting = timely > 0 || S.lastEvents.some(e => (["chain", "summon", "spsummon", "flip", "attack"].includes(e.t) && e.p !== S.human)) ||
@@ -706,7 +725,7 @@ function ask(q) {
     case M.CARD: {
       r.u8(); const cancel = r.u8(), min = r.u32(), max = r.u32(), n = r.u32(), cands = [];
       for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(); cands.push({ code, ...l }); }
-      return askCards(retry + hintText(q, "Select card(s)"), cands, { min, max: Math.min(max, n), cancel: !!cancel, resp: cardsResp });
+      return askCards(retry + hintText(q, "Select card(s)"), cands, { min, max: Math.min(max, n), cancel: !!cancel, resp: p => { if (q.hint === SPSUMMON_HINT) S.summoning = p.length; return cardsResp(p); } });
     }
     case M.TRIBUTE: {
       r.u8(); const cancel = r.u8(), min = r.u32(), max = r.u32(), n = r.u32(), cands = [];
@@ -721,19 +740,20 @@ function ask(q) {
       for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(); a.push({ code, ...l, idx: i }); }
       const n2 = r.u32(), b = [];
       for (let i = 0; i < n2; i++) { const code = r.u32(), l = loc10(); b.push({ code, ...l, idx: n + i, sel: true }); }
-      const all = a.concat(b);
+      const all = a.concat(b), summon = q.hint === SPSUMMON_HINT;
+      const take = c => { if (summon) S.summoning = b.length + (c.sel ? -1 : 1); send("respond", i32(1, c.idx)); };
       S.opts = null;
       const keyOf = fieldKey;
-      setQ(`${retry}<div class="qt">${hintText(q, "Select card(s)")}</div><div class="muted small">${b.length} chosen · need ${min}${max > min ? "–" + max : ""}. Tap a chosen card to remove it.</div>
+      setQ(`${retry}<div class="qt">${hintText(q, "Select card(s)")}</div><div class="muted small qsub">${b.length} chosen · need ${min}${max > min ? "–" + max : ""}. Tap a chosen card to remove it.</div>
         <div class="cpick">${all.map((c, i) => `<div class="cp ${c.sel ? "on" : ""}" data-c="${i}" ${keyOf(c) ? "data-onfield" : ""}>${c.code && !secret(c) ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}</small></div>`).join("")}</div>
         <div class="row qbtns">${fin ? '<button class="btn primary" id="qfin">Done</button>' : ""}${cancel && !fin ? '<button class="btn" id="qfin">Cancel</button>' : ""}</div>`, {
         pickKeys: new Set(a.map(keyOf).filter(Boolean)), picked: new Set(b.map(keyOf).filter(Boolean)),
-        onCardClick: key => { const c = all.find(x => keyOf(x) === key); if (!c) return false; send("respond", i32(1, c.idx)); return true; },
+        onCardClick: key => { const c = all.find(x => keyOf(x) === key); if (!c) return false; take(c); return true; },
       });
       $("#dq").onclick = e => {
         const c = e.target.closest("[data-c]");
-        if (c) return send("respond", i32(1, all[+c.dataset.c].idx));
-        if (e.target.id === "qfin") send("respond", i32(-1));
+        if (c) return take(all[+c.dataset.c]);
+        if (e.target.id === "qfin") { if (summon) S.summoning = b.length; send("respond", i32(-1)); }
       };
       return;
     }
@@ -751,7 +771,10 @@ function ask(q) {
     }
     case M.POSITION: {
       r.u8(); const code = r.u32(), pos = r.u8(), opts = [];
+      if (S.posAll & pos) return send("respond", i32(S.posAll)); // "All in Attack" answered it
+      const several = S.summoning > 1 || run || /special summon.*\bmonsters\b/i.test(S.newestText || ""); // e.g. Rescue Rabbit: "Special Summon 2 … Monsters"
       for (const b of [1, 2, 4, 8]) if (pos & b) opts.push({ label: POSNAME[b], resp: i32(b) });
+      if (several) for (const [b, l] of [[1, "All in Attack"], [4, "All in Defense"]]) if (pos & b) opts.push({ label: `⏩ ${l}`, resp: i32(b), pick: () => { S.posAll = b; } });
       return askOptions(`${retry}Battle position of ${esc(cname(code))}`, opts);
     }
     case M.RACE: case M.ATTRIB: {

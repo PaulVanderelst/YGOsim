@@ -8,6 +8,7 @@ cards-text.json: {id: card text} (loaded only when a card is opened or text is s
 """
 import json
 import os
+import re
 import sqlite3
 import sys
 
@@ -44,8 +45,11 @@ from cardtext import float_flags, play_first_flag, ritual_flags, summon_flags, t
 # 4/8/256 + zone bits 16-64 + 128 = targeting (cardtext.py), 512/1024 = summon effect / pump, 2048 = searches its deck, 4096 = play first,
 # 8192 = pays when destroyed, 16384 = also destroys one of our cards,
 # bits 32768 and up = Ritual cards and "tribute up to N ... draw" (ritual_flags).
+# negates: cards that negate a Summon or an activation (Solemn Warning): the play page doesn't offer them against your own cards.
+NEGATES = re.compile(r"(?<!if you )negate (?:the|that) (?:(?:normal|special|flip) )?(?:summon|activation)", re.I)
 eng = {}
 strs = {}
+negates = []
 for cid, alias, setcode, typ, atk, df, lv, race, attr, desc, *s16 in con.execute(
         "select d.id, d.alias, d.setcode, d.type, d.atk, d.def, d.level, d.race, d.attribute, t.desc, "
         + ", ".join("t.str%d" % i for i in range(1, 17)) + " from datas d join texts t on t.id = d.id"):
@@ -60,6 +64,8 @@ for cid, alias, setcode, typ, atk, df, lv, race, attr, desc, *s16 in con.execute
     if "add" in low and "from your deck" in low:
         flags |= 2048  # searches its deck (combo book lines may fetch a card)
     eng[cid] = [alias, [(setcode >> (16 * k)) & 0xffff for k in range(4)], typ, atk, df, lv, race, attr, flags]
+    if NEGATES.search(desc or ""):
+        negates.append(cid)
     s = [x or "" for x in s16]
     while s and not s[-1]:
         s.pop()
@@ -67,5 +73,5 @@ for cid, alias, setcode, typ, atk, df, lv, race, attr, desc, *s16 in con.execute
         strs[cid] = s
 eout = os.path.join(os.path.dirname(out), "engine-cards.json")
 with open(eout, "w") as f:
-    json.dump({"cards": eng, "strings": strs}, f, separators=(",", ":"), ensure_ascii=False)
+    json.dump({"cards": eng, "strings": strs, "negates": negates}, f, separators=(",", ":"), ensure_ascii=False)
 print("engine data -> %s (%.1f MB)" % (eout, os.path.getsize(eout) / 1e6))
