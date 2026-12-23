@@ -2,11 +2,11 @@
  "deck": "scrap-raptor",
  "global": {
   "attack_margin": 0.0,
-  "battle_eagerness": 1.503,
-  "chain_vs_opponent": 0.799,
-  "chain_on_own": 0.15,
+  "battle_eagerness": 2.327,
+  "chain_vs_opponent": 0.487,
+  "chain_on_own": 0.024,
   "chain_vs_attack": 0.864,
-  "chain_opp_turn": 0.031,
+  "chain_opp_turn": 0,
   "chain_own_turn": 0.302,
   "chain_vs_summon": 1,
   "set_below_atk": 1500.0
@@ -14,7 +14,7 @@
  "cards": {
   "94192409": {
    "play": 1.0,
-   "chain": 1.0,
+   "chain": 2.238,
    "pick": -1339.096,
    "keep": -1075.293,
    "name": "Compulsory Evacuation Device"
@@ -23,7 +23,7 @@
    "play": 0.828,
    "chain": 1.0,
    "pick": 1309.75,
-   "keep": 0.0,
+   "keep": -629.564,
    "name": "Scrap Factory"
   },
   "56746202": {
@@ -31,7 +31,8 @@
    "chain": 1.0,
    "pick": 0.0,
    "keep": 1068.607,
-   "name": "Scrap Chimera"
+   "name": "Scrap Chimera",
+   "aim": 0
   },
   "67169062": {
    "play": 1.0,
@@ -44,8 +45,9 @@
    "play": 2.085,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": -244.033,
-   "name": "Scrap Raptor"
+   "keep": 906.963,
+   "name": "Scrap Raptor",
+   "aim": 0
   },
   "83764718": {
    "play": 2.126,
@@ -64,9 +66,10 @@
   "90411554": {
    "play": 1.042,
    "chain": 1.0,
-   "pick": -21.852,
+   "pick": -16.913,
    "keep": 0.0,
-   "name": "Redox, Dragon Ruler of Boulders"
+   "name": "Redox, Dragon Ruler of Boulders",
+   "aim": 0
   },
   "76774528": {
    "play": 1.0,
@@ -91,7 +94,7 @@
   },
   "19139516": {
    "play": 1.0,
-   "chain": 1.0,
+   "chain": 1.017,
    "pick": 0.0,
    "keep": 634.472,
    "name": "Scrap Beast"
@@ -107,7 +110,7 @@
    "play": 1.0,
    "chain": 1.0,
    "pick": 0.0,
-   "keep": 121.074,
+   "keep": -282.681,
    "name": "Solemn Warning"
   },
   "37520316": {
@@ -147,19 +150,19 @@
    "aim": -1
   },
   "83135907": {
-   "play": 1.343,
+   "play": 0.687,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": -1248.092,
    "keep": 0.0,
    "name": "Scrap Goblin"
   },
   "48445393": {
-   "play": 1.0,
+   "play": 0.824,
    "chain": 1.0,
    "pick": 0.0,
    "keep": 0.0,
    "name": "Scrapstorm",
-   "aim": 1
+   "aim": 0
   },
   "17626381": {
    "play": 1.644,
@@ -167,12 +170,47 @@
    "pick": 0.0,
    "keep": 0.0,
    "name": "Supply Squad"
+  },
+  "43932460": {
+   "play": 1.0,
+   "chain": 0.462,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Naturia Landoise"
+  },
+  "52352005": {
+   "play": 0.815,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "XX-Saber Gottoms"
+  },
+  "50078509": {
+   "play": 1.0,
+   "chain": 0.353,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Fiendish Chain"
+  },
+  "82633039": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 1630.484,
+   "keep": 0.0,
+   "name": "Castel, the Skyblaster Musketeer"
+  },
+  "80666118": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 428.518,
+   "name": "Scarlight Red Dragon Archfiend"
   }
  },
  "training": {
   "list": "8f3fb1eb",
   "player": 3,
-  "finished": "2026-12-23T00:45:43+00:00",
+  "finished": "2026-12-23T16:05:13+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -188,6 +226,7 @@
    "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
+   "madolche-ghostrick",
    "madolche-speedroid",
    "madolche-tg",
    "mermail",
@@ -201,21 +240,22 @@
    "six-samurai",
    "sylvan",
    "volcanic-control",
+   "yang-zing-scrap",
    "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 96,
-  "kept_changes": 7,
-  "minutes": 197.3,
+  "iterations": 71,
+  "kept_changes": 13,
+  "minutes": 198.2,
   "validation": {
-   "games": 11600,
-   "win_rate_before": 0.2613,
-   "win_rate_after": 0.2776,
-   "margin95": 0.0081
+   "games": 12400,
+   "win_rate_before": 0.3939,
+   "win_rate_after": 0.4617,
+   "margin95": 0.0088
   },
-  "sessions": 2,
+  "sessions": 3,
   "log": [
    {
     "at": "2026-12-22T16:20:55Z",
@@ -230,6 +270,13 @@
     "after": 0.2776,
     "minutes": 197,
     "opponents": 29
+   },
+   {
+    "at": "2026-12-23T16:05:13+00:00",
+    "before": 0.3939,
+    "after": 0.4617,
+    "minutes": 198,
+    "opponents": 31
    }
   ],
   "history": [
@@ -1821,6 +1868,503 @@
     "old": 0.2741,
     "new": 0.2741,
     "kept": false
+   },
+   {
+    "iteration": 1,
+    "change": "Scrap Raptor.keep -244.03 -> -2343.63",
+    "old": 0.4306,
+    "new": 0.4113,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "chain_own_turn 0.30 -> 0.36",
+    "old": 0.3806,
+    "new": 0.3903,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "chain_on_own 0.15 -> 0.47; Solemn Warning.play 1.00 -> 0.53",
+    "old": 0.3935,
+    "new": 0.3984,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Solemn Judgment.chain 1.00 -> 1.85; Scrap Shark.keep 0.00 -> -160.96",
+    "old": 0.3806,
+    "new": 0.3806,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "XX-Saber Gottoms.play 1.00 -> 1.51",
+    "old": 0.3855,
+    "new": 0.3774,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Scrap Goblin.pick 0.00 -> 420.74; Torrential Tribute.chain 1.00 -> 0.33; Fiendish Chain.chain 1.00 -> 0.90",
+    "old": 0.3806,
+    "new": 0.3758,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "battle_eagerness 1.50 -> 2.33; Scrap Chimera.aim -1 -> +0",
+    "old": 0.3903,
+    "new": 0.3984,
+    "kept": true
+   },
+   {
+    "iteration": 8,
+    "change": "Redox, Dragon Ruler of Boulders.pick -21.85 -> -16.91; chain_vs_opponent 0.80 -> 0.66; Scrap Raptor.aim -1 -> +0",
+    "old": 0.3823,
+    "new": 0.3871,
+    "kept": true
+   },
+   {
+    "iteration": 9,
+    "change": "Scrap Raptor.play 2.08 -> 1.80",
+    "old": 0.3677,
+    "new": 0.3629,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Scrapstorm.aim +1 -> +0; Redox, Dragon Ruler of Boulders.aim -1 -> +0",
+    "old": 0.3968,
+    "new": 0.4065,
+    "kept": true
+   },
+   {
+    "iteration": 11,
+    "change": "Scrap Twin Dragon.play 1.00 -> 0.91",
+    "old": 0.421,
+    "new": 0.4177,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Scrap Factory.keep 0.00 -> 144.95; Naturia Landoise.chain 1.00 -> 3.68",
+    "old": 0.3677,
+    "new": 0.3677,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Scrapyard.play 1.00 -> 0.97; chain_vs_attack 0.86 -> 0.76",
+    "old": 0.3839,
+    "new": 0.3871,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Clear Wing Synchro Dragon.aim +1 -> +0",
+    "old": 0.4242,
+    "new": 0.4242,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Solemn Warning.pick 0.00 -> 40.80; Abyss Dweller.pick 0.00 -> 276.07",
+    "old": 0.3806,
+    "new": 0.3806,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Solemn Warning.keep 121.07 -> -694.52; Scrapstorm.chain 1.00 -> 0.63; Solemn Warning.chain 1.00 -> 2.55",
+    "old": 0.3968,
+    "new": 0.3935,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Scrap Raptor.keep -244.03 -> -810.31",
+    "old": 0.3952,
+    "new": 0.3952,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Scrap Goblin.play 1.34 -> 0.69",
+    "old": 0.4129,
+    "new": 0.4194,
+    "kept": true
+   },
+   {
+    "iteration": 19,
+    "change": "battle_eagerness 2.33 -> 3.21; Scrapstorm.play 1.00 -> 2.09; Scrap Twin Dragon.chain 1.00 -> 0.47",
+    "old": 0.3968,
+    "new": 0.4097,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Solemn Warning.pick 0.00 -> -94.81; chain_opp_turn 0.03 -> 0.00",
+    "old": 0.4306,
+    "new": 0.4403,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Supply Squad.chain 2.57 -> 1.97",
+    "old": 0.3919,
+    "new": 0.3919,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Solemn Warning.keep 121.07 -> -282.68; Naturia Landoise.chain 1.00 -> 0.46",
+    "old": 0.4161,
+    "new": 0.4177,
+    "kept": true
+   },
+   {
+    "iteration": 23,
+    "change": "chain_vs_opponent 0.66 -> 0.49; Scrap Beast.chain 1.00 -> 1.02; XX-Saber Gottoms.play 1.00 -> 0.82",
+    "old": 0.4226,
+    "new": 0.5177,
+    "kept": true
+   },
+   {
+    "iteration": 24,
+    "change": "Solemn Warning.pick 0.00 -> -1066.78; Scrap Golem.aim -1 -> +0; XX-Saber Gottoms.keep 0.00 -> 265.00",
+    "old": 0.4677,
+    "new": 0.4677,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Scrap Factory.pick 1309.75 -> 1138.60",
+    "old": 0.4597,
+    "new": 0.4597,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Fiendish Chain.chain 1.00 -> 1.06",
+    "old": 0.4565,
+    "new": 0.4581,
+    "kept": true
+   },
+   {
+    "iteration": 27,
+    "change": "Scrap Raptor.play 2.08 -> 2.10; Mystical Space Typhoon.chain 1.00 -> 0.98",
+    "old": 0.4903,
+    "new": 0.4919,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "chain_vs_summon 1.00 -> 0.88; Scrap Raptor.keep -244.03 -> -404.02",
+    "old": 0.4387,
+    "new": 0.4403,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Scrap Raptor.chain 1.00 -> 2.20; Pot of Avarice.keep 0.00 -> 777.50",
+    "old": 0.4629,
+    "new": 0.4629,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Castel, the Skyblaster Musketeer.pick 0.00 -> 1630.48",
+    "old": 0.4806,
+    "new": 0.4823,
+    "kept": true
+   },
+   {
+    "iteration": 31,
+    "change": "Scrapstorm.pick 0.00 -> 470.50",
+    "old": 0.5048,
+    "new": 0.5048,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Scrapstorm.keep 0.00 -> -161.90",
+    "old": 0.4806,
+    "new": 0.4806,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "attack_margin 0.00 -> -279.90; Scrap Raptor.chain 1.00 -> 0.87; Pot of Avarice.aim -1 -> +1",
+    "old": 0.5145,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Scrapstorm.play 1.00 -> 0.41; Castel, the Skyblaster Musketeer.pick 1630.48 -> 2145.16",
+    "old": 0.4661,
+    "new": 0.4548,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Compulsory Evacuation Device.play 1.00 -> 1.33",
+    "old": 0.521,
+    "new": 0.5226,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Scrap Chimera.aim +0 -> -1",
+    "old": 0.5032,
+    "new": 0.5032,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "PSY-Framelord Omega.play 1.00 -> 0.45; Scrapstorm.keep 0.00 -> -1294.04",
+    "old": 0.4435,
+    "new": 0.4435,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Scrap Beast.pick 0.00 -> 650.83; Castel, the Skyblaster Musketeer.pick 1630.48 -> 1730.53; chain_opp_turn 0.03 -> 0.35",
+    "old": 0.4774,
+    "new": 0.4177,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "chain_on_own 0.15 -> 0.02; Scrap Factory.keep 0.00 -> -629.56",
+    "old": 0.4661,
+    "new": 0.471,
+    "kept": true
+   },
+   {
+    "iteration": 40,
+    "change": "XX-Saber Gottoms.chain 1.00 -> 1.07",
+    "old": 0.4855,
+    "new": 0.4855,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Scrap Raptor.play 2.08 -> 0.98",
+    "old": 0.4758,
+    "new": 0.4677,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Fiendish Chain.play 1.00 -> 2.05; chain_opp_turn 0.03 -> 0.00",
+    "old": 0.4726,
+    "new": 0.4565,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Crimson Blader.pick 0.00 -> -722.12",
+    "old": 0.4935,
+    "new": 0.4935,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Scrap Factory.keep -629.56 -> -1155.63",
+    "old": 0.479,
+    "new": 0.4774,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Scrap Orthros.play 1.00 -> 2.04",
+    "old": 0.5032,
+    "new": 0.5032,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "chain_vs_summon 1.00 -> 1.00; Scrap Beast.aim +1 -> -1; Solemn Warning.pick 0.00 -> -989.81",
+    "old": 0.4903,
+    "new": 0.4903,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Clear Wing Synchro Dragon.aim +1 -> -1",
+    "old": 0.4758,
+    "new": 0.4758,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Fiendish Chain.pick 0.00 -> 882.59",
+    "old": 0.4516,
+    "new": 0.4565,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Compulsory Evacuation Device.pick -1339.10 -> -728.48",
+    "old": 0.4677,
+    "new": 0.4677,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Terraforming.pick 0.00 -> 2470.24; Scrap Beast.aim +1 -> -1; XX-Saber Gottoms.chain 1.00 -> 1.64",
+    "old": 0.4468,
+    "new": 0.4468,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Pot of Avarice.chain 6.17 -> 3.18; Scrap Orthros.aim -1 -> +0",
+    "old": 0.471,
+    "new": 0.471,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "set_below_atk 1500.00 -> 1189.88; Scrap Shark.play 1.00 -> 0.70",
+    "old": 0.4871,
+    "new": 0.4871,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Solemn Warning.keep -282.68 -> 159.91",
+    "old": 0.4984,
+    "new": 0.4984,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Scarlight Red Dragon Archfiend.keep 0.00 -> 428.52; Scrapstorm.play 1.00 -> 0.82; Compulsory Evacuation Device.chain 1.00 -> 2.24",
+    "old": 0.4645,
+    "new": 0.4661,
+    "kept": true
+   },
+   {
+    "iteration": 55,
+    "change": "Solemn Warning.pick 0.00 -> 643.66; Solemn Warning.play 1.00 -> 0.78; Naturia Landoise.chain 0.46 -> 0.16",
+    "old": 0.4968,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "chain_vs_attack 0.86 -> 0.85",
+    "old": 0.4887,
+    "new": 0.4887,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Scrap Twin Dragon.pick 0.00 -> 57.33; Scrapstorm.chain 1.00 -> 0.78; Scrap Raptor.chain 1.00 -> 1.37",
+    "old": 0.5065,
+    "new": 0.4952,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Castel, the Skyblaster Musketeer.play 1.00 -> 1.47",
+    "old": 0.4887,
+    "new": 0.4081,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Fiendish Chain.chain 1.06 -> 0.35",
+    "old": 0.4823,
+    "new": 0.4903,
+    "kept": true
+   },
+   {
+    "iteration": 60,
+    "change": "Solemn Warning.chain 1.00 -> 0.76",
+    "old": 0.4694,
+    "new": 0.4677,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Redox, Dragon Ruler of Boulders.aim +0 -> +1; Solemn Judgment.keep 755.30 -> -490.09; chain_vs_summon 1.00 -> 0.72",
+    "old": 0.471,
+    "new": 0.4726,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "chain_vs_attack 0.86 -> 0.96",
+    "old": 0.4694,
+    "new": 0.4677,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Compulsory Evacuation Device.keep -1075.29 -> 958.77; Compulsory Evacuation Device.play 1.00 -> 0.32",
+    "old": 0.4629,
+    "new": 0.471,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "chain_opp_turn 0.03 -> 0.00",
+    "old": 0.4806,
+    "new": 0.4823,
+    "kept": true
+   },
+   {
+    "iteration": 65,
+    "change": "chain_vs_opponent 0.49 -> 0.41; Scrap Dragon.keep 0.00 -> -645.39; Scrap Raptor.keep -244.03 -> 444.52",
+    "old": 0.4968,
+    "new": 0.4903,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Clear Wing Synchro Dragon.pick 0.00 -> 1136.07",
+    "old": 0.4484,
+    "new": 0.4484,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Solemn Judgment.play 1.00 -> 1.82",
+    "old": 0.5048,
+    "new": 0.5032,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Clear Wing Synchro Dragon.play 1.00 -> 1.67",
+    "old": 0.4839,
+    "new": 0.4839,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Pot of Avarice.chain 6.17 -> 3.30; XX-Saber Gottoms.keep 0.00 -> -2044.89",
+    "old": 0.5145,
+    "new": 0.5145,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "chain_own_turn 0.30 -> 0.37; Scrap Twin Dragon.chain 1.00 -> 0.47",
+    "old": 0.4903,
+    "new": 0.4903,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Scrap Raptor.keep -244.03 -> 906.96; Scrap Goblin.pick 0.00 -> -1248.09",
+    "old": 0.4613,
+    "new": 0.4677,
+    "kept": true
    }
   ]
  }
