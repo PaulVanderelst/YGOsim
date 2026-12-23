@@ -371,7 +371,10 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .cp small { display: block; font-size: 10px; color: var(--muted); text-align: center; line-height: 1.2; margin-top: 2px; }
 .cp.on { border-color: #ff9d00; background: #fff3dc; }
 .cp .tile:hover { outline: none; }
-.dctl { gap: 6px; }
+.dtools { display: flex; flex-wrap: wrap; gap: 6px; } .dctl { display: contents; } #dmore { display: none; }
+.duel [data-id], .duel img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* hold a card to read it */
+.step { display: flex; gap: 10px; align-items: flex-start; border-left: 4px solid var(--pc); padding-left: 8px; font-size: 14px; } .step img { width: 58px; border-radius: 3px; flex: none; cursor: pointer; }
+.chip.do { padding: 9px 14px; }
 .btn.small { padding: 4px 10px; font-size: 13px; }
 .dlog { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; overflow: auto; flex: 1 1000 auto; min-height: 0; font-size: 13px; } /* only the room the question leaves */
 .dlog .ll { padding: 2px 0; border-bottom: 1px solid #f1efea; }
@@ -393,43 +396,65 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
   .duel.showlog .dlog { display: block; }
   .chip img { width: 26px; height: 38px; }
 }
-/* Phone upright: the duel fills the screen. Field, hand and pane are stacked and don't move; the pane never lies on the
-   hand, except (.big) for choices that are not on the field and don't fit, e.g. a card from the Deck. */
-@media (max-width: 860px) and (orientation: portrait) {
+/* Phone: the duel fills the screen and nothing scrolls. Upright: field, hand and pane stacked; on its side: pane beside the
+   field. The pane never lies on the board: choices that don't fit become one row to swipe (.strip). */
+@media (max-width: 860px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
   body:has(.duel) .top { display: none; }
   body:has(.duel) { overscroll-behavior: none; }
-  main:has(.duel) { padding: env(safe-area-inset-top, 0px) 0 0; }
-  .duel { --cw: clamp(34px, calc((100vh - 370px) / 7.5), min(64px, calc((100vw - 16px) / 7 - 4px)));
-    position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 4px; height: calc(100vh - env(safe-area-inset-top, 0px)); }
-  @supports (height: 100svh) { .duel { --cw: clamp(34px, calc((100svh - 370px) / 7.5), min(64px, calc((100vw - 16px) / 7 - 4px))); height: calc(100svh - env(safe-area-inset-top, 0px)); } }
+  main:has(.duel) { padding: env(safe-area-inset-top, 0px) 0 0; max-width: none; }
+  .duel { --vh: 1vh; --cw: clamp(33px, calc((100 * var(--vh) - 312px) / 7.5), min(64px, calc((100vw - 16px) / 7 - 4px)));
+    position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 5px; padding: 4px; height: calc(100 * var(--vh) - env(safe-area-inset-top, 0px)); }
+  @supports (height: 1svh) { .duel { --vh: 1svh; } }
   .dfield { flex: none; min-width: 0; padding: 4px; }
   .dinfo { white-space: nowrap; overflow: hidden; } .dinfo .small { font-size: 11px; }
-  .dmid { min-height: 44px; } /* the same with or without a "Last:" line, so the cards don't move */
-  .dhand { flex-wrap: nowrap; min-height: 0; margin-top: 4px; padding: 6px 2px 4px; }
+  .dmid { padding: 3px 0; } .dmid .lastline { display: none; } /* the pane says it */
+  .dhand { flex-wrap: nowrap; min-height: calc(var(--cw) * 1.1 * 1.46 + 10px); margin-top: 3px; padding: 6px 2px 4px; }
   .dhand .fc { --cw: inherit; flex: 0 1 calc(var(--cw) * 1.1); width: auto; min-width: 0; height: calc(var(--cw) * 1.1 * 1.46); }
-  .dpanel { flex: 1; min-height: 0; gap: 6px; }
-  .dq { flex: 1 1 0; min-height: 0; padding: 8px 10px; }
-  .dq .qt { font-size: 14px; margin-bottom: 2px; } .dq .tip { display: none; }
-  .dq .chips { gap: 5px; margin-top: 5px; } .dq .chip { font-size: 13px; padding: 3px 8px 3px 3px; line-height: 1.3; } .dq .chip small { font-size: 11px; }
-  .dq .chips:not(:has(img)) .chip { padding: 7px 12px; }
   .phases { gap: 3px; } .phases .turn { margin-right: 3px; font-size: 11px; } .phases .ph { padding: 0 4px; font-size: 10px; } .phases .ph.on { font-size: 12px; padding: 0 7px; }
-  .dq .moment { padding: 4px 8px; margin-bottom: 5px; font-size: 13px; } .dq:has(.moment) .jh { display: none; }
-  .dq .qbtns { bottom: -8px; margin: 6px -10px -8px; padding: 6px 10px 8px; }
-  .dq .jh { padding: 4px 6px; margin-bottom: 5px; gap: 8px; font-size: 12px; } .dq .jh img { width: 24px; } .dq .jht { font-size: 9px; }
-  .dq .jh .older { display: none; } /* it is in the log */
-  .dq .qbtns .btn { padding: 6px 12px; }
-  .dctl { flex: none; flex-wrap: nowrap; gap: 5px; } .dctl .btn { flex: 1 1 auto; padding: 6px 4px; font-size: 12px; white-space: nowrap; } .dctl .lg { display: none; }
-  .dpanel.big { position: absolute; top: auto; left: 4px; right: 4px; bottom: 4px; max-height: 66%; z-index: 7; }
-  .dpanel.big .dq { flex: 0 1 auto; box-shadow: 0 -6px 24px rgba(0,0,0,.45); }
-  .dpanel.big .dctl { background: var(--bg); }
+
+  .dpanel { position: relative; top: 0; max-height: none; flex: 1 1 0; min-height: 0; min-width: 0; gap: 0; }
+  .dq { flex: 1 1 0; min-height: 0; padding: 7px 9px; display: flex; flex-direction: column; overflow: hidden; gap: 4px; }
+  .dq > * { flex: none; margin: 0; }
+  .dq > .qt { flex: 0 1 auto; min-height: 19px; overflow: auto; font-size: 14px; }
+  .dq > p { margin: auto; }
+  .dq > .chips, .dq > .cpick, .dq > .pick, .dq > .result, .dq > .step { flex: 0 1 auto; min-height: 0; overflow: auto; }
+  .dq > .qbtns { position: static; z-index: auto; margin: auto 0 0; padding: 0 88px 0 0; background: none; flex-wrap: nowrap; gap: 6px; }
+  .dq > .qbtns .btn { min-height: 36px; padding: 5px 12px; white-space: nowrap; }
+  .dq:not(:has(> .qbtns)) { padding-bottom: 46px; }
+  .dq .qsub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dq .tip, .dq .dup, .dq .qsub:has(> .tip) { display: none; }
+  .dq .moment { padding: 3px 8px; font-size: 12.5px; }
+  .dq .jh { padding: 3px 6px; gap: 7px; font-size: 12px; align-items: center; } .dq .jh img { width: 21px; } .dq .jht, .dq .jh .older { display: none; }
+  .dq .jh .newest { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+  .dq:has(.moment) .jh, .dq:has(.cpick .cp:not([data-onfield])) :is(.jh, .moment) { display: none; }
+  .dq .chips { gap: 5px; } .dq .chip { font-size: 13px; padding: 3px 9px 3px 3px; line-height: 1.25; } .dq .chip small { font-size: 11px; } .dq .chip:not(:has(img)) { padding: 7px 12px; }
+  .dq .chip.do { border-color: var(--accent); background: var(--accent-soft); min-height: 38px; }
+  .cpick { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+  .strip > .chips, .strip > .cpick { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .strip > .chips { flex: none; } .strip .chip { flex: 1 0 auto; max-width: 49%; } .strip .chip:only-child { max-width: 100%; }
+  .strip > .cpick { flex: 1 1 0; min-height: 46px; gap: 5px; }
+  .strip .cp { flex: none; position: relative; height: 100%; aspect-ratio: 59 / 86; padding: 0; overflow: hidden; }
+  .strip .cpick:not(.mixed) small { display: none; }
+  .strip .cp .tile, .strip .cp .fc { width: 100%; height: 100%; aspect-ratio: auto; }
+  .strip .cp small { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 1px 2px; font-size: 8.5px; background: rgba(0,0,0,.7); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .dtools { position: absolute; z-index: 2; right: 9px; bottom: 8px; gap: 5px; }
+  .dtools > .btn { display: grid; place-content: center; width: 38px; height: 36px; padding: 0; font-size: 16px; } .dtools .lg { display: none; } .dtools > #dmore { display: grid; font-weight: 800; }
+  .dctl { display: none; position: absolute; right: 0; bottom: 42px; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.45); z-index: 9; }
+  .dtools.open .dctl { display: flex; } .dctl .btn { white-space: nowrap; text-align: left; padding: 9px 12px; }
   .duel.showlog .dlog { position: fixed; left: 4px; right: 4px; top: calc(4px + env(safe-area-inset-top, 0px)); max-height: 45vh; z-index: 8; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+  .dq .result { padding: 0; } .dq .result h2 { font-size: 21px; } .dq .result .row { margin-top: 5px !important; gap: 6px; } .dq .result .btn { padding: 6px 10px; font-size: 13px; } .dq .result .section { margin-top: 5px; }
 }
-@media (max-height: 600px) and (max-width: 860px) and (orientation: portrait) { .dq .jh { display: none; } } /* small phones: the "Last:" line says it */
-.qpeek { display: none; }
-@media (max-width: 860px) and (orientation: portrait) { .dpanel.tall .qpeek { display: block; } }
+@media (max-height: 600px) { .dq .jh .newest { -webkit-line-clamp: 1; } }
+@media (max-width: 700px) and (orientation: portrait) { .ohand { display: none; } } /* the number is next to the name */
+@media (max-height: 500px) and (orientation: landscape) {
+  .duel { flex-direction: row; --cw: calc((100 * var(--vh) - 128px) / 7.5); }
+  .ohand { display: none; }
+  .dfield { width: max(calc(var(--cw) * 7 + 40px), 345px); }
+}
 /* field beside the pane (tablet in landscape, computer): cards small enough for the whole field to fit the height */
 @media (min-width: 861px) {
   main:has(.duel) { padding-top: 10px; padding-bottom: 6px; }
+  .dq { min-height: 170px; }
   .duel { --cw: clamp(40px, calc((100vh - 285px) / 7.5), 64px); }
   .dhand .fc { --cw: clamp(42px, calc((100vh - 285px) / 7), 70px); }
 }
@@ -470,17 +495,10 @@ details.vedit summary { cursor: pointer; color: var(--accent); padding: 8px 0; }
 details.vedit .vform input { width: 120px; }
 label.field[hidden] { display: none; }
 
-/* play: opponent move banner, collapsed action pane */
+/* play: collapsed action pane */
 .dfield { position: relative; }
-.oppmove { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 14, 26, .45); z-index: 6; cursor: pointer; border-radius: 12px; }
-.ombox { display: flex; gap: 12px; align-items: center; background: #fff; color: var(--ink); border-radius: 12px; padding: 10px 14px; max-width: min(92%, 460px); box-shadow: 0 8px 30px rgba(0,0,0,.45); animation: pop .15s ease-out; }
-.ombox img { width: 74px; border-radius: 4px; flex: none; }
-.omtxt { font-size: 14px; display: flex; flex-direction: column; gap: 3px; }
-.omhint { font-size: 12px; color: var(--muted); margin-top: 4px; }
-@keyframes pop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 .dq.collapsed .chip[data-k], .dq.collapsed .cp[data-onfield] { display: none; }
 .dq.collapsed .chips:not(:has(.chip:not([data-k]))) { display: none; }
-.qtog { float: right; border: none; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; padding: 0 0 4px 8px; }
 
 /* ---------------------------------------------------------------- choosing decks */
 .fchips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
