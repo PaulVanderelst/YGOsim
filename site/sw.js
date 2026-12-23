@@ -45,18 +45,22 @@ self.addEventListener("fetch", ev => {
 });
 
 async function sameOrigin(req, u) {
-  const page = req.mode === "navigate" || u.pathname.endsWith("/") || u.pathname.endsWith("/index.html");
+  // the page and the install manifest (app name and icon): always the newest when online
+  const page = req.mode === "navigate" || u.pathname.endsWith("/") || u.pathname.endsWith("/index.html") || u.pathname.endsWith(".webmanifest");
   if (page) {
     // newest page when online (it names the newest files), else the saved one
     try {
       const r = await fetchWithTimeout(req, 4000);
-      if (r.ok) (await caches.open(APP)).put("index.html", r.clone());
+      const key = u.pathname.endsWith(".webmanifest") ? "manifest.webmanifest" : "index.html";
+      if (r.ok) (await caches.open(APP)).put(key, r.clone());
       return r;
     } catch {
-      return (await caches.match("index.html", { ignoreSearch: true })) || offlinePage();
+      const key = u.pathname.endsWith(".webmanifest") ? "manifest.webmanifest" : "index.html";
+      return (await (await caches.open(APP)).match(key)) || (await caches.match(key, { ignoreSearch: true })) || offlinePage();
     }
   }
-  const hit = await caches.match(req);
+  // this version's copy first (an older version's file with the same address must not win)
+  const hit = await (await caches.open(APP)).match(req);
   if (hit) {
     if (/\/data\/|\/engine\/strings/.test(u.pathname)) refresh(req, APP); // unversioned data: update for next time
     return hit;
