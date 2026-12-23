@@ -415,6 +415,7 @@ static void run() {
 			bool search = false;
 			if (G.think && who != G.human && !trivial && G.attempts == 0) {
 				G.opts = search_options(G.req_type, G.req.data(), G.req.size());
+				drop_idle_end(G.duel, G.req_type, G.req.data(), G.req.size(), G.opts);
 				search = G.opts.size() >= 2;
 			}
 			std::vector<uint8_t> resp = a->respond(G.req_type, G.req.data(), G.req.size(), G.attempts, G.view);
@@ -488,7 +489,8 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 	std::mt19937_64 rng(seed);
 	for (int p = 0; p < 2; p++) {
 		std::vector<uint32_t> mainDeck = lists[2 * p];
-		std::shuffle(mainDeck.begin(), mainDeck.end(), rng);
+		// not std::shuffle: its order differs between the browser and a native build, and web/replay.cpp needs the same duel
+		for (size_t i = mainDeck.size(); i > 1; i--) std::swap(mainDeck[i - 1], mainDeck[(size_t)(rng() % i)]);
 		for (int z = 0; z < 2; z++) {
 			const std::vector<uint32_t>& l = z == 0 ? mainDeck : lists[2 * p + 1];
 			for (uint32_t code : l) {

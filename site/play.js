@@ -558,10 +558,12 @@ function ask(q) {
       return askOptions(`${retry}Battle Phase`, opts, btn);
     }
     case M.CHAIN: {
-      r.u8(); r.u8(); const forced = r.u8(); r.u32(); r.u32();
+      r.u8(); const timely = r.u8(), forced = r.u8(); r.u32(); r.u32();
       const n = r.u32(), opts = [];
       for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(), d = r.u64(); r.u8(); opts.push({ code, con: l.con, loc: l.loc, seq: l.seq, key: l.loc & (L.HAND | L.MZONE | L.SZONE) ? `${l.con}.${l.loc}.${l.seq}` : null, label: descText(d) || "Activate", where: where(l), resp: i32(i) }); }
-      const interesting = S.lastEvents.some(e => (["chain", "summon", "spsummon", "flip", "attack"].includes(e.t) && e.p !== S.human)) ||
+      // timely (from the engine): how many of these fit this moment: anything while a chain is being built or an attack is
+      // declared, effects that just triggered (Scrap Factory), cards meant for this phase. Those are always asked.
+      const interesting = timely > 0 || S.lastEvents.some(e => (["chain", "summon", "spsummon", "flip", "attack"].includes(e.t) && e.p !== S.human)) ||
         (S.tp !== S.human && (S.phase === 0x200 || S.phase === 0x2 || S.phase === 0x8)) || (S.tp === S.human && S.lastEvents.some(e => e.t === "chain"));
       if (!forced && !S.askAll && !interesting) return send("respond", i32(-1));
       return askOptions(`${retry}${forced ? "Activate an effect" : "Chain an effect?"}`, opts, forced ? [] : [{ label: "No", resp: i32(-1), primary: true }]);
