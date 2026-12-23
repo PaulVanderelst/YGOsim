@@ -870,18 +870,21 @@ pages.decks = async (app) => {
     <div class="deckbar"><input type="search" id="dq" placeholder="Search ${decks.length} decks…" autocomplete="off" aria-label="Search a deck, version or card">
       <button class="btn" id="dopt" aria-expanded="false" aria-controls="dopts">Filter</button><a class="btn primary" href="#/edit/">+ New</a></div>
     <div id="dopts" class="dopts" hidden><div class="fchips">${DECK_FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div>
-      <label class="small muted">Sort <select id="dsort"><option value="name">By name</option><option value="rate">Strongest in the meta</option><option value="mine">My best win rate</option><option value="played">My most played</option></select></label></div>
+      <label class="small muted">Sort <select id="dsort"><option value="rate">By tier</option><option value="name">By name</option><option value="mine">My best win rate</option><option value="played">My most played</option></select></label></div>
     ${decks.length ? `<div id="dlist"></div>`
       : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
-  let query = "", filter = "all", sort = "name";
+  let query = "", filter = "all", sort = "rate";
+  const lastRates = lsJSON("metaRates", {}); // the order of the last visit, until the tests have loaded
+  const rateOf = m => m && m.ranked ? m.rate : -1; // no tier yet: at the end
   const drawList = () => {
     const box = $("#dlist", app); if (!box) return;
     const list = decks.filter(d => DECK_FILTERS.find(x => x[0] === filter)[2](d) && deckMatch(d, query) !== null);
-    const my = d => tally(mine.get(d.name) || []), rate = d => sort === "played" ? my(d).n : sort === "mine" ? my(d).rate ?? -1 : meta ? meta.byDeck.get(d.name).rate ?? -1 : -1;
-    const order = sort !== "name" ? (a, b) => rate(b) - rate(a) : query ? (a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0) : () => 0;
+    const my = d => tally(mine.get(d.name) || []), rate = d => sort === "played" ? my(d).n : sort === "mine" ? my(d).rate ?? -1 : meta ? rateOf(meta.byDeck.get(d.name)) : lastRates[d.name] ?? -1;
+    const byCard = d => query && deckMatch(d, query) ? 1 : 0; // decks found by their name come before those that only have the card
+    const order = (a, b) => byCard(a) - byCard(b) || (sort === "name" ? 0 : rate(b) - rate(a));
     box.innerHTML = list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>';
     $$("[data-filter]", app).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
-    const opt = $("#dopt", app); opt.classList.toggle("on", filter !== "all" || sort !== "name");
+    const opt = $("#dopt", app); opt.classList.toggle("on", filter !== "all" || sort !== "rate");
     const pick = $("#crate", app); if (pick) pick.onclick = chooseCrate;
     fillLatest();
   };
@@ -942,6 +945,7 @@ pages.decks = async (app) => {
   }
   drawList();
   meta = await loadMeta().catch(() => null);
+  if (meta) LS.set("metaRates", JSON.stringify(Object.fromEntries(meta.rows.filter(r => r.ranked).map(r => [r.deck, +r.rate.toFixed(4)]))));
   if (sort === "rate") drawList(); else fillLatest();
 };
 
