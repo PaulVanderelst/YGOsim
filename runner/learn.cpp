@@ -2,6 +2,7 @@
 //
 //   learn train --decks DIR --cdb DIR --scripts DIR --in NET --out NET --minutes M [--threads T] [--seed S] [--pool FILE,FILE] [--games N]
 //   learn eval  --decks DIR ... --in NET --games N [--against heuristic|NETFILE] [--only deck,deck] [--json FILE]
+//   learn audit   --decks DIR ... --in NET --games N [--only deck,deck] [--json FILE]     counts questionable plays, network and rules
 //   learn average --out NET NET NET ...      mean of networks trained in parallel from the same start
 //
 // Every decision of every game is kept with what the network expected at that moment. When the game is over, each decision
@@ -38,7 +39,52 @@ static void watchdog(int seconds) {
 	}).detach();
 }
 
-struct Seat { int deck; const Net* net; double temp; std::vector<Decision>* rec; long decided = 0, differs = 0; };
+// ---- counting questionable plays (mode "audit"), for any player, from the questions and answers only
+struct Audit {
+	std::map<std::string, long> n;
+	std::map<uint32_t, long> extra;            // monsters Special Summoned from the Extra Deck
+	void add(const char* k, long v = 1) { n[k] += v; }
+	void merge(const Audit& o) { for (auto& [k, v] : o.n) n[k] += v; for (auto& [k, v] : o.extra) extra[k] += v; }
+};
+static bool named(uint32_t code, const char* name) { return code && card_name(code) == name; }
+static void audit_answer(Audit& a, uint8_t type, const std::vector<uint8_t>& q, const std::vector<uint8_t>& resp, const GameView& v) {
+	if (resp.size() < 4 || q.empty()) return;
+	int32_t val; std::memcpy(&val, resp.data(), 4);
+	uint8_t me = q[0] & 1, op = (uint8_t)(1 - me);
+	Rd r(q.data(), q.size()); r.get<uint8_t>();
+	int wmin = 99999; bool any = false;
+	auto walls = [&] { for (auto& m : query_monsters(v.duel, op)) if (m.present) { any = true; wmin = std::min(wmin, (m.pos & POS_FACEUP) ? ((m.pos & POS_ATTACK) ? m.atk : m.def) : 99998); } };
+	if (type == MSG_SELECT_BATTLECMD) {
+		walls();
+		auto mine = query_monsters(v.duel, me);
+		uint32_t c = r.get<uint32_t>(); r.skip(19 * (size_t)c);
+		uint32_t k = r.get<uint32_t>(); bool direct = false, safe = false; int sum = 0;
+		for (uint32_t i = 0; i < k && r.ok; i++) { r.get<uint32_t>(); r.skip(2); uint8_t sq = r.get<uint8_t>(), d = r.get<uint8_t>(); int at = sq < mine.size() ? mine[sq].atk : 0; if ((d || !any) && at > 0) { direct = true; sum += at; } else if (at > wmin) safe = true; }
+		if (k == 0) return;
+		bool leave = (val & 0xffff) >= 2;
+		bool traps = count_cards(v.duel, op, LOCATION_SZONE) > 0;
+		if (direct) { a.add("direct attack possible"); if (leave) { a.add("direct attack not made"); if (!traps) a.add("direct attack not made, opponent has no set card"); } }
+		if (direct && sum >= v.lp[op]) { a.add("winning attack possible"); if (leave) a.add("winning attack not made"); }
+		if (safe && !direct) { a.add("winning battle possible"); if (leave) a.add("winning battle not fought"); }
+	} else if (type == MSG_SELECT_IDLECMD) {
+		int cnt[6] = {0}, hand_act = 0; static const size_t ex[6] = {6, 6, 3, 6, 6, 15};
+		for (int t = 0; t < 6; t++) { uint32_t c = r.get<uint32_t>(); cnt[t] = (int)c; for (uint32_t i = 0; i < c && r.ok; i++) { r.get<uint32_t>(); size_t at = r.i; r.get<uint8_t>(); uint8_t loc = r.get<uint8_t>(); r.i = at; r.skip(ex[t]); if (t == 5 && loc == LOCATION_HAND) hand_act++; } }
+		uint8_t bp = r.get<uint8_t>();
+		if ((val & 0xffff) == 7) {
+			a.add("turns ended");
+			int mon = count_cards(v.duel, me, LOCATION_MZONE);
+			if (cnt[0] + cnt[3] > 0 && mon == 0) a.add("turn ended with an empty field and a monster to summon");
+			if (cnt[1] > 0) a.add("turn ended with a Special Summon left");
+			if (hand_act > 0) a.add("turn ended with a card in hand to activate");
+			if (cnt[4] > 0) a.add("turn ended with a Spell/Trap to set");
+			if (bp && v.phase == PHASE_MAIN1) { walls(); int sum = 0; for (auto& m : query_monsters(v.duel, me)) if (m.present && (m.pos & POS_FACEUP_ATTACK)) sum += std::max(0, m.atk);
+				if (!any && sum > 0) { a.add("turn ended without battle on an empty field"); if (sum >= v.lp[op]) a.add("turn ended without a possible winning attack"); } }
+		}
+	}
+}
+
+static double g_explore_any = 0.005, g_explore_extra = 0.08;
+struct Seat { int deck; const Net* net; double temp; std::vector<Decision>* rec; long decided = 0, differs = 0; Audit* audit = nullptr; };
 
 // One game; returns 1 / 0 / 0.5 for player 0 (goes first), -1 on an engine error.
 static double play(Seat seat[2], uint64_t seed) {
@@ -47,13 +93,15 @@ static double play(Seat seat[2], uint64_t seed) {
 	NetAgent* na[2] = {nullptr, nullptr};
 	for (int p = 0; p < 2; p++) {
 		uint64_t s = seed * 7919 + (p ? 101 : 13);
-		if (seat[p].net) { auto a = std::make_unique<NetAgent>(s, seat[p].net, g_brains[seat[p].deck]); a->temperature = seat[p].temp; a->record = seat[p].rec; na[p] = a.get(); ag[p] = std::move(a); }
+		if (seat[p].net) { auto a = std::make_unique<NetAgent>(s, seat[p].net, g_brains[seat[p].deck]); a->temperature = seat[p].temp; a->explore_any = g_explore_any; a->explore_extra = g_explore_extra; a->record = seat[p].rec; na[p] = a.get(); ag[p] = std::move(a); }
 		else ag[p] = std::make_unique<HeuristicAgent>(s, g_brains[seat[p].deck]);
 		if (!g_books[seat[p].deck].empty()) ag[p]->book = &g_books[seat[p].deck];
 	}
 	OCG_Duel duel = create_duel(dk, seed, g_flags);
 	if (!duel) return -1;
 	GameView view; view.duel = duel;
+	std::set<uint32_t> exd[2]; for (int p = 0; p < 2; p++) exd[p].insert(dk[p]->extra.begin(), dk[p]->extra.end());
+	uint8_t act_loc = 0;
 	std::vector<uint32_t> dc[2];
 	for (int p = 0; p < 2; p++) { dc[p] = dk[p]->main; dc[p].insert(dc[p].end(), dk[p]->extra.begin(), dk[p]->extra.end()); view.deck_cards[p] = &dc[p]; }
 	OCG_StartDuel(duel);
@@ -61,8 +109,8 @@ static double play(Seat seat[2], uint64_t seed) {
 	double result = -2;
 	auto began = std::chrono::steady_clock::now();
 	for (long iter = 0; iter < 60000 && result == -2; iter++) {
-		// a few card combinations loop for minutes: call it a draw
-		if ((iter & 63) == 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count() > 20) { result = 0.5; break; }
+		// a few card combinations loop for minutes: the player whose turn it is loses
+		if ((iter & 63) == 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count() > 20) { result = view.turn_player == 0 ? 0 : 1; break; }  // stalling loses
 		int st = OCG_DuelProcess(duel);
 		uint32_t len = 0;
 		const uint8_t* buf = (const uint8_t*)OCG_DuelGetMessage(duel, &len);
@@ -77,8 +125,28 @@ static double play(Seat seat[2], uint64_t seed) {
 			case MSG_NEW_TURN: view.turn++; view.turn_player = r.get<uint8_t>() & 1; view.attack_declared = false; ag[0]->on_new_turn(); ag[1]->on_new_turn(); if (view.turn > 60) result = 0.5; break;
 			case MSG_NEW_PHASE: view.phase = r.get<uint16_t>(); view.summoned_by = 2; if (!(view.phase & (PHASE_BATTLE_STEP | PHASE_DAMAGE | PHASE_DAMAGE_CAL))) view.attack_declared = false; break;
 			case MSG_HINT: { uint8_t ht = r.get<uint8_t>(), hp = r.get<uint8_t>(); uint64_t d = r.get<uint64_t>(); if (ht == HINT_SELECTMSG && hp <= 1) view.hint[hp] = d; break; }
-			case MSG_SUMMONING: case MSG_SPSUMMONING: case MSG_FLIPSUMMONING: { r.get<uint32_t>(); Loc l = read_loc(r); if (r.ok && l.con <= 1) view.summoned_by = l.con; break; }
-			case MSG_CHAINING: { uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); uint8_t tc = r.get<uint8_t>(); uint8_t w = tc <= 1 ? tc : l.con; view.chain.push_back(w); view.on_chaining(code, w); view.summoned_by = 2; break; }
+			case MSG_SUMMONING: case MSG_SPSUMMONING: case MSG_FLIPSUMMONING: { uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); if (r.ok && l.con <= 1) { view.summoned_by = l.con; if (t == MSG_SPSUMMONING && seat[l.con].audit && exd[l.con].count(code)) seat[l.con].audit->extra[code]++; } break; }
+			case MSG_CHAINING: { uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); uint8_t tc = r.get<uint8_t>(); uint8_t w = tc <= 1 ? tc : l.con; view.chain.push_back(w); view.on_chaining(code, w); view.summoned_by = 2; act_loc = l.loc;
+				if (w <= 1 && seat[w].audit) {
+					Audit& a = *seat[w].audit;
+					if (named(code, "Mystical Space Typhoon")) a.add("Mystical Space Typhoon used");
+					if (named(code, "Breakthrough Skill") && l.loc == LOCATION_GRAVE) {
+						a.add("Breakthrough Skill used from the GY");
+						int mine = 0, op = 0; for (auto& m : query_monsters(duel, w)) mine += m.present; for (auto& m : query_monsters(duel, (uint8_t)(1 - w))) op += m.present;
+						if (mine == 0) a.add("... with no monster of ours on the field");
+						if (view.phase == PHASE_MAIN2 || view.phase == PHASE_END) a.add("... after our Battle Phase");
+					}
+				}
+				break; }
+			case MSG_BECOME_TARGET: {
+				uint32_t cnt = r.get<uint32_t>(); auto it = g_targets.find(view.acting_code); uint8_t w = view.acting_player;
+				if (w > 1 || !seat[w].audit || it == g_targets.end() || it->second.aim <= 0) break;
+				for (uint32_t i = 0; i < cnt && r.ok; i++) { Loc l = read_loc(r); if (!r.ok || !(l.loc & LOCATION_ONFIELD)) continue;
+					seat[w].audit->add("harmful effects aimed");
+					if (l.con == w) { seat[w].audit->add("harmful effects aimed at our own card"); if (named(view.acting_code, "Mystical Space Typhoon")) { seat[w].audit->add("Mystical Space Typhoon on our own card");
+						auto z = query_codes(duel, w, LOCATION_SZONE); uint32_t c = l.seq < z.size() ? z[l.seq] : 0; std::string nm = c ? card_name(c) : "?"; if (nm.find("Artifact") == std::string::npos && !g_floats.count(c)) seat[w].audit->add("... and that card gives nothing back"); } }
+				}
+				break; }
 			case MSG_CHAIN_SOLVING: view.on_chain_solving(r.get<uint8_t>()); break;
 			case MSG_CHAIN_SOLVED: view.on_chain_solved(); break;
 			case MSG_CHAIN_END: view.chain.clear(); view.on_chain_end(); break;
@@ -98,6 +166,7 @@ static double play(Seat seat[2], uint64_t seed) {
 			uint8_t who = req.empty() ? 0 : (req[0] & 1);
 			if (rt == MSG_SELECT_IDLECMD || rt == MSG_SELECT_BATTLECMD) view.summoned_by = 2;
 			std::vector<uint8_t> a = ag[who]->respond(rt, req.data(), req.size(), attempts, view);
+			if (seat[who].audit && attempts == 0) audit_answer(*seat[who].audit, rt, req, a, view);
 			OCG_DuelSetResponse(duel, a.data(), (uint32_t)a.size());
 		}
 	}
@@ -163,7 +232,7 @@ static PpoStats ppo(Net& net, Adam& opt, std::vector<Decision>& data, int thread
 					float best = *std::max_element(c.logit.begin(), c.logit.begin() + (long)n), sum = 0;
 					pr.assign(n, 0); for (size_t k = 0; k < n; k++) sum += pr[k] = std::exp(c.logit[k] - best);
 					float ent = 0; for (size_t k = 0; k < n; k++) { pr[k] /= sum; if (pr[k] > 1e-8f) ent -= pr[k] * std::log(pr[k]); }
-					float lp = std::log(std::max(pr[(size_t)d.chosen], 1e-9f)), ratio = std::exp(std::min(5.0f, lp - d.logp)), adv = (d.adv - (float)mean) / sd;
+					float lp = (c.logit[(size_t)d.chosen] - best - std::log(sum)), ratio = std::exp(std::min(5.0f, lp - d.logp)), adv = (d.adv - (float)mean) / sd;
 					bool clipd = (adv > 0 && ratio > 1.2f) || (adv < 0 && ratio < 0.8f);
 					dl.assign(n, 0);
 					if (!value_only) for (size_t k = 0; k < n; k++) {
@@ -221,7 +290,7 @@ int main(int argc, char** argv) {
 	std::map<std::string, std::string> a; std::vector<std::string> files;
 	for (int i = 2; i < argc; i++) { std::string k = argv[i]; if (k.rfind("--", 0) == 0 && i + 1 < argc) a[k.substr(2)] = argv[++i]; else files.push_back(k); }
 	auto num = [&](const char* k, double d) { return a.count(k) ? std::atof(a[k].c_str()) : d; };
-	if (mode != "train" && mode != "eval" && mode != "average") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
+	if (mode != "train" && mode != "eval" && mode != "average" && mode != "audit") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
 	g_log_limit = 0;
 	for (auto& f : fs::directory_iterator(a.count("cdb") ? a["cdb"] : "vendor/cdb")) if (f.path().extension() == ".cdb") load_cards(f.path().string());
 	if (mode == "average") {
@@ -272,12 +341,37 @@ int main(int argc, char** argv) {
 		report(evaluate(&net, b, (int)num("games", 40), same, all, threads, seed));
 		return 0;
 	}
+	if (mode == "audit") {   // --only DECKS: who is watched; the opponents are the rule-based player with random decks
+		int per = (int)num("games", 40); std::string js = "{"; std::mutex mu;
+		for (const char* who : {"net", "rules"}) {
+			std::map<std::string, Audit> by; std::map<std::string, std::pair<double, int>> win; Audit tot; std::atomic<int> next{0}; long gn = 0; double ww = 0;
+			std::map<std::string, std::map<std::string, std::pair<long, long>>> extra;  // monster -> opponent deck -> (summons, games)
+			parallel(threads, [&](int) { for (;;) {
+				int i = next++; if (i >= per * (int)all.size()) return;
+				int d = all[(size_t)(i / per)]; uint64_t s = seed * 1000003 + (uint64_t)(d * 100000 + i % per), x = s; int o = (int)(splitmix(x) % g_decks.size());
+				Audit a; Seat st[2]; int me = i & 1; st[me] = {d, who[0] == 'n' ? &net : nullptr, 0, nullptr}; st[me].audit = &a; st[1 - me] = {o, nullptr, 0, nullptr};
+				double r = play(st, s); if (r < 0) continue;
+				std::lock_guard<std::mutex> l(mu); tot.merge(a); by[names[(size_t)d]].merge(a); gn++; double q = me == 0 ? r : 1 - r; ww += q; auto& w = win[names[(size_t)d]]; w.first += q; w.second++;
+				std::set<uint32_t> own(g_decks[(size_t)d].extra.begin(), g_decks[(size_t)d].extra.end());
+				for (uint32_t c : own) { auto& e = extra[card_name(c)][names[(size_t)o]]; e.second++; auto it = a.extra.find(c); if (it != a.extra.end()) e.first += it->second > 0; }
+			} });
+			printf("\n== %s: %ld games, won %.1f%%\n", who, gn, 100 * ww / (double)std::max(1L, gn));
+			for (auto& [k, v] : tot.n) printf("%8ld  %6.3f per game  %s\n", v, (double)v / (double)gn, k.c_str());
+			nlohmann::json j; j["games"] = gn; j["won"] = ww; j["total"] = tot.n;
+			for (auto& [k, v] : by) { j["decks"][k] = v.n; j["decks"][k]["games"] = win[k].second; }
+			for (auto& [m, os] : extra) for (auto& [o, v] : os) j["extra"][m][o] = {v.first, v.second};
+			js += std::string(js.size() > 1 ? "," : "") + "\"" + who + "\":" + j.dump();
+		}
+		if (a.count("json")) std::ofstream(a["json"]) << js << "}\n";
+		return 0;
+	}
 	// ---- training
 	std::vector<Net> pool;
 	for (auto& f : split(a["pool"])) { Net x; if (x.load_file(f)) { x.add_cards(codes); pool.push_back(std::move(x)); } }
 	double minutes = num("minutes", 10); int batch = (int)num("games", 512);
 	float lr = (float)num("lr", 8e-4), lambda = (float)num("lambda", 0.8), ent = (float)num("entropy", 0.0);
 	double p_rules = num("rules-share", 0.25), p_pool = pool.empty() ? 0 : num("pool-share", 0.15);
+	g_explore_any = num("explore", g_explore_any); g_explore_extra = num("explore-extra", g_explore_extra);
 	int warm = (int)num("warmup", 0);     // rounds that only learn to predict the winner
 	printf("%zu decks, %zu cards, %zu parameters, %d threads, %zu earlier versions\n", g_decks.size(), net.vocab.size(), np, threads, pool.size()); fflush(stdout);
 	Adam opt; std::mt19937_64 rng(seed * 77 + 5);

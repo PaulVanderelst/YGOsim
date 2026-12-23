@@ -225,7 +225,7 @@ struct Net {
 		for (auto& [z, i] : s.cards) { float* eg = &ge[(size_t)i * D]; for (int d = 0; d < D; d++) eg[d] += ZS[z] * du[z][d]; }
 	}
 
-	// File: "YGN1", number of cards, codes, number of parameters, then the parameters in half precision (fp16) or full.
+	// File: "YGN2" ("YGN1": before the inputs 78-79 were used), number of cards, codes, number of parameters, then the parameters in half precision (fp16) or full.
 	static uint16_t to16(float f) {
 		uint32_t x; std::memcpy(&x, &f, 4);
 		uint32_t s = (x >> 16) & 0x8000, m = x & 0x7fffff; int e = (int)((x >> 23) & 0xff) - 112;
@@ -241,7 +241,7 @@ struct Net {
 		float f; std::memcpy(&f, &x, 4); return f;
 	}
 	std::string save(bool half) const {
-		std::string o("YGN1");
+		std::string o("YGN2");
 		auto u32 = [&](uint32_t v) { o.append((const char*)&v, 4); };
 		u32(half ? 1 : 0); u32((uint32_t)vocab.size());
 		for (uint32_t c : vocab) u32(c);
@@ -251,7 +251,7 @@ struct Net {
 		return o;
 	}
 	bool load(const char* b, size_t len) {
-		if (len < 16 || std::memcmp(b, "YGN1", 4)) return false;
+		if (len < 16 || (std::memcmp(b, "YGN1", 4) && std::memcmp(b, "YGN2", 4))) return false;
 		size_t i = 4;
 		auto u32 = [&]() { uint32_t v = 0; if (i + 4 <= len) std::memcpy(&v, b + i, 4); i += 4; return v; };
 		bool half = u32() == 1;
@@ -264,6 +264,7 @@ struct Net {
 		size_t want = 0; for (auto& q : p) want += q.n;
 		if (want != n || i + (size_t)n * (half ? 2 : 4) != len) return false;
 		for (auto& q : p) for (float& f : q.w) { if (half) { uint16_t h; std::memcpy(&h, b + i, 2); i += 2; f = from16(h); } else { std::memcpy(&f, b + i, 4); i += 4; } }
+		if (b[3] == '1') for (int x = 78; x < 80; x++) { p[WL].w[x] = 0; for (int h = 0; h < H2; h++) p[WX].w[(size_t)x * H2 + h] = 0; }  // new inputs start without any effect
 		attr.assign(vocab.size() * A, 0.0f);
 		for (size_t k = 0; k < vocab.size(); k++) fill_attr(k);
 		refresh();
@@ -508,6 +509,8 @@ inline bool net_question(const nn::Net& net, uint8_t type, const uint8_t* p, siz
 // ---------------------------------------------------------------- the player
 struct NetAgent : HeuristicAgent {
 	const nn::Net* net;
+	double explore_any = 0, explore_extra = 0; // training: chance to try any option / one of the Extra Deck monsters, however unlikely it seems
+	static constexpr int MAX_REPEAT = 8;       // uses of one card's effects in one turn; more is an endless loop
 	double temperature = 0;                    // 0 = always the best option; > 0 = try others (training)
 	std::vector<nn::Decision>* record = nullptr;
 	long decided = 0, differs = 0;             // decisions, and how many went against the rules
@@ -537,8 +540,18 @@ struct NetAgent : HeuristicAgent {
 		NetQuestion q;
 		if (!net_question(*net, type, p, n, v, rule, attacker_now, q)) return rule;
 		if (type == MSG_SELECT_BATTLECMD) { attacker_of.clear(); for (size_t i = 0; i < q.resp.size(); i++) { int32_t val; std::memcpy(&val, q.resp[i].data(), 4); attacker_of[val] = (int)q.atk[i]; } }
-		net->forward(q.s, q.opts, cache);
 		std::vector<char> out(q.opts.size(), 0);
+		if (type == MSG_SELECT_IDLECMD || type == MSG_SELECT_BATTLECMD) {  // how often was this card's effect used this turn?
+			size_t left = q.opts.size();
+			for (size_t i = 0; i < q.opts.size(); i++) {
+				int32_t val; std::memcpy(&val, q.resp[i].data(), 4);
+				if ((val & 0xffff) != (type == MSG_SELECT_IDLECMD ? 5 : 0)) continue;
+				int used = before[option_code(type, p, n, val)];
+				q.opts[i].x[78] = std::min(used, 5) / 5.0f; q.opts[i].x[79] = used > 0;
+				if (used >= MAX_REPEAT && left > 1) { out[i] = 1; left--; }
+			}
+		}
+		net->forward(q.s, q.opts, cache);
 		size_t k = 1;
 		if (q.multi) { uint32_t c; std::memcpy(&c, &rule[4], 4); k = c; }
 		std::vector<uint32_t> picked;
@@ -547,6 +560,20 @@ struct NetAgent : HeuristicAgent {
 		for (size_t j = 0; j < k; j++) {
 			float lp = 0;
 			size_t o = choose_option(logit, out, lp);
+			if (record && temperature > 0) {
+				// Something it would hardly ever play is tried now and then, otherwise it could never learn when it is good
+				// (Abyss Dweller against graveyard decks). lp stays the player's own opinion of the option.
+				std::vector<size_t> tries;
+				if (chance(explore_extra)) { std::set<uint16_t> seen; for (size_t i = 0; i < q.opts.size(); i++) if (!out[i] && q.opts[i].x[39] > 0 && q.opts[i].x[47] > 0 && seen.insert(q.opts[i].card).second) tries.push_back(i); }
+				if (tries.empty() && chance(explore_any)) for (size_t i = 0; i < q.opts.size(); i++) if (!out[i]) tries.push_back(i);
+				if (!tries.empty()) {
+					o = tries[rnd((uint32_t)tries.size())];
+					double best = -1e30, sum = 0;
+					for (size_t i = 0; i < logit.size(); i++) if (!out[i]) best = std::max(best, (double)logit[i]);
+					for (size_t i = 0; i < logit.size(); i++) if (!out[i]) sum += std::exp(logit[i] - best);
+					lp = (float)(logit[o] - best - std::log(sum));
+				}
+			}
 			decided++;
 			if (q.opts[o].x[0] == 0) differs++;
 			if (record) {

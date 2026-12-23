@@ -333,3 +333,30 @@ the time (408 games: 111 s -> 20 s, same results); and looking for Synchro/Xyz m
 until 6:00; at 6:13 the *Strength exam* measures the network and the look-ahead player on every deck (`results/exam.json`).
 
 Not measured yet: strength against people. Meta tests, deck search and brain training still use the rule-based player.
+
+## Audit of the learned player (23 Dec 2026, night)
+
+`./learn audit --in NET --games N` lets the network and the old rules play the same games against the rule-based player and counts questionable
+plays from the questions and answers. Generation 6, 3,400 games each:
+
+| | network | old rules |
+|---|---|---|
+| games won | 75.4% | 50.9% |
+| winning attack possible, not made | 0 of 3,471 | 0 of 1,974 |
+| winning battle not fought | 0 of 7,180 | 11 of 6,016 |
+| Mystical Space Typhoon on our own card | 22 of 1,142 | 0 of 1,314 |
+| Breakthrough Skill from the GY, no monster of ours on the field | 47 of 371 | 377 of 939 |
+| Abyss Dweller summoned | 0 of 2,600 games | 38 of 2,600 |
+| Crimson Blader summoned | 3 of 1,200 games | 79 of 1,200 |
+| turn ended with a card in hand it could activate | 0.73 per game | 0.24 per game (not always a mistake) |
+
+Two real problems, both general:
+
+- **Endless loops.** Lyla's effect was used 1,050 times in one duel. The duel was stopped by the clock and counted as a draw, so stalling paid for the
+  side that was losing. Now the network sees how often a card's effect was used this turn (inputs 78-79), more than 8 uses per turn are not
+  offered, and running out the clock loses. Harmful targetings per game: 10.7 -> 2.3.
+- **Options written off for good.** With nothing pushing it to try, the network stopped summoning Abyss Dweller at all, so it could never learn the
+  matchups where it wins. In training it now picks a random Extra Deck monster in 8% of such choices, and any random option in 0.5%.
+  Trained locally for 2,048 games this changed neither strength nor the counts; a GitHub generation has ~100x more games. To check: run the audit again.
+
+Still open: tributes, Level sums and zones are chosen by the rules; the network doesn't see Xyz materials or cards known to be in the opponent's hand.
