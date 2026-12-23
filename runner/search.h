@@ -370,6 +370,7 @@ struct SearchAgent : NetAgent {
 			int32_t val; std::memcpy(&val, opts[best].data(), 4);
 			choosing_attack_target = (val & 0xffff) == 1;
 		}
+		played(type, opts[best]);
 		return opts[best];
 	}
 };

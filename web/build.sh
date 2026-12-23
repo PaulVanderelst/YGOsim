@@ -22,6 +22,6 @@ em++ -O2 -std=c++17 -fexceptions -fno-rtti -I"$CORE" -I"$CORE/lua/src" -I"$CORE/
   -o "$OUT/ygosim.js" \
   -sMODULARIZE=1 -sEXPORT_NAME=YGOsimEngine -sENVIRONMENT=worker -sALLOW_MEMORY_GROWTH=1 \
   -sINITIAL_MEMORY=67108864 -sSTACK_SIZE=4194304 -fexceptions \
-  -sEXPORTED_FUNCTIONS=_ygs_start,_ygs_step,_ygs_respond,_ygs_auto,_ygs_heap_end,_ygs_rollout,_ygs_choose,_malloc,_free \
+  -sEXPORTED_FUNCTIONS=_ygs_start,_ygs_step,_ygs_respond,_ygs_auto,_ygs_heap_end,_ygs_rollout,_ygs_choose,_ygs_net,_malloc,_free \
   -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,UTF8ToString,stringToUTF8,lengthBytesUTF8,HEAPU8
 ls -la "$OUT"

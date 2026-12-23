@@ -536,6 +536,7 @@ struct NetAgent : HeuristicAgent {
 		if (attempt > 0 || !net) return rule;
 		NetQuestion q;
 		if (!net_question(*net, type, p, n, v, rule, attacker_now, q)) return rule;
+		if (type == MSG_SELECT_BATTLECMD) { attacker_of.clear(); for (size_t i = 0; i < q.resp.size(); i++) { int32_t val; std::memcpy(&val, q.resp[i].data(), 4); attacker_of[val] = (int)q.atk[i]; } }
 		net->forward(q.s, q.opts, cache);
 		std::vector<char> out(q.opts.size(), 0);
 		size_t k = 1;
@@ -571,6 +572,14 @@ struct NetAgent : HeuristicAgent {
 		return q.resp[o];
 	}
 	int attacker_now = 0;
+	std::map<int32_t, int> attacker_of;        // battle answers -> ATK of the attacking monster
+	void played(uint8_t type, const std::vector<uint8_t>& resp) {  // another choice was made for us (look-ahead)
+		if (type != MSG_SELECT_BATTLECMD || resp.size() < 4) return;
+		int32_t val; std::memcpy(&val, resp.data(), 4);
+		choosing_attack_target = (val & 0xffff) == 1;
+		auto it = attacker_of.find(val);
+		if (choosing_attack_target && it != attacker_of.end()) attacker_atk = attacker_now = it->second;
+	}
 	static uint32_t option_code(uint8_t type, const uint8_t* p, size_t n, int32_t val) {
 		if (type == MSG_SELECT_IDLECMD) return idle_step(p, n, val).code;
 		Rd r(p, n); r.get<uint8_t>(); uint32_t c = r.get<uint32_t>(), idx = (uint32_t)val >> 16;

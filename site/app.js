@@ -688,7 +688,7 @@ function syncDuels() {
 }
 function changeDuels(op) { LS.set("duelsPending", JSON.stringify([...lsJSON("duelsPending", []), op])); return syncDuels(); }
 // The computer players you can duel; duels against the basic one carry no `agent`.
-const AGENTS = { basic: { icon: "⚡", name: "Basic", note: "Plays at once, by its rules and what it learned in training." },
+const AGENTS = { basic: { icon: "⚡", name: "Basic", note: "Plays at once, with what it learned from playing against itself." },
   think: { icon: "🔭", name: "Thinks ahead", note: "Tries its options a few turns ahead before each move. Stronger, and takes a moment to think." } };
 const agentOf = x => x.agent === "think" ? "think" : "basic";
 function tally(duels) {

@@ -21,6 +21,7 @@ int main(int argc, char** argv) {
 	sqlite3_open(argv[1], &db);
 	scripts_root = argv[2];
 	int games = argc > 5 ? atoi(argv[5]) : 3;
+	if (const char* np = std::getenv("YGOSIM_NET")) { std::ifstream f(np, std::ios::binary); std::string s((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>()); printf("network loaded: %d\n", ygs_net((const uint8_t*)s.data(), (int)s.size())); }
 	int wins[3] = {0, 0, 0};
 	for (int g = 0; g < games; g++) {
 		std::string cfg = std::to_string(1000 + g) + "\n" + std::to_string((unsigned long long)DUEL_MODE_MR3) + "\n" + std::to_string(g % 2) + "\n" +

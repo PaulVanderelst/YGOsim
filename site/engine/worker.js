@@ -17,6 +17,7 @@ let M = null;           // the engine module
 let cards = null;       // code -> [alias, setcode, type, atk, def, level, race, attribute, flags]
 let effectStrings = {}; // code -> effect names (str1..str16)
 let scriptBase = "";
+let net = null;         // the learned player's network (net.bin), null until loaded, false if there is none
 const scripts = new Map();
 
 const post = (type, extra) => self.postMessage(Object.assign({ type }, extra));
@@ -201,6 +202,15 @@ self.onmessage = async (ev) => {
       const c = m.cfg;
       const text = [c.seed, c.flags, c.human, c.main0.join(","), c.extra0.join(","), c.main1.join(","), c.extra1.join(","),
         c.think ? "THINK 1" : "THINK 0", "BRAIN", c.brain || "", "YOUR BRAIN", c.yourBrain || ""].join("\n");
+      if (net === null && M._ygs_net) {
+        try { const r = await fetch("net.bin" + VERSION); net = r.ok ? new Uint8Array(await r.arrayBuffer()) : false; } catch (e) { net = false; }
+      }
+      if (M._ygs_net) {
+        const use = net && c.net !== false ? net : new Uint8Array(0), at = M._malloc(use.length || 1);
+        heap32(); M.HEAPU8.set(use, at);
+        M._ygs_net(at, use.length);
+        M._free(at);
+      }
       if (c.think) startHelpers(codes);
       heap32();
       const n = M.lengthBytesUTF8(text) + 1, ptr = M._malloc(n);

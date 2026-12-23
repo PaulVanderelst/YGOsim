@@ -93,12 +93,15 @@ jobs:
           merge-multiple: true
       - name: Average, measure, save, publish if better
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           scripts/selfplay.sh build
           scripts/selfplay.sh fetch state
           python3 scripts/selfplay.py state parts | tee -a "$GITHUB_STEP_SUMMARY"
           scripts/selfplay.sh save state
           scripts/selfplay.sh publish state
+          if [ -f state/publish.bin ]; then gh workflow run pages.yml --ref main || true; fi
       - name: Next generation
         env:
           GH_TOKEN: ${{ github.token }}

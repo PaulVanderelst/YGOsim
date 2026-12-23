@@ -8,6 +8,7 @@
 | `heuristic-v1` | first rule set | very fast | comparison |
 | `heuristic` (v3) | rules that read the engine's hint for every selection (cost / search / removal / material), answer summons, don't stack on their own chains, name cards from the opponent's list, pick strong Xyz/Synchro | ~10 games/s per core | fights, training, play-outs |
 | `heuristic` + brain | the same rules with per-deck learned values (`decks/<deck>.brain.json`) | same | fights with "use trained players" |
+| `net` + brain | the learned player: a small neural network (`runner/net.h`) that sees the whole situation and scores every option; trained by self-play, see the last section | ~8 games/s per core | the default opponent on the Play page |
 | `search` (fair) | at every main-phase action, battle action, chain response and yes/no effect it copies the game (`fork`), plays each option forward a few turns several times with `heuristic` + brains on both sides, and keeps the option with the best average result | ~0.1 games/s on 2 cores | the strongest play; challenges; checking what the rules get wrong. Mirror matches vs `heuristic`, fair mode: **112 of 128 games (87.5%) over 14 decks** - see the table below |
 
 Search vs heuristic, same deck on both sides, fair mode (21 Dec 2026):
@@ -260,3 +261,41 @@ hand. The new list has 6 searchers, 6 "Nekroz" monsters that pay when tributed a
 (300-400 games each, +/- 5 points.) All other decks, same opponents, 160 games each: average 47.2% -> 48.3%, no clear loser.
 
 `python3 scripts/deadcards.py` runs the same check on every deck: cards that are drawn but not used.
+
+## The learned player: self-play (23 Dec 2026)
+
+**Why.** A brain holds a few numbers per card ("how eager to play Mystical Space Typhoon"). It can't say "good now, bad then", so
+thousands of games couldn't teach it that, and mistakes had to be fixed one rule at a time. The learned player can.
+
+**What it sees**: the cards in every zone it may know (own hand, field, GY, banished, Extra Deck, what is left in the Deck; the opponent's
+visible cards, GY, and decklist, so it can learn matchup choices), the open chain, life points, card counts, ATK totals, phase, who
+summoned or attacks. The opponent's hand and face-down cards are hidden. **What it decides**: main phase, battle, attack targets, chains,
+optional effects, card selections (targets, searches, costs), positions. Level sums, tributes, zones and names stay with the rules.
+
+**How it learns** (`runner/learn.cpp`, PPO): it starts as an exact copy of the rule-based player. In every game it sometimes tries
+something else. A second output predicts the chance to win; a decision after which that chance went up more than expected becomes more
+likely, one after which it dropped becomes less likely. Card advantage, tempo and life points are not hand-weighted: the prediction learns
+what they are worth in each situation. Opponents: itself 60-75%, the rules 25%, earlier versions 15% (so it doesn't forget).
+
+Settings that mattered: short credit (`--lambda 0.8`) and no entropy bonus: 54.0% after 6,656 games, against 47.9% with 0.95 and
+50.2% with 0.95 plus an entropy bonus (14,300 games); 792 test games each.
+
+**Results** (same deck on both sides, against the trained rule-based player):
+
+| Self-play games | Win rate |
+|---|---|
+| 0 | 50.0% (identical by construction) |
+| 6,656 | 54.0% (792 games) |
+| about 20,000 | 64.8% (792 games) |
+
+Browser engine: 176 of 240 with the network, 110 of 240 without (HAT, Madolche Ghostrick, Zombie).
+
+**At scale**: workflow *Self-play learning*. One run = one generation: 14 machines start from the same network, play and learn 25 minutes,
+their networks are averaged, measured (against the rules, and against the best network so far), and the next generation starts. State:
+branch `learned-player` (`history.json` has the win rate of every generation and deck). `site/engine/net.bin` is replaced only when the
+new network wins clearly more than half against it. To go on learning: Actions -> Self-play learning -> Run workflow.
+New decks work at once (cards start from their printed properties) and get better with the next generations.
+
+**With look-ahead**: with `--net FILE`, `search` plays its trial moves with the network and lets it judge the final position.
+
+Not measured yet: strength against people. Meta tests, deck search and brain training still use the rule-based player.

@@ -140,7 +140,7 @@ static std::string hex(const std::vector<uint8_t>& v) {
 struct Game {
 	OCG_Duel duel = nullptr;
 	GameView view;
-	std::unique_ptr<HeuristicAgent> ai;     // the opponent
+	std::unique_ptr<NetAgent> ai;           // the opponent (the learned network when the page has loaded one, else the rules)
 	std::unique_ptr<HeuristicAgent> helper; // answers for you on request
 	uint8_t human = 0;
 	int lp[2] = {8000, 8000};
@@ -420,6 +420,7 @@ static void run() {
 				drop_idle_end(G.duel, G.req_type, G.req.data(), G.req.size(), G.opts);
 				search = G.opts.size() >= 2;
 			}
+			G.view.lp[0] = G.lp[0]; G.view.lp[1] = G.lp[1];
 			std::vector<uint8_t> resp = a->respond(G.req_type, G.req.data(), G.req.size(), G.attempts, G.view);
 			if (search) {
 				G.base = resp;
@@ -465,7 +466,9 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 	G.think_seed = seed ^ 0x7468696e6bULL;
 	static Book book;
 	book = Book::parse_kv(brain_text);  // "L" and "O" lines of the combo book come with the brain
-	G.ai = std::make_unique<HeuristicAgent>(seed * 31 + 7, brain);
+	if (g_net_ready) for (auto& l : lists) g_net.add_cards(l);  // cards newer than the network
+	g_search.net = g_net_ready ? &g_net : nullptr;
+	G.ai = std::make_unique<NetAgent>(seed * 31 + 7, g_search.net, brain);
 	G.ai->book = book.empty() ? nullptr : &book;
 	G.helper = std::make_unique<HeuristicAgent>(seed * 31 + 11);
 	for (int p = 0; p < 2; p++) {
@@ -505,6 +508,13 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 	}
 	OCG_StartDuel(G.duel);
 	return 0;
+}
+
+// The learned player's network (site/engine/net.bin); call it before ygs_start. n = 0: play by the rules only.
+EMSCRIPTEN_KEEPALIVE int ygs_net(const uint8_t* p, int n) {
+	g_card_fallback = web_card;
+	g_net_ready = n > 0 && g_net.load((const char*)p, (size_t)n);
+	return g_net_ready ? 1 : 0;
 }
 
 EMSCRIPTEN_KEEPALIVE const char* ygs_step() {
@@ -562,6 +572,7 @@ EMSCRIPTEN_KEEPALIVE void ygs_choose(int opt) { // -1: the rule-based choice
 	if (resp != G.base && G.req_type == MSG_SELECT_BATTLECMD) {
 		int32_t v; std::memcpy(&v, resp.data(), 4);
 		G.ai->choosing_attack_target = (v & 0xffff) == 1;
+		G.ai->played(G.req_type, resp);
 	}
 	engine_answer(resp.data(), resp.size());
 	G.thinking = false;
