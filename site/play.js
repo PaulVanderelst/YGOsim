@@ -45,7 +45,21 @@ class Rd {
 const i32 = (...xs) => { const b = new Uint8Array(4 * xs.length), v = new DataView(b.buffer); xs.forEach((x, k) => v.setInt32(4 * k, x, true)); return b; };
 const cardsResp = idx => { const b = new Uint8Array(8 + 2 * idx.length), v = new DataView(b.buffer); v.setInt32(0, 1, true); v.setUint32(4, idx.length, true); idx.forEach((x, k) => v.setUint16(8 + 2 * k, x, true)); return b; };
 const whose = con => con === S.human ? "your" : "opponent's";
-const where = o => o.loc === L.MZONE || o.loc === L.SZONE ? `${whose(o.con)} field` : `${whose(o.con)} ${LOCNAME[o.loc] || "card"}`;
+const where = o => {
+  if (o.loc & L.OVERLAY) { const x = S.board && S.board[o.con] && S.board[o.con].m[o.seq]; return `material of ${x && x.c ? cname(x.c) : whose(o.con) + " Xyz"}`; }
+  return o.loc === L.MZONE || o.loc === L.SZONE ? `${whose(o.con)} field` : `${whose(o.con)} ${LOCNAME[o.loc] || "card"}`;
+};
+// Cards you must not see when choosing them: the opponent's hand/Deck and their face-down cards (Xyz materials are public)
+function secret(c) {
+  if (c.con === S.human || c.loc & L.OVERLAY) return false;
+  if (c.loc & (L.HAND | L.DECK)) return true;
+  if (!(c.loc & (L.MZONE | L.SZONE))) return false;
+  if (c.pos !== undefined && c.pos & 0xA) return true;
+  const z = S.board && S.board[c.con] && (c.loc & L.MZONE ? S.board[c.con].m : S.board[c.con].s), b = z && z[c.seq];
+  return !!(b && !b.c);
+}
+// Key of a card on the field (to pick it by tapping the field); Xyz materials are listed instead
+const fieldKey = c => !(c.loc & L.OVERLAY) && c.loc & (L.HAND | L.MZONE | L.SZONE) ? `${c.con}.${c.loc}.${c.seq}` : null;
 // Combo book in the engine's text form: "L score t code desc ..." lines and "O first second margin" rules.
 function bookKV(b) {
   if (!b) return "";
@@ -465,10 +479,11 @@ function cardMenuFor(prefix) {
   return true;
 }
 // A question made of a list of options (main phase, battle, chain, yes/no, effect choices...)
-function askOptions(title, opts, extraButtons = [], sub = "") {
+function askOptions(title, opts, extraButtons = [], sub = "", listAll = false) {
   S.opts = opts;
+  const chip = listAll ? (o, i) => optChip({ ...o, key: null }, i) : optChip;
   const keys = new Set(opts.filter(o => o.key).map(o => o.key));
-  setQ(`<div class="qt">${title}</div>${sub ? `<div class="muted small">${sub}</div>` : ""}<div class="chips">${opts.map(optChip).join("")}</div>
+  setQ(`<div class="qt">${title}</div>${sub ? `<div class="muted small">${sub}</div>` : ""}<div class="chips">${opts.map(chip).join("")}</div>
     ${extraButtons.length ? `<div class="row qbtns">${extraButtons.map((b, i) => `<button class="btn ${b.primary ? "primary" : ""}" data-x="${i}">${esc(b.label)}</button>`).join("")}</div>` : ""}`, {
     actKeys: keys,
     onCardClick: key => cardMenuFor(key),
@@ -483,12 +498,12 @@ function askOptions(title, opts, extraButtons = [], sub = "") {
 // A question where you pick cards from a list
 function askCards(title, cands, o) {
   const picked = new Set();
-  const keyOf = c => c.loc & (L.HAND | L.MZONE | L.SZONE) ? `${c.con}.${c.loc}.${c.seq}` : null;
+  const keyOf = fieldKey;
   const valid = () => o.valid ? o.valid([...picked]) : picked.size >= o.min && picked.size <= o.max;
   const draw = () => {
     S.opts = null;
     setQ(`<div class="qt">${title}</div><div class="muted small">${o.sub ? o.sub([...picked]) : `Choose ${o.min === o.max ? o.min : o.min + "–" + o.max}`}</div>
-      <div class="cpick">${cands.map((c, i) => `<div class="cp ${picked.has(i) ? "on" : ""}" data-c="${i}" ${keyOf(c) ? "data-onfield" : ""}>${c.code ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}${c.extra ? " · " + esc(c.extra) : ""}</small></div>`).join("")}</div>
+      <div class="cpick">${cands.map((c, i) => `<div class="cp ${picked.has(i) ? "on" : ""}" data-c="${i}" ${keyOf(c) ? "data-onfield" : ""}>${c.code && !secret(c) ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}${c.extra ? " · " + esc(c.extra) : ""}</small></div>`).join("")}</div>
       <div class="row qbtns"><button class="btn primary" id="qok" ${valid() ? "" : "disabled"}>Confirm${o.max > 1 ? ` (${picked.size})` : ""}</button>${o.cancel ? '<button class="btn" id="qcancel">Cancel</button>' : ""}</div>`, {
       pickKeys: new Set(cands.map(keyOf).filter(Boolean)),
       picked: new Set([...picked].map(i => keyOf(cands[i])).filter(Boolean)),
@@ -511,6 +526,11 @@ function askCards(title, cands, o) {
   draw();
 }
 
+// What an "activate" choice does, said plainly: "⚡ Activate effect – <what the effect does>"
+function actLabel(d) {
+  const t = descText(d);
+  return t && !/^activate$/i.test(t) ? `⚡ Activate effect – ${t}` : "⚡ Activate effect";
+}
 function hintText(q, fallback) {
   const h = q.hint ? descText(q.hint) : "";
   return esc(h && !/^Option /.test(h) ? h : fallback);
@@ -530,7 +550,7 @@ function ask(q) {
         for (let i = 0; i < n; i++) {
           const code = r.u32(), con = r.u8(), loc = r.u8(), seq = small ? r.u8() : r.u32();
           let lab = label;
-          if (act) { const d = r.u64(); r.u8(); lab = descText(d) || "Activate"; }
+          if (act) { const d = r.u64(); r.u8(); lab = actLabel(d); }
           const o = { code, con, loc, seq, label: lab, resp: i32((i << 16) | ty), where: loc === L.HAND ? "" : where({ con, loc }) };
           o.key = loc & (L.HAND | L.MZONE | L.SZONE) ? `${con}.${loc}.${seq}` : loc === L.GRAVE || loc === L.EXTRA || loc === L.DECK ? `${con}.${loc}.${seq}` : null;
           if (ty === 2) { const b = S.board[con].m[seq]; o.label = b && b.p & 0x1 ? "To Defense" : b && b.p & 0x8 ? "Flip to Attack" : "To Attack"; }
@@ -548,7 +568,7 @@ function ask(q) {
       r.u8();
       const opts = [];
       let n = r.u32();
-      for (let i = 0; i < n; i++) { const code = r.u32(), con = r.u8(), loc = r.u8(), seq = r.u32(), d = r.u64(); r.u8(); opts.push({ code, con, loc, seq, key: `${con}.${loc}.${seq}`, label: descText(d) || "Activate", resp: i32(i << 16) }); }
+      for (let i = 0; i < n; i++) { const code = r.u32(), con = r.u8(), loc = r.u8(), seq = r.u32(), d = r.u64(); r.u8(); opts.push({ code, con, loc, seq, key: `${con}.${loc}.${seq}`, label: actLabel(d), resp: i32(i << 16) }); }
       n = r.u32();
       const opMons = S.board[1 - S.human].m.filter(Boolean).length;
       for (let i = 0; i < n; i++) { const code = r.u32(), con = r.u8(), loc = r.u8(), seq = r.u8(), direct = r.u8(); opts.push({ code, con, loc, seq, key: `${con}.${loc}.${seq}`, label: opMons ? (direct ? "Attack (can attack directly)" : "Attack") : "Attack directly", resp: i32((i << 16) | 1) }); }
@@ -560,13 +580,14 @@ function ask(q) {
     case M.CHAIN: {
       r.u8(); const timely = r.u8(), forced = r.u8(); r.u32(); r.u32();
       const n = r.u32(), opts = [];
-      for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(), d = r.u64(); r.u8(); opts.push({ code, con: l.con, loc: l.loc, seq: l.seq, key: l.loc & (L.HAND | L.MZONE | L.SZONE) ? `${l.con}.${l.loc}.${l.seq}` : null, label: descText(d) || "Activate", where: where(l), resp: i32(i) }); }
+      for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(), d = r.u64(); r.u8(); opts.push({ code, con: l.con, loc: l.loc, seq: l.seq, key: l.loc & (L.HAND | L.MZONE | L.SZONE) ? `${l.con}.${l.loc}.${l.seq}` : null, label: actLabel(d), where: where(l), resp: i32(i) }); }
       // timely (from the engine): how many of these fit this moment: anything while a chain is being built or an attack is
       // declared, effects that just triggered (Scrap Factory), cards meant for this phase. Those are always asked.
       const interesting = timely > 0 || S.lastEvents.some(e => (["chain", "summon", "spsummon", "flip", "attack"].includes(e.t) && e.p !== S.human)) ||
         (S.tp !== S.human && (S.phase === 0x200 || S.phase === 0x2 || S.phase === 0x8)) || (S.tp === S.human && S.lastEvents.some(e => e.t === "chain"));
       if (!forced && !S.askAll && !interesting) return send("respond", i32(-1));
-      return askOptions(`${retry}${forced ? "Activate an effect" : "Chain an effect?"}`, opts, forced ? [] : [{ label: "No", resp: i32(-1), primary: true }]);
+      return askOptions(`${retry}${forced ? "Activate an effect" : "Chain an effect?"}`, opts, forced ? [] : [{ label: "No", resp: i32(-1), primary: true }],
+        `${opts.length} card${opts.length > 1 ? "s" : ""} can be activated now – all listed`, true);
     }
     case M.EFFECTYN: {
       r.u8(); const code = r.u32(), l = loc10(), d = r.u64();
@@ -602,9 +623,9 @@ function ask(q) {
       for (let i = 0; i < n2; i++) { const code = r.u32(), l = loc10(); b.push({ code, ...l, idx: n + i, sel: true }); }
       const all = a.concat(b);
       S.opts = null;
-      const keyOf = c => c.loc & (L.HAND | L.MZONE | L.SZONE) ? `${c.con}.${c.loc}.${c.seq}` : null;
+      const keyOf = fieldKey;
       setQ(`${retry}<div class="qt">${hintText(q, "Select card(s)")}</div><div class="muted small">${b.length} chosen · need ${min}${max > min ? "–" + max : ""}. Tap a chosen card to remove it.</div>
-        <div class="cpick">${all.map((c, i) => `<div class="cp ${c.sel ? "on" : ""}" data-c="${i}" ${keyOf(c) ? "data-onfield" : ""}>${c.code ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}</small></div>`).join("")}</div>
+        <div class="cpick">${all.map((c, i) => `<div class="cp ${c.sel ? "on" : ""}" data-c="${i}" ${keyOf(c) ? "data-onfield" : ""}>${c.code && !secret(c) ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}</small></div>`).join("")}</div>
         <div class="row qbtns">${fin ? '<button class="btn primary" id="qfin">Done</button>' : ""}${cancel && !fin ? '<button class="btn" id="qfin">Cancel</button>' : ""}</div>`, {
         pickKeys: new Set(a.map(keyOf).filter(Boolean)), picked: new Set(b.map(keyOf).filter(Boolean)),
         onCardClick: key => { const c = all.find(x => keyOf(x) === key); if (!c) return false; send("respond", i32(1, c.idx)); return true; },
