@@ -1,40 +1,39 @@
 # format personal
+# cover 52068432 Nekroz of Trishula
 # main
 1 Nekroz of Brionac
-2 Nekroz of Trishula
 1 Nekroz of Unicore
-2 Nekroz of Clausolas
+3 Nekroz of Clausolas
+1 Nekroz of Trishula
 2 Nekroz of Valkyrus
-1 Nekroz of Gungnir
+2 Nekroz of Gungnir
 3 Manju of the Ten Thousand Hands
-1 Senju of the Thousand Hands
-3 Nekroz Mirror
+3 Senju of the Thousand Hands
+3 Dance Princess of the Nekroz
+2 Great Sorcerer of the Nekroz
+1 Exa, Enforcer of the Nekroz
+2 Nekroz Mirror
 3 Nekroz Kaleidoscope
-2 Nekroz Cycle
+1 Nekroz Cycle
 1 Preparation of Rites
-1 Dark Hole
-3 Mystical Space Typhoon
 1 Reinforcement of the Army
-1 Solemn Warning
-1 Torrential Tribute
-1 Bottomless Trap Hole
-3 Breakthrough Skill
+1 Monster Reborn
+1 Dark Hole
+1 Raigeki
 3 Dimensional Prison
-3 Fiendish Chain
-1 Compulsory Evacuation Device
+2 Bottomless Trap Hole
+1 Heavy Storm
+1 Foolish Burial
 # extra
+3 Herald of the Arc Light
 1 Trishula, Dragon of the Ice Barrier
 1 Brionac, Dragon of the Ice Barrier
-1 Gungnir, Dragon of the Ice Barrier
-1 Ancient Fairy Dragon
+2 Ancient Fairy Dragon
 1 Stardust Dragon
-1 Crimson Blader
-1 Black Rose Dragon
 1 Number 101: Silent Honor ARK
-1 Abyss Dweller
 1 Castel, the Skyblaster Musketeer
+1 Dark Rebellion Xyz Dragon
+1 Abyss Dweller
+1 Lavalval Chain
 1 Diamond Dire Wolf
-1 Herald of Pure Light
-1 Constellar Ptolemy M7
-1 Number 11: Big Eye
-1 Lightning Chidori
+1 Gagaga Cowboy

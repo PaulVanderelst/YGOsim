@@ -124,6 +124,35 @@ inline bool is_floater(const std::string& d) {
 }
 // Monsters that destroy one of our cards together with the opponent's (Scrap Dragon, Scrap Twin Dragon): not with themselves as the price.
 inline std::set<uint32_t> g_trades_own;
+// "Tribute up to N monsters from your hand and/or field, and ... draw" (Nekroz of Valkyrus): never with itself as the only price.
+inline std::set<uint32_t> g_tribute_draw;
+inline bool is_tribute_draw(const std::string& d) {
+	size_t a = d.find("tribute up to");
+	return a != std::string::npos && d.find("draw", a) != std::string::npos && d.find("draw", a) - a < 120;
+}
+// Ritual cards, read from their text (same rules as ritual_flags in scripts/cardtext.py):
+enum : uint8_t {
+	RIT_EXTRA = 1,   // Ritual Spell that also takes a monster from the Extra Deck (Nekroz Kaleidoscope)
+	RIT_GRAVE = 2,   // Ritual Spell that also takes monsters from the GY (Nekroz Mirror)
+	RIT_EXACT = 4,   // the Levels must match exactly
+	RIT_NOSAME = 8,  // Ritual Monster that can't use monsters of its own Level
+	RIT_FULL = 16,   // Ritual Monster whose summon needs cards in the opponent's hand, field and GY (Nekroz of Trishula)
+};
+inline std::map<uint32_t, uint8_t> g_ritual;
+inline uint8_t ritual_flags(const std::string& d, uint32_t type) {
+	if (!(type & TYPE_RITUAL)) return 0;
+	auto has = [&](const char* w) { return d.find(w) != std::string::npos; };
+	uint8_t f = 0;
+	if (type & TYPE_SPELL) {
+		if (has("from your extra deck")) f |= RIT_EXTRA;
+		if (has("monsters from your gy, then ritual summon")) f |= RIT_GRAVE;
+		if (has("exactly equal")) f |= RIT_EXACT;
+	} else {
+		if (has("without using any level")) f |= RIT_NOSAME;
+		if (has("1 each from their hand, field, and gy")) f |= RIT_FULL;
+	}
+	return f;
+}
 // The rules below read the text (lower case); same rules as summon_flags in scripts/cardtext.py.
 inline bool has_summon_effect(const std::string& d) {
 	for (const char* k : {"when this card is normal summoned", "if this card is normal summoned", "this card is normal or special summoned", "when this card is summoned", "if this card is summoned"})
@@ -183,6 +212,8 @@ inline void load_cards(const std::string& path) {
 			if ((c.data.type & TYPE_MONSTER) && has_pump(d)) g_pump[id] = 1500;
 			if (is_play_first(d, c.data.type)) g_play_first.insert(id);
 			if (is_floater(d)) g_floats.insert(id);
+			if ((c.data.type & TYPE_MONSTER) && is_tribute_draw(d)) g_tribute_draw.insert(id);
+			if (uint8_t rf = ritual_flags(d, c.data.type)) g_ritual[id] = rf;
 			if ((c.data.type & TYPE_MONSTER) && (d.find("target 1 card you control and") != std::string::npos || d.find("select 1 card you control and") != std::string::npos)) g_trades_own.insert(id);
 			if (d.find("add") != std::string::npos && d.find("from your deck") != std::string::npos) g_searchers.insert(id);
 			TargetInfo ti;

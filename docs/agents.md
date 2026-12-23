@@ -231,3 +231,32 @@ add that:
 Bad play is detected in three ways now: the misplay counter in every fight (own cards hit by own harmful effects),
 the weakness check (choices the look-ahead player judges clearly worse), and the tests that only keep a change
 when it wins more on the same games.
+
+## Why Nekroz was so bad (23 Dec 2026)
+
+Nekroz won about 11% against ten strong decks. Reading its games showed two causes, about equally important:
+
+**Play** (fixed for every deck, rules in `HeuristicAgent`, each with a number so it can be measured alone: agent `heuristic-r<sum>`,
+`heuristic-r0` = the player before):
+
+| Rule | What was wrong |
+|---|---|
+| 1 `R_RITUAL` | Ritual Spells were *set* 498 times in 722 turns and activated 147 times. Now never set, played as soon as a summon works; searches fetch the missing half; Ritual Monsters aren't discarded for their effect while they complete a summon; Nekroz of Trishula waits until its effect has something to banish; Gungnir's protection only as an answer |
+| 2 `R_SUM` | tributes / materials whose Levels add up were picked at random: now the cheapest combination |
+| 4 `R_RELEASE` | "Tribute" selections weren't seen as a cost (from hand it gave up the *strongest* monster) |
+| 8 `R_DUPLICATE` | searches took a second copy of a card already in hand |
+| 16 `R_NOBLUFF` | Normal Spells were set as if they were Traps |
+| 32 `R_TRADE` | Valkyrus tributed itself to draw one card |
+| 64 `R_STACK` | a second Spell/Trap was added to our own chain |
+
+**List**: 7 Ritual Spells but nothing to tribute, and about 16 Traps and removal cards: about 90% of turns ended with a Ritual Spell stuck in
+hand. The new list has 6 searchers, 6 "Nekroz" monsters that pay when tributed and 3 Herald of the Arc Light.
+
+| Ten strong opponents, trained | old list | new list |
+|---|---|---|
+| player before | ~11-12% | 33.5% |
+| player now | ~13-17% | 51% |
+
+(300-400 games each, +/- 5 points.) All other decks, same opponents, 160 games each: average 47.2% -> 48.3%, no clear loser.
+
+`python3 scripts/deadcards.py` runs the same check on every deck: cards that are drawn but not used.

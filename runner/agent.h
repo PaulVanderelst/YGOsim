@@ -38,7 +38,7 @@ struct GameView {
 
 // Selection purposes (HINTMSG_* in the card scripts)
 enum : uint64_t {
-	H_DISCARD = 501, H_DESTROY = 502, H_REMOVE = 503, H_TOGRAVE = 504, H_RTOHAND = 505, H_ATOHAND = 506,
+	H_RELEASE = 500, H_DISCARD = 501, H_DESTROY = 502, H_REMOVE = 503, H_TOGRAVE = 504, H_RTOHAND = 505, H_ATOHAND = 506,
 	H_TODECK = 507, H_SUMMON = 508, H_SPSUMMON = 509, H_SET = 510, H_FMATERIAL = 511, H_SMATERIAL = 512,
 	H_XMATERIAL = 513, H_FACEUP = 514, H_FACEDOWN = 515, H_EQUIP = 518, H_REMOVEXYZ = 519, H_CONTROL = 520,
 	H_DESREPLACE = 521, H_TOFIELD = 527, H_POSCHANGE = 528, H_TRIBUTE = 531, H_DEATTACHFROM = 532,
@@ -816,6 +816,92 @@ struct HeuristicAgent : Agent {
 	int32_t attacker_atk = 0;
 	bool take_floats = true;                 // the rules for cards that pay when destroyed; off only to measure them (agent "heuristic-nofloat")
 
+	// Rules added on 23 Dec 2026, switchable to measure each one (agent "heuristic-r<sum of numbers>"; "heuristic-r0" = before).
+	enum : unsigned { R_RITUAL = 1, R_SUM = 2, R_RELEASE = 4, R_DUPLICATE = 8, R_NOBLUFF = 16, R_TRADE = 32, R_STACK = 64 };
+	unsigned rules = 127;
+
+	bool is_cost(uint64_t h) const { return hint_cost(h) || ((rules & R_RELEASE) && h == H_RELEASE); }
+
+	static bool is_ritual(uint32_t code, uint32_t kind) {
+		const Card* c = card_info(code);
+		return c && (c->data.type & TYPE_RITUAL) && (c->data.type & kind);
+	}
+	static uint8_t rit(uint32_t code) { auto it = g_ritual.find(code); return it == g_ritual.end() ? 0 : it->second; }
+	static bool same_archetype(uint32_t a, uint32_t b) {
+		const Card *x = card_info(a), *y = card_info(b);
+		if (!x || !y) return false;
+		bool any = false;
+		for (uint16_t s1 : x->setcodes) if (s1) for (uint16_t s2 : y->setcodes) if (s2) { any = true; if ((s1 & 0xfff) == (s2 & 0xfff)) return true; }
+		return !any;  // neither belongs to an archetype: assume they fit
+	}
+
+	// Best Ritual Summon possible with these cards in hand (0 = none), from what lies on the field, in the GY and in the Extra Deck.
+	struct RitualPool { std::vector<uint32_t> spells, field, grave, extra; bool opp_full = true; };
+	RitualPool ritual_pool(const GameView& v, uint8_t me) const {
+		RitualPool q;
+		for (uint32_t c : query_codes(v.duel, me, LOCATION_SZONE)) if (c && is_ritual(c, TYPE_SPELL)) q.spells.push_back(c);
+		for (uint32_t c : query_codes(v.duel, me, LOCATION_MZONE)) if (c) q.field.push_back(c);
+		for (uint32_t c : query_codes(v.duel, me, LOCATION_GRAVE)) if (c && is_monster(c)) q.grave.push_back(c);
+		for (uint32_t c : query_codes(v.duel, me, LOCATION_EXTRA)) if (c) q.extra.push_back(c);
+		uint8_t op = (uint8_t)(1 - me);
+		q.opp_full = count_cards(v.duel, op, LOCATION_HAND) && count_cards(v.duel, op, LOCATION_ONFIELD) && count_cards(v.duel, op, LOCATION_GRAVE);
+		return q;
+	}
+	static int material_level(uint32_t c) {  // Xyz and Link monsters have no Level
+		const Card* i = card_info(c);
+		return i && (i->data.type & TYPE_MONSTER) && !(i->data.type & (TYPE_XYZ | TYPE_LINK)) ? card_level(c) : 0;
+	}
+	double ritual_value(const std::vector<uint32_t>& hand, const RitualPool& q) const {
+		std::vector<uint32_t> spells = q.spells;
+		for (uint32_t c : hand) if (c && is_ritual(c, TYPE_SPELL)) spells.push_back(c);
+		double best = 0;
+		for (size_t h = 0; h < hand.size(); h++) {
+			uint32_t m = hand[h];
+			if (!m || !is_ritual(m, TYPE_MONSTER)) continue;
+			int lv = card_level(m);
+			double val = body(m);
+			if ((rit(m) & RIT_FULL) && !q.opp_full) val -= 1500;
+			if (val <= best) continue;
+			auto usable = [&](uint32_t c) { int l = material_level(c); return (l > 0 && !((rit(m) & RIT_NOSAME) && l == lv)) ? l : 0; };
+			for (uint32_t s : spells) {
+				if (!same_archetype(s, m)) continue;
+				uint32_t reach = 1;  // bit k = Levels adding up to k
+				auto add = [&](uint32_t c) { if (int l = usable(c)) reach |= (rit(s) & RIT_EXACT) ? reach << l : (reach << l) | (l >= lv ? 1u << lv : 0); };
+				bool ok = false;
+				if (rit(s) & RIT_EXTRA) {      // one monster: same Level
+					for (auto* z : {&q.extra, &q.field}) for (uint32_t c : *z) ok |= usable(c) == lv;
+					for (size_t k = 0; k < hand.size(); k++) if (k != h) ok |= usable(hand[k]) == lv;
+				} else {
+					for (uint32_t c : q.field) add(c);
+					for (size_t k = 0; k < hand.size(); k++) if (k != h) add(hand[k]);
+					if (rit(s) & RIT_GRAVE) for (uint32_t c : q.grave) if (same_archetype(s, c)) add(c);
+					ok = (rit(s) & RIT_EXACT) ? (reach >> lv) & 1 : (reach >> lv) != 0;
+				}
+				if (ok) { best = val; break; }
+			}
+		}
+		return best;
+	}
+
+	// Extra value of adding this card to our hand: it completes a Ritual Summon, or brings the half we are missing.
+	double search_bonus(uint32_t c, const std::vector<uint32_t>& hand, const RitualPool& q) const {
+		double x = 0;
+		if (rules & R_DUPLICATE) for (uint32_t h : hand) if (h == c) { x -= 900; break; }
+		if (!(rules & R_RITUAL)) return x;
+		bool rs = is_ritual(c, TYPE_SPELL), rm = is_ritual(c, TYPE_MONSTER);
+		bool have_s = !q.spells.empty(), have_m = false;
+		for (uint32_t h : hand) { have_s |= h && is_ritual(h, TYPE_SPELL); have_m |= h && is_ritual(h, TYPE_MONSTER); }
+		if (!rs && !rm && !have_s && !have_m) return x;
+		double now = ritual_value(hand, q);
+		std::vector<uint32_t> after = hand;
+		after.push_back(c);
+		double then = ritual_value(after, q);
+		if (then > now) x += (now > 0 ? 0 : 3000) + (then - now);
+		else if (now <= 0 && rs && !have_s) x += 2500;
+		else if (now <= 0 && rm && !have_m) x += 2500;
+		return x;
+	}
+
 	void on_new_turn() override {
 		idle_decisions = 0;
 		activations.clear();
@@ -900,8 +986,54 @@ struct HeuristicAgent : Agent {
 			if (opp && !opp->empty()) return i32((int32_t)(*opp)[rnd((uint32_t)opp->size())]);
 			return respond_random(type, p, n, attempt);
 		}
+		case MSG_SELECT_SUM: return (rules & R_SUM) ? select_sum(p, n, v) : respond_random(type, p, n, attempt);
 		default: return respond_random(type, p, n, attempt);
 		}
+	}
+
+	// Cards whose Levels add up (Ritual tributes, Synchro materials): the cheapest combination that fits;
+	// when the chosen cards are summoned (Nekroz Kaleidoscope), the most valuable one.
+	std::vector<uint8_t> select_sum(const uint8_t* p, size_t n, const GameView& v) {
+		Rd r(p, n);
+		uint8_t me = r.get<uint8_t>(), mode = r.get<uint8_t>();
+		int32_t acc = (int32_t)r.get<uint32_t>();
+		uint32_t mn = r.get<uint32_t>(), mx = r.get<uint32_t>(), mc = r.get<uint32_t>();
+		std::vector<int32_t> must, par;
+		std::vector<double> price;
+		if (mc > 200) return respond_random(MSG_SELECT_SUM, p, n, 0);
+		for (uint32_t i = 0; i < mc && r.ok; i++) { r.get<uint32_t>(); read_loc(r); must.push_back((int32_t)r.get<uint32_t>()); }
+		uint32_t cnt = r.get<uint32_t>();
+		bool gain = hint_gain(v.hint[me]);
+		std::vector<FieldCard> mine = query_monsters(v.duel, me);
+		for (uint32_t i = 0; i < cnt && cnt <= 200 && r.ok; i++) {
+			uint32_t code = r.get<uint32_t>();
+			Loc l = read_loc(r);
+			par.push_back((int32_t)r.get<uint32_t>());
+			const CardBrain& cb = brain.card(code);
+			double x;
+			if (gain) x = 500 + body(code) + cb.pick;
+			else if (l.loc & (LOCATION_GRAVE | LOCATION_EXTRA)) x = 200 + 0.1 * base_atk(code);  // costs us nothing on the board
+			else if (l.loc == LOCATION_MZONE) x = 300 + (l.seq < mine.size() && mine[l.seq].present ? mine[l.seq].atk : base_atk(code)) + cb.keep;
+			else x = 700 + base_atk(code) + cb.keep;                                             // hand: a card we lose
+			price.push_back(x);
+		}
+		if (!r.ok || cnt == 0 || cnt > 200) return respond_random(MSG_SELECT_SUM, p, n, 0);
+		size_t cn = std::min<size_t>(par.size(), 14);
+		double best = 0;
+		std::vector<uint32_t> pick_idx;
+		bool found = false;
+		for (uint32_t mask = 0; mask < (1u << cn); mask++) {
+			double x = 0;
+			std::vector<int32_t> chosen;
+			for (size_t i = 0; i < cn; i++) if (mask >> i & 1) { x += price[i]; chosen.push_back(par[i]); }
+			if (gain) x = -x;
+			if (found && x >= best) continue;
+			if (!sum_valid(mode, acc, mn, mx, must, chosen)) continue;
+			found = true; best = x;
+			pick_idx.clear();
+			for (size_t i = 0; i < cn; i++) if (mask >> i & 1) pick_idx.push_back((uint32_t)i);
+		}
+		return found ? cards_resp(pick_idx) : respond_random(MSG_SELECT_SUM, p, n, 0);
 	}
 
 	// One of the card's effects is named "search", "draw" or "add ...".
@@ -994,6 +1126,42 @@ struct HeuristicAgent : Agent {
 			if (it != g_targets.end() && it->second.summon_trigger && it->second.aim > 0 && target_missing(v, me, opts[i].code, 0)) opts[i].w *= 0.1;
 		}
 		for (size_t i = s0; i < s6; i++) if (i < s2 || i >= s3) opts[i].w *= brain.card(opts[i].code).play;
+		// Ritual Summons. The spell first, as soon as it works; it is never set (it only does something in our Main Phase
+		// and would sit there to be destroyed). Ritual Monsters are not discarded for their effect while they complete a summon.
+		if (rules & R_RITUAL) {
+			std::vector<uint32_t> hand = query_codes(v.duel, me, LOCATION_HAND);
+			RitualPool q = ritual_pool(v, me);
+			double now = ritual_value(hand, q);
+			for (size_t i = s4; i < s5; i++) if (is_ritual(opts[i].code, TYPE_SPELL)) opts[i].w = 0;
+			for (size_t i = s5; i < s6; i++) {
+				if (is_ritual(opts[i].code, TYPE_SPELL) && opts[i].loc != LOCATION_GRAVE)
+					opts[i].w = (now == 0 || now >= 1300 ? 13 : 0.3) * brain.card(opts[i].code).play;
+				if (is_ritual(opts[i].code, TYPE_MONSTER) && opts[i].loc == LOCATION_HAND && now > 0) {
+					std::vector<uint32_t> rest = hand;
+					auto at = std::find(rest.begin(), rest.end(), opts[i].code);
+					if (at != rest.end()) rest.erase(at);
+					if (ritual_value(rest, q) < now) opts[i].w *= 0.03;
+				}
+				if (is_ritual(opts[i].code, TYPE_MONSTER) && opts[i].loc == LOCATION_HAND) {  // protection (Gungnir): an answer, not for our own turn
+					auto t = g_targets.find(opts[i].code);
+					if (t != g_targets.end() && t->second.aim < 0 && t->second.zone == 1) opts[i].w *= 0.02;
+				}
+			}
+		}
+		// Tributing monsters from hand or field to draw (Nekroz of Valkyrus): only with something cheap to give up.
+		if (rules & R_TRADE)
+			for (size_t i = s5; i < s6; i++) {
+				if (opts[i].loc != LOCATION_MZONE || !g_tribute_draw.count(opts[i].code)) continue;
+				bool cheap = false;
+				for (uint32_t h : query_codes(v.duel, me, LOCATION_HAND)) cheap |= h && is_monster(h);
+				for (auto& m : b.mine) cheap |= m.present && m.atk <= 1500 && m.code != opts[i].code;
+				if (!cheap) opts[i].w = 0;
+			}
+		if (rules & R_NOBLUFF)
+			for (size_t i = s4; i < s5; i++) {
+				const Card* ci = card_info(opts[i].code);
+				if (ci && (ci->data.type & TYPE_SPELL) && !(ci->data.type & (TYPE_QUICKPLAY | TYPE_FIELD | TYPE_CONTINUOUS | TYPE_EQUIP))) opts[i].w = 0;
+			}
 		// Pendulum: set up two scales, then Pendulum Summon (many monsters at once).
 		{
 			static const bool off = std::getenv("YGOSIM_NO_PEND") != nullptr; // for measuring: the old behaviour
@@ -1273,6 +1441,8 @@ struct HeuristicAgent : Agent {
 			for (uint32_t i = 0; i < cnt; i++) {
 				double cv = brain.card(codes[i]).chain + 0.01 * rnd(100);
 				if (target_missing(v, me, codes[i], descs[i])) cv = forced ? 0.001 : -1;  // nothing to aim at
+				if ((rules & R_RITUAL) && !forced && locs[i] == LOCATION_HAND && is_ritual(codes[i], TYPE_MONSTER) &&
+				    !(!v.chain.empty() && v.chain.back() != me) && !(v.attack_declared && v.turn_player != me)) cv = -1;  // protection from hand (Gungnir): only as an answer
 				if (cv > best_v) { best_v = cv; best = i; }
 			}
 		} else best_v = 1;
@@ -1283,7 +1453,7 @@ struct HeuristicAgent : Agent {
 		for (auto& c : query_monsters(v.duel, (uint8_t)(1 - me))) opp_has_cards |= c.present;
 		if (!opp_has_cards) opp_has_cards = count_cards(v.duel, (uint8_t)(1 - me), LOCATION_SZONE) > 0;
 		if (!v.chain.empty() && v.chain.back() != me) pr = brain.chain_vs_opponent;   // answer the opponent
-		else if (!v.chain.empty()) pr = brain.chain_on_own * 0.2;                    // rarely stack on our own chain
+		else if (!v.chain.empty()) pr = (rules & R_STACK) && !is_monster(codes[best]) ? 0 : brain.chain_on_own * 0.2;                    // rarely stack on our own chain
 		else if (v.summoned_by == 1 - me) pr = brain.chain_vs_summon;               // the opponent just summoned
 		else if (v.turn_player != me && v.attack_declared) pr = brain.chain_vs_attack; // opponent attacks
 		else if (v.turn_player != me) pr = brain.chain_opp_turn;
@@ -1315,7 +1485,7 @@ struct HeuristicAgent : Agent {
 		size_t best = 0;
 		for (size_t i = 1; i < sel.size(); i++) {
 			double a = base_atk(sel[i].first) + brain.card(sel[i].first).pick, b0 = base_atk(sel[best].first) + brain.card(sel[best].first).pick;
-			if (hint_cost(hint) ? a < b0 : a > b0) best = i;
+			if (is_cost(hint) ? a < b0 : a > b0) best = i;
 		}
 		std::vector<uint8_t> b(8);
 		int32_t one = 1, idx = (int32_t)best;
@@ -1369,14 +1539,24 @@ struct HeuristicAgent : Agent {
 			});
 			return cards_resp({cs[order[0]].i});
 		}
+		// Searching: what does our hand need?
+		std::vector<double> bonus;
+		if ((rules & (R_RITUAL | R_DUPLICATE)) && !any_theirs && (hint == H_ATOHAND || hint == H_SPSUMMON)) {
+			std::vector<uint32_t> hand = query_codes(v.duel, me, LOCATION_HAND);
+			RitualPool q = ritual_pool(v, me);
+			for (auto& c : cs) {
+				if (hint == H_ATOHAND) bonus.push_back(search_bonus(c.code, hand, q));
+				else bonus.push_back((rules & R_RITUAL) && (rit(c.code) & RIT_FULL) && !q.opp_full ? -1500 : 0);
+			}
+		}
 		auto value = [&](const C& c) -> double {
 			const CardBrain& cb = brain.card(c.code);
 			double base = is_monster(c.code) ? cur_atk(c) : 1200;  // spells/traps: middling value
-			return base + cb.pick;
+			return base + cb.pick + (c.i < bonus.size() ? bonus[c.i] : 0);
 		};
 		// The effect being activated says which side to hit when the selection's purpose is unclear
 		// (e.g. "select a face-up card" for Fiendish Chain).
-		int aim = (v.acting_code && v.acting_player == me && !hint_cost(hint) && !hint_gain(hint) && !hint_harmful(hint) && !attack_target)
+		int aim = (v.acting_code && v.acting_player == me && !is_cost(hint) && !hint_gain(hint) && !hint_harmful(hint) && !attack_target)
 			? aim_now(v.acting_code, v.chain.size() >= 2 && v.chain[v.chain.size() - 2] != me) : 0;
 		if (aim > 0) hint = H_DESTROY;  // treat as harmful: the opponent's cards first
 		if (aim < 0) {
@@ -1402,11 +1582,21 @@ struct HeuristicAgent : Agent {
 			order.resize(mn);
 			return cards_resp(order);
 		}
-		if (hint_cost(hint) || (hint == H_TOGRAVE && !any_theirs)) {
+		if (is_cost(hint) || (hint == H_TOGRAVE && !any_theirs)) {
 			// Paying with our own cards: the least valuable, as few as allowed.
 			std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) {
 				bool tx = cs[x].l.con != me, ty = cs[y].l.con != me;
 				if (tx != ty) return ty;  // our cards first (opponent's are rarely offered for costs)
+				if ((rules & R_TRADE) && hint == H_RELEASE && cs[x].l.loc != cs[y].l.loc) {  // a monster in hand before a strong one on the field
+					double px = value(cs[x]) + brain.card(cs[x].code).keep + (cs[x].l.loc == LOCATION_MZONE && cur_atk(cs[x]) > 1500 ? 1500 : 0);
+					double py = value(cs[y]) + brain.card(cs[y].code).keep + (cs[y].l.loc == LOCATION_MZONE && cur_atk(cs[y]) > 1500 ? 1500 : 0);
+					if (cs[x].l.loc != LOCATION_EXTRA && cs[y].l.loc != LOCATION_EXTRA) return px < py;
+				}
+				if ((rules & R_RELEASE) && hint == H_RELEASE) {  // Extra Deck monsters cost nothing; there, a higher Level brings out more
+					bool ex = cs[x].l.loc == LOCATION_EXTRA, ey = cs[y].l.loc == LOCATION_EXTRA;
+					if (ex != ey) return ex;
+					if (ex && card_level(cs[x].code) != card_level(cs[y].code)) return card_level(cs[x].code) > card_level(cs[y].code);
+				}
 				return value(cs[x]) + brain.card(cs[x].code).keep < value(cs[y]) + brain.card(cs[y].code).keep;
 			});
 			order.resize(std::max<uint32_t>(mn, 1u) > mx ? mx : std::max<uint32_t>(mn, 1u));
@@ -1499,6 +1689,11 @@ struct HeuristicAgent : Agent {
 
 inline std::unique_ptr<Agent> make_agent(const std::string& kind, uint64_t seed, const Brain* brain = nullptr) {
 	if (kind == "heuristic") return std::make_unique<HeuristicAgent>(seed, brain ? *brain : Brain());
+	if (kind.rfind("heuristic-r", 0) == 0) {  // only some of the newer rules, to measure them
+		auto a = std::make_unique<HeuristicAgent>(seed, brain ? *brain : Brain());
+		a->rules = (unsigned)std::atoi(kind.c_str() + 11);
+		return a;
+	}
 	if (kind == "heuristic-nofloat") {
 		auto a = std::make_unique<HeuristicAgent>(seed, brain ? *brain : Brain());
 		a->take_floats = false;

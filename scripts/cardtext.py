@@ -88,3 +88,18 @@ def play_first_flag(desc, type_):
         return 0
     rest = d[d.find("destroyed"):][:200]
     return 4096 if "special summon" in rest or "draw 1" in rest else 0
+
+
+def ritual_flags(desc, type_):
+    """Ritual cards, shifted to bits 32768 and up. Same rules as ritual_flags in runner/common.h."""
+    d = (desc or "").lower()
+    a = d.find("tribute up to")
+    draw = (1 << 20) if type_ & 1 and a >= 0 and 0 <= d.find("draw", a) - a < 120 else 0  # g_tribute_draw (Nekroz of Valkyrus)
+    if not type_ & 0x80:
+        return draw
+    if type_ & 2:
+        f = (1 if "from your extra deck" in d else 0) | (2 if "monsters from your gy, then ritual summon" in d else 0) | (
+            4 if "exactly equal" in d else 0)
+    else:
+        f = (8 if "without using any level" in d else 0) | (16 if "1 each from their hand, field, and gy" in d else 0)
+    return f << 15 | draw
