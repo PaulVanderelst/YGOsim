@@ -9,6 +9,8 @@ const SCRIPT_BASE = new URLSearchParams(location.search).get("scripts") || "http
 const L = { DECK: 1, HAND: 2, MZONE: 4, SZONE: 8, GRAVE: 0x10, REMOVED: 0x20, EXTRA: 0x40, OVERLAY: 0x80 };
 const LOCNAME = { 1: "Deck", 2: "hand", 4: "Monster Zone", 8: "Spell/Trap Zone", 0x10: "GY", 0x20: "banished", 0x40: "Extra Deck", 0x80: "material" };
 const PHASE = { 1: "Draw Phase", 2: "Standby Phase", 4: "Main Phase 1", 8: "Battle Phase", 0x10: "Battle Phase", 0x20: "Damage Step", 0x40: "Damage Step", 0x80: "Battle Phase", 0x100: "Main Phase 2", 0x200: "End Phase" };
+// The turn as shown in the middle of the field: [short name, phases of the engine]
+const STEPS = [["DP", 1], ["SP", 2], ["M1", 4], ["BP", 0xf8], ["M2", 0x100], ["EP", 0x200]];
 const M = { RETRY: 1, BATTLECMD: 10, IDLECMD: 11, EFFECTYN: 12, YESNO: 13, OPTION: 14, CARD: 15, CHAIN: 16, PLACE: 18, POSITION: 19,
   TRIBUTE: 20, SORT_CHAIN: 21, COUNTER: 22, SUM: 23, DISFIELD: 24, SORT_CARD: 25, UNSELECT: 26, RPS: 132, RACE: 140, ATTRIB: 141, ANN_CARD: 142, NUMBER: 143 };
 const POSNAME = { 1: "Face-up Attack", 2: "Face-down Attack", 4: "Face-up Defense", 8: "Face-down Defense" };
@@ -437,7 +439,9 @@ function drawBoard() {
   $("#dopp").innerHTML = `${info(op, "Opponent")}<div class="ohand">${op.hand.map(() => '<div class="fc back sm"></div>').join("")}</div>
     <div class="frow">${pile(op.extra, "Extra", "opextra", op.extra.length > 0)}${row(opP, op, L.SZONE, [4, 3, 2, 1, 0], false)}${pile(null, "Deck " + op.deck, "opdeck", op.deck > 0)}</div>
     <div class="frow">${pile(op.gy, "GY", "opgy")}${row(opP, op, L.MZONE, [4, 3, 2, 1, 0], true)}${fieldZone(opP, op)}</div>`;
-  $("#dmid").innerHTML = `<span>Turn ${S.turn} · ${S.tp === S.human ? "<b>your turn</b>" : "opponent's turn"} · ${PHASE[S.phase] || ""}</span>${S.lastLine ? `<div class="lastline" title="Open the log">Last: ${S.lastLine}</div>` : ""}`;
+  const yours = S.tp === S.human, fresh = S.phase !== S.phaseDrawn; S.phaseDrawn = S.phase;
+  $("#dmid").innerHTML = `<div class="phases ${yours ? "mine" : "theirs"}"><span class="turn">Turn ${S.turn} · <b>${yours ? "You" : "Opponent"}</b></span>${STEPS.map(([n, ph]) => ph & S.phase
+    ? `<b class="ph on ${fresh ? "fresh" : ""}" aria-current="step">${PHASE[S.phase]}</b>` : `<span class="ph">${n}</span>`).join("")}</div>${S.lastLine ? `<div class="lastline" title="Open the log">Last: ${S.lastLine}</div>` : ""}`;
   $("#dme").innerHTML = `<div class="frow">${fieldZone(meP, me)}${row(meP, me, L.MZONE, [0, 1, 2, 3, 4], true)}${pile(me.gy, "GY", "megy")}</div>
     <div class="frow">${pile(me.extra, "Extra", "meextra", me.extra.length > 0)}${row(meP, me, L.SZONE, [0, 1, 2, 3, 4], false)}${pile(null, "Deck " + me.deck, "medeck", me.deck > 0)}</div>${info(me, "You")}`;
   $("#dhand").innerHTML = me.hand.map((c, i) => { const key = k(meP, L.HAND, i); return cardEl(c, { key, flat: true, cls: recentCls(key) + (act.has(key) ? "act " : "") + (S.pickKeys && S.pickKeys.has(key) ? "pick " : "") + (S.picked && S.picked.has(key) ? "picked" : "") }); }).join("");
@@ -489,7 +493,7 @@ function setQ(html, o = {}) {
   S.actKeys = o.actKeys || null; S.pickKeys = o.pickKeys || null; S.picked = o.picked || null; S.onCardClick = o.onCardClick || null;
   drawBoard();
   const dq = $("#dq");
-  dq.innerHTML = justHappened() + html;
+  dq.innerHTML = (S.moment ? `<div class="moment ${S.tp === S.human ? "mine" : "theirs"}">${S.moment}</div>` : "") + justHappened() + html;
   $$(".jh img[data-id]", dq).forEach(i => i.onclick = e => { e.stopPropagation(); showCard(+i.dataset.id); });
   dq.classList.toggle("collapsed", !S.paneOpen);
   const hidden = $$(".chip[data-k], .cp[data-onfield]", dq).length;
@@ -593,8 +597,29 @@ function hintText(q, fallback) {
   return esc(h && !/^Option /.test(h) ? h : fallback);
 }
 
+// Why you are asked now, when it isn't because of a card: "Your opponent is leaving Main Phase 1".
+// timing: the engine's TIMING_ flags of this moment (only sent with a chain question).
+function phaseMoment(timing) {
+  const seen = (S.lastEvents || []).filter(e => ["chain", "summon", "spsummon", "flip", "set", "attack", "phase"].includes(e.t) || (e.t === "hint" && e.h === 1));
+  const last = seen[seen.length - 1];
+  if (last && !["phase", "hint"].includes(last.t)) return ""; // a card or an attack: "Just happened" says it
+  const mine = S.tp === S.human, who = mine ? "You are" : "Your opponent is", ph = PHASE[S.phase] || "";
+  const say = (verb, name) => `${who} <b>${verb}</b> the <b>${name}</b>`;
+  if (timing & 0x4) return say("leaving", ph).replace(" the <b>Main", " <b>Main");
+  if (timing & 0x4000010) return say("leaving", "Battle Phase");
+  if (timing & 0x8) return say("entering", "Battle Phase");
+  if (timing & 0x6000) return "<b>Damage Step</b>" + (last && last.d >= 40 && last.d <= 44 ? `: ${esc(STR.system[last.d]).toLowerCase()}` : "");
+  if (timing & 0x1) return say("leaving", "Draw Phase"); // the engine's window after the draw, just before the Standby Phase
+  if (timing & 0x10000) return `<b>Draw Phase</b>: ${mine ? "you have" : "your opponent has"} drawn`;
+  if ((timing & 0x22) || (last && last.t === "phase" && ph)) return say("entering", ph).replace(" the <b>Main", " <b>Main");
+  if (timing & 0x1000000) return "<b>Attack</b>: last chance before the Damage Step";
+  if (timing & 0x8000 && !last) return "The chain is resolved";
+  return "";
+}
+
 function ask(q) {
   S.q = q;
+  S.moment = q.t === M.IDLECMD || q.t === M.BATTLECMD ? "" : phaseMoment(0);
   const r = new Rd(q.p), t = q.t;
   const retry = q.retry ? '<div class="notice err small">That choice was not valid, try again.</div>' : "";
   const loc10 = () => r.loc();
@@ -635,7 +660,8 @@ function ask(q) {
       return askOptions(`${retry}Battle Phase`, opts, btn);
     }
     case M.CHAIN: {
-      r.u8(); const timely = r.u8(), forced = r.u8(); r.u32(); r.u32();
+      r.u8(); const timely = r.u8(), forced = r.u8(), timing = r.u32() | r.u32();
+      S.moment = phaseMoment(timing);
       const n = r.u32(), opts = [];
       for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(), d = r.u64(); r.u8(); opts.push({ code, con: l.con, loc: l.loc, seq: l.seq, key: l.loc & (L.HAND | L.MZONE | L.SZONE) ? `${l.con}.${l.loc}.${l.seq}` : null, label: actLabel(d), where: where(l), resp: i32(i) }); }
       // timely (from the engine): how many of these fit this moment: anything while a chain is being built or an attack is
