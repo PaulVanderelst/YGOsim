@@ -49,18 +49,19 @@ jobs:
           MINUTES: ${{ inputs.minutes }}
           RULES: ${{ inputs.rules }}
         run: |
-          m=${MINUTES%.*}; [ -z "$m" ] && m=45; [ "$m" -gt 150 ] && m=150
+          m=${MINUTES%.*}; [ -z "$m" ] && m=45; [ "$m" -gt 110 ] && m=110  # twice (look-ahead, judging) plus fast games and the test: within 340
           mapfile -t OPP < <(ls decks/*.ydk | xargs -n1 basename | sed 's/\.ydk$//' | grep -vx "$DECK")
           brain() { [ -f "decks/$1.brain.json" ] && echo "--brain-$2 decks/$1.brain.json"; }
           book() { [ -f "decks/$1.book.json" ] && echo "--book-$2 decks/$1.book.json"; }
           play() { # agent, seed, opponent, games
-            ./run --cdb vendor/cdb --scripts vendor/scripts --deck-a "decks/$DECK.ydk" --deck-b "decks/$3.ydk" \
+            timeout 900 ./run --cdb vendor/cdb --scripts vendor/scripts --deck-a "decks/$DECK.ydk" --deck-b "decks/$3.ydk" \
               --agent-a "$1" --games "$4" --seed "$2" --rules "$RULES" $(brain "$DECK" a) $(brain "$3" b) $(book "$3" b) \
-              --out "out/$1-$2" > /dev/null 2>&1 || echo "run failed: $1 vs $3"
+              --out "out/$1-$2" > /dev/null 2>&1 || echo "stopped or failed: $1 vs $3, seed $2"  # some games never end
           }
           mkdir -p out
           # fast games: many turns for the "A before B" rules (cheap)
-          for o in "${OPP[@]}"; do YGOSIM_LINES=fast.jsonl play heuristic $RANDOM "$o" 40; done
+          fastend=$(( $(date +%s) + 2400 ))
+          for o in "${OPP[@]}"; do [ "$(date +%s)" -lt "$fastend" ] || break; YGOSIM_LINES=fast.jsonl play heuristic $RANDOM "$o" 40; done
           if [ "$MODE" != "weaknesses" ]; then
             end=$(( $(date +%s) + m * 60 )); i=0
             while [ "$(date +%s)" -lt "$end" ]; do

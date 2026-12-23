@@ -1281,7 +1281,7 @@ async function brainPanel(el, d) {
     <details class="section"><summary>Training with other settings</summary>
     <p class="small muted">The deck plays many games against the chosen opponents. Small changes to how it plays each card are kept only when they win more often. ${brain ? "Training continues from the current brain unless you start fresh." : ""}</p>
     <h4 class="sub">Opponents</h4><div id="topp" style="margin-bottom:12px"></div>
-    <div class="form"><label class="field">Minutes (max 300)<input id="tmin" type="number" value="60" min="5" max="300"></label>
+    <div class="form"><label class="field">Minutes (max 210)<input id="tmin" type="number" value="60" min="5" max="210"></label>
       <label class="field">Games per test<input id="tgames" type="number" value="80" min="20" max="500"></label>
       <label class="field">Rules<select id="trules">${["mr2", "mr3", "mr3-draw", "mr4", "mr5"].map(r => `<option ${r === (formatOf(d)?.rules || "mr3") ? "selected" : ""}>${r}</option>`).join("")}</select></label>
       <label class="check" style="align-self:end">${brain ? '<input id="tfresh" type="checkbox"> start fresh' : ""}</label></div>

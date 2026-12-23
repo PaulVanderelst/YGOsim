@@ -36,6 +36,7 @@ ap.add_argument("--games", type=int, default=60, help="games per opponent per ev
 ap.add_argument("--minutes", type=float, default=30)
 ap.add_argument("--max-iterations", type=int, default=100000)
 ap.add_argument("--validate-games", type=int, default=400, help="games per opponent for the final check")
+ap.add_argument("--check-minutes", type=float, default=80, help="longest final check; decks with long games then play fewer (0 = no limit)")
 ap.add_argument("--rules", default="mr3")
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--fresh", action="store_true", help="start from an empty brain")
@@ -151,6 +152,7 @@ if os.path.exists(_bk):
         print("focus on cards from the weakness check:", ", ".join(names.get(c, str(c)) for c in focus))
 
 tmp = tempfile.mkdtemp(prefix="train-")
+speed = [0.0, 0]  # seconds and games so far, to plan the final check
 
 
 def evaluate(brain, seed, games):
@@ -158,6 +160,7 @@ def evaluate(brain, seed, games):
     bp = os.path.join(tmp, "candidate.brain.json")
     json.dump(brain, open(bp, "w"))
     wins = played = 0
+    began = time.time()
     for i, opp in enumerate(opponents):
         out = os.path.join(tmp, "eval")
         cmd = [args.run, "--cdb", args.cdb, "--scripts", args.scripts,
@@ -171,10 +174,16 @@ def evaluate(brain, seed, games):
             bk = os.path.join(args.decks_dir, d + ".book.json")
             if os.path.exists(bk):
                 cmd += ["--book-" + side, bk]
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+        try:
+            subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, timeout=1800)
+        except subprocess.TimeoutExpired:  # a game that does not end must not cost the whole training
+            print("skipped a matchup that took over 30 minutes:", opp, "seed", seed * 101 + i, flush=True)
+            continue
         s = json.load(open(os.path.join(out, "summary.json")))
         wins += s["wins_a"] + 0.5 * s["draws"]
         played += s["games_played"]
+    speed[0] += time.time() - began
+    speed[1] += played
     return wins / max(played, 1)
 
 
@@ -206,7 +215,13 @@ while time.time() - start < args.minutes * 60 and it < args.max_iterations:
     print("%4d %s %5.1f%% -> %5.1f%%  %s" % (it, "KEEP" if ok else "    ", 100 * cur, 100 * new, desc), flush=True)
 
 # Final check on fresh games: learned brain vs the brain we started with.
+# Decks with long games (Infernoid) play fewer of them, so that the training always ends within GitHub's job limit.
 vseed = 9_000_000 + args.seed
+if args.check_minutes > 0 and speed[1]:
+    fits = int(args.check_minutes * 60 / (2 * len(opponents) * speed[0] / speed[1]))
+    if fits < args.validate_games:
+        args.validate_games = max(10, fits)
+        print("long games: final check with %d instead of 400 games per opponent" % args.validate_games)
 before = evaluate(load_brain(), vseed, args.validate_games)
 after = evaluate(brain, vseed, args.validate_games)
 n = args.validate_games * len(opponents)

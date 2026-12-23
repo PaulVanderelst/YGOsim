@@ -12,7 +12,7 @@ on:
         description: 'Opponents to train against (comma separated, or all)'
         default: 'all'
       minutes:
-        description: 'Training time in minutes (max 300)'
+        description: 'Training time in minutes (max 210)'
         default: '60'
       games:
         description: 'Games per opponent per test (more = slower but surer)'
@@ -49,7 +49,7 @@ jobs:
           RULES: ${{ inputs.rules }}
           FRESH: ${{ inputs.fresh }}
         run: |
-          m=${MINUTES%.*}; [ -z "$m" ] && m=60; [ "$m" -gt 300 ] && m=300
+          m=${MINUTES%.*}; [ -z "$m" ] && m=60; [ "$m" -gt 210 ] && m=210  # leaves time for the final check (job limit 340)
           flags=(); [ "$FRESH" = "true" ] && flags+=(--fresh)
           python3 scripts/train.py --deck "$DECK" --opponents "$OPPONENTS" --minutes "$m" \
             --games "$GAMES" --rules "$RULES" --seed "$GITHUB_RUN_ID" "${flags[@]}" | tee train.log
