@@ -17,6 +17,7 @@
 //   --brain-b FILE     same for deck B
 //   search player:     --agent-a search [--search-rollouts 6] [--search-horizon 2] [--search-options 12]
 //                      [--search-procs CORES] [--search-chains 1] [--search-fair 1]  (plays one game at a time, rollouts in parallel)
+//   learned player:    --agent-a net --net site/engine/net.bin   (runner/net.h; with --net, "search" uses the network too, --search-net 0 = not)
 //   --out DIR          output folder (default results)
 //
 // Output in DIR:
@@ -704,6 +705,7 @@ int main(int argc, char** argv) {
 	bool any_search = false;
 	for (const char* k : {"--agent-a", "--agent-b"}) {
 		if (a[k] == "search" || a[k] == "audit") { any_search = true; continue; }
+		if (a[k] == "net" && a.count("--net")) continue;
 		if (!make_agent(a[k], 0)) { fprintf(stderr, "unknown agent '%s' (use random, heuristic, heuristic-v1, search or audit)\n", a[k].c_str()); return 2; }
 	}
 	if (a.count("--search-rollouts")) g_search.rollouts = std::max(1, std::atoi(a["--search-rollouts"].c_str()));
@@ -718,7 +720,13 @@ int main(int argc, char** argv) {
 	if (any_search) a["--threads"] = "1"; // copying the game with fork() needs a single-threaded program
 	load_cards(a["--cdb"] + "/cards.cdb");
 	index_scripts(a["--scripts"]);
+	if (a.count("--net")) {
+		if (!g_net.load_file(a["--net"])) { fprintf(stderr, "cannot read network %s\n", a["--net"].c_str()); return 2; }
+		g_net_ready = true;
+		if (!a.count("--search-net") || a["--search-net"] != "0") g_search.net = &g_net;
+	}
 	Deck A = read_ydk(a["--deck-a"]), B = read_ydk(a["--deck-b"]);
+	if (g_net_ready) for (const Deck* d : {&A, &B}) { g_net.add_cards(d->main); g_net.add_cards(d->extra); }  // cards newer than the network
 	int games = std::atoi(a["--games"].c_str());
 	uint64_t seed = std::strtoull(a["--seed"].c_str(), nullptr, 10);
 	int threads = std::max(1, std::atoi(a["--threads"].c_str()));

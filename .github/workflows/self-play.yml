@@ -64,7 +64,7 @@ jobs:
           scripts/selfplay.sh build
           scripts/selfplay.sh fetch state
           case "$MINUTES" in ''|*[!0-9]*) MINUTES=25;; esac; [ "$MINUTES" -gt 90 ] && MINUTES=90
-          pool=$(ls state/pool/*.bin 2>/dev/null | paste -sd, -)
+          pool=$(find state -path "*/pool/*.bin" | sort | paste -sd, -)
           ./learn train --in state/latest.bin --pool "$pool" --out "net-$WORKER.bin" --minutes "$MINUTES" --seed "$((GITHUB_RUN_ID % 1000000 * 20 + WORKER))"
       - uses: actions/upload-artifact@v4
         with:

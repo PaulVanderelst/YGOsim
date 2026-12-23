@@ -15,6 +15,7 @@
 #endif
 #include <cmath>
 #include "agent.h"
+#include "net.h"
 
 namespace ygosim {
 
@@ -24,6 +25,7 @@ struct SearchConfig {
 	int max_options = 12; // options considered per decision
 	int procs = 2;        // play-outs run at the same time
 	bool chains = true;   // also search chain responses
+	const nn::Net* net = nullptr; // learned player: used for the play-outs and to judge the position at the end
 	bool fair = true;     // re-deal the opponent's hidden cards in every copy (needs the patched engine)
 };
 inline SearchConfig g_search;
@@ -69,6 +71,16 @@ inline double position_value(OCG_Duel duel, uint8_t me, const int lp[2]) {
 	return 0.5 + 0.5 * std::tanh(lpd + 0.6 * cd + 0.4 * atk);
 }
 
+// Same, judged by the learned network when there is one: its estimate of the chance to win, mixed with a little of the hand-written score.
+inline double judge_position(OCG_Duel duel, GameView& view, uint8_t me, const int lp[2]) {
+	double rough = position_value(duel, me, lp);
+	if (!g_search.net) return rough;
+	view.lp[0] = lp[0]; view.lp[1] = lp[1];
+	nn::Net::Cache c;
+	g_search.net->forward(net_state(*g_search.net, view, me, MSG_SELECT_IDLECMD), {}, c);
+	return 0.9 * (0.5 + 0.5 * c.v) + 0.1 * rough;
+}
+
 // Runs inside the copied game: answer the pending question with `resp`, play on, return the score.
 inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vector<uint8_t>& resp, uint64_t seed,
                       const Brain* brains[2], int lp0, int lp1, int salt) {
@@ -81,8 +93,9 @@ inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vecto
 		OCG_LoadScript(duel, lua1.data(), (uint32_t)lua1.size(), "shuffle1.lua");
 		if (g_search.fair) OCG_DuelResampleHidden(duel, (uint8_t)(1 - me), seed * 2654435761ULL + (uint64_t)salt);
 	}
-	HeuristicAgent a0(seed * 31 + 7, brains[0] ? *brains[0] : Brain());
-	HeuristicAgent a1(seed * 31 + 11, brains[1] ? *brains[1] : Brain());
+	NetAgent a0(seed * 31 + 7, g_search.net, brains[0] ? *brains[0] : Brain());
+	NetAgent a1(seed * 31 + 11, g_search.net, brains[1] ? *brains[1] : Brain());
+	a0.temperature = a1.temperature = 0.5;  // some variety between play-outs
 	Agent* ag[2] = {&a0, &a1};
 	int lp[2] = {lp0, lp1};
 	int start_turn = view.turn;
@@ -111,7 +124,7 @@ inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vecto
 			case MSG_NEW_TURN:
 				view.turn++; view.turn_player = r.get<uint8_t>() & 1; view.attack_declared = false;
 				a0.on_new_turn(); a1.on_new_turn();
-				if (view.turn > start_turn + g_search.horizon) return position_value(duel, me, lp);
+				if (view.turn > start_turn + g_search.horizon) return judge_position(duel, view, me, lp);
 				break;
 			case MSG_NEW_PHASE: view.phase = r.get<uint16_t>(); view.summoned_by = 2; break;
 			case MSG_HINT: { uint8_t ht = r.get<uint8_t>(), hp = r.get<uint8_t>(); uint64_t d = r.get<uint64_t>(); if (ht == HINT_SELECTMSG && hp <= 1) view.hint[hp] = d; break; }
@@ -131,11 +144,11 @@ inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vecto
 			lt = t; lpp = pl; ll = pln;
 			pos += 4 + m;
 		}
-		if (st == OCG_DUEL_STATUS_END) return position_value(duel, me, lp);
+		if (st == OCG_DUEL_STATUS_END) return judge_position(duel, view, me, lp);
 		if (st == OCG_DUEL_STATUS_AWAITING) {
 			if (lt == MSG_RETRY) attempts++;
 			else { attempts = 0; last_type = lt; last_req.assign(lpp, lpp + ll); }
-			if (attempts > 40) return position_value(duel, me, lp);
+			if (attempts > 40) return judge_position(duel, view, me, lp);
 			uint8_t who = last_req.empty() ? 0 : (last_req[0] & 1);
 			if (last_type == MSG_SELECT_IDLECMD || last_type == MSG_SELECT_BATTLECMD) view.summoned_by = 2;
 			view.lp[0] = lp[0]; view.lp[1] = lp[1];
@@ -143,7 +156,7 @@ inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vecto
 			OCG_DuelSetResponse(duel, rsp.data(), (uint32_t)rsp.size());
 		}
 	}
-	return position_value(duel, me, lp);
+	return judge_position(duel, view, me, lp);
 }
 
 // The options a question offers (as ready-to-send answers), or nothing if it is not worth searching.
@@ -222,13 +235,13 @@ inline std::vector<std::vector<uint8_t>> search_options(uint8_t type, const uint
 }
 
 #ifndef YGOSIM_WEB
-struct SearchAgent : HeuristicAgent {
+struct SearchAgent : NetAgent {
 	const Brain* brains[2] = {nullptr, nullptr}; // brains of engine players 0 and 1 (for play-outs)
 	int lp[2] = {8000, 8000};                    // kept up to date by the runner
 	long searched = 0, rollouts_run = 0;
 	bool audit = false;          // weakness finding: judge the fast player's choices with look-ahead, but play them
 	std::string deck_name;
-	explicit SearchAgent(uint64_t s, Brain b = Brain()) : HeuristicAgent(s, std::move(b)) {}
+	explicit SearchAgent(uint64_t s, Brain b = Brain()) : NetAgent(s, g_search.net, std::move(b)) {}
 	const char* name() const override { return audit ? "audit" : "search"; }
 
 	// One judged decision: what the fast player chose, what looked best, and how much worse its choice scored.
@@ -260,14 +273,14 @@ struct SearchAgent : HeuristicAgent {
 	}
 
 	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) override {
-		if (attempt > 0) return HeuristicAgent::respond(type, p, n, attempt, v);
+		if (attempt > 0) return NetAgent::respond(type, p, n, attempt, v);
 		auto opts = search_options(type, p, n);
 		drop_idle_end(v.duel, type, p, n, opts);
-		if (opts.size() < 2) return HeuristicAgent::respond(type, p, n, attempt, v);
+		if (opts.size() < 2) return NetAgent::respond(type, p, n, attempt, v);
 		uint8_t me = n ? p[0] & 1 : 0;
 		searched++;
 		// the rule-based choice gets a small bonus: it wins ties and close calls
-		std::vector<uint8_t> base = HeuristicAgent::respond(type, p, n, attempt, v);
+		std::vector<uint8_t> base = NetAgent::respond(type, p, n, attempt, v);
 		std::vector<double> score(opts.size(), 0);
 		std::vector<int> count(opts.size(), 0);
 		struct Job { size_t opt; int k; };
