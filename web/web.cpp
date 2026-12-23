@@ -353,6 +353,7 @@ static void handle_message(uint8_t t, const uint8_t* pl, size_t pln) {
 	case MSG_MOVE: {
 		uint32_t code = r.get<uint32_t>(); Loc from = read_loc(r), to = read_loc(r);
 		if (!r.ok) break;
+		v.on_move(code, from, to);
 		bool vis = (to.loc & (LOCATION_GRAVE | LOCATION_REMOVED)) && !(to.loc == LOCATION_REMOVED && (to.pos & POS_FACEDOWN));
 		if ((from.loc & LOCATION_ONFIELD) || (to.loc & (LOCATION_GRAVE | LOCATION_REMOVED)))
 			event("{\"t\":\"move\",\"p\":" + std::to_string(from.con) + ",\"c\":" + std::to_string(vis || from.con == G.human ? code : 0) +

@@ -149,6 +149,7 @@ static double play(Seat seat[2], uint64_t seed) {
 				break; }
 			case MSG_CHAIN_SOLVING: view.on_chain_solving(r.get<uint8_t>()); break;
 			case MSG_CHAIN_SOLVED: view.on_chain_solved(); break;
+			case MSG_MOVE: { uint32_t code = r.get<uint32_t>(); Loc from = read_loc(r), to = read_loc(r); if (r.ok) view.on_move(code, from, to); break; }
 			case MSG_CHAIN_END: view.chain.clear(); view.on_chain_end(); break;
 			case MSG_ATTACK: view.attack_declared = true; break;
 			case MSG_DAMAGE: case MSG_PAY_LPCOST: { uint8_t p = r.get<uint8_t>() & 1; view.lp[p] -= (int)r.get<uint32_t>(); break; }

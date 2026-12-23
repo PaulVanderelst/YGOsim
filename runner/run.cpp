@@ -299,6 +299,7 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 				uint32_t code = r.get<uint32_t>();
 				Loc from = read_loc(r), to = read_loc(r);
 				if (!r.ok) break;
+				view.on_move(code, from, to);
 				int fs = zone_slot(from), ts = zone_slot(to);
 				if (from.loc == LOCATION_HAND && from.con <= 1) hand[from.con]--;
 				if (to.loc == LOCATION_HAND && to.con <= 1) hand[to.con]++;

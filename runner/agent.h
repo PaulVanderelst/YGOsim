@@ -34,6 +34,14 @@ struct GameView {
 		if (link >= 1 && link <= chain_codes.size()) { acting_code = chain_codes[link - 1]; acting_player = link <= chain.size() ? chain[link - 1] : 2; }
 	}
 	void on_chain_solved() { acting_code = 0; acting_player = 2; }
+	// Cards everybody has seen going to a player's hand (searched, or returned from field, GY or banished) and that are still there.
+	std::vector<uint32_t> known_hand[2];
+	void on_move(uint32_t code, const Loc& from, const Loc& to) {
+		if (!code) return;
+		if (from.loc == LOCATION_HAND && from.con <= 1) { auto& k = known_hand[from.con]; auto it = std::find(k.begin(), k.end(), code); if (it != k.end()) k.erase(it); }
+		bool seen = (from.loc & (LOCATION_DECK | LOCATION_GRAVE)) || ((from.loc & (LOCATION_ONFIELD | LOCATION_REMOVED)) && !(from.pos & POS_FACEDOWN));
+		if (to.loc == LOCATION_HAND && to.con <= 1 && from.loc != LOCATION_HAND && seen) known_hand[to.con].push_back(code);
+	}
 	void on_chain_end() { chain_codes.clear(); acting_code = 0; acting_player = 2; }
 };
 
