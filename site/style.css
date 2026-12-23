@@ -398,8 +398,8 @@ code { background: #eeece7; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .dmain { display: flex; flex: 1; min-height: 82px; color: var(--ink); }
 .dmain:hover { text-decoration: none; }
 /* switch between the versions of a deck */
-.vtabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
-.vtabs > * { display: block; min-width: 0; border: 0; margin: 0; padding: 0 6px; height: 28px; line-height: 28px; font: 600 12px/28px system-ui; text-align: center; background: #faf9f6; color: var(--muted); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vtabs { display: flex; flex-wrap: wrap; gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+.vtabs > * { display: block; flex: 1 1 auto; min-width: 0; max-width: 100%; border: 0; margin: 0; padding: 0 6px; height: 28px; line-height: 28px; font: 600 12px/28px system-ui; text-align: center; background: #faf9f6; color: var(--muted); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vtabs > .on { background: var(--accent-soft); color: var(--accent); }
 .vtabs > *:hover { color: var(--accent); text-decoration: none; }
 .vtabs > *:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
