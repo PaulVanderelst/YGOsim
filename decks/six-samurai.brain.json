@@ -2,12 +2,12 @@
  "deck": "six-samurai",
  "global": {
   "attack_margin": 0.0,
-  "battle_eagerness": 1.0,
+  "battle_eagerness": 0.822,
   "chain_vs_opponent": 0.65,
   "chain_on_own": 0.15,
   "chain_vs_attack": 0.511,
   "chain_opp_turn": 0.111,
-  "chain_own_turn": 0.25,
+  "chain_own_turn": 0.179,
   "chain_vs_summon": 0.721,
   "set_below_atk": 1405.391
  },
@@ -105,7 +105,7 @@
   },
   "95519486": {
    "play": 1.0,
-   "chain": 1.0,
+   "chain": 1.369,
    "pick": -1324.522,
    "keep": 0.0,
    "name": "The Six Samurai - Zanji"
@@ -148,14 +148,14 @@
   "54031490": {
    "play": 1.351,
    "chain": 1.0,
-   "pick": 466.997,
+   "pick": 203.33,
    "keep": -1148.833,
    "name": "Shien's Smoke Signal"
   },
   "49721904": {
    "play": 0.411,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": 583.29,
    "keep": 0.0,
    "name": "Legendary Six Samurai - Kizan"
   },
@@ -165,11 +165,33 @@
    "pick": 0.0,
    "keep": 0.0,
    "name": "Reinforcement of the Army"
+  },
+  "72345736": {
+   "play": 0.976,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Six Samurai United"
+  },
+  "27970830": {
+   "play": 0.408,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Gateway of the Six"
+  },
+  "61737116": {
+   "play": 1.0,
+   "chain": 0.958,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Elder of the Six Samurai"
   }
  },
  "training": {
   "list": "3bebd8b2",
-  "finished": "2026-12-22T18:31:52+00:00",
+  "player": 3,
+  "finished": "2026-12-23T11:16:46+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -181,8 +203,11 @@
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
+   "madolche-ghostrick",
    "madolche-speedroid",
    "madolche-tg",
    "mermail",
@@ -194,21 +219,23 @@
    "scrap",
    "scrap-raptor",
    "shaddoll",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 152,
-  "kept_changes": 15,
-  "minutes": 182.2,
+  "iterations": 48,
+  "kept_changes": 3,
+  "minutes": 260.5,
   "validation": {
-   "games": 10000,
-   "win_rate_before": 0.5313,
-   "win_rate_after": 0.5495,
-   "margin95": 0.0098
+   "games": 12000,
+   "win_rate_before": 0.5377,
+   "win_rate_after": 0.5299,
+   "margin95": 0.0089
   },
-  "sessions": 2,
+  "sessions": 3,
   "log": [
    {
     "at": "2026-12-22T10:58:44Z",
@@ -223,6 +250,13 @@
     "after": 0.5495,
     "minutes": 182,
     "opponents": 25
+   },
+   {
+    "at": "2026-12-23T11:16:46+00:00",
+    "before": 0.5377,
+    "after": 0.5299,
+    "minutes": 260,
+    "opponents": 30
    }
   ],
   "history": [
@@ -1848,6 +1882,342 @@
     "change": "Shien's Dojo.chain 2.15 -> 1.61; Legendary Six Samurai - Enishi.pick 0.00 -> 511.90",
     "old": 0.546,
     "new": 0.554,
+    "kept": true
+   },
+   {
+    "iteration": 1,
+    "change": "Grandmaster of the Six Samurai.play 1.00 -> 0.75; Elder of the Six Samurai.play 1.00 -> 0.56",
+    "old": 0.56,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Six Samurai United.pick 0.00 -> -269.56",
+    "old": 0.53,
+    "new": 0.53,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "chain_on_own 0.15 -> 0.20",
+    "old": 0.53,
+    "new": 0.53,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Goyo Guardian.pick 628.00 -> 1603.57; set_below_atk 1405.39 -> 1970.59",
+    "old": 0.505,
+    "new": 0.4883,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Legendary Six Samurai - Mizuho.chain 1.00 -> 0.28",
+    "old": 0.5517,
+    "new": 0.5517,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Diamond Dire Wolf.aim -1 -> +1",
+    "old": 0.5567,
+    "new": 0.555,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Number 101: Silent Honor ARK.play 4.00 -> 0.95; Gateway of the Six.aim -1 -> +0",
+    "old": 0.5333,
+    "new": 0.495,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Mystical Space Typhoon.aim +1 -> +0; Brionac, Dragon of the Ice Barrier.play 1.00 -> 0.66",
+    "old": 0.575,
+    "new": 0.5483,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Legendary Six Samurai - Enishi.pick 511.90 -> 58.19",
+    "old": 0.54,
+    "new": 0.5383,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Shien's Smoke Signal.pick 467.00 -> -855.71; Legendary Six Samurai - Kageki.chain 0.65 -> 0.23; Goyo Guardian.play 1.00 -> 0.34",
+    "old": 0.5267,
+    "new": 0.5167,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Shien's Smoke Signal.play 1.35 -> 1.33; Legendary Six Samurai - Mizuho.play 1.00 -> 1.85",
+    "old": 0.53,
+    "new": 0.525,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Reinforcement of the Army.pick 0.00 -> 488.86",
+    "old": 0.54,
+    "new": 0.54,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Asceticism of the Six Samurai.aim -1 -> +1; Mystical Space Typhoon.play 1.00 -> 0.67",
+    "old": 0.545,
+    "new": 0.5167,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "chain_on_own 0.15 -> 0.46",
+    "old": 0.565,
+    "new": 0.5617,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Shadow of the Six Samurai - Shien.pick 0.00 -> 1269.97; Elder of the Six Samurai.chain 1.00 -> 1.21",
+    "old": 0.5083,
+    "new": 0.5083,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 0.51",
+    "old": 0.5333,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "chain_vs_summon 0.72 -> 0.95; Clear Wing Synchro Dragon.play 1.00 -> 0.81; Number 101: Silent Honor ARK.play 4.00 -> 3.40",
+    "old": 0.5467,
+    "new": 0.5433,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Compulsory Evacuation Device.play 1.00 -> 0.83",
+    "old": 0.4967,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Reinforcement of the Army.pick 0.00 -> -94.01",
+    "old": 0.5667,
+    "new": 0.5667,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Goyo Guardian.chain 1.00 -> 0.71; Naturia Barkion.play 1.00 -> 1.17; Blade Armor Ninja.aim -1 -> +1",
+    "old": 0.5267,
+    "new": 0.5367,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Compulsory Evacuation Device.aim +1 -> +0; Goyo Guardian.keep 0.00 -> 1849.44; M-X-Saber Invoker.keep 0.00 -> 416.91",
+    "old": 0.5533,
+    "new": 0.5233,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Leviair the Sea Dragon.pick 0.00 -> -997.13",
+    "old": 0.5633,
+    "new": 0.5633,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Six Samurai United.play 1.00 -> 0.84; Diamond Dire Wolf.aim -1 -> +1",
+    "old": 0.5217,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Mystical Space Typhoon.aim +1 -> -1; Goyo Guardian.play 1.00 -> 0.69",
+    "old": 0.5567,
+    "new": 0.5083,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "chain_own_turn 0.25 -> 0.18; battle_eagerness 1.00 -> 0.82",
+    "old": 0.5283,
+    "new": 0.53,
+    "kept": true
+   },
+   {
+    "iteration": 26,
+    "change": "Shien's Smoke Signal.keep -1148.83 -> -2444.68",
+    "old": 0.5067,
+    "new": 0.5067,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Asceticism of the Six Samurai.chain 0.50 -> 0.99; Naturia Barkion.keep 0.00 -> -592.90",
+    "old": 0.4967,
+    "new": 0.495,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "The Six Samurai - Zanji.keep 0.00 -> 4.86; The Six Samurai - Zanji.pick -1324.52 -> -1084.46; set_below_atk 1405.39 -> 1321.99",
+    "old": 0.5183,
+    "new": 0.5183,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Compulsory Evacuation Device.play 1.00 -> 0.27",
+    "old": 0.51,
+    "new": 0.5133,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Legendary Six Samurai - Mizuho.keep 0.00 -> -1146.00; chain_vs_summon 0.72 -> 0.95; Reinforcement of the Army.pick 0.00 -> 553.12",
+    "old": 0.525,
+    "new": 0.5283,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Legendary Six Samurai - Kizan.keep 0.00 -> 304.86",
+    "old": 0.5283,
+    "new": 0.5283,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "chain_vs_summon 0.72 -> 0.78; Naturia Beast.play 1.00 -> 0.72; Shien's Smoke Signal.pick 467.00 -> 1399.52",
+    "old": 0.5317,
+    "new": 0.5317,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Naturia Barkion.pick 0.00 -> -814.94",
+    "old": 0.535,
+    "new": 0.535,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Shien's Smoke Signal.keep -1148.83 -> -1336.17",
+    "old": 0.4983,
+    "new": 0.4983,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Legendary Six Samurai - Mizuho.keep 0.00 -> 2111.57; Brionac, Dragon of the Ice Barrier.keep 296.30 -> 1790.97",
+    "old": 0.55,
+    "new": 0.5517,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Blade Armor Ninja.aim -1 -> +0; Diamond Dire Wolf.pick 0.00 -> -181.57; set_below_atk 1405.39 -> 1307.52",
+    "old": 0.5333,
+    "new": 0.5333,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Compulsory Evacuation Device.keep 0.00 -> -257.45",
+    "old": 0.525,
+    "new": 0.525,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Kagemusha of the Six Samurai.chain 1.00 -> 0.99",
+    "old": 0.5317,
+    "new": 0.5317,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Black Rose Dragon.keep 0.00 -> 237.75; Castel, the Skyblaster Musketeer.play 1.00 -> 1.59; Shien's Smoke Signal.play 1.35 -> 1.39",
+    "old": 0.5367,
+    "new": 0.5367,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Shadow of the Six Samurai - Shien.play 1.00 -> 1.31; battle_eagerness 0.82 -> 0.88; Book of Moon.pick 0.00 -> -938.40",
+    "old": 0.525,
+    "new": 0.5217,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Grandmaster of the Six Samurai.aim -1 -> +1",
+    "old": 0.5267,
+    "new": 0.5267,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Grandmaster of the Six Samurai.aim -1 -> +1; Shien's Dojo.chain 1.61 -> 1.33",
+    "old": 0.51,
+    "new": 0.51,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Gateway of the Six.play 1.00 -> 0.42",
+    "old": 0.5367,
+    "new": 0.535,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Six Samurai United.play 1.00 -> 0.98; Shien's Smoke Signal.pick 467.00 -> 203.33; Legendary Six Samurai - Kizan.pick 0.00 -> 583.29",
+    "old": 0.49,
+    "new": 0.5067,
+    "kept": true
+   },
+   {
+    "iteration": 45,
+    "change": "Castel, the Skyblaster Musketeer.aim +1 -> +0; Clear Wing Synchro Dragon.chain 1.00 -> 1.55",
+    "old": 0.5417,
+    "new": 0.5417,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Shien's Dojo.pick 0.00 -> -618.49; Grandmaster of the Six Samurai.keep 0.00 -> 538.68",
+    "old": 0.5233,
+    "new": 0.5233,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "chain_on_own 0.15 -> 0.12; Shien's Dojo.play 1.00 -> 0.31",
+    "old": 0.535,
+    "new": 0.5483,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Gateway of the Six.play 1.00 -> 0.41; Elder of the Six Samurai.chain 1.00 -> 0.96; The Six Samurai - Zanji.chain 1.00 -> 1.37",
+    "old": 0.5217,
+    "new": 0.5417,
     "kept": true
    }
   ]
