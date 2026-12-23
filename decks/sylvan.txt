@@ -25,7 +25,6 @@
 2 Orea, the Sylvan High Arbiter
 2 Alsei, the Sylvan High Protector
 2 Divine Dragon Knight Felgrand
-1 Sylvan Princessprite
 1 Number 11: Big Eye
 1 Mecha Phantom Beast Dracossack
 1 Stardust Dragon
@@ -34,3 +33,4 @@
 1 Thunder End Dragon
 1 Leviair the Sea Dragon
 1 Daigusto Emeral
+1 Ghostrick Dullahan
