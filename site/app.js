@@ -48,11 +48,25 @@ function b64encode(str) {
   return btoa(bin);
 }
 
+// ------------------------------------------------------------------ offline
+// The app keeps working offline (playing, browsing what's on the device). What needs the internet says so plainly.
+const isOffline = () => navigator.onLine === false;
+function offlineError(what) {
+  const e = new Error(`You're offline: ${what} needs the internet. Try again when you're back online – the rest of the app keeps working.`);
+  e.offline = true;
+  return e;
+}
+const NOT_SAVED_HERE = "This isn't saved on this device yet. Open it once while you're online, then it works offline too.";
+
 // ------------------------------------------------------------------ GitHub API
 async function gh(path, opts = {}) {
   const headers = { Accept: "application/vnd.github+json", ...(opts.headers || {}) };
   if (cfg.token) headers.Authorization = "Bearer " + cfg.token;
-  const r = await fetch(cfg.api + path, { ...opts, headers, cache: "no-store" });
+  const writing = opts.method && opts.method !== "GET";
+  if (isOffline()) throw offlineError(writing ? "saving to GitHub" : "loading this from GitHub");
+  let r;
+  try { r = await fetch(cfg.api + path, { ...opts, headers, cache: "no-store" }); }
+  catch { throw offlineError(writing ? "saving to GitHub" : "loading this from GitHub"); } // no connection
   if (r.status === 404) return null;
   if (!r.ok) {
     let msg = r.status + " " + r.statusText;
@@ -134,7 +148,7 @@ function refreshTree() {
   const old = Store.tree;
   return Store.refreshing = (async () => {
     let t;
-    try { t = await repoTree(true); } catch (e) { Store.treeAt = Date.now(); toast(`Showing the last saved data: ${e.message}`, true); return; }
+    try { t = await repoTree(true); } catch (e) { Store.treeAt = Date.now(); if (!e.offline) toast(`Showing the last saved data: ${e.message}`, true); return; }
     await applyTree(old, t);
   })().finally(() => { Store.refreshing = null; });
 }
@@ -178,6 +192,7 @@ async function getFile(path) {
       if (!r.ok) throw new Error(r.status);
       text = await r.text();
     } catch {
+      if (isOffline()) { const err = new Error(NOT_SAVED_HERE); err.offline = true; throw err; }
       const raw = await gh(repoPath(`/contents/${enc(path)}?ref=${t.commit}`), { headers: { Accept: "application/vnd.github.raw+json" } });
       if (raw === null) return null;
       text = typeof raw === "string" ? raw : JSON.stringify(raw);
@@ -191,6 +206,7 @@ async function getFile(path) {
 async function getJSON(path) { const f = await getFile(path); return f ? JSON.parse(f.text) : null; }
 function needToken() { if (!cfg.token) { toast("Add a GitHub token in Settings to save or start runs.", true); location.hash = "#/settings"; return true; } return false; }
 async function putFile(path, text, message, sha) {
+  if (isOffline()) throw offlineError("saving to GitHub");
   const attempt = async (fresh) => {
     const body = { message, content: b64encode(text), branch: await getBranch() };
     const e = (await repoTree(fresh)).map.get(path);
@@ -203,6 +219,7 @@ async function putFile(path, text, message, sha) {
   return r.content.sha;
 }
 async function deleteFile(path, message) {
+  if (isOffline()) throw offlineError("deleting on GitHub");
   const e = (await repoTree(true)).map.get(path);
   if (!e) return;
   await gh(repoPath(`/contents/${enc(path)}`), { method: "DELETE", body: JSON.stringify({ message, sha: e.sha, branch: cfg.branch }) });
@@ -217,6 +234,7 @@ async function canWrite() {
   } catch (e) { return !(e.status === 403 || e.status === 404 || e.status === 401); }
 }
 async function dispatch(workflow, inputs) {
+  if (isOffline()) throw offlineError("starting fights and training on GitHub");
   await gh(repoPath(`/actions/workflows/${workflow}/dispatches`), { method: "POST", body: JSON.stringify({ ref: await getBranch(), inputs }) });
 }
 
@@ -1695,6 +1713,11 @@ pages.settings = async (app) => {
       <label class="field" style="grid-column:span 2">Access token<input id="token" type="password" value="${esc(cfg.token)}" placeholder="github_pat_…"></label>
     </div>
     <div class="row section"><button class="btn primary" id="ssave">Save and test</button><button class="btn" id="sclear">Remove token</button><span id="smsg"></span></div></div>
+    <div class="panel"><h2>Offline (phone app)</h2>
+      <p class="small muted">The app keeps decks, trained players, card scripts and pictures on this device, so you can play without internet.
+      Duels you play offline are sent to GitHub when you're back online. Fights, training and saving decks need the internet.</p>
+      <div id="offstatus" class="small"></div>
+      <div class="row section"><button class="btn" id="offnow">⬇ Update offline copy now</button><span id="offprog" class="small muted"></span></div></div>
     <div class="panel"><h2>Set up your phone or another computer</h2>
       <p class="small muted">Shows a QR code and a link that carry these settings, token included. Scan it with your phone's camera and the site opens ready to use.
       Anyone who gets this code or link can change your repository: only scan or open it on your own devices, and don't send it to others.</p>
@@ -1705,6 +1728,11 @@ pages.settings = async (app) => {
       <li>Permissions → Repository: <b>Contents: Read and write</b>, <b>Actions: Read and write</b> (Metadata: read is added automatically).</li>
       <li>Generate, copy and paste it above. It stays in this browser only; anyone using this browser profile can use it.</li></ol>
       <p class="small muted">Without a token you can browse decks and results (GitHub allows about 60 page loads per hour), but not save decks or start tests.</p></div>`;
+  drawOfflineStatus();
+  $("#offnow").onclick = async () => {
+    if (isOffline()) return toast(offlineError("updating the offline copy").message, true);
+    $("#offnow").disabled = true; await prepareOffline(true).catch(e => toast(e.message, true)); $("#offnow").disabled = false; drawOfflineStatus();
+  };
   $("#ssave").onclick = async () => {
     cfg.owner = $("#owner").value.trim(); cfg.repo = $("#repo").value.trim(); cfg.token = $("#token").value.trim(); cfg.branch = null;
     LS.set("owner", cfg.owner); LS.set("repo", cfg.repo); LS.set("token", cfg.token);
@@ -1748,11 +1776,97 @@ pages.play = async (app, arg, params) => {
 };
 
 // ------------------------------------------------------------------ router
-function updateConn() {
+async function updateConn() {
   const el = $("#conn");
+  const waiting = lsJSON("duelsPending", []).length + await outboxCount();
+  const wait = waiting ? ` · ${waiting} to send` : "";
+  if (isOffline()) { el.className = "conn off"; el.textContent = "📴 Offline" + wait; el.title = "Playing and browsing work. Saving, fights and training wait for the internet."; return; }
   el.className = "conn " + (cfg.token ? "ok" : "ro");
-  el.textContent = `${cfg.owner}/${cfg.repo}${cfg.token ? "" : " · read only"}`;
+  el.textContent = `${cfg.owner}/${cfg.repo}${cfg.token ? "" : " · read only"}${wait}`;
+  el.title = waiting ? "Saved on this device, will be sent to GitHub" : "";
 }
+window.addEventListener("offline", () => { updateConn(); toast("You're offline. You can still play and browse; saving, fights and training wait for the internet."); });
+window.addEventListener("online", async () => {
+  updateConn();
+  toast("Back online");
+  await syncDuels(); await flushOutbox(); updateConn();
+  refreshTree();
+});
+
+// ---- outbox: files to save on GitHub (full duel records), kept on the device until they are sent
+const OUTBOX = "ygosim-outbox";
+const outboxKey = path => location.origin + "/__ygosim_outbox/" + encodeURIComponent(path);
+async function outboxCount() { try { return (await (await caches.open(OUTBOX)).keys()).length; } catch { return 0; } }
+async function outboxAdd(path, text, message) {
+  try { await (await caches.open(OUTBOX)).put(outboxKey(path), new Response(JSON.stringify({ path, text, message }))); } catch {}
+  updateConn();
+  return flushOutbox();
+}
+async function flushOutbox() {
+  if (!cfg.token || isOffline() || flushOutbox.running) return false;
+  flushOutbox.running = true;
+  let all = true;
+  try {
+    const c = await caches.open(OUTBOX);
+    for (const k of await c.keys()) {
+      const x = await (await c.match(k)).json();
+      try { await putFile(x.path, x.text, x.message); await c.delete(k); }
+      catch (e) { all = false; if (e.offline || e.status === 401 || e.status === 403) break; console.warn("not sent yet:", x.path, e.message); }
+    }
+  } catch { all = false; } finally { flushOutbox.running = false; updateConn(); }
+  return all;
+}
+
+// ---- offline copy: everything a duel needs (decks, trained players, combo books, card scripts and pictures)
+const CARD_SCRIPTS = "https://raw.githubusercontent.com/ProjectIgnis/CardScripts/master/";
+const ROOT_SCRIPTS = ["constant.lua", "utility.lua", "archetype_setcode_constants.lua", "card_counter_constants.lua",
+  "cards_specific_functions.lua", "chain.lua", "debug_utility.lua", "deprecated_functions.lua", "proc_equip.lua",
+  "proc_fusion.lua", "proc_fusion_spell.lua", "proc_gemini.lua", "proc_link.lua", "proc_maximum.lua", "proc_normal.lua",
+  "proc_pendulum.lua", "proc_persistent.lua", "proc_ritual.lua", "proc_rush.lua", "proc_skill.lua", "proc_spirit.lua",
+  "proc_synchro.lua", "proc_union.lua", "proc_workaround.lua", "proc_xyz.lua"]; // same list as engine/worker.js
+const offline = { running: false, done: 0, total: 0, step: "" };
+async function prepareOffline(manual = false) {
+  if (offline.running || isOffline() || !("serviceWorker" in navigator)) return;
+  if (!manual && navigator.connection && navigator.connection.saveData) return;
+  const t = await repoTree().catch(() => null); if (!t) return;
+  const key = t.commit + "/" + BUILD;
+  if (!manual && LS.get("offline.ready", "") === key) return;
+  Object.assign(offline, { running: true, done: 0, total: 0, step: "decks" });
+  const show = () => { const el = $("#offprog"); if (el) el.textContent = offline.running ? `${offline.step}: ${offline.done}/${offline.total}` : ""; };
+  const pool = async (items, fn) => {
+    offline.total += items.length; let i = 0;
+    await Promise.all(Array.from({ length: 6 }, async () => { while (i < items.length) { const x = items[i++]; try { await fn(x); } catch {} offline.done++; show(); } }));
+  };
+  try {
+    await navigator.serviceWorker.ready;
+    const decks = await loadDecks(); await loadFormats(); await loadCards();
+    await pool(decks, async d => { await loadBrain(d.name); if (d.hasBook) await loadBook(d.name); });
+    await loadDuels().catch(() => {});
+    offline.step = "card scripts";
+    const eng = await (await fetch("data/engine-cards.json")).json();
+    const codes = new Set();
+    for (const d of decks) for (const id of [...d.main, ...d.extra, ...d.side]) { codes.add(id); const a = eng.cards[id] && eng.cards[id][0]; if (a) codes.add(a); }
+    await pool([...ROOT_SCRIPTS.map(n => CARD_SCRIPTS + n), ...[...codes].map(c => c)], async x => {
+      if (typeof x === "string") return fetch(x);
+      const r = await fetch(`${CARD_SCRIPTS}official/c${x}.lua`);
+      if (!r.ok) await fetch(`${CARD_SCRIPTS}unofficial/c${x}.lua`);
+    });
+    offline.step = "card pictures";
+    await pool([...codes].filter(id => DB.byId.has(id)), id => fetch(img(id), { mode: "no-cors" }));
+    saveSnapshot();
+    LS.set("offline.ready", key); LS.set("offline.at", new Date().toISOString()); LS.set("offline.cards", String(codes.size)); LS.set("offline.decks", String(decks.length));
+  } finally { offline.running = false; show(); const el = $("#offstatus"); if (el) drawOfflineStatus(); }
+}
+function drawOfflineStatus() {
+  const el = $("#offstatus"); if (!el) return;
+  const at = LS.get("offline.at", ""), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  el.innerHTML = `${at ? `✓ Ready offline: ${esc(LS.get("offline.decks", "?"))} decks with their trained players, ${esc(LS.get("offline.cards", "?"))} cards (scripts and pictures). Updated ${ago(at)}.` : "Not downloaded yet."}
+    ${standalone ? "" : `<br><b>Install it:</b> on iPhone, Safari → Share → <i>Add to Home Screen</i>; on Android, Chrome menu → <i>Install app</i>${installPrompt ? ' or <button class="btn sm" id="install">Install</button>' : ""}. On iPhone the offline copy is only kept for the installed app.`}`;
+  const b = $("#install", el); if (b) b.onclick = async () => { installPrompt.prompt(); installPrompt = null; drawOfflineStatus(); };
+}
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; drawOfflineStatus(); });
+
 async function route() {
   touched = false;
   window.onbeforeunload = null;
@@ -1767,7 +1881,8 @@ async function route() {
   try { await pages[page](app, arg, new URLSearchParams(query || "")); window.scrollTo(0, 0); }
   catch (e) {
     console.error(e);
-    app.innerHTML = `<div class="notice err">${esc(e.message)}</div>${e.status === 404 || /not found/i.test(e.message) || e.status === 401 ? '<p><a class="btn" href="#/settings">Check settings</a></p>' : ""}`;
+    app.innerHTML = e.offline ? `<div class="notice">📴 ${esc(e.message)}</div><p><a class="btn" href="#/play">Play a duel</a> <a class="btn" href="#/decks">Decks</a></p>`
+      : `<div class="notice err">${esc(e.message)}</div>${e.status === 404 || /not found/i.test(e.message) || e.status === 401 ? '<p><a class="btn" href="#/settings">Check settings</a></p>' : ""}`;
   }
 }
 let routing = Promise.resolve(), touched = false; // touched: you did something on this page since it was drawn
@@ -1791,10 +1906,13 @@ document.addEventListener("visibilitychange", checkBuild);
 window.addEventListener("hashchange", () => { if (newBuild && updateSite()) return; routing = route(); });
 updateConn();
 (async () => {
+  // the offline app (sw.js): only for published versions, so local development isn't cached
+  if ("serviceWorker" in navigator && BUILD !== "dev") navigator.serviceWorker.register("sw.js").catch(e => console.warn("offline app not available", e));
   loadCards().catch(() => {});
   if (await readSnapshot()) refreshTree();
   routing = route();
   checkBuild();
   await routing;
-  syncDuels();
+  await syncDuels(); await flushOutbox(); updateConn();
+  setTimeout(() => prepareOffline().catch(() => {}), 8000); // keep the offline copy up to date, quietly
 })();

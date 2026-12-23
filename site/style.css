@@ -587,3 +587,5 @@ a.trow:hover { text-decoration: none; background: var(--accent-soft); }
 .bstep small { font-size: 9px; color: var(--muted); text-align: center; line-height: 1.1; }
 .barrow { color: var(--muted); font-size: 12px; }
 table.compact td .tile { width: 40px; display: inline-block; margin-right: 2px; }
+.conn.off { color: #ffd2a6; }
+.conn.off::before { content: "●"; color: #ff8d7a; margin-right: 6px; }

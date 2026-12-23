@@ -31,6 +31,7 @@ jobs:
           v=${GITHUB_SHA::10}
           sed -i -e "s/data-build=\"dev\"/data-build=\"$v\"/" -e "s/style\.css\"/style.css?v=$v\"/" -e "s/app\.js\"/app.js?v=$v\"/" site/index.html
           echo "$v" > site/version.txt
+          sed -i "s/const VERSION = \"dev\";/const VERSION = \"$v\";/" site/sw.js   # the offline app follows each version
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

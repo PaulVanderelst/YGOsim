@@ -218,12 +218,12 @@ function finish(winner, reason, gaveUp = false) {
 
 // The whole duel (seed, every answer, the log you saw) in results/duels/<id>.json, to look into a game afterwards.
 async function saveDuelLog(id, won, draw) {
-  if (!cfg.token || !S.cfg) return;
+  if (!S.cfg) return;
   const text = h => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
   const rec = { id, at: new Date().toISOString(), me: S.me.name, ai: S.ai.name, result: draw ? "draw" : won ? "won" : "lost", agent: S.level || "fast",
     rules: S.rules, turns: S.turn, cfg: S.cfg, resps: S.resps, log: S.log.map(text) };
-  try { await putFile(`results/duels/${id}.json`, JSON.stringify(rec) + "\n", `Duel log: ${S.me.name} vs ${S.ai.name}`); }
-  catch (e) { console.warn("duel log not saved", e); }
+  // kept on the device until it's sent (offline, or if GitHub is unreachable): see outboxAdd in app.js
+  await outboxAdd(`results/duels/${id}.json`, JSON.stringify(rec) + "\n", `Duel log: ${S.me.name} vs ${S.ai.name}`);
 }
 
 // Adds the duel to your results and shows how you stand with this deck.
