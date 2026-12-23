@@ -83,7 +83,7 @@ static void audit_answer(Audit& a, uint8_t type, const std::vector<uint8_t>& q, 
 	}
 }
 
-static double g_explore_any = 0.005, g_explore_extra = 0.08;
+static double g_explore_any = 0, g_explore_extra = 0;
 struct Seat { int deck; const Net* net; double temp; std::vector<Decision>* rec; long decided = 0, differs = 0; Audit* audit = nullptr; };
 
 // One game; returns 1 / 0 / 0.5 for player 0 (goes first), -1 on an engine error.
@@ -235,7 +235,10 @@ static PpoStats ppo(Net& net, Adam& opt, std::vector<Decision>& data, int thread
 					float lp = (c.logit[(size_t)d.chosen] - best - std::log(sum)), ratio = std::exp(std::min(5.0f, lp - d.logp)), adv = (d.adv - (float)mean) / sd;
 					bool clipd = (adv > 0 && ratio > 1.2f) || (adv < 0 && ratio < 0.8f);
 					dl.assign(n, 0);
-					if (!value_only) for (size_t k = 0; k < n; k++) {
+					// A random try that went badly: the option is already (almost) never played, pushing it further down has no end and
+					// distorts everything else (this ruined generations 9 and 10).
+					bool mute = d.explored && adv < 0 && pr[(size_t)d.chosen] < 0.02f;
+					if (!value_only && !mute) for (size_t k = 0; k < n; k++) {
 						float g = 0;
 						if (!clipd) g = -adv * ratio * ((k == (size_t)d.chosen) - pr[k]);
 						g += ent_c * pr[k] * (std::log(std::max(pr[k], 1e-9f)) + ent);   // keep trying things

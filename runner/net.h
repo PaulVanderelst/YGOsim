@@ -39,6 +39,7 @@ struct Decision {
 	std::vector<Option> opts;
 	int chosen = 0;
 	float logp = 0, value = 0;
+	bool explored = false;    // a random try (training)
 	float adv = 0, ret = 0;   // filled when the game is over
 };
 
@@ -559,6 +560,7 @@ struct NetAgent : HeuristicAgent {
 		std::vector<float> logit = cache.logit;
 		for (size_t j = 0; j < k; j++) {
 			float lp = 0;
+			bool explored = false;
 			size_t o = choose_option(logit, out, lp);
 			if (record && temperature > 0) {
 				// Something it would hardly ever play is tried now and then, otherwise it could never learn when it is good
@@ -567,6 +569,7 @@ struct NetAgent : HeuristicAgent {
 				if (chance(explore_extra)) { std::set<uint16_t> seen; for (size_t i = 0; i < q.opts.size(); i++) if (!out[i] && q.opts[i].x[39] > 0 && q.opts[i].x[47] > 0 && seen.insert(q.opts[i].card).second) tries.push_back(i); }
 				if (tries.empty() && chance(explore_any)) for (size_t i = 0; i < q.opts.size(); i++) if (!out[i]) tries.push_back(i);
 				if (!tries.empty()) {
+					explored = true;
 					o = tries[rnd((uint32_t)tries.size())];
 					double best = -1e30, sum = 0;
 					for (size_t i = 0; i < logit.size(); i++) if (!out[i]) best = std::max(best, (double)logit[i]);
@@ -578,7 +581,7 @@ struct NetAgent : HeuristicAgent {
 			if (q.opts[o].x[0] == 0) differs++;
 			if (record) {
 				nn::Decision d;
-				d.s = q.s; d.logp = lp; d.value = value;
+				d.s = q.s; d.logp = lp; d.value = value; d.explored = explored;
 				for (size_t i = 0; i < q.opts.size(); i++) if (!out[i]) { if (i == o) d.chosen = (int)d.opts.size(); d.opts.push_back(q.opts[i]); }
 				if (d.opts.size() > 1) record->push_back(std::move(d));
 			}

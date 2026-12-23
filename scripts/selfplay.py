@@ -30,13 +30,16 @@ if os.path.exists(P("published.bin")):
     w2, n2, _ = measure(P("published.bin"))
     entry["vs_published"] = round(w2 / n2, 4)
     better = w2 / n2 > 0.5 + 0.8 / n2 ** 0.5   # clearly more than half
-os.replace(P("new.bin"), P("latest.bin"))
+# A generation that is clearly worse than the best network is thrown away: the next one starts again from the best.
+entry["discarded"] = "vs_published" in entry and entry["vs_published"] < 0.45
+if entry["discarded"]: shutil.copy(P("published.bin"), P("latest.bin")); os.remove(P("new.bin"))
+else: os.replace(P("new.bin"), P("latest.bin"))
 if os.path.exists(P("publish.bin")): os.remove(P("publish.bin"))
 if better:
     shutil.copy(P("latest.bin"), P("published.bin"))
     learn("average", "--half", "1", "--out", P("publish.bin"), P("latest.bin"))   # half precision: a small download
 entry["published"] = better
-if gen % 3 == 0 or gen == 1:
+if not entry["discarded"] and (gen % 3 == 0 or gen == 1):
     shutil.copy(P("latest.bin"), P("pool/g%04d.bin" % gen))
     old = sorted(glob.glob(P("pool/*.bin")))
     while len(old) > 8: os.remove(old.pop(1 + (gen // 3) % (len(old) - 2)))   # keep the first, the newest and a spread in between
@@ -44,5 +47,5 @@ hist.append(entry)
 json.dump(hist, open(P("history.json"), "w"), indent=0)
 print("## Generation %d\n\nAgainst the rule-based player (same deck, %d games): **%.1f%%**" % (gen, n, 100 * w / n))
 if "vs_published" in entry: print("\nAgainst the best network so far: %.1f%%" % (100 * entry["vs_published"]))
-print("\n" + ("Published: players use it now." if better else "Not published (not clearly better), but learning goes on from here."))
+print("\n" + ("Published: players use it now." if better else "Discarded: clearly worse than the best network. The next generation starts from the best one." if entry["discarded"] else "Not published (not clearly better), but learning goes on from here."))
 print("\n| Deck | Win rate |\n|---|---|\n" + "\n".join("| %s | %.0f%% |" % (k, 100 * v) for k, v in sorted(decks.items(), key=lambda x: -x[1])))
