@@ -38,7 +38,7 @@ Everything you do there is saved in this repository, and tests and training run 
 - **Training** (are the computer players good?): which decks have an up-to-date trained player, which ones need training (new, or the
   list changed since), and what is training now. *Automatic training* does this every night for the decks that need it; the switch on
   the page turns that workflow on and off.
-- **Meta** (how good is each deck?): tier list from computer-vs-computer tests. It uses the newest result of every matchup over all
+- **Meta** (how good is each deck?): tier list from computer-vs-computer tests; the tier also shows on the Decks page and on each deck. It uses the newest result of every matchup over all
   tests (rule-based player, trained); a deck's number is its average win rate over its opponents, and it is ranked once it has met half
   of the other decks. Tests run on GitHub, their progress and results show on the page; results land in `results/runs/<id>/`.
 - **Speed**: the site keeps the last known decks, formats and results on the device, opens pages from them at once and refreshes in

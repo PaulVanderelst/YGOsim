@@ -762,6 +762,8 @@ async function loadMeta() {
   return { rows, runs, byDeck: new Map(rows.map(r => [r.deck, r])), ranked: rows.filter(r => r.ranked).length };
 }
 const TIERS = [["Top", 0.6, "60% or more"], ["Strong", 0.5, "50–60%"], ["Fair", 0.4, "40–50%"], ["Weak", 0, "under 40%"]];
+const tierOf = rate => TIERS.findIndex(t => rate >= t[1]);
+const tierBadge = m => { const t = tierOf(m.rate); return `<span class="tbadge t${t}" title="Tier: ${TIERS[t][0]}, ${TIERS[t][2]}">${TIERS[t][0]}</span>`; };
 const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.ceil(pairs / 20) * games * 6 / 60) : Math.max(4, Math.round(4 + pairs * games / 5000));
 
 // ------------------------------------------------------------------ choosing decks
@@ -917,7 +919,7 @@ pages.decks = async (app) => {
     if (!own.length) return (decks.some(d => d.mine) || query ? "" : '<button class="btn cratehint" id="crate">📦 Choose which decks are yours</button>') + html(rest);
     return `<h3 class="group">📦 In my crate <button class="link" id="crate">change</button></h3>${html(own)}${rest.length ? `<h3 class="group">Training decks</h3>${html(rest)}` : ""}`;
   }
-  const myScore = d => mine.has(d.name) ? ` · <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : "";
+  const myScore = d => mine.has(d.name) ? ` <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : "";
   function deckCardHtml(d) {
       const issues = validate(d), id = coverOf(d), why = deckMatch(d, query);
       const several = versionsOf(d).length > 1, own = d.mine ? "mine" : "", link = `href="#/deck/${encodeURIComponent(d.name)}"`;
@@ -933,7 +935,7 @@ pages.decks = async (app) => {
     if (!meta) return;
     $$("[data-latest]", app).forEach(el => {
       const m = meta.byDeck.get(el.dataset.latest);
-      el.innerHTML = m && m.ranked ? `<b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank}</span>` : '<span class="muted" title="Not ranked in the meta yet">meta –</span>';
+      el.innerHTML = m && m.ranked ? `${tierBadge(m)} <b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank}</span>` : '<span class="muted" title="Not ranked in the meta yet">meta –</span>';
       if (m && m.ranked) el.title = `Meta: average win rate against ${m.opp.length} decks, number ${m.rank} of ${meta.ranked}`;
     });
   }
@@ -1205,11 +1207,15 @@ pages.deck = async (app, name, params) => {
   const link = t => `#/deck/${encodeURIComponent(name)}${t === "deck" ? "" : "?tab=" + t}`;
   const issues = validate(d);
   app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}</h1>
-      <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div></div></div>
+      <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div><div class="small" id="dtier">&nbsp;</div></div></div>
     <div class="row"><button class="btn" id="crate"></button><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">▶ Play</a></div></div>
     ${versionTabs(d, x => `#/deck/${encodeURIComponent(x.name)}${tab === "deck" ? "" : "?tab=" + tab}`)}
     <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My duels</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("brain")}" class="${tab === "brain" ? "on" : ""}">Training</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
     <div id="tab"></div>`;
+  loadMeta().then(meta => {
+    const m = meta.byDeck.get(d.name), box = $("#dtier", app); if (!box || !m) return;
+    box.innerHTML = m.ranked ? `${tierBadge(m)} <b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank} of ${meta.ranked}${m.changed ? " · list changed since" : ""}</span>` : '<span class="muted">Not ranked in the meta yet</span>';
+  }).catch(() => {});
   const crateBtn = $("#crate");
   const drawCrate = () => { crateBtn.textContent = d.mine ? "📦 In my crate ✓" : "📦 Add to crate"; crateBtn.title = d.mine ? "Tap to take it out" : ""; crateBtn.classList.toggle("mine", d.mine); };
   drawCrate();
@@ -1554,7 +1560,7 @@ pages.meta = async (app) => {
     <div id="mjobs"></div>
     <div class="panel"><div class="row spread"><div>${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> ${stale.length > 1 ? "are" : "is"} new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}<div class="small muted">A test plays ${GAMES} games per matchup.</div></div>
       <div class="row">${partial ? `<button class="btn primary" id="msome">⚔ Test those ${stale.length} <small>~${testMinutes(some, GAMES)} min</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">⚔ Test all decks <small>~${testMinutes(all, GAMES)} min</small></button><a class="btn" href="#/test">Custom test…</a></div></div></div>
-    ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, min, txt], i) => { const list = ranked.filter(r => r.rate >= min && (i === 0 || r.rate < TIERS[i - 1][1]));
+    ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
       return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(r.deck)}</small>${r.changed ? '<span class="flag" title="Its list changed since the last test">✎</span>' : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
       <p class="small muted">Tap a deck for its matchups and best cards.${ranked.some(r => r.changed) ? " ✎ = the list changed since its last test." : ""}</p></div>` : ""}
     ${rest.length ? `<div class="panel section"><h2>Not ranked yet</h2><p class="small muted">Tested against fewer than half of the other decks.</p><div class="tdecks">${rest.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats">${deckArt(deckByName(r.deck))}<b>${r.opp.length}/${N - 1}</b><small>${esc(r.deck)}</small></a>`).join("")}</div></div>` : ""}

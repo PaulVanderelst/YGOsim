@@ -110,9 +110,10 @@ tr.link:hover td { background: #faf9f6; }
 .deckcard:hover { border-color: var(--accent); text-decoration: none; }
 .deckcard .art { width: 82px; aspect-ratio: auto; }
 .deckcard .info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 10px; }
-.deckcard .name, .deckcard .res, .deckcard .fmt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deckcard .name, .deckcard .fmt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .deckcard .name { font-weight: 700; font-size: 15px; }
-.deckcard .res { font-size: 13px; }
+.deckcard .res { display: flex; flex-wrap: wrap; column-gap: 8px; font-size: 13px; }
+.deckcard .res > span { white-space: nowrap; }
 .deckcard .meta { display: flex; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .deckcard .meta .neg { color: var(--bad); }
 h3.group { margin: 14px 0 8px; }
@@ -536,6 +537,8 @@ a.trow:hover { text-decoration: none; background: var(--accent-soft); }
 .tname2 { flex: 0 0 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6px; background: #eeece7; }
 .tname2 small { color: var(--muted); font-size: 11px; }
 .tier.t0 .tname2 { background: #f6e3b0; } .tier.t1 .tname2 { background: #cfe9d9; } .tier.t2 .tname2 { background: #dcd9f5; } .tier.t3 .tname2 { background: #f3d9d5; }
+.tbadge { display: inline-block; padding: 0 6px; border-radius: 6px; font-weight: 700; color: var(--ink); }
+.tbadge.t0 { background: #f6e3b0; } .tbadge.t1 { background: #cfe9d9; } .tbadge.t2 { background: #dcd9f5; } .tbadge.t3 { background: #f3d9d5; }
 .tdecks { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; padding: 8px; min-width: 0; }
 .tdeck { position: relative; min-width: 0; text-align: center; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; padding-bottom: 4px; }
 .tdeck:hover { border-color: var(--accent); text-decoration: none; }
