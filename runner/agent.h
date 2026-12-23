@@ -814,6 +814,7 @@ struct HeuristicAgent : Agent {
 	std::set<int> lines_done;                // lines already started this turn
 	int actions_this_turn = 0;               // main-phase actions taken this turn
 	int32_t attacker_atk = 0;
+	bool take_floats = true;                 // the rules for cards that pay when destroyed; off only to measure them (agent "heuristic-nofloat")
 
 	void on_new_turn() override {
 		idle_decisions = 0;
@@ -869,6 +870,21 @@ struct HeuristicAgent : Agent {
 			// Dante: send as many cards as allowed (more ATK, more effects), while the Deck lasts.
 			uint8_t me = n ? p[0] & 1 : 0, cnt = n > 1 ? p[1] : 0;
 			if (cnt > 1) return i32(count_cards(v.duel, me, LOCATION_DECK) > 12 ? cnt - 1 : 0);
+			return respond_random(type, p, n, attempt);
+		}
+		case MSG_SELECT_OPTION: {
+			// Scrap Golem: "Special Summon to your field" / "... to the opponent's field": keep our monsters
+			Rd r(p, n);
+			r.get<uint8_t>();
+			uint8_t c = r.get<uint8_t>();
+			int own = -1;
+			bool theirs = false;
+			for (uint8_t k = 0; k < c && r.ok; k++) {
+				std::string es = effect_string(r.get<uint64_t>());
+				if (es.find("opponent's field") != std::string::npos) theirs = true;
+				else if (es.find("your field") != std::string::npos) own = k;
+			}
+			if (take_floats && r.ok && theirs && own >= 0) return i32(own);
 			return respond_random(type, p, n, attempt);
 		}
 		case MSG_SELECT_YESNO: return i32(chance(0.95) ? 1 : 0);
@@ -969,6 +985,7 @@ struct HeuristicAgent : Agent {
 			int used = activations[opts[i].code];
 			opts[i].w = 8.0 / (1 + 3 * used); // repeated use of the same card gets less likely
 			if (target_missing(v, me, opts[i].code, opts[i].desc)) opts[i].w = 0; // nothing to aim at: never
+			if (take_floats && opts[i].loc == LOCATION_MZONE && g_trades_own.count(opts[i].code) && count_cards(v.duel, me, LOCATION_ONFIELD) <= 1) opts[i].w = 0; // it would have to destroy itself
 		}
 		// Summoning a monster whose summon forces a harmful targeting effect (Caius: "If this card is Tribute
 		// Summoned: target 1 card; banish it") when only our own cards could be hit: hold it back.
@@ -1235,7 +1252,21 @@ struct HeuristicAgent : Agent {
 		// each entry: code u32, loc_info, description u64, client mode u8
 		std::vector<uint32_t> codes;
 		std::vector<uint64_t> descs;
-		for (uint32_t i = 0; i < cnt && r.ok; i++) { codes.push_back(r.get<uint32_t>()); r.skip(10); descs.push_back(r.get<uint64_t>()); r.skip(1); }
+		std::vector<uint8_t> locs;
+		for (uint32_t i = 0; i < cnt && r.ok; i++) { codes.push_back(r.get<uint32_t>()); locs.push_back(read_loc(r).loc); descs.push_back(r.get<uint64_t>()); r.skip(1); }
+		// Free gains when something of ours was destroyed or sent to the GY: take them, one after the other.
+		if (r.ok && take_floats) {
+			int free_gain = -1;
+			double gain = -1;
+			for (uint32_t i = 0; i < cnt; i++) {
+				bool spell = !is_monster(codes[i]);
+				if (!g_floats.count(codes[i]) || !(spell ? (locs[i] & LOCATION_SZONE) : (locs[i] & (LOCATION_GRAVE | LOCATION_REMOVED)))) continue;
+				if (spell && !(card_info(codes[i]) && (card_info(codes[i])->data.type & (TYPE_CONTINUOUS | TYPE_FIELD)))) continue;
+				double w = brain.card(codes[i]).chain;
+				if (w > 0.1 && w > gain && !target_missing(v, me, codes[i], descs[i])) { gain = w; free_gain = (int)i; }
+			}
+			if (free_gain >= 0 && chance(0.98)) return i32(free_gain);
+		}
 		uint32_t best = rnd(cnt);
 		double best_v = -1;
 		if (r.ok) {
@@ -1362,7 +1393,12 @@ struct HeuristicAgent : Agent {
 			// Something bad happens to the chosen cards and only ours are offered:
 			// choose none if allowed, otherwise the least valuable ones.
 			if (mn == 0) return cards_resp({});
-			std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) { return value(cs[x]) + brain.card(cs[x].code).keep < value(cs[y]) + brain.card(cs[y].code).keep; });
+			auto price = [&](const C& c) {  // monsters that pay when destroyed are the cheapest
+				double x = value(c) + brain.card(c.code).keep;
+				if (take_floats && c.l.loc == LOCATION_MZONE && is_monster(c.code) && g_floats.count(c.code)) x -= 1500;
+				return x;
+			};
+			std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) { return price(cs[x]) < price(cs[y]); });
 			order.resize(mn);
 			return cards_resp(order);
 		}
@@ -1463,6 +1499,11 @@ struct HeuristicAgent : Agent {
 
 inline std::unique_ptr<Agent> make_agent(const std::string& kind, uint64_t seed, const Brain* brain = nullptr) {
 	if (kind == "heuristic") return std::make_unique<HeuristicAgent>(seed, brain ? *brain : Brain());
+	if (kind == "heuristic-nofloat") {
+		auto a = std::make_unique<HeuristicAgent>(seed, brain ? *brain : Brain());
+		a->take_floats = false;
+		return a;
+	}
 	if (kind == "heuristic-v1") return std::make_unique<HeuristicV1Agent>(seed, brain ? *brain : Brain());
 	if (kind == "random") return std::make_unique<Agent>(seed);
 	return nullptr;

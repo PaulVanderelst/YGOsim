@@ -82,6 +82,8 @@ static const Card* web_card(uint32_t code) {
 	if (v[11] & 1024) g_pump[code] = 1500;
 	if (v[11] & 4096) g_play_first.insert(code);
 	if (v[11] & 2048) g_searchers.insert(code);
+	if (v[11] & 8192) g_floats.insert(code);
+	if (v[11] & 16384) g_trades_own.insert(code);
 	if (v[11] & (4 | 8 | 256)) { // targeting: 4 aim at opponent, 8 at own, 256 two-sided; bits 16-64 zone; 128 face-up
 		TargetInfo t;
 		t.aim = (v[11] & 4) ? 1 : (v[11] & 8) ? -1 : 0;

@@ -99,6 +99,24 @@ Both Scrap lists win about 22-23% against eight strong decks. Mistakes found by 
   Mirrors over 14 other decks: 54.0% against 51.1% for the same games without the change.
 - Tried without gain, dropped: Synchro/Xyz before using up its materials, fetching the missing Tuner or non-Tuner, destroying "floaters" first.
 
+### Free gains, and the Yang Zing + Scrap deck (22 Dec 2026, night)
+
+Reading games of a new Yang Zing + Scrap deck showed four mistakes, now rules (`g_floats`, `g_trades_own` in `runner/common.h`):
+
+- when several "when destroyed" effects trigger together, the engine asks for a chain, and they were accepted only 10-25% of the time.
+  Cards that pay when destroyed / sent to the GY (Special Summon, add, draw) are now taken;
+- Scrap Dragon no longer destroys itself as the price, and our cheapest price is a monster that replaces itself;
+- Scrap Golem always summons to our own field (it was random).
+
+Same deck and trained player on both sides, new against old rules, 28 decks, 5,600 games: 50.8% against 49.9% for the same games
+without the rules; Shaddoll +8, Burning Abyss +5, no deck clearly worse. The new deck itself: 81% -> 90%.
+`--agent-b heuristic-nofloat` plays without these rules, to measure them again.
+
+How the list was found: ~1,950 random lists (156,000 games against 16 trained decks) in three rounds, a linear model of the win rate
+per copy of each card, each round sampling around the best cards of the last (average 49% -> 69% -> 83%); then swaps with 1,100-1,700
+games each. Fresh games, untrained player: 89.4% of 2,800 against all 28 trained decks (scrap 36.5%, scrap-raptor 38.3%, both
+trained). Against `search` opponents: 52 of 72 with the fast player, 11 of 12 with `search` on both sides.
+
 ## Known limits
 
 1. **Look-ahead and hidden cards.** In each copied game both decks are reshuffled (future draws unknown) and, in fair

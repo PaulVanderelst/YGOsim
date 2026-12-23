@@ -104,6 +104,26 @@ inline bool is_play_first(const std::string& d, uint32_t type) {
 	std::string rest = d.substr(a, 200);
 	return rest.find("special summon") != std::string::npos || rest.find("draw 1") != std::string::npos;
 }
+// Cards that pay us when they (or our monsters) are destroyed, sent to the GY or leave the field: "... destroyed ...: You can
+// Special Summon 1 ... from your Deck", "... add ... to your hand", "... draw 1 card" (Yang Zing, Scrap, Shaddoll, Burning Abyss).
+// Such an optional effect is a free gain: always take it.
+inline std::set<uint32_t> g_floats;
+inline bool is_floater(const std::string& d) {
+	for (const char* k : {"destroyed", "sent to the gy", "sent to your gy", "sent to the graveyard", "sent to your graveyard", "leaves the field"})
+		for (size_t a = d.find(k); a != std::string::npos; a = d.find(k, a + 1)) {
+			size_t y = d.find("you can ", a), end = d.find('.', a);
+			if (y == std::string::npos || y - a > 130 || (end != std::string::npos && end < y)) continue;
+			size_t stop = d.find(". you can only", y);
+			std::string gain = d.substr(y, std::min<size_t>(stop == std::string::npos ? 220 : stop - y, 220));
+			size_t dot = gain.find(". ");
+			if (dot != std::string::npos) gain = gain.substr(0, dot);
+			if (gain.find("discard") != std::string::npos || gain.find("tribute") != std::string::npos || gain.find("banish this") != std::string::npos || gain.find("pay ") != std::string::npos) continue;
+			if (gain.find("special summon") != std::string::npos || gain.find("to your hand") != std::string::npos || gain.find("draw ") != std::string::npos) return true;
+		}
+	return false;
+}
+// Monsters that destroy one of our cards together with the opponent's (Scrap Dragon, Scrap Twin Dragon): not with themselves as the price.
+inline std::set<uint32_t> g_trades_own;
 // The rules below read the text (lower case); same rules as summon_flags in scripts/cardtext.py.
 inline bool has_summon_effect(const std::string& d) {
 	for (const char* k : {"when this card is normal summoned", "if this card is normal summoned", "this card is normal or special summoned", "when this card is summoned", "if this card is summoned"})
@@ -162,6 +182,8 @@ inline void load_cards(const std::string& path) {
 			if ((c.data.type & TYPE_MONSTER) && has_summon_effect(d)) g_summon_effect.insert(id);
 			if ((c.data.type & TYPE_MONSTER) && has_pump(d)) g_pump[id] = 1500;
 			if (is_play_first(d, c.data.type)) g_play_first.insert(id);
+			if (is_floater(d)) g_floats.insert(id);
+			if ((c.data.type & TYPE_MONSTER) && (d.find("target 1 card you control and") != std::string::npos || d.find("select 1 card you control and") != std::string::npos)) g_trades_own.insert(id);
 			if (d.find("add") != std::string::npos && d.find("from your deck") != std::string::npos) g_searchers.insert(id);
 			TargetInfo ti;
 			if (classify_target(d, ti)) {
