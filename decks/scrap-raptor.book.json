@@ -1,0 +1,297 @@
+{
+ "deck": "scrap-raptor",
+ "lines": [],
+ "order": [],
+ "weakness": {
+  "decisions": 8239,
+  "mistakes": 2497,
+  "rate": 0.3031,
+  "avg_gap": 0.0578,
+  "top": [
+   {
+    "did": "don't chain",
+    "better": "chain Scrapstorm",
+    "times": 133,
+    "gap": 0.1613,
+    "cost": 21.4501,
+    "cards": [
+     48445393
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Fiendish Chain",
+    "times": 146,
+    "gap": 0.1399,
+    "cost": 20.4197,
+    "cards": [
+     50078509
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Main Phase 2",
+    "better": "End turn",
+    "times": 117,
+    "gap": 0.1196,
+    "cost": 13.9961,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "Battle Phase",
+    "better": "End turn",
+    "times": 101,
+    "gap": 0.1333,
+    "cost": 13.4642,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Mystical Space Typhoon",
+    "times": 86,
+    "gap": 0.125,
+    "cost": 10.7513,
+    "cards": [
+     5318639
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Set Solemn Warning",
+    "better": "End turn",
+    "times": 44,
+    "gap": 0.1998,
+    "cost": 8.792,
+    "cards": [
+     84749824
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Solemn Judgment",
+    "better": "End turn",
+    "times": 33,
+    "gap": 0.2643,
+    "cost": 8.7216,
+    "cards": [
+     41420027
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Scrap Factory",
+    "better": "End turn",
+    "times": 47,
+    "gap": 0.1834,
+    "cost": 8.6214,
+    "cards": [
+     28388296
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Special Summon XX-Saber Gottoms",
+    "better": "Special Summon Scrap Twin Dragon",
+    "times": 18,
+    "gap": 0.4081,
+    "cost": 7.3455,
+    "cards": [
+     52352005,
+     50278554
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "don't chain",
+    "better": "chain Compulsory Evacuation Device",
+    "times": 44,
+    "gap": 0.1566,
+    "cost": 6.8897,
+    "cards": [
+     94192409
+    ],
+    "when": "opponent's turn"
+   },
+   {
+    "did": "Activate Scrap Raptor",
+    "better": "End turn",
+    "times": 25,
+    "gap": 0.2618,
+    "cost": 6.5445,
+    "cards": [
+     80529459
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Scrapstorm",
+    "better": "don't chain",
+    "times": 26,
+    "gap": 0.2474,
+    "cost": 6.432,
+    "cards": [
+     48445393
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "choice 1",
+    "better": "choice 0",
+    "times": 36,
+    "gap": 0.1741,
+    "cost": 6.2682,
+    "cards": [],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Scrap Raptor",
+    "better": "End turn",
+    "times": 23,
+    "gap": 0.2409,
+    "cost": 5.5416,
+    "cards": [
+     80529459
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Scrap Beast",
+    "better": "Set Scrap Beast",
+    "times": 26,
+    "gap": 0.2054,
+    "cost": 5.3398,
+    "cards": [
+     19139516,
+     19139516
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Set Fiendish Chain",
+    "better": "End turn",
+    "times": 27,
+    "gap": 0.1866,
+    "cost": 5.0391,
+    "cards": [
+     50078509
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Scrap Beast",
+    "better": "End turn",
+    "times": 23,
+    "gap": 0.1995,
+    "cost": 4.5884,
+    "cards": [
+     19139516
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Scrapyard",
+    "better": "End turn",
+    "times": 22,
+    "gap": 0.208,
+    "cost": 4.5766,
+    "cards": [
+     1050684
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Scrap Factory",
+    "better": "Battle Phase",
+    "times": 24,
+    "gap": 0.1749,
+    "cost": 4.198,
+    "cards": [
+     28388296
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Terraforming",
+    "better": "End turn",
+    "times": 18,
+    "gap": 0.2215,
+    "cost": 3.9872,
+    "cards": [
+     73628505
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Scrap Raptor",
+    "better": "Set Scrap Raptor",
+    "times": 19,
+    "gap": 0.2091,
+    "cost": 3.973,
+    "cards": [
+     80529459,
+     80529459
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Normal Summon Scrap Chimera",
+    "better": "End turn",
+    "times": 20,
+    "gap": 0.1959,
+    "cost": 3.9179,
+    "cards": [
+     56746202
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "chain Fiendish Chain",
+    "better": "don't chain",
+    "times": 30,
+    "gap": 0.1271,
+    "cost": 3.8124,
+    "cards": [
+     50078509
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate XX-Saber Gottoms",
+    "better": "Battle Phase",
+    "times": 11,
+    "gap": 0.3252,
+    "cost": 3.5773,
+    "cards": [
+     52352005
+    ],
+    "when": "own turn"
+   },
+   {
+    "did": "Activate Scrap Golem",
+    "better": "End turn",
+    "times": 13,
+    "gap": 0.2499,
+    "cost": 3.2482,
+    "cards": [
+     82012319
+    ],
+    "when": "own turn"
+   }
+  ]
+ },
+ "sources": {
+  "search_turns": 853,
+  "fast_turns": 6842,
+  "judged": 8239
+ },
+ "test": {
+  "variant": "order",
+  "games": 1200,
+  "wins_with": 594,
+  "wins_without": 606,
+  "kept": false
+ }
+}
