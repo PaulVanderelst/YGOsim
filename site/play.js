@@ -179,14 +179,15 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, level) {
   app.innerHTML = `<div class="duel">
     <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
     <div class="dpanel"><div id="dq" class="dq"><p class="muted">Starting…</p></div>
-      <div class="row dctl"><button class="btn small" id="dauto" title="Let the computer answer this one for you">🤖 Decide for me</button>
+      <div class="row dctl"><button class="btn small" id="dauto" title="Let the computer answer this one for you">🤖 Decide<span class="lg"> for me</span></button>
         <button class="btn small" id="dquit">⚑ Surrender</button><button class="btn small" id="dlogbtn">Log</button>
         <button class="btn small" id="dack" title="Show the opponent's moves one by one, or all at once"></button></div>
       <div id="dlog" class="dlog"></div></div></div>`;
+  scrollTo(0, 0);
   $("#dauto").onclick = () => { if (S.q && !S.busy) { S.helped++; send("auto"); } };
   $("#dquit").onclick = () => { if (!S.ended && confirm("Surrender this duel? It counts as a loss.")) finish(1 - S.human, 0, true); };
   $("#dlogbtn").onclick = () => $(".duel").classList.toggle("showlog");
-  const drawAck = () => { $("#dack").textContent = S.ack ? "👣 Opponent: step by step" : "⏩ Opponent: all at once"; };
+  const drawAck = () => { $("#dack").innerHTML = S.ack ? '👣 <span class="lg">Opponent: </span>step by step' : '⏩ <span class="lg">Opponent: </span>all at once'; };
   $("#dack").onclick = () => { S.ack = !S.ack; LS.set("play.ack", S.ack ? "1" : "0"); drawAck(); };
   drawAck();
   window.onbeforeunload = () => S.ended ? undefined : "The duel will be lost.";
@@ -211,6 +212,7 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, level) {
 function send(kind, bytes) {
   if (!worker) return;
   S.busy = true; S.q = null;
+  $(".dpanel").classList.remove("big", "tall");
   const sent = ++S.sent;
   $("#dq").innerHTML = '<p class="muted">…</p>';
   setTimeout(() => { if (S.busy && $("#dq") && !S.q && S.sent === sent) $("#dq").innerHTML = '<p class="muted"><span class="spin"></span> The opponent is playing…</p>'; }, 250);
@@ -257,6 +259,7 @@ function finish(winner, reason, gaveUp = false) {
   const why = STR && STR.victory[reason] ? ` (${STR.victory[reason]})` : "";
   $("#dq").innerHTML = `<div class="result ${won ? "won" : draw ? "" : "lost"}"><h2>${draw ? "Draw" : won ? "You win!" : "You lose"}</h2><div class="muted">Turn ${S.turn}${esc(why)}</div>
     <div class="row" style="margin-top:10px"><button class="btn primary" id="again">Rematch</button><button class="btn" id="swap">Rematch, other player first</button><button class="btn" id="change">Change decks</button></div><div id="drec" class="small section"></div></div>`;
+  fitPane();
   $("#change").onclick = () => { if (location.hash === "#/play") route(); else location.hash = "#/play"; };
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   saveDuelLog(id, won, draw);
@@ -283,6 +286,7 @@ async function saveDuel(duel) {
   if (!box) return;
   const a = tally(list.filter(x => x.me === duel.me)), b = tally(list.filter(x => x.me === duel.me && x.ai === duel.ai && agentOf(x) === agentOf(duel)));
   box.innerHTML = `<div>${esc(duel.me)}: <b>${score(a)}</b> · against ${esc(duel.ai)} (${AGENTS[agentOf(duel)].name.toLowerCase()}): <b>${score(b)}</b> · <a href="#/record">My results</a></div><div class="muted" id="dsaved">Saving…</div>`;
+  fitPane();
   const ok = await saving, el = $("#dsaved");
   if (el) el.textContent = ok ? "✓ Saved to your results" : cfg.token ? "Saved in this browser; it will be sent to GitHub later" : "Saved in this browser only (no GitHub token in Settings)";
 }
@@ -493,12 +497,29 @@ function setQ(html, o = {}) {
     const t = document.createElement("button");
     t.className = "qtog";
     t.textContent = S.paneOpen ? "▴ hide what's on the field" : `▾ list all ${hidden} choices`;
-    t.onclick = e => { e.stopPropagation(); S.paneOpen = !S.paneOpen; LS.set("play.pane", S.paneOpen ? "open" : "closed"); dq.classList.toggle("collapsed", !S.paneOpen); t.textContent = S.paneOpen ? "▴ hide what's on the field" : `▾ list all ${hidden} choices`; };
+    t.onclick = e => { e.stopPropagation(); S.paneOpen = !S.paneOpen; LS.set("play.pane", S.paneOpen ? "open" : "closed"); dq.classList.toggle("collapsed", !S.paneOpen); t.textContent = S.paneOpen ? "▴ hide what's on the field" : `▾ list all ${hidden} choices`; fitPane(); };
     dq.prepend(t);
   }
+  const peek = document.createElement("button");
+  peek.className = "qtog qpeek";
+  peek.onclick = e => { e.stopPropagation(); S.peek = !S.peek; fitPane(); };
+  dq.prepend(peek);
+  if (S.peekQ !== S.q) { S.peek = false; S.peekQ = S.q; }
+  fitPane();
   $("#dauto").disabled = false;
 }
-const optChip = (o, i) => `<button class="chip" data-i="${i}" ${o.key ? `data-k="${o.key}"` : ""}>${o.code ? `<img src="${img(shown(o.code))}" alt="" onerror="this.style.visibility='hidden'">` : ""}<span><b>${esc(o.code ? cname(o.code) : o.label)}</b>${o.code ? `<small>${esc(o.label)}${o.where ? " · " + esc(o.where) : ""}</small>` : ""}</span></button>`;
+// Phone: the pane sits under the hand. Only when it lists choices that are not on the field and they don't fit there,
+// it opens over the field; "show the field" puts it back.
+function fitPane() {
+  const pane = $(".dpanel"), dq = $("#dq"), peek = $(".qpeek", dq);
+  pane.classList.remove("big", "tall");
+  if (!matchMedia("(max-width: 860px) and (orientation: portrait)").matches) return;
+  const listed = S.ended || $$(".chip:not([data-also]), .cp, input, select", dq).some(x => x.offsetParent);
+  if (!listed || dq.scrollHeight <= dq.clientHeight + 4) return;
+  pane.classList.add("tall"); pane.classList.toggle("big", !S.peek);
+  if (peek) peek.textContent = S.peek ? "▴ show the choices" : "▾ show the field";
+}
+const optChip = (o, i) => `<button class="chip" data-i="${i}" ${o.key ? `data-k="${o.key}"` : ""}${o.also ? "data-also" : ""}>${o.code ? `<img src="${img(shown(o.code))}" alt="" onerror="this.style.visibility='hidden'">` : ""}<span><b>${esc(o.code ? cname(o.code) : o.label)}</b>${o.code ? `<small>${esc(o.label)}${o.where ? " · " + esc(o.where) : ""}</small>` : ""}</span></button>`;
 function cardMenuFor(prefix) {
   const opts = (S.opts || []).filter(o => o.key && (o.key === prefix || o.key.startsWith(prefix + ".")));
   if (!opts.length) return false;
@@ -517,7 +538,7 @@ function cardMenuFor(prefix) {
 // A question made of a list of options (main phase, battle, chain, yes/no, effect choices...)
 function askOptions(title, opts, extraButtons = [], sub = "", listAll = false) {
   S.opts = opts;
-  const chip = listAll ? (o, i) => optChip({ ...o, key: null }, i) : optChip;
+  const chip = listAll ? (o, i) => optChip({ ...o, key: null, also: !!o.key }, i) : optChip;
   const keys = new Set(opts.filter(o => o.key).map(o => o.key));
   setQ(`<div class="qt">${title}</div>${sub ? `<div class="muted small">${sub}</div>` : ""}<div class="chips">${opts.map(chip).join("")}</div>
     ${extraButtons.length ? `<div class="row qbtns">${extraButtons.map((b, i) => `<button class="btn ${b.primary ? "primary" : ""}" data-x="${i}">${esc(b.label)}</button>`).join("")}</div>` : ""}`, {
@@ -598,7 +619,7 @@ function ask(q) {
       const btn = [];
       if (bp) btn.push({ label: "⚔ Battle Phase", resp: i32(6), primary: true });
       if (ep) btn.push({ label: "End turn", resp: i32(7) });
-      return askOptions(`${retry}${PHASE[S.phase] || "Main Phase"}: your move`, opts, btn, opts.length ? "Tap a glowing card or a button below." : "");
+      return askOptions(`${retry}${PHASE[S.phase] || "Main Phase"}: your move`, opts, btn, opts.length ? '<span class="tip">Tap a glowing card or a button below.</span>' : "");
     }
     case M.BATTLECMD: {
       r.u8();
