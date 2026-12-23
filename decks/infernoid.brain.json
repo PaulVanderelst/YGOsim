@@ -1,0 +1,133 @@
+{
+ "deck": "infernoid",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0.15,
+  "chain_vs_attack": 0.6,
+  "chain_opp_turn": 0.15,
+  "chain_own_turn": 0.25,
+  "chain_vs_summon": 0.75,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "94886282": {
+   "play": 0.449,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Charge of the Light Brigade"
+  },
+  "82633039": {
+   "play": 0.36,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Castel, the Skyblaster Musketeer"
+  },
+  "89423971": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Infernoid Patrulea",
+   "aim": -1
+  },
+  "26034577": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -35.273,
+   "name": "Infernoid Antra"
+  },
+  "16195942": {
+   "play": 1.425,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dark Rebellion Xyz Dragon"
+  }
+ },
+ "training": {
+  "list": "4fe68e08",
+  "player": 3,
+  "finished": "2026-12-23T17:12:07+00:00",
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "infernity",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-ghostrick",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "sylvan",
+   "volcanic-control",
+   "zombie",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 3,
+  "kept_changes": 2,
+  "minutes": 275.6,
+  "validation": {
+   "games": 1200,
+   "win_rate_before": 0.52,
+   "win_rate_after": 0.5342,
+   "margin95": 0.0283
+  },
+  "sessions": 1,
+  "log": [
+   {
+    "at": "2026-12-23T17:12:07+00:00",
+    "before": 0.52,
+    "after": 0.5342,
+    "minutes": 276,
+    "opponents": 30
+   }
+  ],
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Foolish Burial.chain 1.00 -> 1.34; Scrap Dragon.pick 0.00 -> 88.97",
+    "old": 0.5183,
+    "new": 0.5183,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Charge of the Light Brigade.play 1.00 -> 0.45; Castel, the Skyblaster Musketeer.play 1.00 -> 0.36; Infernoid Patrulea.aim +1 -> -1",
+    "old": 0.5167,
+    "new": 0.525,
+    "kept": true
+   },
+   {
+    "iteration": 3,
+    "change": "Infernoid Antra.keep 0.00 -> -35.27; Dark Rebellion Xyz Dragon.play 1.00 -> 1.43",
+    "old": 0.52,
+    "new": 0.5433,
+    "kept": true
+   }
+  ]
+ }
+}
