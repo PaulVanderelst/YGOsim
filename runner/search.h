@@ -146,6 +146,30 @@ inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vecto
 }
 
 // The options a question offers (as ready-to-send answers), or nothing if it is not worth searching.
+// A Trap left in the hand does nothing: with fewer than two cards set, ending the turn (or leaving the Battle Phase without
+// Main Phase 2) while a Trap could still be set is no option. The play-outs hardly see the difference, so chance decided.
+inline void drop_idle_end(OCG_Duel duel, uint8_t type, const uint8_t* p, size_t n, std::vector<std::vector<uint8_t>>& opts) {
+	static const bool off = std::getenv("YGOSIM_NO_DROP_END") != nullptr; // for measuring: the old behaviour
+	if (off || n == 0 || (type != MSG_SELECT_IDLECMD && type != MSG_SELECT_BATTLECMD)) return;
+	uint8_t me = p[0] & 1;
+	if (count_cards(duel, me, LOCATION_SZONE) >= 2) return;
+	auto drop = [&](int32_t v) { auto it = std::find(opts.begin(), opts.end(), i32(v)); if (it != opts.end() && opts.size() > 1) opts.erase(it); };
+	auto is_trap = [](uint32_t code) { const Card* c = card_info(code); return c && (c->data.type & TYPE_TRAP); };
+	if (type == MSG_SELECT_IDLECMD) {
+		Rd r(p, n);
+		r.get<uint8_t>();
+		size_t extra[5] = {10, 10, 7, 10, 10};
+		bool trap = false;
+		for (int t = 0; t < 5; t++) {
+			uint32_t c = r.get<uint32_t>();
+			for (uint32_t i = 0; i < c && r.ok; i++) { uint32_t code = r.get<uint32_t>(); r.skip(extra[t] - 4); if (t == 4 && is_trap(code)) trap = true; }
+		}
+		if (r.ok && trap) drop(7);
+	} else if (std::find(opts.begin(), opts.end(), i32(2)) != opts.end()) {
+		for (uint32_t code : query_codes(duel, me, LOCATION_HAND)) if (is_trap(code)) { drop(3); break; }
+	}
+}
+
 inline std::vector<std::vector<uint8_t>> search_options(uint8_t type, const uint8_t* p, size_t n) {
 	std::vector<std::vector<uint8_t>> out;
 	Rd r(p, n);
@@ -237,6 +261,7 @@ struct SearchAgent : HeuristicAgent {
 	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) override {
 		if (attempt > 0) return HeuristicAgent::respond(type, p, n, attempt, v);
 		auto opts = search_options(type, p, n);
+		drop_idle_end(v.duel, type, p, n, opts);
 		if (opts.size() < 2) return HeuristicAgent::respond(type, p, n, attempt, v);
 		uint8_t me = n ? p[0] & 1 : 0;
 		searched++;

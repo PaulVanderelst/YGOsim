@@ -2,6 +2,8 @@
 // happened: every event with card names and every answer given to the engine (yours and the computer's).
 // The engine is deterministic for a seed, so the same answers give the same duel; if the replay goes
 // differently from what the page showed, the page and the engine disagreed.
+// Also shows both hands at every main phase decision and what could be chained at each chance.
+// (Duels saved before 23 Dec 2026, 10:00 were shuffled with another function and do not replay natively.)
 // Build: g++ -std=c++17 -O2 -I<core> web/replay.cpp -L<core build> -locgcore -lsqlite3
 // Run:   replay <cdb dir> <scripts dir> duel.json
 #include "web.cpp"
@@ -93,6 +95,14 @@ int main(int argc, char** argv) {
 			std::string what;
 			int32_t v = 0;
 			if (r.size() >= 4) std::memcpy(&v, r.data(), 4);
+			if (lt == MSG_SELECT_IDLECMD || lt == MSG_SELECT_CHAIN) {
+				if (lt == MSG_SELECT_IDLECMD) {
+				printf("     [%s hand:", who == human ? "you" : "AI");
+				OCG_QueryInfo q{}; q.flags = QUERY_CODE; q.con = (uint8_t)who; q.loc = LOCATION_HAND; q.seq=0; q.overlay_seq=0;
+				for (uint32_t i = 0; i < OCG_DuelQueryCount(G.duel, (uint8_t)who, LOCATION_HAND); i++) { q.seq = i; uint32_t l2=0; auto* b=(const uint8_t*)OCG_DuelQuery(G.duel,&l2,&q); uint32_t cc=0; if(b&&l2>=10) std::memcpy(&cc,b+6,4); printf(" %s;", cname(cc).c_str()); }
+				printf("]\n"); }
+				if (lt == MSG_SELECT_CHAIN) { Rd rr(req.data(), req.size()); rr.skip(3+8); uint32_t n=rr.get<uint32_t>(); if(n){ printf("     [%s could chain:", who==human?"you":"AI"); for(uint32_t i=0;i<n&&rr.ok;i++){ uint32_t cc=rr.get<uint32_t>(); rr.skip(10+8+1); printf(" %s;",cname(cc).c_str()); } printf("]\n"); } }
+			}
 			if (lt == MSG_SELECT_IDLECMD) {
 				IdleStep s = idle_step(req.data(), req.size(), v);
 				static const char* names[] = {"Normal Summon", "Special Summon", "change position of", "set", "set", "activate", "go to Battle Phase", "end turn", "shuffle hand"};
