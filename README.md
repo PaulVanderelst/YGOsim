@@ -29,6 +29,7 @@ Everything you do there is saved in this repository, and tests and training run 
   Choose the computer player: **Basic** (rules + trained brain, answers at once) or **Thinks ahead** (the `search` player: tries its
   options a few turns ahead on copies of the duel, on several cores). *My results* can be shown per computer player.
   Every finished duel is saved in `results/duels.json` and shown under *My results* and on the deck's *My duels* tab.
+  **Players**: the device with the GitHub token belongs to Paul; anybody else registers a name before using the app. A duel carries its player (`p`, none = Paul) and *Play → Players* compares them. Without a token results stay on the device: *My results → Send to Paul* makes a link that adds them on Paul's device.
   **Offline phone app**: install the site (iPhone: Safari → Share → Add to Home Screen; Android: Install app). It keeps
   decks, trained players, combo books, card scripts and pictures on the device (`site/sw.js`, Settings → Offline), so
   duels work without internet; duels played offline are sent to GitHub when the connection is back. Fights, training

@@ -85,7 +85,7 @@ window.playPage = async (app, _arg, params) => {
   const pickMe = (deckByName(params.get("deck")) || activeVersion(decks.find(d => d.name === last.me) || decks[0])).name; // the version showing on the Decks page
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
   const sel = { me: pickMe, ai: pickAi, level: LS.get("play.level", "basic") === "think" ? "think" : "basic" };
-  app.innerHTML = `<div class="head"><div><h1>Play</h1></div></div>${playTabs("play")}
+  app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn" href="#/player">👤 ${esc(player())}</a></div>${playTabs("play")}
     <div class="panel"><div id="pdecks" class="pdecks"></div>
     <div class="plevel"><span class="small muted">The computer</span><span class="seg" id="plevel">${Object.entries(AGENTS).map(([k, a]) => `<button type="button" data-level="${k}">${a.icon} ${a.name}</button>`).join("")}</span><span class="small muted" id="plnote"></span></div>
     <div class="form" style="margin-top:14px">
@@ -176,7 +176,7 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, level) {
   const human = meFirst ? 0 : 1;
   const decks = meFirst ? [me, ai] : [ai, me];
   const brain = brainKV(await loadBrain(ai.name)) + "\n" + bookKV(await loadBook(ai.name)), think = level === "think", yourBrain = think ? brainKV(await loadBrain(me.name)) : "";
-  const duel = S = { human, me, ai, rules, askAll, meFirst, level, queue: Promise.resolve(), sent: 0, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false,
+  const duel = S = { who: player() || OWNER, human, me, ai, rules, askAll, meFirst, level, queue: Promise.resolve(), sent: 0, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false,
     ack: LS.get("play.ack", "1") === "1", paneOpen: LS.get("play.pane", "closed") === "open", skip: false, helped: 0 };
   app.innerHTML = `<div class="duel">
     <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
@@ -271,7 +271,7 @@ function finish(winner, reason, gaveUp = false) {
   $("#change").onclick = () => { if (location.hash === "#/play") route(); else location.hash = "#/play"; };
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   saveDuelLog(id, won, draw);
-  saveDuel({ id, full: true, at: new Date().toISOString(), me: S.me.name, ai: S.ai.name, r: draw ? "d" : won ? "w" : "l", first: S.meFirst, turns: S.turn,
+  saveDuel({ id, full: true, at: new Date().toISOString(), ...(S.who !== OWNER ? { p: S.who } : {}), me: S.me.name, ai: S.ai.name, r: draw ? "d" : won ? "w" : "l", first: S.meFirst, turns: S.turn,
     why: gaveUp ? "surrendered" : (STR && STR.victory[reason]) || "", rules: S.rules, list: deckSig(S.me), ...(S.level === "think" ? { agent: "think" } : {}), ...(S.helped ? { helped: S.helped } : {}) });
   $("#again").onclick = () => startDuel($("#app"), S.me, S.ai, S.meFirst, S.rules, S.askAll, S.level);
   $("#swap").onclick = () => startDuel($("#app"), S.me, S.ai, !S.meFirst, S.rules, S.askAll, S.level);
@@ -281,7 +281,7 @@ function finish(winner, reason, gaveUp = false) {
 async function saveDuelLog(id, won, draw) {
   if (!S.cfg) return;
   const text = h => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
-  const rec = { id, at: new Date().toISOString(), me: S.me.name, ai: S.ai.name, result: draw ? "draw" : won ? "won" : "lost", agent: S.level || "fast",
+  const rec = { id, at: new Date().toISOString(), player: S.who, me: S.me.name, ai: S.ai.name, result: draw ? "draw" : won ? "won" : "lost", agent: S.level || "fast",
     rules: S.rules, turns: S.turn, cfg: S.cfg, resps: S.resps, log: S.log.map(text) };
   // kept on the device until it's sent (offline, or if GitHub is unreachable): see outboxAdd in app.js
   await outboxAdd(`results/duels/${id}.json`, JSON.stringify(rec) + "\n", `Duel log: ${S.me.name} vs ${S.ai.name}`);
@@ -290,13 +290,13 @@ async function saveDuelLog(id, won, draw) {
 // Adds the duel to your results and shows how you stand with this deck.
 async function saveDuel(duel) {
   const saving = changeDuels(duel);
-  const list = await loadDuels().catch(() => [duel]), box = $("#drec");
+  const list = await loadDuels(S.who).catch(() => [duel]), box = $("#drec");
   if (!box) return;
   const a = tally(list.filter(x => x.me === duel.me)), b = tally(list.filter(x => x.me === duel.me && x.ai === duel.ai && agentOf(x) === agentOf(duel)));
   box.innerHTML = `<div>${esc(duel.me)}: <b>${score(a)}</b> · against ${esc(duel.ai)} (${AGENTS[agentOf(duel)].name.toLowerCase()}): <b>${score(b)}</b> · <a href="#/record">My results</a></div><div class="muted" id="dsaved">Saving…</div>`;
   fitPane();
   const ok = await saving, el = $("#dsaved");
-  if (el) el.textContent = ok ? "✓ Saved to your results" : cfg.token ? "Saved in this browser; it will be sent to GitHub later" : "Saved in this browser only (no GitHub token in Settings)";
+  if (el) el.textContent = ok ? "✓ Saved to your results" : cfg.token ? "Saved in this browser; it will be sent to GitHub later" : `Saved on this device. Send your results to ${OWNER} from My results`;
 }
 
 // One opponent move, told in the pane; the cards it is about are marked on the field. Tap the field or "Next" to go on.

@@ -72,7 +72,11 @@ h3 { font-size: 14px; margin: 0 0 8px; color: var(--muted); text-transform: uppe
 .top nav a { color: #cfcbe0; padding: 6px 12px; border-radius: 8px; }
 .top nav a:hover { color: #fff; background: rgba(255,255,255,.08); text-decoration: none; }
 .top nav a.on { color: #fff; background: rgba(255,255,255,.14); }
-.conn { margin-left: auto; font-size: 12px; color: #cfcbe0; }
+.conn { margin-left: auto; font-size: 13px; color: #fff; padding: 6px 0 6px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who1 { max-width: 460px; margin: 0 auto; } .who1 .panel { margin-top: 14px; }
+.plist { display: grid; gap: 8px; margin-top: 12px; }
+.pbtn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 16px; } .pbtn.on { border-color: var(--accent); background: var(--accent-soft); } .pbtn small { margin-left: auto; color: var(--muted); }
+.ava { display: grid; place-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; }
 .conn.ok::before { content: "●"; color: #5bd38a; margin-right: 6px; }
 .conn.ro::before { content: "●"; color: #e8c35a; margin-right: 6px; }
 /* Phones: no zoom on a double tap, nor on tapping a field (iOS zooms in on text under 16px, and stays zoomed) */

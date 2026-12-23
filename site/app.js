@@ -658,9 +658,37 @@ const mergeDuels = (list, ops) => {
   for (const o of ops) if (o.del) m.delete(o.del); else m.set(o.id, o);
   return [...m.values()].sort((a, b) => b.at.localeCompare(a.at));
 };
-async function loadDuels(force = false) {
+async function loadAllDuels(force = false) {
   if (!Store.duels || force) Store.duels = (await getJSON(DUELS).catch(() => null)) || [];
+  if (!cfg.token) { // a device that can't save: a duel that reached GitHub (sent to the owner by link) no longer waits here
+    const have = new Set(Store.duels.map(x => x.id)), wait = lsJSON("duelsPending", []), left = wait.filter(x => !have.has(x.id));
+    if (left.length < wait.length) LS.set("duelsPending", JSON.stringify(left));
+  }
   return mergeDuels(Store.duels, lsJSON("duelsPending", []));
+}
+// the duels of one player, by default whoever is playing on this device
+async function loadDuels(who = player()) { return (await loadAllDuels()).filter(x => playerOf(x) === who); }
+
+// ------------------------------------------------------------------ players
+// A duel belongs to a player: x.p, or the owner when there is none. The owner is whoever has the GitHub token; everybody
+// else registers a name first. Their duels are saved by a device with the token, or sent to the owner as a link.
+const OWNER = "Paul", PLAYERS = "results/players.json";
+const playerOf = x => x.p || OWNER;
+const player = () => { const n = LS.get("player", ""); return n && (n !== OWNER || cfg.token) ? n : cfg.token ? OWNER : ""; };
+const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
+const cleanName = s => String(s || "").normalize("NFC").replace(/\s+/g, " ").trim();
+const validName = s => /^[\p{L}\p{N}][\p{L}\p{N} .'_-]{1,19}$/u.test(s);
+function setPlayer(name) { LS.set("player", name); updateConn(); }
+async function loadPlayers() {
+  const saved = ((await getJSON(PLAYERS).catch(() => null)) || {}).players || [], out = [OWNER];
+  for (const n of [...saved, ...(await loadAllDuels()).map(playerOf), ...lsJSON("playersHere", [])]) if (validName(n) && !out.some(x => sameName(x, n))) out.push(n);
+  return out;
+}
+async function savePlayer(name) { // so every device knows the name, before the first duel
+  if (!cfg.token || sameName(name, OWNER)) return;
+  await repoTree(true);
+  const f = await getFile(PLAYERS), list = f ? JSON.parse(f.text).players : [OWNER];
+  if (!list.some(x => sameName(x, name))) await putFile(PLAYERS, JSON.stringify({ players: [...list, name] }, null, 1) + "\n", `New player: ${name}`);
 }
 // Saves the waiting changes. Reads the newest file first, so duels saved by another device are kept.
 let duelSync = null;
@@ -675,7 +703,7 @@ function syncDuels() {
         const old = f ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g, "")), c => c.charCodeAt(0)))) : [];
         const list = mergeDuels(old, ops), last = ops[ops.length - 1];
         await gh(repoPath(`/contents/${DUELS}`), { method: "PUT", body: JSON.stringify({ branch, ...(f ? { sha: f.sha } : {}),
-          message: last.del ? "Remove a duel" : `Duel: ${last.me} vs ${last.ai}`, content: b64encode("[\n" + list.map(x => JSON.stringify(x)).join(",\n") + "\n]\n") }) });
+          message: last.del ? "Remove a duel" : `Duel: ${last.me} vs ${last.ai}${last.p ? ` (${last.p})` : ""}`, content: b64encode("[\n" + list.map(x => JSON.stringify(x)).join(",\n") + "\n]\n") }) });
         const done = new Set(ops.map(o => JSON.stringify(o)));
         LS.set("duelsPending", JSON.stringify(lsJSON("duelsPending", []).filter(o => !done.has(JSON.stringify(o)))));
         Store.duels = list; Store.tree = null;
@@ -1537,21 +1565,121 @@ pages.run = async (app, id) => {
 };
 
 // ------------------------------------------------------------------ Play: your results
-const playTabs = on => `<nav class="tabs"><a href="#/play" class="${on === "play" ? "on" : ""}">New duel</a><a href="#/record" class="${on === "record" ? "on" : ""}">My results</a></nav>`;
-pages.record = async (app) => {
+const playTabs = on => `<nav class="tabs"><a href="#/play" class="${on === "play" ? "on" : ""}">New duel</a><a href="#/record" class="${on === "record" ? "on" : ""}">My results</a><a href="#/players" class="${on === "players" ? "on" : ""}">Players</a></nav>`;
+pages.record = async (app, _arg, params) => {
+  const who = params.get("player") || player(), mine = who === player(), at = location.hash;
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const show = async () => {
-    const duels = await loadDuels();
-    app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn primary" href="#/play">▶ New duel</a></div>${playTabs("record")}<div id="rec"></div>`;
+    const duels = await loadDuels(who);
+    app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn primary" href="#/play">▶ New duel</a></div>${playTabs(mine ? "record" : "players")}${mine ? "" : `<h2 class="section">${esc(who)} <a class="small" href="#/players">← all players</a></h2>`}<div id="rec"></div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
-    const wait = lsJSON("duelsPending", []).length;
-    if (wait) $("#rec").insertAdjacentHTML("afterbegin", `<div class="notice">${wait} change${wait > 1 ? "s are" : " is"} saved in this browser only${cfg.token ? " and will be sent again later" : ': <a href="#/settings">add a GitHub token</a> to share your results between devices'}.</div>`);
+    if (!mine) { // someone else's results: "their", and only the owner's devices can remove a duel
+      $$(".stat span", app).forEach(s => { s.textContent = s.textContent.replace("your win rate", "win rate").replace("you–computer", "won–lost"); });
+      $$("#rec h2").forEach(h => { h.textContent = h.textContent.replace("Your decks", "Decks"); });
+      if (!cfg.token) $$("[data-del]", app).forEach(b => b.remove());
+      if (!duels.length) $("#rec").innerHTML = `<div class="panel empty">${esc(who)} has no duels yet.</div>`;
+    }
+    const waiting = lsJSON("duelsPending", []), wait = waiting.length, unsent = duels.filter(x => waiting.some(o => o.id === x.id)).length;
+    if (!cfg.token) {
+      if (unsent) {
+        $("#rec").insertAdjacentHTML("afterbegin", `<div class="notice row spread"><span>${unsent} duel${unsent > 1 ? "s are" : " is"} on this device only.</span><button class="btn primary" id="sendres">Send to ${OWNER}</button></div>`);
+        $("#sendres").onclick = () => sendResults(who);
+      }
+    } else if (wait) $("#rec").insertAdjacentHTML("afterbegin", `<div class="notice">${wait} change${wait > 1 ? "s are" : " is"} saved in this browser onlyand will be sent again later.</div>`);
   };
   await show();
-  if (cfg.token && lsJSON("duelsPending", []).length && await syncDuels() && location.hash.startsWith("#/record")) show();
+  if (cfg.token && lsJSON("duelsPending", []).length && await syncDuels() && location.hash === at) show();
 };
 
+// ------------------------------------------------------------------ Play: players
+// "Who is playing?": shown before anything else on a device without a player, and from the name at the top.
+pages.player = async (app, _arg, params) => {
+  const now = player(), next = params && params.get("next") || "#/play", list = await loadPlayers();
+  const others = cfg.token ? list : list.filter(n => lsJSON("playersHere", []).some(x => sameName(x, n)));
+  app.innerHTML = `<div class="who1"><h1>Who is playing?</h1>
+    ${others.length ? `<div class="plist">${others.map(n => `<button type="button" class="btn pbtn ${n === now ? "on" : ""}" data-p="${esc(n)}"><span class="ava">${esc(n[0].toUpperCase())}</span><b>${esc(n)}</b>${n === now ? "<small>playing now</small>" : ""}</button>`).join("")}</div>` : ""}
+    <form class="panel" id="reg"><h2>${others.length ? "New player" : "Register to play"}</h2>
+      <label class="field">Your name<input type="text" id="pname" maxlength="20" autocomplete="nickname" placeholder="First name or nickname"></label>
+      <p class="small muted">Your results are kept under this name. They are public, so a nickname is fine.</p>
+      <p class="small neg" id="perr" role="alert"></p><button class="btn primary">Register</button></form>
+    ${cfg.token ? "" : `<p class="small muted">Are you ${OWNER}? <a href="#/settings">Connect this device</a> with your GitHub token or the QR code from your other device.</p>`}</div>`;
+  const go = n => { setPlayer(n); toast(`Playing as ${n}`); location.hash = next; };
+  $$("[data-p]", app).forEach(b => b.onclick = () => go(b.dataset.p));
+  $("#reg").onsubmit = async e => {
+    e.preventDefault();
+    const n = cleanName($("#pname").value), err = t => { $("#perr").textContent = t; };
+    if (!validName(n)) return err("Use 2 to 20 letters or numbers.");
+    if (sameName(n, OWNER)) return err(cfg.token ? `${OWNER} is already in the list above.` : `${OWNER} is the owner of this app. Choose another name, or connect this device if you are ${OWNER}.`);
+    const known = list.find(x => sameName(x, n));
+    if (known && !confirm(`${known} is already registered. Is that you?`)) return err("Choose another name.");
+    const name = known || n;
+    LS.set("playersHere", JSON.stringify([...new Set([...lsJSON("playersHere", []), name])]));
+    savePlayer(name).catch(() => {}); // not saved now: the first duel brings the name along
+    go(name);
+  };
+};
+
+// ---- results of players without a token, sent to the owner as a link
+const LINK_KEYS = ["id", "at", "me", "ai", "r", "first", "turns", "why", "rules", "list", "agent", "helped"];
+const b64url = bytes => { let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64url = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function resultsLink(name, duels) {
+  const raw = new TextEncoder().encode(JSON.stringify([name, ...duels.map(x => LINK_KEYS.map(k => x[k] ?? 0))]));
+  const pack = window.CompressionStream ? "z" + b64url(await pipe(raw, new CompressionStream("deflate-raw"))) : "j" + b64url(raw);
+  return location.origin + location.pathname + "#/import/" + pack;
+}
+// Only what a duel can contain gets through: the link comes from outside.
+async function readResultsLink(pack) {
+  if (pack.length > 60000) throw new Error("too long");
+  const bytes = unb64url(pack.slice(1)), raw = pack[0] === "z" ? await pipe(bytes, new DecompressionStream("deflate-raw")) : bytes;
+  if (raw.length > 1e6) throw new Error("too long");
+  const [who, ...rows] = JSON.parse(new TextDecoder().decode(raw)), name = cleanName(who);
+  if (!validName(name) || sameName(name, OWNER)) throw new Error("name");
+  const word = s => typeof s === "string" && /^[a-z0-9._-]{1,60}$/i.test(s), duels = [];
+  for (const row of rows.slice(0, 300)) {
+    const x = Object.fromEntries(LINK_KEYS.map((k, i) => [k, row[i]])), at = new Date(x.at);
+    if (!/^[a-z0-9]{8,24}$/.test(x.id) || isNaN(at) || !word(x.me) || !word(x.ai) || !["w", "l", "d"].includes(x.r)) continue;
+    duels.push({ id: x.id, full: true, at: at.toISOString(), me: x.me, ai: x.ai, r: x.r, first: !!x.first, turns: Math.max(0, Math.min(999, x.turns | 0)), why: String(x.why || "").slice(0, 60),
+      rules: word(x.rules) ? x.rules : "", list: word(x.list) ? x.list : "", ...(x.agent === "think" ? { agent: "think" } : {}), ...(x.helped > 0 ? { helped: Math.min(999, x.helped | 0) } : {}), p: name });
+  }
+  return { name, duels };
+}
+pages.import = async (app, pack) => {
+  let got;
+  try { got = await readResultsLink(pack); } catch { app.innerHTML = '<div class="notice err">This results link is damaged or incomplete. Ask for a new one.</div>'; return; }
+  await Promise.all([loadCards(), loadDecks()]);
+  const have = new Set((await loadAllDuels(true)).map(x => x.id)), known = await loadPlayers(), fresh = got.duels.filter(x => !have.has(x.id));
+  const name = known.find(x => sameName(x, got.name)) || got.name; for (const x of fresh) x.p = name;
+  app.innerHTML = `<div class="who1"><h1>Results from ${esc(name)}</h1><div class="panel">${!cfg.token ? `<p>Only ${OWNER} can add these results. Send this link to ${OWNER}.</p>`
+    : !fresh.length ? `<p>You already have all ${got.duels.length} duels of this link.</p><a class="btn" href="#/players">Players</a>`
+    : `<p><b>${fresh.length} new duel${fresh.length > 1 ? "s" : ""}</b>: ${score(tally(fresh))} against the computer${known.some(x => sameName(x, name)) ? "" : `. ${esc(name)} is a new player`}.</p><div class="row"><button class="btn primary" id="iadd">Add to ${esc(name)}'s results</button><a class="btn" href="#/players">Not now</a></div>`}</div></div>`;
+  if ($("#iadd")) $("#iadd").onclick = async e => {
+    e.target.disabled = true;
+    LS.set("duelsPending", JSON.stringify([...lsJSON("duelsPending", []), ...fresh]));
+    toast(await syncDuels() ? `${fresh.length} duel${fresh.length > 1 ? "s" : ""} of ${name} added` : "Kept on this device; it will be sent to GitHub later");
+    updateConn(); location.hash = "#/record?player=" + encodeURIComponent(name);
+  };
+};
+async function sendResults(name) {
+  const duels = (await loadDuels(name)).filter(x => lsJSON("duelsPending", []).some(o => o.id === x.id)).slice(0, 200);
+  const url = await resultsLink(name, duels), text = `My YGOsim results (${duels.length} duel${duels.length > 1 ? "s" : ""})`;
+  if (navigator.share) { try { await navigator.share({ title: text, text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); toast(`Link copied: paste it in a message to ${OWNER}`); } catch { prompt(`Send this link to ${OWNER}:`, url); }
+}
+// The players side by side
+pages.players = async (app) => {
+  await Promise.all([loadCards(), loadDecks()]);
+  const all = groupBy(await loadAllDuels(), playerOf), now = player();
+  const rows = (await loadPlayers()).map(n => { const v = all.get(n) || [], decks = [...groupBy(v, x => x.me)].sort((a, b) => b[1].length - a[1].length); return { n, v, t: tally(v), deck: decks[0] && decks[0][0] }; })
+    .sort((a, b) => (b.t.n > 0) - (a.t.n > 0) || (b.t.rate ?? 0) - (a.t.rate ?? 0) || b.t.n - a.t.n);
+  app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn" href="#/player?next=${encodeURIComponent("#/players")}">👤 Change player</a></div>${playTabs("players")}
+    <div class="panel"><table class="compact"><thead><tr><th>Player</th><th class="num">Duels</th><th class="num" title="Wins – the computer's wins">Won–lost</th><th class="num">Win rate</th><th class="hidem">Most played</th><th class="hidem">Last duels</th></tr></thead><tbody>
+    ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</td><td class="num">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num wr" ${r.t.n ? `style="${heat(r.t.rate)}"` : ""}>${pct(r.t.rate, 0)}</td><td class="hidem">${r.deck ? `<span class="dname">${deckThumb(r.deck)}${esc(r.deck)}</span>` : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
+    <p class="small muted">Everybody's duels against the computer. Tap a player for the details.</p></div>`;
+  $$("tr.link", app).forEach(tr => tr.onclick = () => location.hash = "#/record?player=" + encodeURIComponent(tr.dataset.n));
+};
 // ------------------------------------------------------------------ Training: are the computer players good?
 pages.training = async (app) => {
   let first = loadJobs(); first.catch(() => {});
@@ -1762,7 +1890,7 @@ pages.connect = async (app, payload) => {
     const b64 = payload.replace(/-/g, "+").replace(/_/g, "/");
     const { o, r, t } = JSON.parse(atob(b64 + "===".slice((b64.length + 3) % 4)));
     cfg.owner = o; cfg.repo = r; cfg.token = t; cfg.branch = null;
-    LS.set("owner", o); LS.set("repo", r); LS.set("token", t);
+    LS.set("owner", o); LS.set("repo", r); LS.set("token", t); LS.set("player", ""); // the owner's device
     Object.assign(Store, { decks: null, formats: null, runs: null, tree: null });
     history.replaceState(null, "", location.pathname + "#/decks"); // remove the token from the address bar
     updateConn(); toast("This device is set up");
@@ -1799,6 +1927,7 @@ pages.settings = async (app) => {
     $("#offnow").disabled = true; await prepareOffline(true).catch(e => toast(e.message, true)); $("#offnow").disabled = false; drawOfflineStatus();
   };
   $("#ssave").onclick = async () => {
+    if (!cfg.token && $("#token").value.trim()) LS.set("player", ""); // now it is the owner's device
     cfg.owner = $("#owner").value.trim(); cfg.repo = $("#repo").value.trim(); cfg.token = $("#token").value.trim(); cfg.branch = null;
     LS.set("owner", cfg.owner); LS.set("repo", cfg.repo); LS.set("token", cfg.token);
     Object.assign(Store, { decks: null, formats: null, runs: null, tree: null }); Store.runCache.clear(); Store.brains.clear();
@@ -1847,8 +1976,8 @@ async function updateConn() {
   const wait = waiting ? ` · ${waiting} to send` : "";
   if (isOffline()) { el.className = "conn off"; el.textContent = "📴 Offline" + wait; el.title = "Playing and browsing work. Saving, fights and training wait for the internet."; return; }
   el.className = "conn " + (cfg.token ? "ok" : "ro");
-  el.textContent = `${cfg.owner}/${cfg.repo}${cfg.token ? "" : " · read only"}${wait}`;
-  el.title = waiting ? "Saved on this device, will be sent to GitHub" : "";
+  el.textContent = `${player() || "Register"}${cfg.token ? wait : ""}`;
+  el.title = `${cfg.token ? waiting ? "Saved on this device, will be sent to GitHub. " : "Connected. " : "This device can't save to GitHub. "}Tap to change player`;
 }
 window.addEventListener("offline", () => { updateConn(); toast("You're offline. You can still play and browse; saving, fights and training wait for the internet."); });
 window.addEventListener("online", async () => {
@@ -1939,9 +2068,10 @@ async function route() {
   const [path, query] = location.hash.slice(1).split("?");
   const parts = (path || "/decks").split("/").filter(Boolean);
   const page = parts[0] || "decks", arg = parts[1] ? decodeURIComponent(parts[1]) : "";
-  const navKey = { deck: "decks", edit: "decks", run: "meta", test: "meta", record: "play" }[page] || page;
+  const navKey = { deck: "decks", edit: "decks", run: "meta", test: "meta", record: "play", players: "play", player: "play", import: "play" }[page] || page;
   $$("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === navKey));
   if (!pages[page]) { location.hash = "#/decks"; return; }
+  if (!player() && !["player", "settings", "connect", "import"].includes(page)) { location.replace("#/player?next=" + encodeURIComponent(location.hash || "#/decks")); return; }
   app.innerHTML = '<p class="muted">Loading…</p>';
   try { await pages[page](app, arg, new URLSearchParams(query || "")); window.scrollTo(0, 0); }
   catch (e) {
