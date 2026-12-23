@@ -917,7 +917,8 @@ pages.decks = async (app) => {
     // the user's own decks first; a deck with at least one version in the crate counts as theirs
     const own = blocks.filter(x => x.v.some(d => d.mine)), rest = blocks.filter(x => !own.includes(x));
     if (!own.length) return (decks.some(d => d.mine) || query ? "" : '<button class="btn cratehint" id="crate">📦 Choose which decks are yours</button>') + html(rest);
-    return `<h3 class="group">📦 In my crate <button class="link" id="crate">change</button></h3>${html(own)}${rest.length ? `<h3 class="group">Training decks</h3>${html(rest)}` : ""}`;
+    // your decks in one block (no mark on each deck), then the others
+    return `<section class="crate"><h3 class="group">📦 My crate <span class="muted small">${own.length}</span> <button class="link" id="crate">change</button></h3>${html(own)}</section>${rest.length ? `<h3 class="group">Training decks</h3>${html(rest)}` : ""}`;
   }
   const myScore = d => mine.has(d.name) ? ` <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : "";
   function deckCardHtml(d) {
