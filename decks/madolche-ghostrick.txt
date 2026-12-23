@@ -1,7 +1,7 @@
 # format personal
 # family Madolche
 # variant Ghostrick
-# cover 37164373 Madolche Queen Tiaramisu
+# cover 11868731 Madolche Magileine
 # main
 3 Madolche Anjelly
 3 Madolche Hootcake
