@@ -199,8 +199,8 @@ def top_decks(n):
     if best is None: sys.exit("no round robin of all decks found for " + a.opponents)
     w, g = Counter(), Counter()
     for x in best:
-        wa = x["wins_a"] + 0.5 * x["draws"]; n = x["games_played"]
-        w[x["deck_a"]] += wa; g[x["deck_a"]] += n; w[x["deck_b"]] += n - wa; g[x["deck_b"]] += n
+        wa = x["wins_a"] + 0.5 * x["draws"]; k = x["games_played"]
+        w[x["deck_a"]] += wa; g[x["deck_a"]] += k; w[x["deck_b"]] += k - wa; g[x["deck_b"]] += k
     ranked = sorted(g, key=lambda d: -w[d] / g[d])
     return [d for d in ranked if os.path.exists(os.path.join(a.decks_dir, d + ".ydk"))][:n]
 

@@ -1,0 +1,47 @@
+pool: 365 main cards (33 Naturia), 162 Extra Deck cards
+opponents: lightsworn-performage, sylvan, lightsworn-rulers, zombie, bujin, gadget, infernity, zombie-gogogo, hand-worm, qliphort, hat, fire-fist, satellarknight, shaddoll, infernoid, six-samurai, mermail, dragon-rulers, burning-abyss, quickdraw, hyperion-agents, geargia, madolche-speedroid, volcanic-control, madolche-tg, hero-volcanic, quickdraw-mathematician, scrap-raptor, scrap, nekroz
+start: 25.7% (21 Naturia cards)
+[1 4m] 27.4% -> 27.4% no   extra: -Naturia Barkion +Number 87: Queen of the Night
+[2 6m] 25.4% -> 22.5% no   -Mirror Force +Madolche Ticket
+[3 8m] 26.7% -> 22.9% no   -Naturia Horneedle +Ultimate Offering
+[4 13m] 27.1% -> 28.8% KEEP -Naturia Rosewhip +Naturia Stinkbug; -Tidal, Dragon Ruler of Waterfalls +Fiendish Chain
+[5 16m] 27.2% -> 26.4% no   -Naturia Horneedle +Naturia Tulip
+[6 18m] 28.5% -> 26.4% no   -Naturia Pumpkin +Goblindbergh
+[7 21m] 28.1% -> 25.7% no   -Gigaplant +Heavy Storm
+[8 26m] 27.0% -> 29.7% KEEP -Gigaplant +Gorz the Emissary of Darkness
+[9 31m] 31.5% -> 31.5% no   -Sylvan Hermitree +Infernoid Onuncu
+[10 34m] 30.8% -> 28.7% no   -Gorz the Emissary of Darkness +Naturia Cherries
+[11 37m] 30.8% -> 30.4% no   -Naturia Horneedle +Pot of Duality
+[12 41m] 30.9% -> 32.1% KEEP -Solemn Warning +Pot of Duality
+[13 47m] 29.7% -> 30.1% KEEP -Naturia Vein +Tempest, Dragon Ruler of Storms
+[14 53m] 31.4% -> 34.4% KEEP -Sylvan Hermitree +Naturia Tulip
+[15 56m] 34.3% -> 34.3% no   -Naturia Stinkbug +Swift Scarecrow
+[16 61m] 31.5% -> 34.0% KEEP -Torrential Tribute +Macro Cosmos; -Book of Moon +Naturia Ladybug
+[17 64m] 33.1% -> 32.8% no   extra: -Stardust Dragon +Naturia Barkion
+[18 71m] 32.9% -> 35.8% KEEP -Tempest, Dragon Ruler of Storms +Goblin Zombie
+[19 74m] 34.9% -> 32.4% no   -Pot of Duality +Debris Dragon
+[20 79m] 34.0% -> 39.4% KEEP -Naturia Ladybug +Infernity Guardian; -Naturia Vein +Naturia Horneedle
+[21 86m] 36.7% -> 35.4% no   -Naturia Cliff +Brotherhood of the Fire Fist - Bear; -Naturia Pumpkin +Dimensional Fissure
+[22 91m] 37.4% -> 37.8% KEEP -Naturia Pumpkin +Gigaplant
+[23 96m] 36.8% -> 37.5% KEEP -Naturia Antjaw +Naturia Eggplant
+[24 101m] 36.2% -> 36.3% KEEP extra: -Naturia Beast +Naturia Leodrake
+[25 103m] 38.6% -> 33.8% no   -Dimensional Prison +Naturia Antjaw; -Naturia Pumpkin +Naturia Mosquito; -Naturia Tulip +Jain, Lightsworn Paladin
+[26 106m] 38.6% -> 31.2% no   -Naturia Marron +Naturia Pineapple; -Mirror Force +Naturia Sunflower
+[27 111m] 37.5% -> 39.4% KEEP -Naturia Marron +Gigaplant
+[28 116m] 37.5% -> 40.6% KEEP -Gigaplant +Bottomless Trap Hole
+[29 122m] 39.2% -> 42.4% KEEP -Naturia Beans +Heroic Challenger - Assault Halberd
+[30 130m] 38.8% -> 35.4% no   -Naturia Horneedle +Forbidden Lance; -Dark Hole +Naturia Antjaw; -Naturia Cliff +Naturia Rosewhip
+[31 136m] 41.1% -> 43.8% KEEP -Mystical Space Typhoon +Dimensional Prison
+[32 138m] 46.2% -> 42.9% no   -Pot of Duality +Swift Scarecrow; -Naturia Stinkbug +Gigaplant; -Gigaplant +Supply Squad
+[33 140m] 44.9% -> 44.9% no   extra: -Bujintei Kagutsuchi +Trishula, Dragon of the Ice Barrier
+[34 143m] 43.6% -> 42.1% no   -Compulsory Evacuation Device +Gateway of the Six; -Mystical Space Typhoon +Sylvan Snapdrassinagon
+[35 161m] 44.9% -> 46.0% KEEP -Naturia Antjaw +Pot of Duality; -Mystical Space Typhoon +Light-Imprisoning Mirror; -Naturia Horneedle +Naturia White Oak
+[36 166m] 49.0% -> 49.0% no   extra: -Naturia Leodrake +Lightning Chidori
+[38 169m] 45.4% -> 45.1% no   -Fiendish Chain +Qliphort Shell; -Dimensional Prison +Naturia Cosmobeet
+[39 172m] 45.6% -> 43.2% no   -Monster Reborn +Armageddon Knight
+[40 175m] 45.0% -> 44.9% no   extra: -Naturia Leodrake +Constellar Ptolemy M7
+[41 178m] 45.7% -> 45.7% no   -Infernity Guardian +Naturia Strawberry
+[42 181m] 45.7% -> 38.6% no   -Mirror Force +Naturia Stag Beetle; -Heroic Challenger - Assault Halberd +Redox, Dragon Ruler of Boulders; -Naturia Marron +One for One
+[43 183m] 45.7% -> 41.4% no   -Naturia Stinkbug +Mystical Space Typhoon; -Naturia White Oak +Naturia Beans
+[44 192m] 46.2% -> 47.6% KEEP -Goblin Zombie +Naturia Strawberry
+done: 44 tries, 17 kept, 88560 games; best 46.1% over 10 checks

@@ -1,6 +1,7 @@
 vendor/
 results/*
 !results/runs/
+!results/deck-search/
 /run
 site/data/
 __pycache__/
