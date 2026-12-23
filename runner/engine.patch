@@ -22,7 +22,7 @@ index 35926aa..bf3193c 100644
  		return pgroup;
  	}
 diff --git a/interpreter.cpp b/interpreter.cpp
-index a172686..ce23ddd 100644
+index a172686..5d36c15 100644
 --- a/interpreter.cpp
 +++ b/interpreter.cpp
 @@ -57,6 +57,22 @@ static bool check_lua_stack_unwinding(lua_State* L) {
@@ -32,7 +32,7 @@ index a172686..ce23ddd 100644
 +/* YGOsim: a card script may only work so long within one OCG_DuelProcess call. Looking for Synchro/Xyz materials on a full
 +   board tries every combination and can take hours; when the budget is used up, the running checks fail ("no such combination")
 +   and the duel goes on. Counted in script steps, not time, so a duel stays exactly repeatable. */
-+thread_local int64_t ygosim_script_budget = 0;
++thread_local int64_t ygosim_script_budget = 15000000;
 +int64_t ygosim_script_limit = 15000000;
 +static void ygosim_budget_hook(lua_State* L, lua_Debug*) {
 +	const bool was_over = ygosim_script_budget < 0;
@@ -75,10 +75,10 @@ index a172686..ce23ddd 100644
  		return true;
  	luaL_checkstack(current_state, 2, nullptr);
 diff --git a/ocgapi.cpp b/ocgapi.cpp
-index 26dc09c..5a643cf 100644
+index 26dc09c..eda7b20 100644
 --- a/ocgapi.cpp
 +++ b/ocgapi.cpp
-@@ -7,11 +7,14 @@
+@@ -7,11 +7,18 @@
  #include <cstring> //std::memcpy
  #include <new> //std::nothrow
  #include <vector>
@@ -90,21 +90,55 @@ index 26dc09c..5a643cf 100644
  #include "field.h"
  #include "effect.h"
 +#include "card.h"
++
++/* YGOsim: every call from outside gets a fresh budget of script steps (interpreter.cpp) */
++extern thread_local int64_t ygosim_script_budget;
++extern int64_t ygosim_script_limit;
  
  void OCG_GetVersion(int* major, int* minor) {
  	if(major)
-@@ -108,7 +111,10 @@ void OCG_StartDuel(OCG_Duel ocg_duel) {
+@@ -21,6 +28,7 @@ void OCG_GetVersion(int* major, int* minor) {
+ }
+ 
+ int OCG_CreateDuel(OCG_Duel* out_ocg_duel, const OCG_DuelOptions* options_ptr) {
++	ygosim_script_budget = ygosim_script_limit;
+ 	if(out_ocg_duel == nullptr)
+ 		return OCG_DUEL_CREATION_NO_OUTPUT;
+ 	auto options = *options_ptr;
+@@ -55,11 +63,13 @@ int OCG_CreateDuel(OCG_Duel* out_ocg_duel, const OCG_DuelOptions* options_ptr) {
+ }
+ 
+ void OCG_DestroyDuel(OCG_Duel ocg_duel) {
++	ygosim_script_budget = ygosim_script_limit;
+ 	if(ocg_duel)
+ 		delete static_cast<duel*>(ocg_duel);
+ }
+ 
+ void OCG_DuelNewCard(OCG_Duel ocg_duel, const OCG_NewCardInfo* info_ptr) {
++	ygosim_script_budget = ygosim_script_limit;
+ 	auto* pduel = static_cast<duel*>(ocg_duel);
+ 	auto& game_field = *(pduel->game_field);
+ 	const auto& info = *info_ptr;
+@@ -104,11 +114,13 @@ void OCG_DuelNewCard(OCG_Duel ocg_duel, const OCG_NewCardInfo* info_ptr) {
+ }
+ 
+ void OCG_StartDuel(OCG_Duel ocg_duel) {
++	ygosim_script_budget = ygosim_script_limit;
+ 	auto* pduel = static_cast<duel*>(ocg_duel);
  	pduel->game_field->emplace_process<Processors::Startup>();
  }
  
-+extern thread_local int64_t ygosim_script_budget;
-+extern int64_t ygosim_script_limit;
  int OCG_DuelProcess(OCG_Duel ocg_duel) {
 +	ygosim_script_budget = ygosim_script_limit;
  	auto* pduel = static_cast<duel*>(ocg_duel);
  	pduel->buff.clear();
  	auto flag = OCG_DUEL_STATUS_END;
-@@ -137,6 +143,75 @@ int OCG_LoadScript(OCG_Duel ocg_duel, const char* buffer, uint32_t length, const
+@@ -133,10 +145,80 @@ void OCG_DuelSetResponse(OCG_Duel ocg_duel, const void* buffer, uint32_t length)
+ }
+ 
+ int OCG_LoadScript(OCG_Duel ocg_duel, const char* buffer, uint32_t length, const char* name) {
++	ygosim_script_budget = ygosim_script_limit;
+ 	auto* pduel = static_cast<duel*>(ocg_duel);
  	return pduel->lua->load_script(buffer, length, name);
  }
  
