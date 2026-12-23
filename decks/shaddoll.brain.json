@@ -6,10 +6,10 @@
   "chain_vs_opponent": 0.65,
   "chain_on_own": 0.433,
   "chain_vs_attack": 0.744,
-  "chain_opp_turn": 0,
-  "chain_own_turn": 0.178,
-  "chain_vs_summon": 0.863,
-  "set_below_atk": 1606.98
+  "chain_opp_turn": 0.077,
+  "chain_own_turn": 0.287,
+  "chain_vs_summon": 1,
+  "set_below_atk": 882.309
  },
  "cards": {
   "6417578": {
@@ -80,14 +80,16 @@
    "chain": 1.842,
    "pick": -496.432,
    "keep": 0.0,
-   "name": "Black Rose Dragon"
+   "name": "Black Rose Dragon",
+   "aim": -1
   },
   "76774528": {
    "play": 1.0,
    "chain": 1.0,
-   "pick": -908.2,
+   "pick": -892.234,
    "keep": 770.584,
-   "name": "Scrap Dragon"
+   "name": "Scrap Dragon",
+   "aim": -1
   },
   "29401950": {
    "play": 1.0,
@@ -111,9 +113,9 @@
    "name": "Shaddoll Beast"
   },
   "84749824": {
-   "play": 0.855,
+   "play": 0.942,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": -203.12,
    "keep": -727.12,
    "name": "Solemn Warning"
   },
@@ -121,13 +123,13 @@
    "play": 1.0,
    "chain": 3.064,
    "pick": -2646.827,
-   "keep": 0.0,
+   "keep": 1060.54,
    "name": "Shaddoll Falco"
   },
   "95169481": {
    "play": 1.0,
    "chain": 1.0,
-   "pick": -1581.487,
+   "pick": -1962.652,
    "keep": 0.0,
    "name": "Diamond Dire Wolf"
   },
@@ -149,7 +151,7 @@
    "play": 1.0,
    "chain": 3.084,
    "pick": -680.586,
-   "keep": 0.0,
+   "keep": -1546.995,
    "name": "Crimson Blader"
   },
   "82633039": {
@@ -184,7 +186,7 @@
    "play": 1.0,
    "chain": 1.0,
    "pick": 1999.667,
-   "keep": 0.0,
+   "keep": -409.099,
    "name": "Compulsory Evacuation Device"
   },
   "83764718": {
@@ -214,11 +216,26 @@
    "pick": 0.0,
    "keep": 0.0,
    "name": "El Shaddoll Grysta"
+  },
+  "85087012": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 247.079,
+   "keep": 0.0,
+   "name": "Card Trooper"
+  },
+  "20366274": {
+   "play": 1.0,
+   "chain": 1.405,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "El Shaddoll Construct"
   }
  },
  "training": {
   "list": "4cf19820",
-  "finished": "2026-12-22T16:18:00Z",
+  "player": 3,
+  "finished": "2026-12-23T00:40:51+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -230,6 +247,8 @@
    "hat",
    "hero-volcanic",
    "hyperion-agents",
+   "infernity",
+   "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
    "madolche-speedroid",
@@ -243,21 +262,46 @@
    "scrap",
    "scrap-raptor",
    "six-samurai",
+   "sylvan",
    "volcanic-control",
+   "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 148,
-  "kept_changes": 25,
-  "minutes": 181.6,
+  "iterations": 42,
+  "kept_changes": 9,
+  "minutes": 192.0,
   "validation": {
-   "games": 10000,
-   "win_rate_before": 0.5544,
-   "win_rate_after": 0.5808,
-   "margin95": 0.0097
+   "games": 11600,
+   "win_rate_before": 0.5534,
+   "win_rate_after": 0.5583,
+   "margin95": 0.009
   },
-  "sessions": 2,
+  "sessions": 3,
+  "log": [
+   {
+    "at": "2026-12-21T21:50:53Z",
+    "before": 0.5557,
+    "after": 0.5675,
+    "minutes": 184,
+    "opponents": 15
+   },
+   {
+    "at": "2026-12-22T16:18:00Z",
+    "before": 0.5544,
+    "after": 0.5808,
+    "minutes": 182,
+    "opponents": 25
+   },
+   {
+    "at": "2026-12-23T00:40:51+00:00",
+    "before": 0.5534,
+    "after": 0.5583,
+    "minutes": 192,
+    "opponents": 29
+   }
+  ],
   "history": [
    {
     "iteration": 1,
@@ -1917,22 +1961,300 @@
     "old": 0.58,
     "new": 0.564,
     "kept": false
-   }
-  ],
-  "log": [
-   {
-    "at": "2026-12-21T21:50:53Z",
-    "before": 0.5557,
-    "after": 0.5675,
-    "minutes": 184,
-    "opponents": 15
    },
    {
-    "at": "2026-12-22T16:18:00Z",
-    "before": 0.5544,
-    "after": 0.5808,
-    "minutes": 182,
-    "opponents": 25
+    "iteration": 1,
+    "change": "Shaddoll Falco.keep 0.00 -> 1060.54; Scrap Dragon.aim +1 -> -1",
+    "old": 0.5534,
+    "new": 0.5552,
+    "kept": true
+   },
+   {
+    "iteration": 2,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 0.44",
+    "old": 0.5517,
+    "new": 0.5517,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "battle_eagerness 1.00 -> 0.32; El Shaddoll Winda.pick 0.00 -> -755.36",
+    "old": 0.5431,
+    "new": 0.5086,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "chain_opp_turn 0.00 -> 0.00",
+    "old": 0.5552,
+    "new": 0.5552,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Card Trooper.pick 0.00 -> 247.08; Crimson Blader.keep 0.00 -> -1546.99; chain_own_turn 0.18 -> 0.19",
+    "old": 0.5569,
+    "new": 0.5672,
+    "kept": true
+   },
+   {
+    "iteration": 6,
+    "change": "Scrap Dragon.aim -1 -> +0",
+    "old": 0.5828,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Shaddoll Hound.keep 499.48 -> -10.55; Foolish Burial.keep -449.35 -> -1942.16",
+    "old": 0.5328,
+    "new": 0.5328,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Rescue Rabbit.chain 1.00 -> 0.57; chain_opp_turn 0.00 -> 0.00",
+    "old": 0.5586,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Glow-Up Bulb.chain 4.93 -> 16.58",
+    "old": 0.5224,
+    "new": 0.5224,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "El Shaddoll Construct.chain 1.00 -> 1.41; Compulsory Evacuation Device.keep 0.00 -> -409.10",
+    "old": 0.5483,
+    "new": 0.55,
+    "kept": true
+   },
+   {
+    "iteration": 11,
+    "change": "Number 103: Ragnazero.play 0.84 -> 3.66; Mystical Space Typhoon.pick 0.00 -> 981.81; Castel, the Skyblaster Musketeer.play 0.76 -> 0.83",
+    "old": 0.5586,
+    "new": 0.5534,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Glow-Up Bulb.pick 0.00 -> -991.70",
+    "old": 0.5345,
+    "new": 0.5345,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Stardust Dragon.play 1.18 -> 1.29",
+    "old": 0.5224,
+    "new": 0.5224,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Number 103: Ragnazero.play 0.84 -> 0.95",
+    "old": 0.5466,
+    "new": 0.5466,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Solemn Warning.play 0.85 -> 0.94",
+    "old": 0.5052,
+    "new": 0.5069,
+    "kept": true
+   },
+   {
+    "iteration": 16,
+    "change": "chain_vs_summon 0.86 -> 1.00",
+    "old": 0.5276,
+    "new": 0.5293,
+    "kept": true
+   },
+   {
+    "iteration": 17,
+    "change": "Shaddoll Falco.aim -1 -> +0",
+    "old": 0.5603,
+    "new": 0.5603,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Stardust Dragon.chain 1.00 -> 0.95; Number 103: Ragnazero.chain 1.00 -> 1.36",
+    "old": 0.5276,
+    "new": 0.5276,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Stardust Dragon.pick -736.59 -> 779.91",
+    "old": 0.569,
+    "new": 0.569,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "chain_vs_summon 1.00 -> 0.96",
+    "old": 0.5586,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Shaddoll Falco.aim -1 -> +0; Diamond Dire Wolf.pick -1581.49 -> -1038.54",
+    "old": 0.5379,
+    "new": 0.5379,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Shaddoll Hedgehog.play 1.00 -> 0.94; Rescue Rabbit.chain 1.00 -> 1.38; Abyss Dweller.play 1.00 -> 3.20",
+    "old": 0.5259,
+    "new": 0.5086,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Compulsory Evacuation Device.chain 1.00 -> 1.16; chain_on_own 0.43 -> 0.51",
+    "old": 0.5724,
+    "new": 0.5707,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Castel, the Skyblaster Musketeer.aim +1 -> +0; Number 103: Ragnazero.play 0.84 -> 1.65; Scrap Dragon.keep 770.58 -> 1881.08",
+    "old": 0.5638,
+    "new": 0.5655,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Compulsory Evacuation Device.aim +1 -> -1",
+    "old": 0.5586,
+    "new": 0.5397,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Card Trooper.chain 1.00 -> 0.69",
+    "old": 0.55,
+    "new": 0.55,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "chain_vs_summon 1.00 -> 1.00; Diamond Dire Wolf.play 1.00 -> 1.86; Shaddoll Hound.play 1.00 -> 0.74",
+    "old": 0.5207,
+    "new": 0.4845,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "set_below_atk 1606.98 -> 1398.37; Solemn Warning.pick 0.00 -> -203.12",
+    "old": 0.5569,
+    "new": 0.5603,
+    "kept": true
+   },
+   {
+    "iteration": 29,
+    "change": "chain_vs_opponent 0.65 -> 0.90",
+    "old": 0.5379,
+    "new": 0.5534,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "chain_vs_summon 1.00 -> 1.00",
+    "old": 0.5724,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Fiendish Chain.pick 0.00 -> 96.62; Shaddoll Dragon.aim +1 -> -1",
+    "old": 0.5603,
+    "new": 0.5448,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Shaddoll Beast.pick -1308.11 -> -346.11; Shaddoll Beast.play 1.00 -> 0.89",
+    "old": 0.5707,
+    "new": 0.5759,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Abyss Dweller.keep 0.00 -> -622.31; set_below_atk 1398.38 -> 1158.81",
+    "old": 0.5224,
+    "new": 0.5224,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Scrap Dragon.pick -908.20 -> -892.23; chain_opp_turn 0.00 -> 0.08",
+    "old": 0.5586,
+    "new": 0.5672,
+    "kept": true
+   },
+   {
+    "iteration": 35,
+    "change": "Shaddoll Fusion.pick 0.00 -> 792.78",
+    "old": 0.5569,
+    "new": 0.5621,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "battle_eagerness 1.00 -> 0.85; Glow-Up Bulb.keep 0.00 -> 979.99; Foolish Burial.chain 0.65 -> 0.33",
+    "old": 0.5293,
+    "new": 0.5138,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Bottomless Trap Hole.pick 166.67 -> -265.29",
+    "old": 0.5672,
+    "new": 0.5672,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "battle_eagerness 1.00 -> 0.59",
+    "old": 0.5259,
+    "new": 0.4948,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Fiendish Chain.keep 0.00 -> -1055.46",
+    "old": 0.569,
+    "new": 0.569,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "set_below_atk 1398.38 -> 882.31; Black Rose Dragon.aim +1 -> -1",
+    "old": 0.581,
+    "new": 0.5845,
+    "kept": true
+   },
+   {
+    "iteration": 41,
+    "change": "Number 101: Silent Honor ARK.aim +1 -> -1",
+    "old": 0.5586,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "chain_own_turn 0.19 -> 0.29; Diamond Dire Wolf.pick -1581.49 -> -1962.65",
+    "old": 0.5431,
+    "new": 0.5741,
+    "kept": true
    }
   ]
  }
