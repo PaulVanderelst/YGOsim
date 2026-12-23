@@ -100,7 +100,7 @@ jobs:
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git commit -q -m "Combo book / weaknesses: $DECK"
           for i in 1 2 3 4 5; do
-            git pull -q --rebase && git push -q && exit 0
+            { git pull -q --rebase || { git rebase --abort 2>/dev/null; false; }; } && git push -q && exit 0
             sleep $((i * 5))
           done
           exit 1

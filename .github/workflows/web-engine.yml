@@ -37,7 +37,7 @@ jobs:
           git add site/engine/ygosim.js site/engine/ygosim.wasm
           git diff --cached --quiet && { echo "unchanged"; exit 0; }
           git commit -q -m "Build browser engine"
-          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep $((i * 5)); done
+          for i in 1 2 3 4 5; do { git pull -q --rebase || { git rebase --abort 2>/dev/null; false; }; } && git push -q && break; sleep $((i * 5)); done
       - name: Publish the site with the new engine
         env:
           GH_TOKEN: ${{ github.token }}

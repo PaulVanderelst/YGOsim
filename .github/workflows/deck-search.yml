@@ -159,5 +159,5 @@ jobs:
           git add "decks/$NAME.txt" "decks/$NAME.ydk" "results/deck-search/$NAME"
           [ -f "decks/$NAME.brain.json" ] && git add "decks/$NAME.brain.json"
           git commit -q -m "Deck search: $NAME"
-          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 5)); done
+          for i in 1 2 3 4 5; do { git pull -q --rebase || { git rebase --abort 2>/dev/null; false; }; } && git push -q && exit 0; sleep $((i * 5)); done
           exit 1

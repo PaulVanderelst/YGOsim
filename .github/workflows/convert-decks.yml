@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+# one at a time: deck saves can land seconds apart and every run rewrites the same files
+concurrency:
+  group: convert-decks
+  cancel-in-progress: false
+
 jobs:
   convert:
     runs-on: ubuntu-latest
@@ -23,14 +28,19 @@ jobs:
         run: python3 scripts/txt2ydk.py vendor/cdb decks | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Save converted decks
+        shell: bash
         run: |
           git config user.name "ygosim-bot"
           git config user.email "ygosim-bot@users.noreply.github.com"
-          git add decks/*.ydk
-          git diff --cached --quiet && exit 0
-          git commit -m "Update converted decklists"
-          for i in 1 2 3 4 5; do  # deck saves can land seconds apart: rebase and retry
-            git pull -q --rebase && git push -q && exit 0
-            sleep $((i * 5))
+          # The .ydk files are made from the text lists, so nothing needs merging: on every try, take the newest
+          # repository, convert again and push. A save landing meanwhile just means one more try.
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 scripts/txt2ydk.py vendor/cdb decks > /dev/null
+            git add decks/*.ydk
+            git diff --cached --quiet && { echo "nothing to save"; exit 0; }
+            git commit -q -m "Update converted decklists"
+            git push -q origin HEAD:main && exit 0
+            sleep $((i * 4))
           done
           exit 1

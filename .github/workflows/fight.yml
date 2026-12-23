@@ -157,7 +157,7 @@ jobs:
           git add "results/runs/$RUN_ID"
           git commit -q -m "Results: $RUN_ID"
           for i in 1 2 3 4 5; do
-            git pull -q --rebase && git push -q && exit 0
+            { git pull -q --rebase || { git rebase --abort 2>/dev/null; false; }; } && git push -q && exit 0
             sleep $((i * 5))
           done
           exit 1
