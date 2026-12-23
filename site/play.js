@@ -83,7 +83,7 @@ window.playPage = async (app, _arg, params) => {
   const pickMe = (deckByName(params.get("deck")) || activeVersion(deckByName(last.me) || decks[0])).name; // the version showing on the Decks page
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
   const sel = { me: pickMe, ai: pickAi, level: LS.get("play.level", "basic") === "think" ? "think" : "basic" };
-  app.innerHTML = `<div class="head"><div><h1>Play</h1><div class="muted">You against the computer. Every finished duel is added to your results.</div></div></div>${playTabs("play")}
+  app.innerHTML = `<div class="head"><div><h1>Play</h1></div></div>${playTabs("play")}
     <div class="panel"><div id="pdecks" class="pdecks"></div>
     <div class="plevel"><span class="small muted">The computer</span><span class="seg" id="plevel">${Object.entries(AGENTS).map(([k, a]) => `<button type="button" data-level="${k}">${a.icon} ${a.name}</button>`).join("")}</span><span class="small muted" id="plnote"></span></div>
     <div class="form" style="margin-top:14px">
@@ -98,7 +98,8 @@ window.playPage = async (app, _arg, params) => {
   const drawDecks = () => {
     $("#pdecks").innerHTML = [["me", "Your deck"], ["ai", "Opponent's deck"]].map(([k, label]) => {
       const x = deckByName(sel[k]), ids = [...new Set(sortCards(x.main))].slice(0, 12);
-      return `<div class="pdeck">${deckButton("p" + k, x, label)}${versionTabs(x)}<div class="small pmeta">${metaLine(Store.meta, x.name)}</div><div class="mini">${ids.map(id => imgTag(id)).join("")}</div><div class="small muted pnote" data-note="${k}"></div></div>`;
+      const fmt = x.format && x.format !== usualFormat() ? ` · ${esc(formatOf(x)?.name || x.format)}` : "";
+      return `<div class="pdeck">${deckButton("p" + k, x, label, (metaLine(Store.meta, x.name) || "") + fmt)}${versionTabs(x)}<div class="mini">${ids.map(id => imgTag(id)).join("")}</div><div class="small muted pnote" data-note="${k}"></div></div>`;
     }).join(`<span class="vs">VS${matchHtml()}</span>`);
     $$("#pdecks [data-ver]").forEach(b => b.onclick = () => { const k = $$("#pdecks .pdeck").indexOf(b.closest(".pdeck")) ? "ai" : "me"; sel[k] = b.dataset.ver; if (k === "me") { useVersion(deckByName(sel.me)); drawRules(); } drawDecks(); notes(); });
     $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: sel.ai, onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });

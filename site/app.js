@@ -800,7 +800,8 @@ const deckSub = d => (versionsOf(d).length > 1 ? versionLabel(d) : "") || format
 const usualFormat = () => { const n = {}; for (const d of Store.decks || []) n[d.format] = (n[d.format] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
 const deckFlags = d => `${d.mine ? '<span title="In my crate">📦</span>' : ""}${d.hasBrain ? '<span title="Has a trained player">🧠</span>' : ""}${validate(d).length ? '<span class="neg" title="Not legal in its format">⚠</span>' : ""}`;
 // Button showing the chosen deck; tapping it should open pickDecks
-const deckButton = (id, d, label) => `<button type="button" class="deckbtn" id="${id}">${deckArt(d)}<span class="info"><small>${esc(label)}</small><b>${esc(d ? d.name : "Choose a deck")}</b><small>${d ? `${esc(deckSub(d))} ${deckFlags(d)}` : ""}</small></span><span class="chg">Change</span></button>`;
+// sub: what to show under the name instead of the format and marks (the Play page shows the deck's tier there)
+const deckButton = (id, d, label, sub) => `<button type="button" class="deckbtn" id="${id}">${deckArt(d)}<span class="info"><small>${esc(label)}</small><b>${esc(d ? d.name : "Choose a deck")}</b><small>${sub !== undefined ? sub : d ? `${esc(deckSub(d))} ${deckFlags(d)}` : ""}</small></span><span class="chg">Change</span></button>`;
 // Row of chosen decks (pictures, × removes one) ending with a button that opens the picker
 function deckTiles(names, { max = 12, add = "Choose" } = {}) {
   const shown = names.length > max ? names.slice(0, max - 1) : names;
@@ -1504,7 +1505,7 @@ pages.record = async (app) => {
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const show = async () => {
     const duels = await loadDuels();
-    app.innerHTML = `<div class="head"><div><h1>Play</h1><div class="muted">How you do against the computer, deck by deck.</div></div><a class="btn primary" href="#/play">▶ New duel</a></div>${playTabs("record")}<div id="rec"></div>`;
+    app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn primary" href="#/play">▶ New duel</a></div>${playTabs("record")}<div id="rec"></div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
     const wait = lsJSON("duelsPending", []).length;
