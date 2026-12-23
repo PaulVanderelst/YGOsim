@@ -109,7 +109,7 @@ inline bool is_play_first(const std::string& d, uint32_t type) {
 // Such an optional effect is a free gain: always take it.
 inline std::set<uint32_t> g_floats;
 inline bool is_floater(const std::string& d) {
-	for (const char* k : {"destroyed", "sent to the gy", "sent to your gy", "sent to the graveyard", "sent to your graveyard", "leaves the field"})
+	for (const char* k : {"destroyed", "sent to the gy", "sent from the field to the gy", "sent to your gy", "sent to the graveyard", "sent to your graveyard", "leaves the field"})
 		for (size_t a = d.find(k); a != std::string::npos; a = d.find(k, a + 1)) {
 			size_t y = d.find("you can ", a), end = d.find('.', a);
 			if (y == std::string::npos || y - a > 130 || (end != std::string::npos && end < y)) continue;

@@ -62,7 +62,7 @@ def float_flags(desc, monster):
     Same rules as is_floater / g_trades_own in runner/common.h."""
     d = (desc or "").lower()
     flags = 16384 if monster and ("target 1 card you control and" in d or "select 1 card you control and" in d) else 0
-    for k in ("destroyed", "sent to the gy", "sent to your gy", "sent to the graveyard", "sent to your graveyard", "leaves the field"):
+    for k in ("destroyed", "sent to the gy", "sent from the field to the gy", "sent to your gy", "sent to the graveyard", "sent to your graveyard", "leaves the field"):
         a = d.find(k)
         while a >= 0:
             y, end = d.find("you can ", a), d.find(".", a)

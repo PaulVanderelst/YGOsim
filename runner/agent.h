@@ -815,6 +815,17 @@ struct HeuristicAgent : Agent {
 	std::set<int> lines_done;                // lines already started this turn
 	int actions_this_turn = 0;               // main-phase actions taken this turn
 	int32_t attacker_atk = 0;
+	static constexpr uint32_t kBambooShoot = 20174189; // Tribute Summoned with a "Naturia" monster: the opponent cannot activate Spells/Traps
+	// "Negate the Summon" cards and Torrential Tribute can also be used on our own Summon: that is (nearly) always a mistake.
+	static bool negates_summon(uint32_t code) { return code == 84749824 || code == 41420027 || code == 40605147 || code == 98069388; }
+	static constexpr uint32_t kTorrential = 53582587;
+	bool naturia_tribute = false;            // Bamboo Shoot is being summoned: pay with a "Naturia" monster
+	static bool is_naturia(uint32_t code) {
+		const Card* c = card_info(code);
+		if (!c) return false;
+		for (uint16_t sc : c->setcodes) if ((sc & 0xfff) == 0x2a) return true;
+		return false;
+	}
 	bool take_floats = true;                 // the rules for cards that pay when destroyed; off only to measure them (agent "heuristic-nofloat")
 
 	// Rules added on 23 Dec 2026, switchable to measure each one (agent "heuristic-r<sum of numbers>"; "heuristic-r0" = before).
@@ -1225,6 +1236,13 @@ struct HeuristicAgent : Agent {
 				std::sort(own.begin(), own.end());
 				if (own[(size_t)need - 1] + 300 > body(opts[i].code)) opts[i].w *= 0.05;
 			}
+		// Naturia Bamboo Shoot: a priority with a small "Naturia" monster to tribute, a waste without one.
+		if (take_floats) {
+			bool fodder = false, there = false;
+			for (auto& m : b.mine) if (m.present) { there |= m.code == kBambooShoot; fodder |= m.code != kBambooShoot && is_naturia(m.code) && body(m.code) < 2200; }
+			for (size_t i = s0; i < s1; i++) if (opts[i].code == kBambooShoot) opts[i].w = (fodder && !there ? 14 : 0.02) * brain.card(kBambooShoot).play;
+			for (size_t i = s3; i < s4; i++) if (opts[i].code == kBambooShoot) opts[i].w = 0.01;
+		}
 		// "You cannot Special Summon the turn you activate this": only once no Special Summon is on offer.
 		if (s2 > s1)
 			for (size_t i = s5; i < s6; i++) if (g_locks_special.count(opts[i].code)) opts[i].w *= 0.05;
@@ -1312,6 +1330,7 @@ struct HeuristicAgent : Agent {
 		}
 		if (book_pick >= 0) best = (size_t)book_pick;  // a remembered line is followed, not explored around
 		if (best < s6) actions_this_turn++;
+		naturia_tribute = take_floats && best < s1 && opts[best].code == kBambooShoot;
 		if (best >= s5 && best < s6) activations[opts[best].code]++;
 		if (best >= s1 && best < s2 && opts[best].loc == LOCATION_SZONE) pendulum_summoning = true;
 		if (line >= 0) { if ((int)best == book_pick) line_pos++; else line = -1; }
@@ -1438,10 +1457,18 @@ struct HeuristicAgent : Agent {
 		}
 		uint32_t best = rnd(cnt);
 		double best_v = -1;
+		bool own_action = take_floats && (v.chain.empty() ? v.summoned_by == me : v.chain.back() == me);
+		int own_minus_theirs = 0;
+		if (own_action) {
+			Board b = board(v, me);
+			for (auto& m : b.mine) own_minus_theirs += m.present;
+			own_minus_theirs -= b.their_count;
+		}
 		if (r.ok) {
 			for (uint32_t i = 0; i < cnt; i++) {
 				double cv = brain.card(codes[i]).chain + 0.01 * rnd(100);
 				if (target_missing(v, me, codes[i], descs[i])) cv = forced ? 0.001 : -1;  // nothing to aim at
+				if (own_action && !forced && (negates_summon(codes[i]) || (codes[i] == kTorrential && own_minus_theirs >= 0))) cv = -1;
 				if ((rules & R_RITUAL) && !forced && locs[i] == LOCATION_HAND && is_ritual(codes[i], TYPE_MONSTER) &&
 				    !(!v.chain.empty() && v.chain.back() != me) && !(v.attack_declared && v.turn_player != me)) cv = -1;  // protection from hand (Gungnir): only as an answer
 				if (cv > best_v) { best_v = cv; best = i; }
@@ -1654,9 +1681,14 @@ struct HeuristicAgent : Agent {
 			ts.push_back({i, code, rp});
 		}
 		if (!r.ok) return respond_random(MSG_SELECT_TRIBUTE, p, n, 0);
-		std::stable_sort(ts.begin(), ts.end(), [&](const T& a, const T& b) {
-			return base_atk(a.code) + brain.card(a.code).keep < base_atk(b.code) + brain.card(b.code).keep;
-		});
+		auto price = [&](const T& t) {
+			double x = base_atk(t.code) + brain.card(t.code).keep;
+			if (take_floats && g_floats.count(t.code)) x -= 1500;      // pays when sent to the GY (Naturia Cliff)
+			if (naturia_tribute && !is_naturia(t.code)) x += 10000;
+			return x;
+		};
+		std::stable_sort(ts.begin(), ts.end(), [&](const T& a, const T& b) { return price(a) < price(b); });
+		naturia_tribute = false;
 		std::vector<uint32_t> out;
 		int sum = 0;
 		for (auto& t : ts) {

@@ -262,6 +262,33 @@ hand. The new list has 6 searchers, 6 "Nekroz" monsters that pay when tributed a
 
 `python3 scripts/deadcards.py` runs the same check on every deck: cards that are drawn but not used.
 
+## Naturia rebuilt, and is Naturia Bamboo Shoot worth playing? (23 Dec 2026)
+
+New rules for the player:
+- **Naturia Bamboo Shoot** is Tribute Summoned with a small "Naturia" monster (then the opponent can't activate Spells/Traps). Before, it was
+  set face-down or tributed for with any monster, so no earlier deck search could judge the card.
+- **"Negate the Summon" cards** (Solemn Warning, Solemn Judgment, ...) are no longer used on the player's own Summons, and Torrential Tribute
+  only if the opponent loses more monsters. In 40 traced games the Zombie player negated its own monster 8 times; now never.
+- Cards that say "sent **from the field** to the GY" (Naturia Cliff) count as monsters that replace themselves, and are tributed first.
+
+How the list was found: 954 random lists (76,320 games, rule-based player), then swaps and a run-off with the learned player on both sides.
+
+| Learned player on both sides, fresh seeds, 50+ games per deck | win rate |
+|---|---|
+| old list, 27 decks | about 42% |
+| new list, same 27 decks | about 80% |
+| new list, all 31 other decks | about 79% |
+
+(+/- 2.5 points. For the old list, Infernoid, Lightsworn Rulers and both Quickdraw decks ran out of time and are left out.) Worst matchups
+of the new list: Yang Zing Scrap about 45%, Infernoid 50%, Madolche Speedroid 57%, Lightsworn Rulers 60% (50 games each, 100 for the first).
+Against the look-ahead player with the network: 33 of 48 (six strong decks).
+
+**Bamboo Shoot: no.** Swapped into the nearly final list (2,160 games each, +/- 2): 0 copies 78.8%, 1 copy 79.3%, 2 copies 77.2%, 3 copies 74.7%.
+In the run-off (3,840 games each, +/- 1.3) the list without it had 80.0%, the two versions with one copy 78.8% and 79.0%. Final check (33 pairings, 1,650 games each):
+0 copies 77.8%, 1 copy 76.8%, 3 copies 71.8%. It is dead without a
+"Naturia" monster to tribute. In a list with only Naturia and no Yang Zing, 3 copies gave about +3 points with the learned player
+(864 games each, so not certain), but that list is about 6 points weaker overall.
+
 ## The learned player: self-play (23 Dec 2026)
 
 **Why.** A brain holds a few numbers per card ("how eager to play Mystical Space Typhoon"). It can't say "good now, bad then", so
