@@ -3,13 +3,15 @@
 
 Usage: fight_plan.py <mode> <decks> <opponents> [decks_dir] [max_machines]
   mode       gauntlet (each deck vs each opponent) or round-robin (all decks vs each other)
-  decks      comma separated deck names, or 'all'
+  decks      comma separated deck names, or 'all' (every deck that isn't archived)
   opponents  comma separated deck names, or 'all' (ignored for round-robin)
 """
 import itertools
 import json
 import os
 import sys
+
+from decksig import deck_names
 
 mode, decks_arg = sys.argv[1], sys.argv[2]
 opp_arg = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -19,7 +21,7 @@ available = sorted(f[:-4] for f in os.listdir(decks_dir) if f.endswith(".ydk"))
 
 def names(arg):
     if arg.strip().lower() in ("all", "*"):
-        return list(available)
+        return deck_names(decks_dir)
     out = []
     for n in arg.split(","):
         n = n.strip()

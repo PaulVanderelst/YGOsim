@@ -6,6 +6,7 @@ For each deck: cards never used in many of the games where they were drawn, with
 (Nekroz, 23 Dec 2026: Ritual Spells stuck in hand on 9 turns of 10, because the list had almost nothing to tribute.)
 """
 import argparse, json, os, subprocess, tempfile
+from decksig import deck_names
 ap = argparse.ArgumentParser()
 ap.add_argument("--run", default="./run"); ap.add_argument("--cdb", default="vendor/cdb"); ap.add_argument("--scripts", default="vendor/scripts")
 ap.add_argument("--games", type=int, default=30); ap.add_argument("--rules", default="mr3-draw"); ap.add_argument("--seed", type=int, default=1)
@@ -13,7 +14,7 @@ ap.add_argument("--opponents", default="satellarknight,hat,bujin,six-samurai,zom
 ap.add_argument("--unused", type=float, default=0.3, help="report cards unused in at least this share of the games where drawn")
 ap.add_argument("decks", nargs="*")
 a = ap.parse_args()
-decks = a.decks or sorted(f[:-4] for f in os.listdir("decks") if f.endswith(".ydk"))
+decks = a.decks or deck_names()
 brain = lambda d, k: [k, "decks/%s.brain.json" % d] if os.path.exists("decks/%s.brain.json" % d) else []
 for d in decks:
     tot = {}; W = N = 0

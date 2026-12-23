@@ -23,7 +23,7 @@ import subprocess
 import tempfile
 import time
 
-from decksig import PLAYER, signature
+from decksig import PLAYER, deck_names, signature
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--run", default="./run")
@@ -46,7 +46,7 @@ rnd = random.Random(args.seed)
 deck_path = os.path.join(args.decks_dir, args.deck + ".ydk")
 brain_path = os.path.join(args.decks_dir, args.deck + ".brain.json")
 if args.opponents == "all":
-    opponents = sorted(f[:-4] for f in os.listdir(args.decks_dir) if f.endswith(".ydk") and f[:-4] != args.deck)
+    opponents = [d for d in deck_names(args.decks_dir) if d != args.deck]
 else:
     opponents = [o.strip() for o in args.opponents.split(",") if o.strip()]
 if not opponents:

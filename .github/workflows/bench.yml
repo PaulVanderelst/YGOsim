@@ -40,9 +40,11 @@ jobs:
           DECKS: ${{ inputs.decks }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import os, json
+          import os, json, sys
+          sys.path.insert(0, "scripts")
+          from decksig import deck_names
           d = os.environ["DECKS"].strip()
-          names = sorted(f[:-4] for f in os.listdir("decks") if f.endswith(".ydk")) if d in ("all", "*") else [x.strip() for x in d.split(",") if x.strip()]
+          names = deck_names() if d in ("all", "*") else [x.strip() for x in d.split(",") if x.strip()]
           print("decks=" + json.dumps(names))
           PY
   play:

@@ -320,7 +320,7 @@ const VERSION_KEYS = ["family", "era", "variant", "tweak", "parent"];
 const famOf = d => d.family || d.name;
 const eraOf = d => d.era || ((d.format || "").match(/^(\d{4})/) || [])[1] || "";
 const variantOf = d => d.variant || "standard";
-const versionsOf = d => (Store.decks || []).filter(x => famOf(x) === famOf(d)).sort(versionOrder);
+const versionsOf = d => allDecks().filter(x => famOf(x) === famOf(d) && (!x.archived || x.name === d.name)).sort(versionOrder);
 function versionOrder(a, b) {
   return eraOf(a).localeCompare(eraOf(b)) || (a.variant || "").localeCompare(b.variant || "") || (a.tweak || "").localeCompare(b.tweak || "") || a.name.localeCompare(b.name);
 }
@@ -443,14 +443,28 @@ async function saveCover(d, id) {
 const Store = { decks: null, formats: null, runs: null, runCache: new Map(), brains: new Map(), books: new Map() };
 // decks/crate.json lists the decks the user owns ("my crate"); all others are training opponents.
 async function loadCrate() { const c = await getJSON("decks/crate.json").catch(() => null); return new Set((c && c.decks) || []); }
-// change(set) edits the newest saved crate; the loaded decks are then marked accordingly
-async function saveCrate(change, message) {
+// change(set) edits the newest saved list of deck names
+async function saveDeckNames(path, change, message) {
   await repoTree(true);
-  const f = await getFile("decks/crate.json"), set = new Set(f ? JSON.parse(f.text).decks : []);
+  const f = await getFile(path), set = new Set(f ? JSON.parse(f.text).decks : []);
   change(set);
   const text = JSON.stringify({ decks: [...set].sort() }, null, 1) + "\n";
-  if (!f || f.text !== text) await putFile("decks/crate.json", text, message);
-  for (const d of Store.decks || []) d.mine = set.has(d.name);
+  if (!f || f.text !== text) await putFile(path, text, message);
+  return set;
+}
+async function saveCrate(change, message) {
+  const set = await saveDeckNames("decks/crate.json", change, message);
+  for (const d of allDecks()) d.mine = set.has(d.name);
+}
+// decks/archive.json lists the decks put away: Store.decks (lists, pickers, meta, training) leaves them out,
+// allDecks() and deckByName() still know them, for old duels and tests.
+const allDecks = () => Store.all || Store.decks || [];
+async function setArchived(d, on) {
+  if (on && (Store.decks || []).length < 3) throw new Error("keep at least two decks");
+  const set = await saveDeckNames("decks/archive.json", s => on ? s.add(d.name) : s.delete(d.name), `${on ? "Archive" : "Restore"} ${d.name}`);
+  for (const x of allDecks()) x.archived = set.has(x.name);
+  Store.decks = allDecks().filter(x => !x.archived);
+  Store.meta = Store.metaP = null;
 }
 async function loadDecks(force = false) {
   if (Store.decks && !force) return Store.decks;
@@ -459,14 +473,15 @@ async function loadDecks(force = false) {
   const brainSet = new Set(files.filter(f => f.name.endsWith(".brain.json")).map(f => f.name.slice(0, -11)));
   const txtSet = new Set(files.filter(f => f.name.endsWith(".txt")).map(f => f.name.slice(0, -4)));
   const bookSet = new Set(files.filter(f => f.name.endsWith(".book.json")).map(f => f.name.slice(0, -10)));
-  const crate = await loadCrate();
+  const crate = await loadCrate(), away = new Set(((await getJSON("decks/archive.json").catch(() => null)) || {}).decks || []);
   const decks = await Promise.all(names.map(async n => {
     const f = await getFile(`decks/${n}.ydk`);
     const d = parseYdk(f ? f.text : "", n);
-    d.sha = f && f.sha; d.hasBrain = brainSet.has(n); d.hasTxt = txtSet.has(n); d.mine = crate.has(n); d.hasBook = bookSet.has(n);
+    d.sha = f && f.sha; d.hasBrain = brainSet.has(n); d.hasTxt = txtSet.has(n); d.mine = crate.has(n); d.hasBook = bookSet.has(n); d.archived = away.has(n);
     return d;
   }));
-  Store.decks = decks.sort((a, b) => a.name.localeCompare(b.name));
+  Store.all = decks.sort((a, b) => a.name.localeCompare(b.name));
+  Store.decks = Store.all.filter(d => !d.archived);
   return Store.decks;
 }
 async function loadFormats(force = false) {
@@ -780,7 +795,7 @@ const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.ceil(pair
 
 // ------------------------------------------------------------------ choosing decks
 // One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
-const deckByName = n => (Store.decks || []).find(d => d.name === n);
+const deckByName = n => allDecks().find(d => d.name === n);
 const DECK_FILTERS = [["all", "All", () => true], ["mine", "📦 My crate", d => d.mine], ["others", "Training decks", d => !d.mine], ["trained", "🧠 Trained", d => d.hasBrain], ["untrained", "Not trained", d => !d.hasBrain],
   ["legal", "Legal", d => !validate(d).length], ["illegal", "⚠ Not legal", d => validate(d).length > 0]];
 const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -899,7 +914,9 @@ pages.decks = async (app) => {
     const my = d => tally(mine.get(d.name) || []), rate = d => sort === "played" ? my(d).n : sort === "mine" ? my(d).rate ?? -1 : meta ? rateOf(meta.byDeck.get(d.name)) : lastRates[d.name] ?? -1;
     const byCard = d => query && deckMatch(d, query) ? 1 : 0; // decks found by their name come before those that only have the card
     const order = (a, b) => byCard(a) - byCard(b) || (sort === "name" ? 0 : rate(b) - rate(a));
-    box.innerHTML = list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>';
+    const away = allDecks().filter(d => d.archived && deckMatch(d, query) !== null);
+    box.innerHTML = (list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>')
+      + (away.length ? `<details class="archived" ${query ? "open" : ""}><summary>🗄 Archived <span class="muted small">${away.length}</span></summary>${away.map(d => `<div class="trow"><a class="dname" href="#/deck/${encodeURIComponent(d.name)}">${deckThumb(d.name)}<b>${esc(d.name)}</b></a><span class="grow"></span><button class="btn sm" data-restore="${esc(d.name)}">Restore</button></div>`).join("")}</details>` : "");
     $$("[data-filter]", app).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
     const opt = $("#dopt", app); opt.classList.toggle("on", filter !== "all" || sort !== "rate");
     const pick = $("#crate", app); if (pick) pick.onclick = chooseCrate;
@@ -918,7 +935,15 @@ pages.decks = async (app) => {
     } });
   };
   if (decks.length) {
-    $("#dlist").onclick = e => { // switch the version shown on a tile, in place
+    $("#dlist").onclick = async e => { // switch the version shown on a tile, in place
+      const back = e.target.closest("[data-restore]");
+      if (back) {
+        if (needToken()) return;
+        back.disabled = true;
+        try { await setArchived(deckByName(back.dataset.restore), false); toast(back.dataset.restore + " is back"); if (location.hash.startsWith("#/decks")) route(); }
+        catch (err) { toast("Could not save: " + err.message, true); back.disabled = false; }
+        return;
+      }
       const b = e.target.closest("[data-ver]"); if (!b) return;
       const d = deckByName(b.dataset.ver), box = document.createElement("template");
       useVersion(d); box.innerHTML = deckCardHtml(d).trim();
@@ -970,7 +995,7 @@ pages.edit = async (app, name) => {
   // Edit the newest version, never the saved one. (Not Store.refreshing: that waits for this page to be drawn.)
   if (Store.treePromise || !Store.tree || Date.now() - Store.treeAt > 60000) { await (Store.treePromise || repoTree(true)).catch(() => {}); Store.decks = null; }
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
-  const existing = name ? Store.decks.find(d => d.name === name) : null;
+  const existing = name ? deckByName(name) : null;
   if (name && !existing) { app.innerHTML = `<div class="panel empty">Deck “${esc(name)}” not found.</div>`; return; }
   const d = existing ? JSON.parse(JSON.stringify(existing)) : { name: "", format: (Store.formats[0] || {}).id || "", main: [], extra: [], side: [] };
   let dirty = false, query = "", filter = "all";
@@ -1075,7 +1100,7 @@ pages.edit = async (app, name) => {
     if (needToken()) return;
     const nm = existing ? d.name : slug($("#dname").value);
     if (!nm) { toast("Give the deck a name", true); return; }
-    if (!existing && Store.decks.some(x => x.name === nm)) { toast(`A deck called “${nm}” already exists`, true); return; }
+    if (!existing && deckByName(nm)) { toast(`A deck called “${nm}” already exists`, true); return; }
     const btn = $("#save"); btn.disabled = true; btn.textContent = "Saving…";
     try {
       d.name = nm;
@@ -1092,6 +1117,7 @@ pages.edit = async (app, name) => {
       if (needToken() || !confirm(`Delete deck “${d.name}” and its trained player? Results of past tests stay.`)) return;
       try {
         for (const ext of [".ydk", ".txt", ".brain.json"]) await deleteFile(`decks/${d.name}${ext}`, `Delete deck ${d.name}`);
+        if (existing.archived) await setArchived(existing, false);
         Store.decks = null; dirty = false; toast("Deleted " + d.name); location.hash = "#/decks";
       } catch (err) { toast("Delete failed: " + err.message, true); }
     };
@@ -1099,7 +1125,7 @@ pages.edit = async (app, name) => {
       if (needToken()) return;
       const nm = slug(prompt("Name for the copy:", d.name + "-v2") || "");
       if (!nm) return;
-      if (Store.decks.some(x => x.name === nm)) { toast("That name is taken", true); return; }
+      if (deckByName(nm)) { toast("That name is taken", true); return; }
       try {
         const copy = { ...d, name: nm, family: famOf(d), parent: d.name };
         await putFile(`decks/${nm}.ydk`, toYdk(copy), `Add deck ${nm} (copy of ${d.name})`);
@@ -1140,7 +1166,7 @@ async function versionsTab(el, d) {
     $("#vlabel").placeholder = placeholders[lvl]; $("#vfmtw").hidden = lvl !== "era";
     const era = lvl === "era" ? lab : eraOf(d), variant = lvl === "variant" ? lab : lvl === "era" ? d.variant : d.variant, tweak = lvl === "tweak" ? lab : "";
     let nm = slug([famOf(d), era, variant, tweak].filter(Boolean).join(" ")) || d.name + "-v2", base = nm, i = 2;
-    while (Store.decks.some(x => x.name === nm)) nm = base + "-" + i++;
+    while (deckByName(nm)) nm = base + "-" + i++;
     $("#vname").value = nm;
   };
   $("#vlevel").onchange = suggest; $("#vlabel").oninput = suggest; suggest();
@@ -1148,7 +1174,7 @@ async function versionsTab(el, d) {
     if (needToken()) return;
     const lvl = $("#vlevel").value, lab = $("#vlabel").value.trim(), nm = slug($("#vname").value);
     if (!lab) return toast("Give the version a label", true);
-    if (!nm || Store.decks.some(x => x.name === nm)) return toast("Pick another deck name", true);
+    if (!nm || deckByName(nm)) return toast("Pick another deck name", true);
     const v = { ...d, name: nm, family: famOf(d), parent: d.name, era: eraOf(d), main: [...d.main], extra: [...d.extra], side: [...d.side] };
     if (lvl === "era") { v.era = lab; v.tweak = ""; v.format = $("#vfmt").value; }
     else if (lvl === "variant") { v.variant = lab; v.tweak = ""; }
@@ -1186,7 +1212,7 @@ async function versionsTab(el, d) {
   const rows = best.ranking.filter(x => names.has(x.deck));
   const top = Math.max(...rows.map(x => x.win_rate));
   $("#vres").innerHTML = `<div class="small muted" style="margin-bottom:6px">From <a href="#/run/${encodeURIComponent(best.id)}">${esc(best.name)}</a> · ${fmtDate(best.created)} · ${bestN} of ${vs.length} versions</div>
-    <table class="vtable"><tr><th>Version</th><th>Deck</th><th>Win rate</th><th>vs best</th><th>Rank</th></tr>${rows.map(x => { const v = Store.decks.find(y => y.name === x.deck);
+    <table class="vtable"><tr><th>Version</th><th>Deck</th><th>Win rate</th><th>vs best</th><th>Rank</th></tr>${rows.map(x => { const v = deckByName(x.deck);
       return `<tr><td>${esc(v ? versionLabel(v) : x.deck)}</td><td><a href="#/deck/${encodeURIComponent(x.deck)}?tab=versions">${esc(x.deck)}</a></td><td class="wr" style="${heat(x.win_rate)}">${pct(x.win_rate)}</td><td>${x.win_rate === top ? "best" : sign(x.win_rate - top)}</td><td>#${x.rank} of ${best.ranking.length}</td></tr>`; }).join("")}</table>`;
 }
 
@@ -1222,7 +1248,7 @@ async function drawBookBox(box, d) {
 
 pages.deck = async (app, name, params) => {
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
-  const d = Store.decks.find(x => x.name === name);
+  const d = deckByName(name);
   if (!d) { app.innerHTML = `<div class="panel empty">Deck “${esc(name)}” not found.</div>`; return; }
   useVersion(d);
   const tab = params.get("tab") || "deck";
@@ -1230,15 +1256,26 @@ pages.deck = async (app, name, params) => {
   const issues = validate(d);
   app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}</h1>
       <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div><div class="small" id="dtier">&nbsp;</div></div></div>
-    <div class="row"><button class="btn" id="crate"></button><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">▶ Play</a></div></div>
+    <div class="row deckbtns"><button class="btn" id="crate"></button><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><button class="btn" id="archive"></button><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">▶ Play</a></div></div>
     ${versionTabs(d, x => `#/deck/${encodeURIComponent(x.name)}${tab === "deck" ? "" : "?tab=" + tab}`)}
     <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My duels</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("brain")}" class="${tab === "brain" ? "on" : ""}">Training</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
     <div id="tab"></div>`;
-  loadMeta().then(meta => {
+  if (d.archived) $(".head", app).insertAdjacentHTML("afterend", '<div class="notice" id="archnote">🗄 This deck is archived: it is left out of the deck lists, the meta and the training.</div>');
+  else loadMeta().then(meta => {
     const m = meta.byDeck.get(d.name), box = $("#dtier", app); if (!box || !m) return;
     box.innerHTML = m.ranked ? `${tierBadge(m)} <b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank} of ${meta.ranked}${m.changed ? " · list changed since" : ""}</span>` : '<span class="muted">Not ranked in the meta yet</span>';
   }).catch(() => {});
+  const archBtn = $("#archive");
+  archBtn.textContent = d.archived ? "🗄 Restore" : "🗄 Archive";
+  archBtn.title = d.archived ? "Put it back in the deck lists" : "Put this deck away; you can restore it at any time";
+  archBtn.onclick = async () => {
+    if (needToken()) return;
+    const on = !d.archived; archBtn.disabled = true;
+    try { await setArchived(d, on); toast(on ? `${d.name} archived. You find it at the bottom of the Decks page` : `${d.name} is back`); if (on) location.hash = "#/decks"; else route(); }
+    catch (e) { toast("Could not save: " + e.message, true); archBtn.disabled = false; }
+  };
   const crateBtn = $("#crate");
+  if (d.archived) crateBtn.hidden = true;
   const drawCrate = () => { crateBtn.textContent = d.mine ? "📦 In my crate ✓" : "📦 Add to crate"; crateBtn.title = d.mine ? "Tap to take it out" : ""; crateBtn.classList.toggle("mine", d.mine); };
   drawCrate();
   crateBtn.onclick = async () => {
@@ -1275,7 +1312,7 @@ pages.deck = async (app, name, params) => {
     await show();
   } else if (tab === "stats") {
     el.innerHTML = '<p class="muted">Loading results…</p>';
-    const meta = await loadMeta(), m = meta.byDeck.get(name), rows = [];
+    const meta = await loadMeta(), m = meta.byDeck.get(name) || { opp: [] }, rows = [];
     for (const r of await Promise.all((await loadRunList()).map(id => loadSummary(id).catch(() => null)))) if (r && r.ranking.some(x => x.deck === name)) rows.push(r);
     const test = `<a class="btn" href="#/test?deck=${encodeURIComponent(name)}">⚔ Test this deck</a>`;
     if (!rows.length) { el.innerHTML = `<div class="panel empty">This deck has not been tested against the others yet.<p>${test}</p></div>`; return; }
@@ -1298,7 +1335,7 @@ pages.deck = async (app, name, params) => {
 
 function deckStats(el, run, name) {
   const s = run.deck_stats[name];
-  const deck = (Store.decks || []).find(x => x.name === name);
+  const deck = deckByName(name);
   const fm = deck ? formatOf(deck) : null;
   const ms = run.matchups.filter(m => m.a === name || m.b === name).map(m => m.a === name ? { opp: m.b, rate: m.win_rate_a, ci: m.ci95_a, games: m.games } : { opp: m.a, rate: 1 - m.win_rate_a - m.draws / Math.max(m.games, 1), ci: [1 - m.ci95_a[1], 1 - m.ci95_a[0]], games: m.games });
   const reasons = Object.entries(s.win_reasons || {}).sort((a, b) => b[1] - a[1]);
@@ -1457,7 +1494,7 @@ pages.fight = async (app, arg, params) => { location.replace("#/test?" + params)
 
 // Versions of one deck that played in the same fight, side by side.
 function versionsInRun(r) {
-  const byName = new Map((Store.decks || []).map(d => [d.name, d]));
+  const byName = new Map(allDecks().map(d => [d.name, d]));
   const fams = new Map();
   for (const x of r.ranking) { const d = byName.get(x.deck); if (!d) continue; const f = famOf(d); if (!fams.has(f)) fams.set(f, []); fams.get(f).push({ x, d }); }
   const multi = [...fams].filter(([, v]) => v.length > 1);

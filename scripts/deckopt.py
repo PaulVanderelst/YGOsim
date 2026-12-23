@@ -15,6 +15,7 @@ Writes out/best.ydk, out/best.txt and out/search.json (history and the best list
 """
 import argparse, json, math, os, random, re, sqlite3, subprocess, sys, tempfile, time
 from collections import Counter
+from decksig import deck_names
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--run", default="./run"); ap.add_argument("--cdb", default="vendor/cdb"); ap.add_argument("--scripts", default="vendor/scripts")
@@ -202,10 +203,10 @@ def top_decks(n):
         wa = x["wins_a"] + 0.5 * x["draws"]; k = x["games_played"]
         w[x["deck_a"]] += wa; g[x["deck_a"]] += k; w[x["deck_b"]] += k - wa; g[x["deck_b"]] += k
     ranked = sorted(g, key=lambda d: -w[d] / g[d])
-    return [d for d in ranked if os.path.exists(os.path.join(a.decks_dir, d + ".ydk"))][:n]
+    return [d for d in ranked if d in deck_names(a.decks_dir)][:n]
 
 if a.opponents == "all":
-    opponents = sorted(f[:-4] for f in os.listdir(a.decks_dir) if f.endswith(".ydk"))
+    opponents = deck_names(a.decks_dir)
 elif re.fullmatch(r"top\d+", a.opponents):
     opponents = top_decks(int(a.opponents[3:]))
 else:

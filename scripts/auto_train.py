@@ -11,7 +11,7 @@ import os
 import re
 import subprocess
 
-from decksig import PLAYER, signature
+from decksig import PLAYER, deck_names, signature
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--dry-run", action="store_true")
@@ -26,10 +26,8 @@ for status in ("queued", "in_progress"):
                          capture_output=True, text=True, check=True).stdout
     busy |= {re.sub(r"^Train: | · \d+ min$", "", r["displayTitle"]) for r in json.loads(out)}
 
-for f in sorted(os.listdir("decks")):
-    if not f.endswith(".ydk"):
-        continue
-    deck, path = f[:-4], os.path.join("decks", f)
+for deck in deck_names():
+    path = os.path.join("decks", deck + ".ydk")
     brain = path[:-4] + ".brain.json"
     why = "not trained yet"
     if os.path.exists(brain):

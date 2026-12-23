@@ -448,6 +448,10 @@ label.field[hidden] { display: none; }
 .dopts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
 .dopts[hidden] { display: none; }
 .dopts .fchips { flex-wrap: wrap; }
+.deckbtns [hidden] { display: none; }
+@media (max-width: 700px) { .deckbtns { gap: 6px; } .deckbtns .btn { padding-left: 9px; padding-right: 9px; font-size: 14px; } }
+.archived { margin-top: 18px; }
+.archived summary { cursor: pointer; font-weight: 700; color: var(--muted); padding: 6px 0; }
 .cratehint { margin-bottom: 10px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .deckbar input { flex: 1 1 100px; min-width: 0; }

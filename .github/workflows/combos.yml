@@ -50,7 +50,7 @@ jobs:
           RULES: ${{ inputs.rules }}
         run: |
           m=${MINUTES%.*}; [ -z "$m" ] && m=45; [ "$m" -gt 110 ] && m=110  # twice (look-ahead, judging) plus fast games and the test: within 340
-          mapfile -t OPP < <(ls decks/*.ydk | xargs -n1 basename | sed 's/\.ydk$//' | grep -vx "$DECK")
+          mapfile -t OPP < <(PYTHONPATH=scripts python3 -c 'from decksig import deck_names; print(*deck_names(), sep="\n")' | grep -vx "$DECK")
           brain() { [ -f "decks/$1.brain.json" ] && echo "--brain-$2 decks/$1.brain.json"; }
           book() { [ -f "decks/$1.book.json" ] && echo "--book-$2 decks/$1.book.json"; }
           play() { # agent, seed, opponent, games

@@ -5,13 +5,14 @@ Usage: bench.py [--run ./run] [--new heuristic] [--old heuristic-v1] [--games 20
 Prints the new player's win rate per deck and overall, with a 95% range.
 """
 import argparse, json, math, os, subprocess, tempfile
+from decksig import deck_names
 ap = argparse.ArgumentParser()
 ap.add_argument("--run", default="./run"); ap.add_argument("--cdb", default="vendor/cdb"); ap.add_argument("--scripts", default="vendor/scripts")
 ap.add_argument("--new", default="heuristic"); ap.add_argument("--old", default="heuristic-v1")
 ap.add_argument("--games", type=int, default=200); ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("decks", nargs="*")
 a = ap.parse_args()
-decks = a.decks or sorted(f[:-4] for f in os.listdir("decks") if f.endswith(".ydk"))
+decks = a.decks or deck_names()
 tmp = tempfile.mkdtemp()
 W = N = 0
 env = dict(os.environ, YGOSIM_DIAG="1")
