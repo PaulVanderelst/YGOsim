@@ -36,6 +36,10 @@ on:
       train_minutes:
         description: 'Training of the winner (0 = none)'
         default: '55'
+      save:
+        description: 'Save the deck in the repo (off = test run)'
+        type: boolean
+        default: true
       format:
         default: 'personal'
       rules:
@@ -145,6 +149,7 @@ jobs:
             --check-minutes 15 --seed "$GITHUB_RUN_ID" | tee train.log
           { echo '## Training'; echo '```'; tail -n 40 train.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Commit
+        if: inputs.save
         shell: bash
         env:
           NAME: ${{ inputs.name }}
