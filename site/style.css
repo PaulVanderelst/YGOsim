@@ -35,7 +35,7 @@ h3 { font-size: 14px; margin: 0 0 8px; color: var(--muted); text-transform: uppe
 }
 .brand { color: #fff; font-weight: 700; font-size: 17px; letter-spacing: .02em; }
 .brand:hover { text-decoration: none; }
-.logo { color: #e8c35a; }
+.logo { width: 26px; height: 26px; border-radius: 6px; object-fit: cover; vertical-align: middle; margin-right: 4px; }  /* Core Reinforcement artwork */
 .top nav { display: flex; gap: 4px; }
 .top nav a { color: #cfcbe0; padding: 6px 12px; border-radius: 8px; }
 .top nav a:hover { color: #fff; background: rgba(255,255,255,.08); text-decoration: none; }
