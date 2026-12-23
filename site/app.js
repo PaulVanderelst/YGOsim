@@ -761,7 +761,7 @@ async function loadMeta() {
   rows.filter(r => r.ranked).forEach((r, i) => { r.rank = i + 1; });
   return { rows, runs, byDeck: new Map(rows.map(r => [r.deck, r])), ranked: rows.filter(r => r.ranked).length };
 }
-const TIERS = [["Top", 0.6, "60% or more"], ["Strong", 0.5, "50–60%"], ["Fair", 0.4, "40–50%"], ["Weak", 0, "under 40%"]];
+const TIERS = [["S", 0.6, "60% or more"], ["A", 0.55, "55–60%"], ["B", 0.5, "50–55%"], ["C", 0.4, "40–50%"], ["D", 0, "under 40%"]];
 const tierOf = rate => TIERS.findIndex(t => rate >= t[1]);
 const tierBadge = m => { const t = tierOf(m.rate); return `<span class="tbadge t${t}" title="Tier: ${TIERS[t][0]}, ${TIERS[t][2]}">${TIERS[t][0]}</span>`; };
 const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.ceil(pairs / 20) * games * 6 / 60) : Math.max(4, Math.round(4 + pairs * games / 5000));

@@ -536,9 +536,11 @@ a.trow:hover { text-decoration: none; background: var(--accent-soft); }
 .tier { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 8px; }
 .tname2 { flex: 0 0 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6px; background: #eeece7; }
 .tname2 small { color: var(--muted); font-size: 11px; }
-.tier.t0 .tname2 { background: #f6e3b0; } .tier.t1 .tname2 { background: #cfe9d9; } .tier.t2 .tname2 { background: #dcd9f5; } .tier.t3 .tname2 { background: #f3d9d5; }
-.tbadge { display: inline-block; padding: 0 6px; border-radius: 6px; font-weight: 700; color: var(--ink); }
-.tbadge.t0 { background: #f6e3b0; } .tbadge.t1 { background: #cfe9d9; } .tbadge.t2 { background: #dcd9f5; } .tbadge.t3 { background: #f3d9d5; }
+.t0 { --tier: #ff7b72; } .t1 { --tier: #ffa94d; } .t2 { --tier: #ffe04d; } .t3 { --tier: #7fd67f; } .t4 { --tier: #8fc1f0; }
+.tier .tname2 { background: var(--tier); }
+.tname2 b { font-size: 24px; line-height: 1.1; }
+.tier .tname2 small { color: var(--ink); }
+.tbadge { display: inline-block; min-width: 1.7em; text-align: center; background: var(--tier); padding: 0 5px; border-radius: 6px; font-weight: 700; color: var(--ink); }
 .tdecks { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; padding: 8px; min-width: 0; }
 .tdeck { position: relative; min-width: 0; text-align: center; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; padding-bottom: 4px; }
 .tdeck:hover { border-color: var(--accent); text-decoration: none; }
