@@ -5,11 +5,8 @@ name: Night training
 # In the morning: an exam (workflow "Strength exam"). Switch off: Actions -> Night training -> Disable workflow.
 on:
   schedule:            # UTC; Belgium is one hour later in winter, two in summer
-    - cron: '43 19 * * *'
-    - cron: '43 21 * * *'
-    - cron: '43 23 * * *'
-    - cron: '43 1 * * *'
-    - cron: '43 3 * * *'
+    - cron: '43 19-23 * * *'
+    - cron: '43 0-3 * * *'
     - cron: '13 5 * * *'   # exam
   workflow_dispatch:
 
