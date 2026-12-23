@@ -1,0 +1,558 @@
+{
+ "deck": "sylvan",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.852,
+  "chain_vs_opponent": 0.378,
+  "chain_on_own": 0.15,
+  "chain_vs_attack": 0.653,
+  "chain_opp_turn": 0.15,
+  "chain_own_turn": 0.51,
+  "chain_vs_summon": 0.75,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "83764718": {
+   "play": 1.485,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Monster Reborn"
+  },
+  "19613556": {
+   "play": 1.562,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Heavy Storm"
+  },
+  "36046926": {
+   "play": 1.409,
+   "chain": 2.517,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Sylvan Marshalleaf"
+  },
+  "10406322": {
+   "play": 1.0,
+   "chain": 2.141,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Alsei, the Sylvan High Protector"
+  },
+  "67441435": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -457.964,
+   "name": "Glow-Up Bulb"
+  },
+  "12580477": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 480.054,
+   "name": "Raigeki"
+  },
+  "81439173": {
+   "play": 0.357,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Foolish Burial"
+  },
+  "82016179": {
+   "play": 1.0,
+   "chain": 0.666,
+   "pick": 409.207,
+   "keep": 0.0,
+   "name": "Sylvan Charity"
+  },
+  "10753491": {
+   "play": 0.543,
+   "chain": 0.265,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Sylvan Cherubsprout"
+  },
+  "80117527": {
+   "play": 0.132,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 11: Big Eye"
+  },
+  "15341821": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -498.943,
+   "name": "Dandylion"
+  },
+  "29401950": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 415.391,
+   "name": "Bottomless Trap Hole"
+  },
+  "48686504": {
+   "play": 0.92,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Lonefire Blossom"
+  }
+ },
+ "training": {
+  "list": "c6de83b7",
+  "player": 3,
+  "finished": "2026-12-23T01:03:40+00:00",
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "infernity",
+   "infernoid",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "volcanic-control",
+   "zombie",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 56,
+  "kept_changes": 12,
+  "minutes": 211.4,
+  "validation": {
+   "games": 11600,
+   "win_rate_before": 0.6745,
+   "win_rate_after": 0.6892,
+   "margin95": 0.0085
+  },
+  "sessions": 1,
+  "log": [
+   {
+    "at": "2026-12-23T01:03:40+00:00",
+    "before": 0.6745,
+    "after": 0.6892,
+    "minutes": 211,
+    "opponents": 29
+   }
+  ],
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Raigeki.pick 0.00 -> 140.56; Sylvan Snapdrassinagon.play 1.00 -> 2.53; Glow-Up Bulb.play 1.00 -> 0.65",
+    "old": 0.6466,
+    "new": 0.6431,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Leviair the Sea Dragon.aim -1 -> +0",
+    "old": 0.6828,
+    "new": 0.6828,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Leviair the Sea Dragon.pick 0.00 -> 112.30",
+    "old": 0.6862,
+    "new": 0.6862,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "chain_vs_attack 0.60 -> 0.50; Sylvan Princessprite.keep 0.00 -> -218.30",
+    "old": 0.6672,
+    "new": 0.6621,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Sylvan Hermitree.pick 0.00 -> 1109.93; Dimensional Prison.pick 0.00 -> -1179.64",
+    "old": 0.6707,
+    "new": 0.6586,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Dark Hole.keep 0.00 -> 952.28; battle_eagerness 1.00 -> 2.89; Dimensional Prison.pick 0.00 -> -240.45",
+    "old": 0.6414,
+    "new": 0.6517,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "set_below_atk 1500.00 -> 1341.35",
+    "old": 0.6345,
+    "new": 0.6345,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "chain_vs_summon 0.75 -> 0.94",
+    "old": 0.681,
+    "new": 0.681,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Monster Reborn.play 1.00 -> 1.49; Heavy Storm.play 1.00 -> 1.56; chain_vs_opponent 0.65 -> 0.43",
+    "old": 0.6655,
+    "new": 0.6741,
+    "kept": true
+   },
+   {
+    "iteration": 10,
+    "change": "Mecha Phantom Beast Dracossack.aim +1 -> -1; attack_margin 0.00 -> -363.59",
+    "old": 0.6655,
+    "new": 0.6569,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Sylvan Marshalleaf.play 1.00 -> 0.58",
+    "old": 0.6828,
+    "new": 0.681,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "chain_own_turn 0.25 -> 0.39",
+    "old": 0.6966,
+    "new": 0.7052,
+    "kept": true
+   },
+   {
+    "iteration": 13,
+    "change": "Mecha Phantom Beast Dracossack.aim +1 -> +0; chain_vs_attack 0.60 -> 0.39; chain_vs_summon 0.75 -> 0.66",
+    "old": 0.6879,
+    "new": 0.669,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Raigeki.play 1.00 -> 0.62; attack_margin 0.00 -> 172.66",
+    "old": 0.6552,
+    "new": 0.6379,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Spore.chain 1.00 -> 1.30",
+    "old": 0.7,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "chain_own_turn 0.40 -> 0.51; Sylvan Marshalleaf.chain 1.00 -> 2.52; battle_eagerness 1.00 -> 1.85",
+    "old": 0.6845,
+    "new": 0.7052,
+    "kept": true
+   },
+   {
+    "iteration": 17,
+    "change": "Leviair the Sea Dragon.aim -1 -> +0",
+    "old": 0.6621,
+    "new": 0.6621,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Heavy Storm.play 1.56 -> 1.26",
+    "old": 0.6862,
+    "new": 0.6862,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Bottomless Trap Hole.pick 0.00 -> -653.39",
+    "old": 0.669,
+    "new": 0.6638,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Alsei, the Sylvan High Protector.chain 1.00 -> 2.14; Glow-Up Bulb.keep 0.00 -> -457.96; chain_vs_attack 0.60 -> 0.65",
+    "old": 0.669,
+    "new": 0.681,
+    "kept": true
+   },
+   {
+    "iteration": 21,
+    "change": "Dimensional Prison.pick 0.00 -> 1937.43; set_below_atk 1500.00 -> 1142.83; Black Rose Dragon.play 1.00 -> 1.14",
+    "old": 0.7,
+    "new": 0.6948,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Sylvan Charity.chain 1.00 -> 0.86; chain_on_own 0.15 -> 0.20; Sylvan Peaskeeper.play 1.00 -> 2.42",
+    "old": 0.6793,
+    "new": 0.6759,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Mecha Phantom Beast Dracossack.play 1.00 -> 1.03; Dandylion.chain 1.00 -> 1.20",
+    "old": 0.6948,
+    "new": 0.6914,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 0.42",
+    "old": 0.7172,
+    "new": 0.7086,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Mecha Phantom Beast Dracossack.chain 1.00 -> 0.73; Sylvan Princessprite.keep 0.00 -> 739.97",
+    "old": 0.6793,
+    "new": 0.6776,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Raigeki.keep 0.00 -> 480.05; Foolish Burial.play 1.00 -> 0.36",
+    "old": 0.6534,
+    "new": 0.6586,
+    "kept": true
+   },
+   {
+    "iteration": 27,
+    "change": "Daigusto Emeral.keep 0.00 -> 1182.19; chain_own_turn 0.51 -> 0.37; Scrap Dragon.play 1.00 -> 0.60",
+    "old": 0.6776,
+    "new": 0.6741,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Heavy Storm.play 1.56 -> 6.98",
+    "old": 0.7017,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Number 11: Big Eye.aim +1 -> -1",
+    "old": 0.7052,
+    "new": 0.7052,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "chain_vs_opponent 0.43 -> 0.38",
+    "old": 0.6948,
+    "new": 0.6966,
+    "kept": true
+   },
+   {
+    "iteration": 31,
+    "change": "Sylvan Charity.play 1.00 -> 0.42; Bottomless Trap Hole.chain 1.00 -> 0.52; Dimensional Prison.pick 0.00 -> 1501.81",
+    "old": 0.7172,
+    "new": 0.7155,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Sylvan Peaskeeper.aim -1 -> +0",
+    "old": 0.6862,
+    "new": 0.6862,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Divine Dragon Knight Felgrand.keep 0.00 -> 181.69",
+    "old": 0.681,
+    "new": 0.681,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Monster Reborn.chain 1.00 -> 2.62; Monster Reborn.play 1.49 -> 0.56",
+    "old": 0.6793,
+    "new": 0.6724,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Rose Lover.keep 0.00 -> 97.08; chain_vs_attack 0.65 -> 0.64; Scrap Dragon.keep 0.00 -> -945.41",
+    "old": 0.7034,
+    "new": 0.7017,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Daigusto Emeral.chain 1.00 -> 2.06",
+    "old": 0.6328,
+    "new": 0.6328,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Orea, the Sylvan High Arbiter.pick 0.00 -> -707.19",
+    "old": 0.7103,
+    "new": 0.7103,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Orea, the Sylvan High Arbiter.play 1.00 -> 0.95; Dark Hole.play 1.00 -> 1.51",
+    "old": 0.7259,
+    "new": 0.7241,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Thunder End Dragon.play 1.00 -> 0.32",
+    "old": 0.7,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Sylvan Charity.pick 0.00 -> 409.21; Sylvan Cherubsprout.chain 1.00 -> 0.26; Sylvan Charity.chain 1.00 -> 0.67",
+    "old": 0.65,
+    "new": 0.6534,
+    "kept": true
+   },
+   {
+    "iteration": 41,
+    "change": "Sylvan Cherubsprout.play 1.00 -> 0.54; Number 11: Big Eye.play 1.00 -> 0.46",
+    "old": 0.6724,
+    "new": 0.681,
+    "kept": true
+   },
+   {
+    "iteration": 42,
+    "change": "Number 11: Big Eye.play 0.46 -> 0.13; Dandylion.keep 0.00 -> -498.94",
+    "old": 0.6655,
+    "new": 0.669,
+    "kept": true
+   },
+   {
+    "iteration": 43,
+    "change": "Stardust Dragon.play 1.00 -> 2.20; Leviair the Sea Dragon.aim -1 -> +1",
+    "old": 0.7069,
+    "new": 0.7069,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Sylvan Bladefender.play 1.00 -> 0.19; Daigusto Emeral.chain 1.00 -> 0.28; chain_own_turn 0.51 -> 0.51",
+    "old": 0.6828,
+    "new": 0.6828,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Divine Dragon Knight Felgrand.keep 0.00 -> -257.24",
+    "old": 0.7207,
+    "new": 0.7207,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Sylvan Princessprite.chain 1.00 -> 0.77",
+    "old": 0.6741,
+    "new": 0.6741,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Bottomless Trap Hole.keep 0.00 -> 415.39",
+    "old": 0.7,
+    "new": 0.7017,
+    "kept": true
+   },
+   {
+    "iteration": 48,
+    "change": "Dark Hole.play 1.00 -> 0.53; Mecha Phantom Beast Dracossack.keep 0.00 -> -439.22; Dandylion.keep -498.94 -> 316.85",
+    "old": 0.7069,
+    "new": 0.6914,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Thunder End Dragon.chain 1.00 -> 1.45",
+    "old": 0.6672,
+    "new": 0.6672,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Lonefire Blossom.play 1.00 -> 0.92",
+    "old": 0.7155,
+    "new": 0.7172,
+    "kept": true
+   },
+   {
+    "iteration": 51,
+    "change": "Black Rose Dragon.aim +1 -> +0",
+    "old": 0.6655,
+    "new": 0.6655,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Bottomless Trap Hole.pick 0.00 -> 1016.05; Divine Dragon Knight Felgrand.chain 1.00 -> 2.13",
+    "old": 0.6897,
+    "new": 0.6897,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Sylvan Charity.keep 0.00 -> -613.78; Sylvan Princessprite.pick 0.00 -> 522.59; Monster Reborn.pick 0.00 -> -1376.55",
+    "old": 0.6914,
+    "new": 0.6879,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "chain_own_turn 0.51 -> 0.29",
+    "old": 0.7207,
+    "new": 0.7121,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Foolish Burial.keep 0.00 -> -106.26; Glow-Up Bulb.chain 1.00 -> 1.15",
+    "old": 0.6879,
+    "new": 0.6879,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Sylvan Marshalleaf.play 1.00 -> 1.41",
+    "old": 0.7224,
+    "new": 0.731,
+    "kept": true
+   }
+  ]
+ }
+}
