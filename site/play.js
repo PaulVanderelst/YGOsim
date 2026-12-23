@@ -381,11 +381,11 @@ function drawBoard() {
   const fieldZone = (p, b) => { const key = k(p, L.SZONE, 5); return cardEl(b.s[5], { key, cls: "fieldz " + (act.has(key) ? "act" : ""), label: "Field" }); };
   const info = (b, who) => `<div class="dinfo"><b class="lp ${b.lp <= 2000 ? "neg" : ""}">${Math.max(0, b.lp)}</b><span>${who}</span><span class="muted small">hand ${b.hand.length} · deck ${b.deck} · extra ${b.extra.length}${b.ban.length ? ` · <a href="#" data-view="ban${who === "You" ? "me" : "op"}">banished ${b.ban.length}</a>` : ""}</span></div>`;
   $("#dopp").innerHTML = `${info(op, "Opponent")}<div class="ohand">${op.hand.map(() => '<div class="fc back sm"></div>').join("")}</div>
-    <div class="frow">${pile(op.extra, "Extra", "opextra", true)}${row(opP, op, L.SZONE, [4, 3, 2, 1, 0], false)}${pile(null, "Deck " + op.deck, "opdeck", op.deck > 0)}</div>
+    <div class="frow">${pile(op.extra, "Extra", "opextra", op.extra.length > 0)}${row(opP, op, L.SZONE, [4, 3, 2, 1, 0], false)}${pile(null, "Deck " + op.deck, "opdeck", op.deck > 0)}</div>
     <div class="frow">${pile(op.gy, "GY", "opgy")}${row(opP, op, L.MZONE, [4, 3, 2, 1, 0], true)}${fieldZone(opP, op)}</div>`;
   $("#dmid").innerHTML = `<span>Turn ${S.turn} · ${S.tp === S.human ? "<b>your turn</b>" : "opponent's turn"} · ${PHASE[S.phase] || ""}</span>${S.lastLine ? `<div class="lastline" title="Open the log">Last: ${S.lastLine}</div>` : ""}`;
   $("#dme").innerHTML = `<div class="frow">${fieldZone(meP, me)}${row(meP, me, L.MZONE, [0, 1, 2, 3, 4], true)}${pile(me.gy, "GY", "megy")}</div>
-    <div class="frow">${pile(me.extra, "Extra", "meextra")}${row(meP, me, L.SZONE, [0, 1, 2, 3, 4], false)}${pile(null, "Deck " + me.deck, "medeck", me.deck > 0)}</div>${info(me, "You")}`;
+    <div class="frow">${pile(me.extra, "Extra", "meextra", me.extra.length > 0)}${row(meP, me, L.SZONE, [0, 1, 2, 3, 4], false)}${pile(null, "Deck " + me.deck, "medeck", me.deck > 0)}</div>${info(me, "You")}`;
   $("#dhand").innerHTML = me.hand.map((c, i) => { const key = k(meP, L.HAND, i); return cardEl(c, { key, flat: true, cls: recentCls(key) + (act.has(key) ? "act " : "") + (S.pickKeys && S.pickKeys.has(key) ? "pick " : "") + (S.picked && S.picked.has(key) ? "picked" : "") }); }).join("");
   // piles with something to do glow too
   const pileAct = (p, loc, sel) => { if ([...act].some(x => x.startsWith(`${p}.${loc}.`))) { const el = $(sel); if (el) el.classList.add("act"); } };
