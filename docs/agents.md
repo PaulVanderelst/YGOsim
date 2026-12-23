@@ -359,4 +359,19 @@ Two real problems, both general:
   matchups where it wins. In training it now picks a random Extra Deck monster in 8% of such choices, and any random option in 0.5%.
   Trained locally for 2,048 games this changed neither strength nor the counts; a GitHub generation has ~100x more games. To check: run the audit again.
 
-Still open: tributes, Level sums and zones are chosen by the rules; the network doesn't see Xyz materials or cards known to be in the opponent's hand.
+## Generations 9-10 collapsed, and what changed (24 Dec 2026)
+
+The random tries above ruined the network: 77.7% -> 69.8% -> 32.8% against the rules. When a try went badly, training pushed down an option that
+was already almost never played; that push has no natural end, and the output weights grew by half. The Play page never got these
+networks (publishing asks for a clear win against the best one). Now:
+
+- back to generation 8; tries are off by default (`--explore-extra`), and a bad try of an option below 2% no longer pushes it down. With that,
+  9,728 local games no longer collapse, but Abyss Dweller still wasn't summoned (0 of 1,080 games): **matchup choices are still unsolved**;
+- a generation that wins less than 45% against the best network is discarded and the next one starts from the best (`discarded` in the history).
+
+**Wider view** (file format YGN3; older networks load, new inputs start without effect: 77.5% against 77.8% on the same 408 games before any
+training): Xyz materials on each monster and side, cards known to be in the opponent's hand (searched or returned), and the choice of
+tributes. Still with the rules: Level sums, zones, names.
+
+**Plateau.** Generations 5-8 and 11 are all at 78-79% against the rules. Single machines no longer improve at the current step size (47.9% against
+their start after 9,728 games, +/- 3.4). From here on even machines use a smaller learning step (0.0003 instead of 0.0008) to compare.

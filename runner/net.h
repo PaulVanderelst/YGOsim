@@ -24,7 +24,7 @@ constexpr int X = 80;      // numbers about an option
 constexpr int H2 = 64;     // hidden size, option
 constexpr int A = 48;      // printed properties of a card
 constexpr float ZS[Z] = {1, 1, 1, .5f, .5f, .3f, .2f, 1, 1, .5f, .5f, .2f, 1, 1, 1, 1};  // big piles count less per card
-enum Zone { Z_HAND, Z_MON, Z_ST, Z_GRAVE, Z_BANISHED, Z_EXTRA, Z_DECK, Z_OMON, Z_OST, Z_OGRAVE, Z_OBANISHED, Z_ODECK, Z_CHAIN_ME, Z_CHAIN_OPP, Z_ACTING, Z_FREE };
+enum Zone { Z_HAND, Z_MON, Z_ST, Z_GRAVE, Z_BANISHED, Z_EXTRA, Z_DECK, Z_OMON, Z_OST, Z_OGRAVE, Z_OBANISHED, Z_ODECK, Z_CHAIN_ME, Z_CHAIN_OPP, Z_ACTING, Z_KNOWN };  // Z_KNOWN: cards known to be in the opponent's hand
 
 struct State {
 	std::vector<std::pair<uint8_t, uint16_t>> cards;  // (zone, card index)
@@ -226,7 +226,7 @@ struct Net {
 		for (auto& [z, i] : s.cards) { float* eg = &ge[(size_t)i * D]; for (int d = 0; d < D; d++) eg[d] += ZS[z] * du[z][d]; }
 	}
 
-	// File: "YGN2" ("YGN1": before the inputs 78-79 were used), number of cards, codes, number of parameters, then the parameters in half precision (fp16) or full.
+	// File: "YGN3" (1 and 2: older, some inputs weren't used yet), number of cards, codes, number of parameters, then the parameters in half precision (fp16) or full.
 	static uint16_t to16(float f) {
 		uint32_t x; std::memcpy(&x, &f, 4);
 		uint32_t s = (x >> 16) & 0x8000, m = x & 0x7fffff; int e = (int)((x >> 23) & 0xff) - 112;
@@ -242,7 +242,7 @@ struct Net {
 		float f; std::memcpy(&f, &x, 4); return f;
 	}
 	std::string save(bool half) const {
-		std::string o("YGN2");
+		std::string o("YGN3");
 		auto u32 = [&](uint32_t v) { o.append((const char*)&v, 4); };
 		u32(half ? 1 : 0); u32((uint32_t)vocab.size());
 		for (uint32_t c : vocab) u32(c);
@@ -252,7 +252,7 @@ struct Net {
 		return o;
 	}
 	bool load(const char* b, size_t len) {
-		if (len < 16 || (std::memcmp(b, "YGN1", 4) && std::memcmp(b, "YGN2", 4))) return false;
+		if (len < 16 || (std::memcmp(b, "YGN1", 4) && std::memcmp(b, "YGN2", 4) && std::memcmp(b, "YGN3", 4))) return false;
 		size_t i = 4;
 		auto u32 = [&]() { uint32_t v = 0; if (i + 4 <= len) std::memcpy(&v, b + i, 4); i += 4; return v; };
 		bool half = u32() == 1;
@@ -265,7 +265,14 @@ struct Net {
 		size_t want = 0; for (auto& q : p) want += q.n;
 		if (want != n || i + (size_t)n * (half ? 2 : 4) != len) return false;
 		for (auto& q : p) for (float& f : q.w) { if (half) { uint16_t h; std::memcpy(&h, b + i, 2); i += 2; f = from16(h); } else { std::memcpy(&f, b + i, 4); i += 4; } }
-		if (b[3] == '1') for (int x = 78; x < 80; x++) { p[WL].w[x] = 0; for (int h = 0; h < H2; h++) p[WX].w[(size_t)x * H2 + h] = 0; }  // new inputs start without any effect
+		// inputs that are new since the file was written start without any effect
+		auto fresh = [&](int from, int to) { for (int x = from; x < to; x++) { p[WL].w[x] = 0; for (int h = 0; h < H2; h++) p[WX].w[(size_t)x * H2 + h] = 0; } };
+		if (b[3] < '2') fresh(78, 80);
+		if (b[3] < '3') {
+			fresh(25, 28);
+			std::fill(p[WG].w.begin() + 76 * H, p[WG].w.begin() + 80 * H, 0.0f);
+			std::fill(p[WZ].w.begin() + (size_t)Z_KNOWN * H * D, p[WZ].w.begin() + (size_t)(Z_KNOWN + 1) * H * D, 0.0f);
+		}
 		attr.assign(vocab.size() * A, 0.0f);
 		for (size_t k = 0; k < vocab.size(); k++) fill_attr(k);
 		refresh();
@@ -322,13 +329,14 @@ inline nn::State net_state(const nn::Net& net, const GameView& v, uint8_t me, ui
 			}
 		}
 	}
+	int mats = 0, omats = 0;
 	int mon = 0, omon = 0, omon_down = 0, atk_sum = 0, atk_max = 0, oatk_sum = 0, oatk_max = 0, owall_min = 9999, owall_max = 0, wall_max = 0, attackers = 0;
 	for (auto& m : query_monsters(v.duel, me)) if (m.present) {
-		mon++; add(Z_MON, m.code);
+		mon++; mats += m.mats; add(Z_MON, m.code);
 		if (m.pos & POS_ATTACK) { attackers++; atk_sum += std::max(0, m.atk); atk_max = std::max(atk_max, m.atk); wall_max = std::max(wall_max, m.atk); } else wall_max = std::max(wall_max, m.def);
 	}
 	for (auto& m : query_monsters(v.duel, op)) if (m.present) {
-		omon++;
+		omon++; omats += m.mats;
 		if (m.pos & POS_FACEUP) add(Z_OMON, m.code); else { omon_down++; add(Z_OMON, 0); }
 		int w = !(m.pos & POS_FACEUP) ? 1500 : (m.pos & POS_ATTACK) ? m.atk : m.def;
 		owall_min = std::min(owall_min, w); owall_max = std::max(owall_max, w);
@@ -336,6 +344,7 @@ inline nn::State net_state(const nn::Net& net, const GameView& v, uint8_t me, ui
 	}
 	for (size_t i = 0; i < v.chain_codes.size() && i < v.chain.size(); i++) add(v.chain[i] == me ? Z_CHAIN_ME : Z_CHAIN_OPP, v.chain_codes[i]);
 	if (v.acting_code) add(Z_ACTING, v.acting_code);
+	for (uint32_t c : v.known_hand[op]) add(Z_KNOWN, c);
 	int k = 0;
 	auto put = [&](double x) { g[k++] = (float)x; };
 	put(v.lp[me] / 8000.0); put(v.lp[op] / 8000.0); put((v.lp[me] - v.lp[op]) / 8000.0); put(v.lp[me] <= 2000); put(v.lp[op] <= 2000);
@@ -356,6 +365,7 @@ inline nn::State net_state(const nn::Net& net, const GameView& v, uint8_t me, ui
 			: h == H_XMATERIAL ? 9 : h == H_SMATERIAL || h == H_FMATERIAL || h == H_LMATERIAL ? 10 : h == H_REMOVEXYZ || h == H_DEATTACHFROM ? 11 : h == H_ATTACKTARGET ? 12 : h == H_SET || h == H_TOFIELD ? 13 : h == H_FACEUP || h == H_FACEDOWN || h == H_POSCHANGE ? 14 : 15;
 		g[k + b] = 1;
 	}
+	g[76] = (float)(mats / 4.0); g[77] = (float)(omats / 4.0); g[78] = (float)(v.known_hand[op].size() / 3.0);
 	return s;
 }
 
@@ -372,7 +382,7 @@ inline bool net_question(const nn::Net& net, uint8_t type, const uint8_t* p, siz
 		return seq < f.size() && f[seq].present ? &f[seq] : nullptr;
 	};
 	std::set<uint32_t> rule_cards;
-	if (type == MSG_SELECT_CARD && rule.size() >= 8) { uint32_t k; std::memcpy(&k, &rule[4], 4); for (uint32_t j = 0; j < k && 10 + 2 * j <= rule.size(); j++) { uint16_t x; std::memcpy(&x, &rule[8 + 2 * j], 2); rule_cards.insert(x); } }
+	if ((type == MSG_SELECT_CARD || type == MSG_SELECT_TRIBUTE) && rule.size() >= 8) { uint32_t k; std::memcpy(&k, &rule[4], 4); for (uint32_t j = 0; j < k && 10 + 2 * j <= rule.size(); j++) { uint16_t x; std::memcpy(&x, &rule[8 + 2 * j], 2); rule_cards.insert(x); } }
 	int32_t rule_v = 0;
 	if (rule.size() >= 4) std::memcpy(&rule_v, rule.data(), 4);
 	// kind: 0-31, see below
@@ -392,6 +402,8 @@ inline bool net_question(const nn::Net& net, uint8_t type, const uint8_t* p, siz
 			bool up = f->pos & POS_FACEUP;
 			a = (uint32_t)std::max(0, f->atk);
 			if (up || con == me) { x[55] = f->atk / 3000.0f; x[56] = f->def / 3000.0f; }
+			const Card* ci = card_info(f->code);
+			if (ci && (ci->data.type & TYPE_XYZ) && (up || con == me)) { x[26] = f->mats / 3.0f; x[27] = f->mats == 0; }
 			x[57] = !up; x[58] = (f->pos & POS_ATTACK) ? 1 : 0;
 			if (kind == 20 && con != me) {                                       // whom to attack
 				int w = !up ? 1500 : (f->pos & POS_ATTACK) ? f->atk : f->def;
@@ -481,6 +493,18 @@ inline bool net_question(const nn::Net& net, uint8_t type, const uint8_t* p, siz
 			Option& o = add(attack ? 20 : 21, hidden ? 0 : code, l.con, l.loc, l.seq, 0, rule_cards.count(i) > 0, cards_resp({i}));
 			if (hidden) o.x[76] = 1;
 			o.x[77] = v.acting_code && code == v.acting_code && l.con == me;       // the acting card itself
+		}
+		q.multi = rule_cards.size() > 1;
+		break;
+	}
+	case MSG_SELECT_TRIBUTE: {   // which monsters to tribute
+		r.skip(1);
+		uint32_t mn = r.get<uint32_t>(), mx = r.get<uint32_t>(), c = r.get<uint32_t>();
+		if (!r.ok || c > 20 || rule_cards.empty() || rule_cards.size() != mn || mx < mn) return false;
+		for (uint32_t i = 0; i < c && r.ok; i++) {
+			uint32_t code = r.get<uint32_t>(); uint8_t con = r.get<uint8_t>(), loc = r.get<uint8_t>(); uint32_t seq = r.get<uint32_t>();
+			if (r.get<uint8_t>() != 1) return false;                              // monsters that count as two tributes: leave it to the rules
+			add(24, code, con, loc, seq, 0, rule_cards.count(i) > 0, cards_resp({i}));
 		}
 		q.multi = rule_cards.size() > 1;
 		break;
@@ -588,7 +612,7 @@ struct NetAgent : HeuristicAgent {
 			out[o] = 1;
 			picked.push_back((uint32_t)o);
 		}
-		if (type == MSG_SELECT_CARD) return picked.size() == 1 ? q.resp[picked[0]] : cards_resp(picked);
+		if (type == MSG_SELECT_CARD || type == MSG_SELECT_TRIBUTE) return picked.size() == 1 ? q.resp[picked[0]] : cards_resp(picked);
 		size_t o = picked[0];
 		if (type == MSG_SELECT_BATTLECMD) attacker_now = (int)q.atk[o];
 		if (q.resp[o] != rule) {  // the rules' own notes must follow what is really played

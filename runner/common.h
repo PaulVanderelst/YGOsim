@@ -465,6 +465,7 @@ struct FieldCard {
 	bool present = false;
 	uint32_t code = 0, pos = 0;
 	int32_t atk = 0, def = 0;
+	int mats = 0;  // Xyz materials
 };
 
 // Codes of the cards in one location, in order (0 for an empty zone slot or an unknown card).
@@ -530,7 +531,7 @@ inline int card_level(uint32_t code) { const Card* c = card_info(code); return c
 // Current monsters in a player's main monster zones (5 slots, plus extra zones when present).
 inline std::vector<FieldCard> query_monsters(OCG_Duel duel, uint8_t player) {
 	OCG_QueryInfo q = {};
-	q.flags = QUERY_CODE | QUERY_POSITION | QUERY_ATTACK | QUERY_DEFENSE;
+	q.flags = QUERY_CODE | QUERY_POSITION | QUERY_ATTACK | QUERY_DEFENSE | QUERY_OVERLAY_CARD;
 	q.con = player;
 	q.loc = LOCATION_MZONE;
 	uint32_t len = 0;
@@ -555,6 +556,10 @@ inline std::vector<FieldCard> query_monsters(OCG_Duel duel, uint8_t player) {
 				else if (flag == QUERY_POSITION) fc.pos = v;
 				else if (flag == QUERY_ATTACK) fc.atk = (int32_t)v;
 				else if (flag == QUERY_DEFENSE) fc.def = (int32_t)v;
+				else if (flag == QUERY_OVERLAY_CARD) fc.mats = (int)v;
+			} else if (flag == QUERY_OVERLAY_CARD && body > 4) {
+				fc.mats = (int)r.get<uint32_t>();
+				r.skip(body - 4);
 			} else {
 				r.skip(body);
 			}

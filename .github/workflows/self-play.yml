@@ -66,8 +66,10 @@ jobs:
           case "$MINUTES" in ''|*[!0-9]*) MINUTES=25;; esac; [ "$MINUTES" -gt 90 ] && MINUTES=90
           pool=$(find state -path "*/pool/*.bin" | sort | paste -sd, -)
           end=$(( $(date +%s) + MINUTES * 60 )); from=state/latest.bin; k=0
+          LR=0.0008; [ $((WORKER % 2)) -eq 0 ] && LR=0.0003   # comparison: even machines learn in smaller steps (their networks: artifacts net-*)
+          echo "learning step $LR"
           while left=$(( (end - $(date +%s)) / 60 )); [ "$left" -gt 0 ]; do   # again after a duel that got stuck
-            ./learn train --in "$from" --pool "$pool" --out "net-$WORKER.bin" --minutes "$left" --seed "$(( (GITHUB_RUN_ID % 1000000 * 20 + WORKER) * 10 + k ))" || true
+            ./learn train --in "$from" --pool "$pool" --out "net-$WORKER.bin" --minutes "$left" --lr "$LR" --seed "$(( (GITHUB_RUN_ID % 1000000 * 20 + WORKER) * 10 + k ))" || true
             from="net-$WORKER.bin"; k=$((k + 1)); [ "$k" -lt 9 ] || break
           done
       - uses: actions/upload-artifact@v4
