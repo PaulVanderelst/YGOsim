@@ -27,6 +27,7 @@
 #include <cmath>
 #include <set>
 #include <thread>
+#include "net.h"
 #include "search.h"
 
 using namespace ygosim;
@@ -160,7 +161,8 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 			searchers[p] = sa.get();
 			agents[p] = std::move(sa);
 		} else {
-			agents[p] = make_agent(kind, s, g_brain[side_of[p]]);
+			if (kind == "net") agents[p] = std::make_unique<NetAgent>(s, &g_net, g_brain[side_of[p]] ? *g_brain[side_of[p]] : Brain());
+			else agents[p] = make_agent(kind, s, g_brain[side_of[p]]);
 		}
 		if (auto* h = dynamic_cast<HeuristicAgent*>(agents[p].get())) h->book = g_book[side_of[p]];
 	}
@@ -439,6 +441,7 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 			uint8_t who = last_req.empty() ? 0 : (last_req[0] & 1);
 			if (last_type == MSG_SELECT_IDLECMD || last_type == MSG_SELECT_BATTLECMD) view.summoned_by = 2;
 			if (last_type == MSG_SELECT_PLACE || last_type == MSG_SELECT_DISFIELD) who = last_req[0] & 1;
+			view.lp[0] = lp[0]; view.lp[1] = lp[1];
 			if (searchers[who]) { searchers[who]->lp[0] = lp[0]; searchers[who]->lp[1] = lp[1]; }
 			std::vector<uint8_t> resp = agents[who]->respond(last_type, last_req.data(), last_req.size(), attempts, view);
 			if (g_lines && last_type == MSG_SELECT_IDLECMD && attempts == 0 && who == view.turn_player && resp.size() >= 4) {

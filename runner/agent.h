@@ -26,6 +26,7 @@ struct GameView {
 	const std::vector<uint32_t>* deck_cards[2] = {nullptr, nullptr}; // each player's decklist (main + extra)
 	uint32_t acting_code = 0;   // card whose effect is being activated or resolved (0 = none)
 	uint8_t acting_player = 2;
+	int lp[2] = {8000, 8000};   // life points, by engine player
 	std::vector<uint32_t> chain_codes; // card of each open chain link
 	// Keep acting_code up to date from the engine messages (shared by the native runner, search and the browser build).
 	void on_chaining(uint32_t code, uint8_t player) { chain_codes.push_back(code); acting_code = code; acting_player = player; }

@@ -3,5 +3,9 @@ results/*
 !results/runs/
 !results/deck-search/
 /run
+/learn
+/state/
+/parts/
+/net-*.bin
 site/data/
 __pycache__/

@@ -138,6 +138,7 @@ inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vecto
 			if (attempts > 40) return position_value(duel, me, lp);
 			uint8_t who = last_req.empty() ? 0 : (last_req[0] & 1);
 			if (last_type == MSG_SELECT_IDLECMD || last_type == MSG_SELECT_BATTLECMD) view.summoned_by = 2;
+			view.lp[0] = lp[0]; view.lp[1] = lp[1];
 			std::vector<uint8_t> rsp = ag[who]->respond(last_type, last_req.data(), last_req.size(), attempts, view);
 			OCG_DuelSetResponse(duel, rsp.data(), (uint32_t)rsp.size());
 		}

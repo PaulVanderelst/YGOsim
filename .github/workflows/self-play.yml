@@ -1,0 +1,107 @@
+name: Self-play learning
+
+run-name: "Self-play: ${{ inputs.generations }} generations to go"
+
+# The learned player ("net", runner/net.h) improves by playing against itself, the rule-based player and its earlier versions.
+# One run = one generation: many machines start from the same network, play and learn on their own, and their networks are averaged.
+# The new network is measured against the rule-based player and the last published network. Then the next generation starts.
+# State (current network, earlier versions, history) lives on the branch "learned-player", without old copies.
+# The network in site/engine/net.bin (used by "net" players and the Play page) is replaced only when the new one wins more.
+
+on:
+  workflow_dispatch:
+    inputs:
+      generations:
+        description: 'Generations to run, one after the other'
+        default: '10'
+      minutes:
+        description: 'Minutes of self-play per generation and machine'
+        default: '25'
+      workers:
+        description: 'Machines (4 cores each, max 18)'
+        default: '14'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: self-play
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.p.outputs.list }}
+    steps:
+      - id: p
+        env:
+          W: ${{ inputs.workers }}
+        run: |
+          case "$W" in ''|*[!0-9]*) W=14;; esac; [ "$W" -gt 18 ] && W=18; [ "$W" -lt 1 ] && W=1
+          echo "list=[$(seq -s, 1 "$W")]" >> "$GITHUB_OUTPUT"
+
+  play:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: ${{ fromJSON(needs.plan.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: ./.github/actions/setup-sim
+      - name: Play and learn
+        shell: bash
+        env:
+          MINUTES: ${{ inputs.minutes }}
+          WORKER: ${{ matrix.worker }}
+        run: |
+          scripts/selfplay.sh build
+          scripts/selfplay.sh fetch state
+          case "$MINUTES" in ''|*[!0-9]*) MINUTES=25;; esac; [ "$MINUTES" -gt 90 ] && MINUTES=90
+          pool=$(ls state/pool/*.bin 2>/dev/null | paste -sd, -)
+          ./learn train --in state/latest.bin --pool "$pool" --out "net-$WORKER.bin" --minutes "$MINUTES" --seed "$((GITHUB_RUN_ID % 1000000 * 20 + WORKER))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: net-${{ matrix.worker }}
+          path: net-${{ matrix.worker }}.bin
+          retention-days: 1
+
+  merge:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: ./.github/actions/setup-sim
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: net-*
+          path: parts
+          merge-multiple: true
+      - name: Average, measure, save, publish if better
+        shell: bash
+        run: |
+          scripts/selfplay.sh build
+          scripts/selfplay.sh fetch state
+          python3 scripts/selfplay.py state parts | tee -a "$GITHUB_STEP_SUMMARY"
+          scripts/selfplay.sh save state
+          scripts/selfplay.sh publish state
+      - name: Next generation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEFT: ${{ inputs.generations }}
+          MINUTES: ${{ inputs.minutes }}
+          WORKERS: ${{ inputs.workers }}
+        run: |
+          case "$LEFT" in ''|*[!0-9]*) LEFT=1;; esac
+          [ "$LEFT" -gt 1 ] || { echo "last generation"; exit 0; }
+          gh workflow run self-play.yml --ref main -f generations="$((LEFT - 1))" -f minutes="$MINUTES" -f workers="$WORKERS"
