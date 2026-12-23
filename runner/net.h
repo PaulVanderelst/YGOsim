@@ -566,6 +566,7 @@ struct NetAgent : HeuristicAgent {
 				activations = before;
 				int32_t val; std::memcpy(&val, q.resp[o].data(), 4);
 				if ((val & 0xffff) == (type == MSG_SELECT_IDLECMD ? 5 : 0)) activations[option_code(type, p, n, val)]++;
+				naturia_tribute = type == MSG_SELECT_IDLECMD && (val & 0xffff) == 0 && option_code(type, p, n, val) == kBambooShoot;
 			}
 			if (type == MSG_SELECT_BATTLECMD) { int32_t val; std::memcpy(&val, q.resp[o].data(), 4); choosing_attack_target = (val & 0xffff) == 1; attacker_atk = attacker_now; }
 		}

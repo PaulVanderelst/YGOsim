@@ -1,48 +1,34 @@
 # format personal
 # cover 33198837 Naturia Beast
 # main
+3 Naturia Cliff
+3 Naturia Cosmobeet
 3 Naturia White Oak
-2 Giant Rat
-2 Lonefire Blossom
-2 Naturia Cliff
-2 Naturia Pumpkin
-1 Artifact Moralltach
-1 Glow-Up Bulb
-1 Naturia Beetle
-1 Naturia Eggplant
-1 Naturia Horneedle
-1 Naturia Hydrangea
-1 Naturia Marron
-1 Naturia Vein
-1 Qliphort Carrier
-1 Rose Lover
-1 The Six Samurai - Zanji
-1 Tytannial, Princess of Camellias
-1 Dark Hole
-1 Foolish Burial
+1 Naturia Mantis
+3 Bi'an, Earth of the Yang Zing
+3 Suanni, Fire of the Yang Zing
+3 Traptrix Myrmeleo
+2 Gigantes
+3 Supply Squad
 1 Monster Reborn
-1 Mystical Space Typhoon
-1 Pot of Avarice
 1 Raigeki
 3 Dimensional Prison
-2 Mirror Force
-1 Breakthrough Skill
-1 Dust Tornado
-1 Fiendish Chain
-1 Macro Cosmos
-1 Shadow-Imprisoning Mirror
-1 Torrential Tribute
+3 Mirror Force
+3 Storming Mirror Force
+2 Blazing Mirror Force
+2 Bottomless Trap Hole
+1 Call of the Haunted
 # extra
 2 Naturia Barkion
 2 Naturia Beast
-2 Naturia Landoise
+1 Naturia Leodrake
+1 Abyss Dweller
+1 Castel, the Skyblaster Musketeer
 1 Clear Wing Synchro Dragon
 1 Crimson Blader
-1 Ghostrick Alucard
-1 Masked HERO Divine Wind
-1 Naturia Gaiastrio
-1 Naturia Leodrake
+1 Daigusto Emeral
+1 Dark Rebellion Xyz Dragon
+1 Goyo Guardian
 1 Number 101: Silent Honor ARK
 1 Scrap Dragon
-1 Stardust Dragon
-
+1 Trishula, Dragon of the Ice Barrier
