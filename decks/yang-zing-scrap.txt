@@ -1,4 +1,6 @@
 # format personal
+# family Yang Zing
+# variant Scrap
 # cover 30398342 Yang Zing Creation
 # main
 3 Bi'an, Earth of the Yang Zing
@@ -20,8 +22,7 @@
 1 Call of the Haunted
 3 Dimensional Prison
 3 Mirror Force
-1 Quaking Mirror Force
-2 Storming Mirror Force
+3 Storming Mirror Force
 # extra
 1 Scrap Archfiend
 3 Scrap Dragon
