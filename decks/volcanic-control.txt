@@ -2,7 +2,7 @@
 # family Volcanic
 # era 2015
 # variant Control
-# cover 69750546 Volcanic Scattershot
+# cover 33365932 Volcanic Shell
 # main
 2 Cardcar D
 3 Royal Firestorm Guards
