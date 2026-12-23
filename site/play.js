@@ -137,6 +137,36 @@ function stop() {
 }
 window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/play")) stop(); });
 
+// ------------------------------------------------------------------ leaving a duel by mistake
+// While a duel is on, an extra history entry catches the phone's back button: it asks before leaving.
+// Taps on the menu (Decks, Meta…) ask the same.
+const duelOn = () => S && !S.ended && !!$(".duel");
+function guardBack() { if (!(history.state && history.state.duel)) history.pushState({ duel: true }, "", location.href); }
+function askLeave(then) {
+  if ($(".modal.leave")) return;
+  const m = document.createElement("div");
+  m.className = "modal leave";
+  m.innerHTML = `<div class="box plain"><h2>Leave this duel?</h2><p class="muted">The duel isn't finished. Leaving counts as a loss (surrender).</p>
+    <div class="row" style="margin-top:12px"><button class="btn primary" data-stay>Keep playing</button><button class="btn" data-go>Surrender and leave</button></div></div>`;
+  m.onclick = e => {
+    if (e.target === m || e.target.closest("[data-stay]")) return m.remove();
+    if (e.target.closest("[data-go]")) { m.remove(); if (duelOn()) finish(1 - S.human, 0, true); then(); }
+  };
+  document.body.appendChild(m);
+  $("[data-stay]", m).focus();
+}
+window.addEventListener("popstate", () => {
+  if (!duelOn() || (history.state && history.state.duel)) return;
+  guardBack(); // stay on the duel until the player says so
+  askLeave(() => history.go(-2));
+});
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || !duelOn() || a.closest(".duel") || a.getAttribute("href") === location.hash) return;
+  e.preventDefault(); e.stopPropagation();
+  askLeave(() => { location.hash = a.getAttribute("href"); });
+}, true);
+
 // ------------------------------------------------------------------ the duel
 async function startDuel(app, me, ai, meFirst, rules, askAll, level) {
   stop();
@@ -160,6 +190,7 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, level) {
   $("#dack").onclick = () => { S.ack = !S.ack; LS.set("play.ack", S.ack ? "1" : "0"); drawAck(); };
   drawAck();
   window.onbeforeunload = () => S.ended ? undefined : "The duel will be lost.";
+  guardBack();
   worker = new Worker("engine/worker.js" + (BUILD === "dev" ? "" : "?v=" + BUILD));
   worker.onmessage = ev => {
     const m = ev.data;
