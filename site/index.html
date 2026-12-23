@@ -15,6 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="YGOsim">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>/* theme before the first paint: dark unless light was chosen */try{document.documentElement.dataset.theme=localStorage.getItem("ygosim.theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
 </head>
@@ -30,6 +31,7 @@
     <a href="#/settings" data-nav="settings">Settings</a>
   </nav>
   <span id="conn" class="conn"></span>
+  <button type="button" id="theme" class="themebtn" title="Light or dark" aria-label="Switch between light and dark"></button>
 </header>
 <main id="app"><p class="muted pad">Loading…</p></main>
 <div id="toast" class="toast" hidden></div>

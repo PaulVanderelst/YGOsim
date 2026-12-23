@@ -550,10 +550,10 @@ async function loadBrain(name) {
 
 // ------------------------------------------------------------------ shared UI pieces
 function heat(rate) {
-  if (rate === null || rate === undefined) return "background:#f3f2ee";
+  if (rate === null || rate === undefined) return "background:var(--soft)";
   const t = Math.max(-1, Math.min(1, (rate - 0.5) * 2.5));
   const [r, g, b] = t >= 0 ? [Math.round(236 - 120 * t), Math.round(246 - 40 * t), Math.round(238 - 110 * t)] : [Math.round(250), Math.round(236 + 90 * t), Math.round(232 + 100 * t)];
-  return `background:rgb(${r},${g},${b})`;
+  return `background:rgb(${r},${g},${b});color:#1d1b26`; // pastel cells keep dark text in both themes
 }
 function histogram(hist) {
   const buckets = new Map();
@@ -1526,7 +1526,7 @@ pages.run = async (app, id) => {
       </tbody></table><p class="small muted">Tap a deck for its card statistics in this test.</p></div>
       <div class="panel" style="overflow-x:auto"><h2>Matchups</h2><p class="small muted">${some ? "Win rate of the tested deck (top) against each opponent (left), easiest first." : "Win rate of the deck on the left against the deck on top."}</p>
         <table class="matrix"><thead><tr><th></th>${names.map(n => `<th title="${esc(n)}">${deckThumb(n) || esc(n)}</th>`).join("")}</tr></thead><tbody>
-        ${rowsM.map(a => `<tr><th class="rowh small"><span class="dname">${deckThumb(a)}${esc(a)}</span></th>${names.map(b => { const c = a === b ? null : some ? cell(b, a) : cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${c.games} games">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:#f3f2ee"></td>'; }).join("")}</tr>`).join("")}
+        ${rowsM.map(a => `<tr><th class="rowh small"><span class="dname">${deckThumb(a)}${esc(a)}</span></th>${names.map(b => { const c = a === b ? null : some ? cell(b, a) : cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${c.games} games">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:var(--soft)"></td>'; }).join("")}</tr>`).join("")}
         </tbody></table></div>
     </div>
     ${versionsInRun(r)}
@@ -1624,7 +1624,7 @@ pages.meta = async (app) => {
       <p class="small muted">Tap a deck for its matchups and best cards.${ranked.some(r => r.changed) ? " ✎ = the list changed since its last test." : ""}</p></div>` : ""}
     ${rest.length ? `<div class="panel section"><h2>Not ranked yet</h2><p class="small muted">Tested against fewer than half of the other decks.</p><div class="tdecks">${rest.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats">${deckArt(deckByName(r.deck))}<b>${r.opp.length}/${N - 1}</b><small>${esc(r.deck)}</small></a>`).join("")}</div></div>` : ""}
     ${names.length ? `<details class="panel section"><summary><h2>All matchups</h2></summary><p class="small muted">Win rate of the deck on the left against the deck on top. Newest result of each matchup.</p><div class="scrollx"><table class="matrix"><thead><tr><th></th>${names.map(n => `<th title="${esc(n)}">${deckThumb(n)}</th>`).join("")}</tr></thead><tbody>
-      ${names.map(a => `<tr><th class="rowh small"><span class="dname">${deckThumb(a)}${esc(a)}</span></th>${names.map(b => { const c = a !== b && cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${esc(a)} vs ${esc(b)} · ${c.games} games · ${fmtDate(c.run.created)}">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:#f3f2ee"></td>'; }).join("")}</tr>`).join("")}</tbody></table></div></details>` : ""}
+      ${names.map(a => `<tr><th class="rowh small"><span class="dname">${deckThumb(a)}${esc(a)}</span></th>${names.map(b => { const c = a !== b && cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${esc(a)} vs ${esc(b)} · ${c.games} games · ${fmtDate(c.run.created)}">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:var(--soft)"></td>'; }).join("")}</tr>`).join("")}</tbody></table></div></details>` : ""}
     <div class="panel section"><h2>Past tests</h2><div id="mlist"></div></div>`;
   const runs = (await Promise.all((await loadRunList()).map(id => loadSummary(id).catch(() => null)))).filter(Boolean);
   if (!$("#mlist")) return;
@@ -1970,6 +1970,10 @@ async function checkBuild() {
 document.addEventListener("visibilitychange", checkBuild);
 window.addEventListener("hashchange", () => { if (newBuild && updateSite()) return; routing = route(); });
 updateConn();
+// light / dark theme (dark by default; index.html applies it before the first paint)
+function drawTheme() { const dark = document.documentElement.dataset.theme !== "light", b = $("#theme"); if (b) { b.textContent = dark ? "☀️" : "🌙"; b.title = dark ? "Switch to light" : "Switch to dark"; } }
+if ($("#theme")) $("#theme").onclick = () => { const t = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = t; LS.set("theme", t); drawTheme(); };
+drawTheme();
 (async () => {
   // the offline app (sw.js): only for published versions, so local development isn't cached
   if ("serviceWorker" in navigator && BUILD !== "dev") navigator.serviceWorker.register("sw.js").catch(e => console.warn("offline app not available", e));

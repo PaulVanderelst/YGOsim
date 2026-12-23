@@ -5,7 +5,7 @@
   "start_url": "./#/play",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f4ef",
+  "background_color": "#1a2133",
   "theme_color": "#1a2133",
   "icons": [
     {
