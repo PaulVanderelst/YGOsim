@@ -937,3 +937,6 @@ details.fold .section { margin-top: 12px; }
 .fbar .btn { white-space: nowrap; flex: none; }
 @media (max-width: 700px) { details.fold { padding: 2px 12px 12px; } .fbar .btn { padding: 7px 9px; font-size: 13px; } .fbar select { font-size: 13px; padding: 6px 6px; } }
 @media (prefers-reduced-motion: reduce) { details.fold > summary .chev .ico { transition: none; } }
+/* deck pictures are artwork-only images now: fill the tile whatever its shape */
+.art img { object-fit: cover; object-position: 50% 35%; }
+.tdeck .art img { object-position: 50% 35%; }

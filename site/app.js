@@ -35,7 +35,9 @@ const img = id => `https://images.ygoprodeck.com/images/cards_small/${id}.jpg`;
 const imgTag = (id, cls = "") => `<img class="${cls}" loading="lazy" src="${img(id)}" alt="" onerror="this.style.visibility='hidden'">`;
 // Artwork only (square), cut out of the small card picture: much lighter than the separate artwork files, and the card
 // lists use the same pictures.
-const artTag = id => `<span class="art k-${kind(card(id))}"><span class="tname">${esc(card(id).name)}</span><img class="full" loading="lazy" decoding="async" src="${img(+id)}" alt="" onerror="this.remove()"></span>`;
+// deck pictures: the artwork only (no card frame), cropped to fill any tile shape
+const artImg = id => `https://images.ygoprodeck.com/images/cards_cropped/${id}.jpg`;
+const artTag = id => `<span class="art k-${kind(card(id))}"><span class="tname">${esc(card(id).name)}</span><img loading="lazy" decoding="async" src="${artImg(+id)}" alt="" onerror="this.remove()"></span>`;
 function toast(msg, err = false) {
   const t = $("#toast");
   t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.hidden = false;
@@ -2238,6 +2240,7 @@ async function prepareOffline(manual = false) {
     });
     offline.step = "card pictures";
     await pool([...codes].filter(id => DB.byId.has(id)), id => fetch(img(id), { mode: "no-cors" }));
+    await pool([...new Set(allDecks().map(coverOf).filter(Boolean))], id => fetch(artImg(id), { mode: "no-cors" }));   // deck pictures
     saveSnapshot();
     LS.set("offline.ready", key); LS.set("offline.at", new Date().toISOString()); LS.set("offline.cards", String(codes.size)); LS.set("offline.decks", String(decks.length));
   } finally { offline.running = false; show(); const el = $("#offstatus"); if (el) drawOfflineStatus(); }
