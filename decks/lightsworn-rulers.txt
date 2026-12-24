@@ -1,7 +1,7 @@
 # format personal
-# cover 57774843 Judgment Dragon
 # family Lightsworn
 # variant Dragon Rulers
+# cover 53804307 Blaster, Dragon Ruler of Infernos
 # main
 1 Blaster, Dragon Ruler of Infernos
 3 Eclipse Wyvern
