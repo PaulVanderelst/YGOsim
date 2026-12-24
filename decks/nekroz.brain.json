@@ -1,11 +1,11 @@
 {
  "deck": "nekroz",
  "global": {
-  "attack_margin": 108.974,
+  "attack_margin": -335.507,
   "battle_eagerness": 3.267,
-  "chain_vs_opponent": 0.931,
-  "chain_on_own": 0,
-  "chain_vs_attack": 0.6,
+  "chain_vs_opponent": 0.611,
+  "chain_on_own": 0.096,
+  "chain_vs_attack": 0.805,
   "chain_opp_turn": 0.048,
   "chain_own_turn": 0.25,
   "chain_vs_summon": 0.787,
@@ -24,12 +24,13 @@
    "chain": 0.582,
    "pick": 0.0,
    "keep": 0.0,
-   "name": "Number 101: Silent Honor ARK"
+   "name": "Number 101: Silent Honor ARK",
+   "aim": -1
   },
   "23401839": {
    "play": 1.07,
    "chain": 2.85,
-   "pick": -809.845,
+   "pick": -1534.168,
    "keep": 0.0,
    "name": "Senju of the Thousand Hands"
   },
@@ -97,7 +98,7 @@
    "name": "Breakthrough Skill"
   },
   "25857246": {
-   "play": 9.163,
+   "play": 8.345,
    "chain": 1.0,
    "pick": -956.411,
    "keep": -908.485,
@@ -128,7 +129,7 @@
    "play": 0.861,
    "chain": 3.994,
    "pick": 0.0,
-   "keep": 0.0,
+   "keep": -465.738,
    "name": "Nekroz Mirror"
   },
   "44508094": {
@@ -141,7 +142,7 @@
   "26674724": {
    "play": 0.279,
    "chain": 1.0,
-   "pick": 863.633,
+   "pick": 549.424,
    "keep": 0.0,
    "name": "Nekroz of Brionac",
    "aim": -1
@@ -185,7 +186,7 @@
    "play": 1.0,
    "chain": 1.0,
    "pick": -1553.617,
-   "keep": 379.732,
+   "keep": -1267.407,
    "name": "Nekroz of Unicore"
   },
   "50321796": {
@@ -205,7 +206,7 @@
   "99185129": {
    "play": 0.992,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": 742.318,
    "keep": 0.0,
    "name": "Nekroz of Clausolas"
   },
@@ -229,12 +230,34 @@
    "pick": 0.0,
    "keep": 1618.208,
    "name": "Torrential Tribute"
+  },
+  "97211663": {
+   "play": 1.0,
+   "chain": 1.951,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Nekroz Cycle"
+  },
+  "52738610": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -602.468,
+   "keep": 0.0,
+   "name": "Dance Princess of the Nekroz"
+  },
+  "16195942": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dark Rebellion Xyz Dragon",
+   "aim": -1
   }
  },
  "training": {
-  "list": "f3218b83",
+  "list": "a3b02ab7",
   "player": 3,
-  "finished": "2026-12-22T22:00:21+00:00",
+  "finished": "2026-12-24T10:45:22+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -244,15 +267,16 @@
    "geargia",
    "hand-worm",
    "hat",
-   "hero-volcanic",
    "hyperion-agents",
    "infernity",
    "infernoid",
    "lightsworn-performage",
    "lightsworn-rulers",
+   "madolche-ghostrick",
    "madolche-speedroid",
    "madolche-tg",
    "mermail",
+   "naturia",
    "qliphort",
    "quickdraw",
    "quickdraw-mathematician",
@@ -263,21 +287,23 @@
    "six-samurai",
    "sylvan",
    "volcanic-control",
+   "yang-zing",
+   "yang-zing-scrap",
    "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
   "iterations": 75,
-  "kept_changes": 10,
-  "minutes": 194.9,
+  "kept_changes": 11,
+  "minutes": 195.4,
   "validation": {
-   "games": 11600,
-   "win_rate_before": 0.2171,
-   "win_rate_after": 0.2209,
-   "margin95": 0.0076
+   "games": 12800,
+   "win_rate_before": 0.4734,
+   "win_rate_after": 0.4809,
+   "margin95": 0.0087
   },
-  "sessions": 3,
+  "sessions": 4,
   "log": [
    {
     "at": "2026-12-22T13:00:21Z",
@@ -292,6 +318,13 @@
     "after": 0.2209,
     "minutes": 195,
     "opponents": 29
+   },
+   {
+    "at": "2026-12-24T10:45:22+00:00",
+    "before": 0.4734,
+    "after": 0.4809,
+    "minutes": 195,
+    "opponents": 32
    }
   ],
   "history": [
@@ -2253,6 +2286,531 @@
     "change": "Nekroz of Gungnir.play 0.70 -> 1.27",
     "old": 0.2638,
     "new": 0.2621,
+    "kept": false
+   },
+   {
+    "iteration": 1,
+    "change": "Nekroz of Trishula.keep 1181.53 -> 875.49",
+    "old": 0.5031,
+    "new": 0.5031,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Nekroz of Valkyrus.play 9.16 -> 8.34; Nekroz of Clausolas.pick 0.00 -> 742.32; Nekroz Cycle.chain 1.00 -> 1.95",
+    "old": 0.4562,
+    "new": 0.4672,
+    "kept": true
+   },
+   {
+    "iteration": 3,
+    "change": "Nekroz Kaleidoscope.keep 0.00 -> 970.55; Exa, Enforcer of the Nekroz.aim -1 -> +1; Reinforcement of the Army.chain 1.00 -> 6.55",
+    "old": 0.4734,
+    "new": 0.4703,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Senju of the Thousand Hands.pick -809.85 -> -858.15",
+    "old": 0.4547,
+    "new": 0.4547,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Nekroz of Clausolas.chain 1.00 -> 0.88; Bottomless Trap Hole.pick 0.00 -> -2231.76; Number 101: Silent Honor ARK.aim +1 -> -1",
+    "old": 0.4625,
+    "new": 0.4766,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Nekroz of Gungnir.keep -1708.24 -> -1545.60; chain_vs_attack 0.60 -> 0.70",
+    "old": 0.4734,
+    "new": 0.4719,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "chain_vs_opponent 0.93 -> 1.00; chain_vs_opponent 1.00 -> 1.00; Nekroz of Gungnir.play 0.70 -> 0.95",
+    "old": 0.4953,
+    "new": 0.4953,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Nekroz Kaleidoscope.chain 0.53 -> 0.40; chain_vs_opponent 0.93 -> 0.92",
+    "old": 0.4453,
+    "new": 0.4453,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Nekroz Kaleidoscope.pick 0.00 -> 1737.03",
+    "old": 0.4859,
+    "new": 0.4813,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Nekroz of Brionac.chain 1.00 -> 1.21",
+    "old": 0.4781,
+    "new": 0.4781,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Nekroz of Gungnir.aim -1 -> +0; Exa, Enforcer of the Nekroz.pick 0.00 -> 1081.89; Nekroz of Unicore.keep 379.73 -> 468.67",
+    "old": 0.4656,
+    "new": 0.4469,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Brionac, Dragon of the Ice Barrier.aim +1 -> +0",
+    "old": 0.4781,
+    "new": 0.4781,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Brionac, Dragon of the Ice Barrier.chain 1.00 -> 0.62",
+    "old": 0.4578,
+    "new": 0.4578,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Nekroz of Clausolas.pick 742.32 -> 550.29; Nekroz Cycle.pick 0.00 -> -1266.47",
+    "old": 0.4953,
+    "new": 0.5062,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Nekroz Cycle.pick 0.00 -> -767.11",
+    "old": 0.4719,
+    "new": 0.4703,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Diamond Dire Wolf.play 1.00 -> 0.58",
+    "old": 0.45,
+    "new": 0.45,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Nekroz of Brionac.play 0.28 -> 0.35",
+    "old": 0.4844,
+    "new": 0.4828,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Nekroz of Clausolas.chain 1.00 -> 1.22",
+    "old": 0.4922,
+    "new": 0.4891,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Trishula, Dragon of the Ice Barrier.pick 0.00 -> 625.96",
+    "old": 0.4797,
+    "new": 0.4797,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Nekroz Cycle.chain 1.95 -> 0.90",
+    "old": 0.4844,
+    "new": 0.4844,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "chain_vs_opponent 0.93 -> 0.72",
+    "old": 0.4969,
+    "new": 0.4984,
+    "kept": true
+   },
+   {
+    "iteration": 22,
+    "change": "Dark Hole.pick 0.00 -> 1589.45; Nekroz Cycle.play 1.00 -> 0.98",
+    "old": 0.4625,
+    "new": 0.4625,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Nekroz of Brionac.chain 1.00 -> 0.67; Exa, Enforcer of the Nekroz.aim -1 -> +1; Nekroz Mirror.keep 0.00 -> -292.85",
+    "old": 0.5047,
+    "new": 0.5047,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "chain_vs_attack 0.60 -> 0.78",
+    "old": 0.5156,
+    "new": 0.525,
+    "kept": true
+   },
+   {
+    "iteration": 25,
+    "change": "Trishula, Dragon of the Ice Barrier.play 1.00 -> 1.29; Stardust Dragon.chain 1.00 -> 2.77; Nekroz Cycle.keep 0.00 -> 1356.26",
+    "old": 0.5109,
+    "new": 0.5094,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> 941.85",
+    "old": 0.4641,
+    "new": 0.4641,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Nekroz Cycle.keep 0.00 -> 316.81",
+    "old": 0.4922,
+    "new": 0.4922,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Nekroz of Brionac.play 0.28 -> 0.05",
+    "old": 0.4969,
+    "new": 0.4656,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "set_below_atk 1149.63 -> 987.80; Nekroz Cycle.play 1.00 -> 1.60; Dark Rebellion Xyz Dragon.aim +1 -> -1",
+    "old": 0.4578,
+    "new": 0.4547,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Nekroz Mirror.keep 0.00 -> -1055.70; Nekroz Kaleidoscope.keep 0.00 -> 2066.04",
+    "old": 0.4797,
+    "new": 0.4797,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Nekroz Cycle.pick 0.00 -> 2680.96; Dark Hole.chain 1.00 -> 0.45; Nekroz of Clausolas.keep 0.00 -> 407.39",
+    "old": 0.4672,
+    "new": 0.4641,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Raigeki.play 1.00 -> 0.45; chain_vs_attack 0.78 -> 0.61; chain_on_own 0.00 -> 0.14",
+    "old": 0.4984,
+    "new": 0.4891,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Nekroz Mirror.keep 0.00 -> -474.78; Nekroz Mirror.pick 0.00 -> 834.76",
+    "old": 0.4813,
+    "new": 0.4828,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Dance Princess of the Nekroz.pick 0.00 -> -602.47",
+    "old": 0.4859,
+    "new": 0.4953,
+    "kept": true
+   },
+   {
+    "iteration": 35,
+    "change": "Bottomless Trap Hole.chain 1.92 -> 1.78",
+    "old": 0.4844,
+    "new": 0.4844,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Senju of the Thousand Hands.play 1.07 -> 0.57; Dark Rebellion Xyz Dragon.aim +1 -> +0; chain_vs_attack 0.78 -> 0.53",
+    "old": 0.4969,
+    "new": 0.475,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "chain_vs_attack 0.78 -> 0.76; battle_eagerness 3.27 -> 6.77; Dark Hole.keep -900.13 -> -1394.75",
+    "old": 0.4953,
+    "new": 0.4469,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Nekroz Cycle.pick 0.00 -> 1278.47; Nekroz Kaleidoscope.play 1.00 -> 1.10; Dark Hole.pick 0.00 -> -607.86",
+    "old": 0.4844,
+    "new": 0.4844,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "chain_vs_opponent 0.71 -> 0.61; chain_on_own 0.00 -> 0.11",
+    "old": 0.4453,
+    "new": 0.4516,
+    "kept": true
+   },
+   {
+    "iteration": 40,
+    "change": "Nekroz of Brionac.play 0.28 -> 0.16; Dark Hole.chain 1.00 -> 1.04",
+    "old": 0.4953,
+    "new": 0.4938,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Nekroz of Brionac.chain 1.00 -> 0.96",
+    "old": 0.4688,
+    "new": 0.4688,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Nekroz Mirror.play 0.86 -> 1.23; chain_own_turn 0.25 -> 0.36",
+    "old": 0.4813,
+    "new": 0.4766,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Nekroz of Gungnir.play 0.70 -> 0.86",
+    "old": 0.4688,
+    "new": 0.4703,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Nekroz Kaleidoscope.chain 0.53 -> 0.71",
+    "old": 0.4625,
+    "new": 0.4625,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "chain_opp_turn 0.05 -> 0.20; Dark Hole.pick 0.00 -> 559.12; Trishula, Dragon of the Ice Barrier.play 1.00 -> 2.39",
+    "old": 0.4719,
+    "new": 0.4734,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Nekroz of Brionac.keep 0.00 -> 57.79; Nekroz Cycle.keep 0.00 -> -1161.40",
+    "old": 0.4719,
+    "new": 0.4719,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Nekroz of Gungnir.play 0.70 -> 0.32",
+    "old": 0.4969,
+    "new": 0.4953,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Nekroz Kaleidoscope.chain 0.53 -> 0.80; set_below_atk 1149.63 -> 851.60",
+    "old": 0.4953,
+    "new": 0.4953,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Monster Reborn.pick 0.00 -> -329.49; chain_own_turn 0.25 -> 0.06",
+    "old": 0.4516,
+    "new": 0.4484,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "chain_vs_attack 0.78 -> 0.81",
+    "old": 0.4719,
+    "new": 0.4734,
+    "kept": true
+   },
+   {
+    "iteration": 51,
+    "change": "Nekroz Mirror.keep 0.00 -> -465.74",
+    "old": 0.4562,
+    "new": 0.4656,
+    "kept": true
+   },
+   {
+    "iteration": 52,
+    "change": "chain_vs_opponent 0.61 -> 0.76",
+    "old": 0.4734,
+    "new": 0.4672,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "attack_margin 108.97 -> 55.03; Dark Rebellion Xyz Dragon.keep 0.00 -> -474.33; chain_opp_turn 0.05 -> 0.10",
+    "old": 0.5,
+    "new": 0.5094,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Nekroz of Valkyrus.play 8.35 -> 10.43; Nekroz Cycle.play 1.00 -> 0.36",
+    "old": 0.4844,
+    "new": 0.4469,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Senju of the Thousand Hands.pick -809.85 -> -1534.17; chain_on_own 0.11 -> 0.10; Nekroz of Unicore.keep 379.73 -> -1267.41",
+    "old": 0.4547,
+    "new": 0.4641,
+    "kept": true
+   },
+   {
+    "iteration": 56,
+    "change": "Heavy Storm.play 1.00 -> 0.84; Nekroz of Clausolas.pick 742.32 -> 650.52",
+    "old": 0.4844,
+    "new": 0.4828,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Nekroz Kaleidoscope.keep 0.00 -> -244.11; Lavalval Chain.keep 0.00 -> -142.67",
+    "old": 0.4609,
+    "new": 0.4625,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Nekroz of Clausolas.keep 0.00 -> -2082.25",
+    "old": 0.4891,
+    "new": 0.4734,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "chain_opp_turn 0.05 -> 0.41; chain_vs_summon 0.79 -> 0.75; Nekroz Cycle.pick 0.00 -> 583.06",
+    "old": 0.4766,
+    "new": 0.4625,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "set_below_atk 1149.63 -> 891.72; Nekroz of Brionac.pick 863.63 -> 1830.19",
+    "old": 0.4797,
+    "new": 0.4891,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Nekroz of Unicore.aim -1 -> +0",
+    "old": 0.4656,
+    "new": 0.4656,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "chain_on_own 0.10 -> 0.00",
+    "old": 0.4875,
+    "new": 0.4875,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Abyss Dweller.play 1.26 -> 1.17",
+    "old": 0.4984,
+    "new": 0.4969,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Nekroz of Brionac.play 0.28 -> 0.73",
+    "old": 0.4797,
+    "new": 0.4781,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Number 101: Silent Honor ARK.aim +1 -> -1; Dark Rebellion Xyz Dragon.aim +1 -> -1",
+    "old": 0.4656,
+    "new": 0.4688,
+    "kept": true
+   },
+   {
+    "iteration": 66,
+    "change": "Foolish Burial.keep 0.00 -> 249.78",
+    "old": 0.475,
+    "new": 0.475,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "attack_margin 108.97 -> -335.51",
+    "old": 0.475,
+    "new": 0.4813,
+    "kept": true
+   },
+   {
+    "iteration": 68,
+    "change": "Nekroz of Brionac.pick 863.63 -> 549.42",
+    "old": 0.4875,
+    "new": 0.4906,
+    "kept": true
+   },
+   {
+    "iteration": 69,
+    "change": "Dimensional Prison.aim +1 -> -1",
+    "old": 0.4734,
+    "new": 0.4313,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Reinforcement of the Army.keep 0.00 -> 7.19; Lavalval Chain.play 1.00 -> 0.89; Herald of the Arc Light.pick 0.00 -> 158.19",
+    "old": 0.4797,
+    "new": 0.4797,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "set_below_atk 1149.63 -> 719.96",
+    "old": 0.4797,
+    "new": 0.4797,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Nekroz of Clausolas.aim +1 -> -1; chain_opp_turn 0.05 -> 0.00",
+    "old": 0.4516,
+    "new": 0.4547,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Abyss Dweller.pick 701.64 -> 1170.20",
+    "old": 0.4469,
+    "new": 0.4469,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Nekroz Mirror.pick 0.00 -> 2547.52",
+    "old": 0.4656,
+    "new": 0.4547,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Nekroz Kaleidoscope.pick 0.00 -> 368.34",
+    "old": 0.5016,
+    "new": 0.4984,
     "kept": false
    }
   ]
