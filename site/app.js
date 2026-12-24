@@ -1706,76 +1706,129 @@ async function drawLoop(sel = "#tloop") {
     <div class="small muted" style="margin-top:8px">${useR ? "Rating" : "Win rate against the rule-based player"}, last ${recent.length} generations (green: a new best version)</div>${chart}`;
 }
 // ------------------------------------------------------------------ jobs: what runs on GitHub, what is planned
-const JOB_KIND = {
-  "self-play.yml": ["🔁", "Learning loop"], "fight.yml": ["⚔", "Meta test"], "train.yml": ["🧠", "Deck training"], "deck-search.yml": ["🔎", "Deck search"],
-  "combos.yml": ["📘", "Combos / weaknesses"], "bench.yml": ["📏", "Benchmark"], "exam.yml": ["📏", "Strength exam"], "auto-train.yml": ["🧠", "Automatic training"],
-  "night.yml": ["🌙", "Loop starter"], "loop-wait.yml": ["⏸", "Learning loop waits"], "pages.yml": ["🛠", "Publish site"], "web-engine.yml": ["🛠", "Browser engine"], "convert-decks.yml": ["🛠", "Convert decks"],
-"card-dates.yml": ["🛠", "Card dates"],
-};
-const HEAVY_JOBS = ["fight.yml", "deck-search.yml", "train.yml", "combos.yml", "bench.yml", "exam.yml"];
 const wfOf = x => (x.path || "").split("/").pop();
-const ROLE_WORDS = { expert: ["learning from its thinking", "learning from their thinking"], league: ["playing the league", "playing the league"], exploit: ["weakness hunter", "weakness hunters"], belief: ["hidden-card guesser", "hidden-card guessers"] };
-const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ").replace(/^(\d+) learning/, "$1 machines learning") || "the usual machines";
-const jobDur = (a, b) => { const m = Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
+const HEAVY_JOBS = ["fight.yml", "deck-search.yml", "train.yml", "combos.yml", "bench.yml", "exam.yml"];
+const strip = (t, re) => (t || "").replace(re, "").replace(/ · \d+ min$/, "").replace(/ · \d+ × \d+ min$/, "");
+// every GitHub workflow in plain words: icon, colour, name
+const JOBS = {
+  "self-play.yml": { ic: "🔁", c: "learn", name: (x, g) => g ? `Learning · generation ${g}` : "Learning · one generation" },
+  "loop-wait.yml": { ic: "⏸️", c: "wait", name: () => "Learning paused, waiting" },
+  "fight.yml": { ic: "⚔️", c: "test", name: x => "Meta test · " + strip(x.display_title, /^(Test|Fight): /) },
+  "train.yml": { ic: "🧠", c: "train", name: x => "Training " + strip(x.display_title, /^Train: /) },
+  "deck-search.yml": { ic: "🔎", c: "test", name: x => "Deck search · " + strip(x.display_title, /^Deck search: /).replace(/ \(.*$/, "") },
+  "combos.yml": { ic: "📘", c: "test", name: () => "Combos and weaknesses" },
+  "bench.yml": { ic: "📏", c: "test", name: () => "Benchmark" },
+  "exam.yml": { ic: "🎓", c: "test", name: () => "Strength exam" },
+  "auto-train.yml": { ic: "🧠", c: "train", name: () => "Automatic training" },
+  "night.yml": { ic: "🌙", c: "site", name: () => "Backup check" },
+  "pages.yml": { ic: "🌐", c: "site", name: () => "Updating the site" },
+  "web-engine.yml": { ic: "⚙️", c: "site", name: () => "Updating the browser engine" },
+  "convert-decks.yml": { ic: "🗂️", c: "site", name: () => "Converting deck lists" },
+};
+const jobOf = x => JOBS[wfOf(x)] || { ic: "⚙️", c: "site", name: () => x.display_title || x.name };
+const mins = (a, b = Date.now()) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
+const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
+
 pages.jobs = async (app) => {
-  app.innerHTML = `<div class="head"><div><h1>Jobs</h1><div class="muted">What runs on GitHub, what waits, what is planned. GitHub runs about 20 machines at a time.</div></div></div>
-    <div class="panel section" id="jnow"><p class="muted">Loading…</p></div>
-    <div class="panel section" id="jloop"></div>
-    <div class="panel section" id="jplan"></div>
-    <div class="panel section" id="jrecent"></div>`;
+  app.innerHTML = `<div class="head"><div><h1>Jobs</h1><div class="muted">What the computer is doing on GitHub, and what comes next.</div></div></div>
+    <div id="jhero" class="jhero"><p class="muted">Loading…</p></div>
+    <div id="jprog"></div><div id="jother"></div><div id="jnext"></div><div id="jrecent"></div>`;
   let lcfg = {};
   try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
+  const GEN = +lcfg.minutes || 30, MERGE = 15;
   const win = lcfg.heavy_window || { weekday: 6, start_utc: 7, end_utc: 19 };
   const inWindow = (d = new Date()) => ((d.getUTCDay() + 6) % 7) === +win.weekday && d.getUTCHours() >= +win.start_utc && d.getUTCHours() < +win.end_utc;
   const nextWindow = () => { const d = new Date(); for (let i = 0; i < 8; i++) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + i, +win.start_utc)); if (((x.getUTCDay() + 6) % 7) === +win.weekday && (i > 0 || d.getUTCHours() < +win.end_utc)) return x; } return null; };
-  const when = d => d.toLocaleString(undefined, { weekday: "long", hour: "2-digit", minute: "2-digit" });
-  drawLoop("#jloop");
+  const hm = d => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  const day = d => d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   const draw = async () => {
-    if (!$("#jnow")) return false;
-    const r = await gh(repoPath("/actions/runs?per_page=80")).catch(() => null);
-    const runs = (r && r.workflow_runs) || [];
+    if (!$("#jhero")) return false;
+    const [r, hist] = await Promise.all([
+      gh(repoPath("/actions/runs?per_page=80")).catch(() => null),
+      fetch(`${cfg.raw}/${cfg.owner}/${cfg.repo}/learned-player/history.json`, { cache: "no-store" }).then(x => x.ok ? x.json() : []).catch(() => [])]);
+    if (!$("#jhero")) return false;
+    const runs = (r && r.workflow_runs) || [], H = Array.isArray(hist) ? hist : [], last = H[H.length - 1];
     const active = runs.filter(x => x.status !== "completed" && wfOf(x) !== "night.yml");
-    const parts = await Promise.all(active.map(x => gh(repoPath(`/actions/runs/${x.id}/jobs?per_page=100`)).then(j => (j && j.jobs) || []).catch(() => [])));
-    const row = (x, jobs) => {
-      const [ic, kind] = JOB_KIND[wfOf(x)] || ["⚙", x.name], waiting = x.status !== "in_progress";
-      const done = jobs.filter(j => j.status === "completed").length, run = jobs.filter(j => j.status === "in_progress").length, wait = jobs.length - done - run;
-      const phase = wfOf(x) === "self-play.yml" ? (jobs.some(j => j.name === "merge" && j.status === "in_progress") ? "merging and measuring" : run ? `${jobs.filter(j => j.status === "in_progress" && j.name !== "merge").length} machines learning` : "") : "";
-      return `<div class="jrow"><span class="jic">${ic}</span><div class="grow"><b>${esc(x.display_title || x.name)}</b><div class="small muted">${esc(kind)} · ${waiting ? "waiting for machines" : "started " + ago(x.run_started_at || x.created_at)}${phase ? " · " + phase : ""}</div>
-        ${jobs.length > 1 ? bar(done / jobs.length, `${done} of ${jobs.length} parts done${run ? ` · ${run} running` : ""}${wait ? ` · ${wait} waiting` : ""}`) : ""}</div>
-        <div class="row" style="gap:6px"><a class="btn small" href="${esc(x.html_url)}" target="_blank" rel="noopener">GitHub</a>${cfg.token ? `<button class="btn small" data-cancel="${x.id}">Stop</button>` : ""}</div></div>`;
-    };
-    $("#jnow").innerHTML = `<h2>Now</h2>${active.length ? active.map((x, i) => row(x, parts[i])).join("") : '<p class="muted">Nothing runs.</p>'}`;
-    // the learning loop: running, or why it waits
-    const loopRun = active.find(x => wfOf(x) === "self-play.yml"), heavy = active.filter(x => HEAVY_JOBS.includes(wfOf(x))), waits = active.find(x => wfOf(x) === "loop-wait.yml");
-    const left = loopRun && +(((loopRun.display_title || "").match(/(\d+) generations? to go/) || [])[1] || 0);
-    const status = loopRun ? `🟢 Learning: one generation (${lcfg.minutes || 30} min of play on ~${lcfg.workers || 15} machines, then merge and measure)${left > 1 ? `; ${left - 1} more in this run` : ""}.`
-      : inWindow() ? "⏸ Paused: weekly window for heavy work (meta update)."
-      : heavy.length ? `⏸ Waits for: ${heavy.map(x => esc(x.display_title || x.name)).join(", ")}. It restarts within 30 minutes after.`
-      : waits ? "⏸ Waiting: it starts again within 5 minutes."
-      : "⏳ Not running: it restarts by itself; if it doesn't, the half-hourly check starts it.";
-    const st = $("#jloopstate") || (() => { const d = document.createElement("div"); d.id = "jloopstate"; d.className = "notice info"; $("#jloop").before(d); return d; })();
-    st.innerHTML = status;
-    // planned
-    const nw = nextWindow();
-    $("#jplan").innerHTML = `<h2>Planned</h2><ul class="plan">
-      <li><b>Learning loop</b> - all the time${lcfg.always === false ? " (set to nights only)" : ""}: generations of ${lcfg.minutes || 30} minutes on ${esc(rolesText(lcfg.roles))}. A heavy job started by hand goes first; the loop waits and starts again by itself.</li>
-      <li><b>Weekly window</b> - ${nw ? (inWindow() ? "now, until " + new Date(Date.UTC(nw.getUTCFullYear(), nw.getUTCMonth(), nw.getUTCDate(), +win.end_utc)).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : when(nw)) : "–"}: the loop pauses and the meta is brought up to date with the best network.</li>
-      <li><b>Backup check</b> - every half hour if GitHub's timer allows (it often skips hours): starts the loop if it ever stopped.</li>
-      <li><b>Publish site</b> - on every change, and Mondays for new cards.</li></ul>`;
-    // recent
-    const recent = runs.filter(x => x.status === "completed" && wfOf(x) !== "night.yml" && (!["pages.yml", "convert-decks.yml", "web-engine.yml"].includes(wfOf(x)) || x.conclusion === "failure")).slice(0, 15);
-    const RES = { success: ["good", "done"], failure: ["bad", "failed"], cancelled: ["grey", "stopped"] };
-    $("#jrecent").innerHTML = `<h2>Recently</h2>${recent.map(x => { const [ic] = JOB_KIND[wfOf(x)] || ["⚙"], [c, t] = RES[x.conclusion] || ["grey", x.conclusion || ""];
-      return `<a class="jrow link" href="${esc(x.html_url)}" target="_blank" rel="noopener"><span class="jic">${ic}</span><div class="grow"><b>${esc(x.display_title || x.name)}</b><div class="small muted">${ago(x.updated_at)} · ${jobDur(x.run_started_at || x.created_at, x.updated_at)}</div></div><span class="tag ${c}">${t}</span></a>`; }).join("") || '<p class="muted">Nothing yet.</p>'}`;
+    const jobsOf = new Map(await Promise.all(active.map(x => gh(repoPath(`/actions/runs/${x.id}/jobs?per_page=100`)).then(j => [x.id, (j && j.jobs) || []]).catch(() => [x.id, []]))));
+    const loop = active.find(x => wfOf(x) === "self-play.yml"), waits = active.find(x => wfOf(x) === "loop-wait.yml");
+    const heavy = active.filter(x => HEAVY_JOBS.includes(wfOf(x))), gen = last ? last.generation + 1 : null;
+    // ---- the big status
+    let cls, title, text, prog = "";
+    if (loop) {
+      const js = jobsOf.get(loop.id) || [], players = js.filter(j => j.name !== "plan" && j.name !== "merge");
+      const playing = players.filter(j => j.status === "in_progress").length, queued = players.filter(j => j.status !== "completed" && j.status !== "in_progress").length;
+      const merge = js.find(j => j.name === "merge"), merging = merge && merge.status === "in_progress";
+      // each machine plays GEN minutes from its own start; the generation ends ~MERGE minutes after the last one
+      const runningLeft = players.filter(j => j.status === "in_progress" && j.started_at).map(j => Math.max(0, GEN + 2 - mins(j.started_at)));
+      const total = GEN + MERGE + 3, leftNow = merging ? Math.max(2, MERGE - mins(merge.started_at)) : (runningLeft.length ? Math.max(...runningLeft) : GEN) + MERGE, el = total - leftNow;
+      cls = "on"; title = `Learning · generation ${gen ?? ""}`;
+      text = merging ? "The machines have played. Now the new version is measured against the best one; it replaces it only if it's clearly stronger."
+        : playing || queued ? `${playing} machine${playing === 1 ? " is" : "s are"} playing and learning${queued ? `, ${queued} still waiting for GitHub` : ""}. After ${GEN} minutes the new version is measured against the best one.`
+        : "Getting the machines ready.";
+      prog = `<div class="jbar"><i style="width:${Math.max(3, Math.min(100, Math.round(100 * el / total)))}%"></i></div><div class="small muted">${merging ? "measuring" : "playing"} · ${queued && !merging ? "the end depends on the machines still waiting" : `about ${span(Math.max(1, leftNow))} left in this generation`}</div>`;
+    } else if (inWindow()) { cls = "pause"; title = "Sunday break"; text = "The learning pauses so the meta can be brought up to date with the best version. It starts again by itself at the end of the window."; }
+    else if (heavy.length) { cls = "pause"; title = "Paused for your job"; text = `${heavy.map(x => `<b>${esc(jobOf(x).name(x))}</b>`).join(", ")} ${heavy.length > 1 ? "need" : "needs"} the machines first. The learning starts again by itself when ${heavy.length > 1 ? "they're" : "it's"} done.`; }
+    else if (waits) { cls = "pause"; title = "About to start again"; text = "The learning was paused; it restarts within 5 minutes."; }
+    else { cls = "off"; title = "Not running"; text = "The learning should restart by itself within minutes. If it stays like this, a backup check starts it every half hour."; }
+    const pubs = H.filter(e => e.published).length;
+    $("#jhero").className = "jhero " + cls;
+    $("#jhero").innerHTML = `<div class="grow"><h2><span class="jdot"></span>${title}</h2><p>${text}</p>${prog}</div>
+      ${H.length ? `<div class="jside"><b>${pubs}</b><span>better version${pubs === 1 ? "" : "s"} found</span></div>` : ""}`;
+    // ---- progress of the computer player
+    if (H.length) {
+      // scale on the usual range: one broken generation must not flatten the rest (it is drawn at the bottom)
+      const R = H.slice(-30), ys = R.map(e => 100 * e.vs_rules), med = [...ys].sort((a, b) => a - b)[Math.floor(ys.length / 2)];
+      const lo = Math.floor(Math.max(Math.min(...ys), med - 12) - 1), hi = Math.ceil(Math.max(...ys) + 1), W = 600, HH = 120;
+      const X = i => R.length > 1 ? 8 + i * (W - 16) / (R.length - 1) : W / 2, Y = v => HH - 10 - (Math.max(lo, v) - lo) / Math.max(1, hi - lo) * (HH - 20);
+      const line = R.map((e, i) => `${X(i).toFixed(1)},${Y(100 * e.vs_rules).toFixed(1)}`).join(" ");
+      const b = last.belief, guess = b && b.equal_chances_error ? 1 - b.guess_error / b.equal_chances_error : null;
+      const card = (big, label, hint, tone = "") => `<div class="jstat ${tone}"><b>${big}</b><span>${label}</span><small>${hint}</small></div>`;
+      const vp = last.vs_published, ve = last.expert_vs_league;
+      $("#jprog").innerHTML = `<div class="panel section"><div class="row spread"><h2 style="margin:0">How strong is it?</h2><span class="small muted">last generation: ${last.generation} · ${ago(last.time.replace(" ", "T") + "Z")}</span></div>
+        <div class="jstats">
+          ${card(pct(last.vs_rules, 0), "wins against the old player", "the rule-based player it started from")}
+          ${card(vp == null ? "–" : pct(vp, 0), "against its best version", "a new version needs about 55% to replace it", vp > 0.55 ? "good" : "")}
+          ${card(ve == null ? "–" : pct(ve, 0), "thinking vs self-play", "above 50%: learning from its own thinking works better", ve > 0.52 ? "good" : "")}
+          ${card(guess == null ? "–" : pct(guess, 0), "better at guessing hidden cards", "than guessing blindly from the decklist")}
+        </div>
+        <div class="small muted" style="margin:14px 0 4px">Wins against the old player, last ${R.length} generations · <span class="gdot"></span> a better version was found</div>
+        <svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none">
+          <line x1="0" x2="${W}" y1="${Y(hi - 1)}" y2="${Y(hi - 1)}" class="grid"/><line x1="0" x2="${W}" y1="${Y(lo + 1)}" y2="${Y(lo + 1)}" class="grid"/>
+          <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          ${R.map((e, i) => e.published ? `<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Y(100 * e.vs_rules).toFixed(1)}" y2="${Y(100 * e.vs_rules).toFixed(1)}" stroke="var(--good)" stroke-width="10" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>Generation ${e.generation}: a better version</title></line>` : "").join("")}
+        </svg><div class="row spread small muted"><span>generation ${R[0].generation}</span><span>between ${lo + 1}% and ${hi - 1}%</span><span>generation ${last.generation}</span></div></div>`;
+    }
+    // ---- other jobs running now
+    const others = active.filter(x => x !== loop && x !== waits);
+    $("#jother").innerHTML = others.length ? `<div class="panel section"><h2>Also running</h2>${others.map(x => {
+      const j = jobOf(x), js = jobsOf.get(x.id) || [], done = js.filter(q => q.status === "completed").length, run = js.filter(q => q.status === "in_progress").length;
+      return `<div class="jcard ${j.c}"><span class="jic">${j.ic}</span><div class="grow"><b>${esc(j.name(x))}</b><div class="small muted">${x.status === "in_progress" ? "started " + ago(x.run_started_at || x.created_at) : "waiting for machines"}${js.length > 1 ? ` · ${done} of ${js.length} parts done${run ? `, ${run} running` : ""}` : ""}</div>
+        ${js.length > 1 ? `<div class="jbar thin"><i style="width:${Math.round(100 * done / js.length)}%"></i></div>` : ""}</div>
+        <div class="jact"><a class="link small" href="${esc(x.html_url)}" target="_blank" rel="noopener">details</a>${cfg.token ? `<button class="link small neg" data-cancel="${x.id}">stop</button>` : ""}</div></div>`; }).join("")}</div>` : "";
+    // ---- what comes next
+    const nw = nextWindow(), steps = [];
+    if (loop) steps.push(["🔁", "Next generation", "right after this one, by itself"]);
+    else if (heavy.length || waits) steps.push(["🔁", "Learning starts again", "as soon as the machines are free (checked every 5 minutes)"]);
+    steps.push(["🔁", "Every generation", `${GEN} min of play on ${esc(rolesText(lcfg.roles))}, then ~${MERGE} min to measure it`]);
+    if (nw) steps.push(["🗓️", inWindow() ? "Sunday break, now" : `Sunday break · ${day(nw)}`, `${hm(nw)}–${hm(new Date(Date.UTC(nw.getUTCFullYear(), nw.getUTCMonth(), nw.getUTCDate(), +win.end_utc)))}: the meta is updated with the best version`]);
+    steps.push(["✋", "Your own tests and trainings", "go first: the learning pauses while they run"]);
+    $("#jnext").innerHTML = `<div class="panel section"><h2>What comes next</h2><ol class="jtime">${steps.map(([ic, t, d]) => `<li><span class="jic">${ic}</span><div><b>${t}</b><div class="small muted">${d}</div></div></li>`).join("")}</ol></div>`;
+    // ---- done recently (site upkeep only when it failed)
+    const RES = { success: ["good", "done"], failure: ["bad", "failed"], cancelled: ["grey", "stopped"], skipped: ["grey", "skipped"] };
+    const recent = runs.filter(x => x.status === "completed" && wfOf(x) !== "night.yml" && (JOBS[wfOf(x)] || {}).c !== "site" || (x.status === "completed" && x.conclusion === "failure")).slice(0, 12);
+    $("#jrecent").innerHTML = `<div class="panel section"><h2>Done recently</h2>${recent.map(x => { const j = jobOf(x), [c, t] = RES[x.conclusion] || ["grey", x.conclusion || ""];
+      return `<a class="jrow" href="${esc(x.html_url)}" target="_blank" rel="noopener"><span class="jic">${j.ic}</span><div class="grow"><b>${esc(j.name(x))}</b><div class="small muted">${ago(x.updated_at)} · took ${span(mins(x.run_started_at || x.created_at, x.updated_at))}</div></div><span class="tag ${c}">${t}</span></a>`; }).join("") || '<p class="muted">Nothing yet.</p>'}</div>`;
     $$("[data-cancel]").forEach(b => b.onclick = async () => {
       if (!confirm("Stop this job?")) return;
       b.disabled = true;
       try { await gh(repoPath(`/actions/runs/${b.dataset.cancel}/cancel`), { method: "POST" }); toast("Stopping…"); setTimeout(draw, 4000); } catch (e) { toast("Could not stop: " + e.message, true); b.disabled = false; }
     });
-    return !!cfg.token;   // refresh every 30 s (needs the token: GitHub allows few calls without it)
+    return !!cfg.token;
   };
   poll(draw);
 };
+const ROLE_WORDS = { expert: ["learning from its thinking", "learning from their thinking"], league: ["playing the league", "playing the league"], exploit: ["weakness hunter", "weakness hunters"], belief: ["hidden-card guesser", "hidden-card guessers"] };
+const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ").replace(/^(\d+) learning/, "$1 machines learning") || "the usual machines";
 pages.training = async (app) => {
   let first = loadJobs(); first.catch(() => {});
   const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);

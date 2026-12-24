@@ -727,11 +727,47 @@ table.compact td .tile { width: 40px; display: inline-block; margin-right: 2px; 
 .loopgrid .stat b { font-size: 20px; }
 .loopchart { width: 100%; height: 70px; display: block; margin-top: 4px; background: var(--panel2); border-radius: 8px; }
 @media (max-width: 700px) { .loopgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* jobs page */
-.jrow { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line2); color: inherit; text-decoration: none; }
+/* jobs page, v2 */
+.jhero { display: flex; gap: 16px; align-items: flex-start; padding: 20px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 16px; border-left: 6px solid var(--muted); }
+.jhero.on { border-left-color: var(--good); }
+.jhero.pause { border-left-color: var(--warn); }
+.jhero h2 { margin: 0 0 6px; font-size: 22px; }
+.jhero p { margin: 0 0 10px; line-height: 1.5; }
+.jhero .jdot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); margin-right: 10px; vertical-align: middle; position: relative; top: -2px; }
+.jhero.on .jdot { background: var(--good); box-shadow: 0 0 0 0 var(--good); animation: jpulse 2s infinite; }
+.jhero.pause .jdot { background: var(--warn); }
+@keyframes jpulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); } 70% { box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.jhero .jside { text-align: center; padding-left: 16px; border-left: 1px solid var(--line); flex: none; }
+.jhero .jside b { display: block; font-size: 30px; line-height: 1; }
+.jhero .jside span { font-size: 12px; color: var(--muted); }
+.jbar { height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: 4px 0 6px; }
+.jbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--good)); transition: width .6s; }
+.jbar.thin { height: 6px; margin-top: 8px; }
+.jstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.jstat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.jstat b { font-size: 26px; line-height: 1.1; }
+.jstat span { font-weight: 600; font-size: 13px; }
+.jstat small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.jstat.good b { color: var(--good); }
+.jchart { width: 100%; height: 120px; display: block; background: var(--panel2); border-radius: 10px; }
+.jchart .grid { stroke: var(--line); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.gdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--good); vertical-align: middle; }
+.jcard { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); margin-top: 10px; }
+.jcard .jact { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.jic { font-size: 20px; width: 34px; height: 34px; border-radius: 50%; background: var(--soft); display: flex; align-items: center; justify-content: center; flex: none; }
+.jcard.learn .jic, .jrow .jic { background: var(--accent-soft); }
+.jcard.train .jic { background: var(--good-soft); }
+.jcard.test .jic { background: var(--warn-soft); }
+ol.jtime { list-style: none; margin: 10px 0 0; padding: 0; position: relative; }
+ol.jtime::before { content: ""; position: absolute; left: 16px; top: 18px; bottom: 18px; width: 2px; background: var(--line); }
+ol.jtime li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; position: relative; }
+ol.jtime li .jic { background: var(--panel); border: 2px solid var(--line); font-size: 16px; }
+.jrow { display: flex; gap: 12px; align-items: center; padding: 10px 6px; border-bottom: 1px solid var(--line2); color: inherit; text-decoration: none; border-radius: 8px; }
 .jrow:last-child { border-bottom: 0; }
-.jrow.link:hover { background: var(--panel2); }
-.jrow .jic { font-size: 20px; width: 28px; text-align: center; flex: none; }
-.jrow .prog { margin-top: 6px; }
-ul.plan { margin: 0; padding-left: 18px; } ul.plan li { margin: 6px 0; }
-#jloopstate { margin-bottom: 12px; }
+.jrow:hover { background: var(--panel2); }
+@media (max-width: 700px) {
+  .jstats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jhero { flex-wrap: wrap; padding: 16px; }
+  .jhero .jside { border-left: 0; padding-left: 0; display: flex; gap: 8px; align-items: baseline; }
+  .jhero .jside b { font-size: 22px; display: inline; }
+}
