@@ -777,9 +777,12 @@ const startTraining = d => dispatch("train.yml", { deck: d.name, opponents: "all
 async function loadMeta() {
   const ids = await loadRunList(), decks = Store.decks;
   const tests = (await Promise.all(ids.slice(0, 40).map(id => loadSummary(id).catch(() => null)))).filter(r => r && r.brains);
-  // Only games of the strongest player that has tested most decks count: thinks ahead, else the learned player, else the old rules.
-  const by = k => tests.filter(r => r.agent === k), most = rs => { const t = new Set(rs.flatMap(r => r.ranking.map(x => x.deck))); return decks.filter(d => t.has(d.name)).length > decks.length / 2; };
-  const player = ["search", "net"].find(k => most(by(k))) || "heuristic", runs = by(player);
+  // Only games of the strongest player count, as soon as they cover most decks well enough to rank them; until then the older tests.
+  const by = k => tests.filter(r => (r.agent === "search") === (k === "search") && r.agent !== "net");
+  const covers = rs => { const o = new Map(decks.map(d => [d.name, new Set()]));
+    for (const r of rs) for (const m of r.matchups) if (m.games && o.has(m.a) && o.has(m.b)) { o.get(m.a).add(m.b); o.get(m.b).add(m.a); }
+    return [...o.values()].filter(x => x.size >= (decks.length - 1) / 2).length > decks.length / 2; };
+  const player = covers(by("search")) ? "search" : "heuristic", runs = by(player);
   const pairs = new Map(), exists = new Set(decks.map(d => d.name)), seen = new Map(), listed = new Map();
   for (const r of runs) {
     for (const m of r.matchups) {
