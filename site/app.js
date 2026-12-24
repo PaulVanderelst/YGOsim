@@ -785,9 +785,9 @@ const startTraining = d => dispatch("train.yml", { deck: d.name, opponents: "all
 async function loadMeta() {
   const ids = await loadRunList(), decks = Store.decks;
   const tests = (await Promise.all(ids.slice(0, 40).map(id => loadSummary(id).catch(() => null)))).filter(r => r && r.brains);
-  // The learned player is the strongest: once it has tested most decks, only its games count. Until then, the old player's.
-  const byNet = tests.filter(r => r.agent === "net"), tested = new Set(byNet.flatMap(r => r.ranking.map(x => x.deck)));
-  const runs = decks.filter(d => tested.has(d.name)).length > decks.length / 2 ? byNet : tests.filter(r => r.agent === "heuristic");
+  // Only games of the strongest player that has tested most decks count: thinks ahead, else the learned player, else the old rules.
+  const by = k => tests.filter(r => r.agent === k), most = rs => { const t = new Set(rs.flatMap(r => r.ranking.map(x => x.deck))); return decks.filter(d => t.has(d.name)).length > decks.length / 2; };
+  const player = ["search", "net"].find(k => most(by(k))) || "heuristic", runs = by(player);
   const pairs = new Map(), exists = new Set(decks.map(d => d.name)), seen = new Map(), listed = new Map();
   for (const r of runs) {
     for (const m of r.matchups) {
@@ -805,7 +805,7 @@ async function loadMeta() {
   });
   rows.sort((a, b) => b.ranked - a.ranked || (b.rate ?? -1) - (a.rate ?? -1));
   rows.filter(r => r.ranked).forEach((r, i) => { r.rank = i + 1; });
-  return { rows, runs, byDeck: new Map(rows.map(r => [r.deck, r])), ranked: rows.filter(r => r.ranked).length };
+  return { rows, runs, player, byDeck: new Map(rows.map(r => [r.deck, r])), ranked: rows.filter(r => r.ranked).length };
 }
 // The meta, loaded once per visit (pickers and the Play page read it)
 const getMeta = () => Store.metaP || (Store.metaP = loadMeta().then(m => (Store.meta = m)).catch(() => { Store.metaP = null; return null; }));
@@ -822,7 +822,8 @@ function metaLine(meta, name) {
 const TIERS = [["S", 0.6, "60% or more"], ["A", 0.55, "55–60%"], ["B", 0.5, "50–55%"], ["C", 0.4, "40–50%"], ["D", 0, "under 40%"]];
 const tierOf = rate => TIERS.findIndex(t => rate >= t[1]);
 const tierBadge = m => { const t = tierOf(m.rate); return `<span class="tbadge t${t}" title="Tier: ${TIERS[t][0]}, ${TIERS[t][2]}">${TIERS[t][0]}</span>`; };
-const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.ceil(pairs / 20) * games * 6 / 60) : Math.max(4, Math.round(4 + pairs * games / 5000));
+const timeText = m => m < 100 ? `${m} min` : `${Math.round(m / 60)} h`;
+const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.ceil(pairs / 15) * games * 6 / 60) : Math.max(4, Math.round(4 + pairs * games / 5000));
 
 // ------------------------------------------------------------------ choosing decks
 // One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
@@ -1461,13 +1462,13 @@ pages.test = async (app, _, params) => {
       <div class="section" id="oppbox"><h3><span id="t2">Opponents</span> <a class="small" href="#" id="allopp">all</a> · <a class="small" href="#" id="noopp">none</a></h3><div id="opps"></div></div>
       <div class="form section">
         <label class="field">Name<input id="fname" type="text" placeholder="e.g. scrap vs field"></label>
-        <label class="field">Games per matchup<input id="games" type="number" value="400" min="20" max="20000"></label>
+        <label class="field">Games per matchup<input id="games" type="number" value="100" min="20" max="20000"></label>
       </div><details class="section"><summary>More settings</summary><div class="form section">
-        <label class="field">Player<select id="agent"><option value="net">learned (default)</option><option value="search">thinks ahead (strongest, much slower)</option><option value="heuristic">old rule-based</option><option value="random">random</option></select></label>
+        <label class="field">Player<select id="agent"><option value="search">thinks ahead (strongest, slow)</option><option value="net">learned (fast)</option><option value="heuristic">old rule-based</option><option value="random">random</option></select></label>
         <label class="field">Rules<select id="rules">${["mr2", "mr3", "mr3-draw", "mr4", "mr5"].map(r => `<option ${r === ((firstFmt && firstFmt.rules) || "mr3") ? "selected" : ""}>${r}</option>`).join("")}</select></label>
         <label class="field">Seed<input id="seed" type="number" value="${Math.floor(Math.random() * 100000)}"></label>
         <label class="check" style="align-self:end"><input id="brains" type="checkbox" checked> use trained players</label>
-      </div><p class="small muted">Only tests with the learned player count for the meta.</p></details>
+      </div><p class="small muted">The meta counts only tests with the strongest player that has tested most decks: thinks ahead.</p></details>
       <div id="warn" class="section"></div>
       <div class="row spread"><span id="summary" class="muted"></span><button class="btn primary" id="go">⚔ Start test</button></div>
     </div>`;
@@ -1493,7 +1494,7 @@ pages.test = async (app, _, params) => {
     state.pairs = pairs;
     const slow = $("#agent").value === "search";
     const mins = testMinutes(pairs, g, slow);
-    $("#summary").innerHTML = pairs ? `<b>${pairs}</b> matchup${pairs > 1 ? "s" : ""} × ${g} games = <b>${(pairs * g).toLocaleString()}</b> games · roughly ${mins} minutes${slow && g > 200 ? ' · <span class="neg">for the thinking player, 50–100 games per matchup is plenty</span>' : ""}` : "Pick at least two different decks.";
+    $("#summary").innerHTML = pairs ? `<b>${pairs}</b> matchup${pairs > 1 ? "s" : ""} × ${g} games = <b>${(pairs * g).toLocaleString()}</b> games · roughly ${timeText(mins)}${slow && g > 200 ? ' · <span class="neg">for the thinking player, 50–100 games per matchup is plenty</span>' : ""}` : "Pick at least two different decks.";
     $("#go").disabled = !pairs;
   };
   $$("input[name=mode]").forEach(r => r.onchange = () => { state.mode = r.value; draw(); });
@@ -1742,14 +1743,14 @@ pages.training = async (app) => {
 pages.meta = async (app) => {
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const meta = await loadMeta(), { rows } = meta, ranked = rows.filter(r => r.ranked), rest = rows.filter(r => !r.ranked);
-  const stale = rows.filter(r => !r.ranked || r.changed), N = rows.length, all = N * (N - 1) / 2, GAMES = 400;
+  const stale = rows.filter(r => !r.ranked || r.changed), N = rows.length, all = N * (N - 1) / 2, GAMES = 100;
   const some = stale.length * (N - stale.length) + stale.length * (stale.length - 1) / 2, partial = stale.length > 0 && stale.length < N * 0.7;
   const cell = (a, b) => (meta.byDeck.get(a).opp.find(o => o.name === b) || null);
   const names = rows.filter(r => r.opp.length).map(r => r.deck);
-  app.innerHTML = `<div class="head"><div><h1>Meta</h1><div class="muted">How strong each deck is when the learned player plays both sides. Every number is the average win rate against the other decks.</div></div></div>
+  app.innerHTML = `<div class="head"><div><h1>Meta</h1><div class="muted">How strong each deck is when the computer plays both sides (${{ search: "thinks ahead, the strongest player", net: "learned player" }[meta.player] || "old rule-based player"}). Every number is the average win rate against the other decks.</div></div></div>
     <div id="mjobs"></div>
-    <div class="panel"><div class="row spread"><div>${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> ${stale.length > 1 ? "are" : "is"} new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}<div class="small muted">A test plays ${GAMES} games per matchup.</div></div>
-      <div class="row">${partial ? `<button class="btn primary" id="msome">⚔ Test those ${stale.length} <small>~${testMinutes(some, GAMES)} min</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">⚔ Test all decks <small>~${testMinutes(all, GAMES)} min</small></button><a class="btn" href="#/test">Custom test…</a></div></div></div>
+    <div class="panel"><div class="row spread"><div>${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> ${stale.length > 1 ? "are" : "is"} new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}<div class="small muted">A test plays ${GAMES} games per matchup; both sides think ahead, so it takes hours.</div></div>
+      <div class="row">${partial ? `<button class="btn primary" id="msome">⚔ Test those ${stale.length} <small>~${timeText(testMinutes(some, GAMES, true))}</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">⚔ Test all decks <small>~${timeText(testMinutes(all, GAMES, true))}</small></button><a class="btn" href="#/test">Custom test…</a></div></div></div>
     ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
       return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(r.deck)}</small>${r.changed ? '<span class="flag" title="Its list changed since the last test">✎</span>' : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
       <p class="small muted">Tap a deck for its matchups and best cards.${ranked.some(r => r.changed) ? " ✎ = the list changed since its last test." : ""}</p></div>` : ""}
@@ -1764,7 +1765,7 @@ pages.meta = async (app) => {
   const go = (btn, inputs, n) => btn && (btn.onclick = async () => {
     if (needToken()) return;
     btn.disabled = true;
-    try { await startTest({ games: String(GAMES), agent: "net", brains: "true", rules: rulesOf(null), seed: String(Math.floor(Math.random() * 100000)), ...inputs }); toast(`Test started: ${n} matchups`); setTimeout(() => { if (location.hash.startsWith("#/meta")) poll(jobs); }, 4000); }
+    try { await startTest({ games: String(GAMES), agent: "search", brains: "true", rules: rulesOf(null), seed: String(Math.floor(Math.random() * 100000)), ...inputs }); toast(`Test started: ${n} matchups`); setTimeout(() => { if (location.hash.startsWith("#/meta")) poll(jobs); }, 4000); }
     catch (e) { toast("Could not start: " + e.message, true); btn.disabled = false; }
   });
   go($("#msome"), { name: `${stale.length} new or changed deck${stale.length > 1 ? "s" : ""}`, mode: "gauntlet", decks: stale.map(r => r.deck).join(","), opponents: "all" }, some);

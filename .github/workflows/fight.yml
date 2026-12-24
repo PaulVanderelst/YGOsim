@@ -21,12 +21,12 @@ on:
         default: 'all'
       games:
         description: 'Games per matchup'
-        default: '500'
+        default: '100'
       agent:
-        description: 'Player: net (learned by self-play, the default), heuristic (old rule-based player), search (thinks ahead with the network, much slower), random'
+        description: 'Player: search (thinks ahead with the network: strongest, slow, used for the meta), net (learned by self-play, fast), heuristic (old rule-based player), random'
         type: choice
-        options: [net, heuristic, search, random]
-        default: net
+        options: [search, net, heuristic, random]
+        default: search
       brains:
         description: 'Use each deck''s learned brain when it has one'
         type: boolean

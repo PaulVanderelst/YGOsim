@@ -398,9 +398,10 @@ The four settings can't be told apart one by one; the strength exam has more gam
 3. **After the last round** `scripts/night_meta.py` updates the meta: new or changed decks play all others; a full test when there is none yet, or when
    the last one is a week old and a better network is out.
 
-Meta tests are played by the learned player since this day; the tier list uses only its games once it has tested most decks (before: the old
-player). It is as fast as the old player (42 against 36 games/s here), and matchups differ: HAT against Sylvan 38.7% instead of 24.0% (300 games).
-Not automatic: deck lists are not changed by themselves (workflow *Deck search*), and "thinks ahead" is not used for the meta (too slow).
+Meta tests are played by **thinks ahead** on both sides (about 10 s per duel on 2 cores, 100 games per matchup, 5-8 hours for all decks): slow, but the
+strongest player. The tier list uses only the games of the strongest player that has tested most decks. For quick tests: `net`, as fast as the old
+player (42 against 36 games/s here). Against the old player's results, matchups differ: HAT against Sylvan 38.7% instead of 24.0% (300 games).
+Not automatic: deck lists are not changed by themselves (workflow *Deck search*, played by `net`).
 GitHub's timer runs hours late or not at all; outside the night window it starts nothing.
 
 Strength exam of 24 Dec (published network, same deck on both sides): network against the old player 81.0% (6,600 games); thinks ahead against the
