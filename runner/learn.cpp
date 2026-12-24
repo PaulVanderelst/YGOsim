@@ -450,6 +450,49 @@ static int expert_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	return 0;
 }
 
+// ---------------------------------------------------------------- mode "versus": which thinking player is stronger?
+// The thinking player of training (runner/expert.h, no noise, hidden cards from the guesser) against the look-ahead player that the
+// Play page used before (runner/search.h), same network, random decks, each side playing first half of the time.
+struct LiveSearch : SearchAgent {  // the search player reads the life points from the game view, as in the browser
+	using SearchAgent::SearchAgent;
+	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) override { lp[0] = v.lp[0]; lp[1] = v.lp[1]; return SearchAgent::respond(type, p, n, attempt, v); }
+};
+static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, uint64_t seed) {
+	g_expert.sims = (int)num("sims", 32); g_expert.consider = (int)num("consider", 8); g_expert.c_scale = num("cscale", 0.1); g_expert.noise = false;
+	g_search.procs = (int)num("procs", 2); g_search.net = &net; g_search.fair = true; g_search.rollouts = (int)num("rollouts", 20);
+	g_game_seconds = num("game-seconds", 1800);
+	bl::Belief belief;
+	if (a.count("belief") && belief.load_file(a["belief"])) { belief.add_cards(codes); g_belief = &belief; }
+	double minutes = num("minutes", 60); int games = (int)num("games", 1000000);
+	auto t0 = std::chrono::steady_clock::now();
+	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
+	double won = 0; int n = 0, errors = 0;
+	printf("expert (%d play-outs, %d options, guesser %s) vs search (%d play-outs per option)\n", g_expert.sims, g_expert.consider, g_belief ? "on" : "off", g_search.rollouts); fflush(stdout);
+	for (int gi = 0; gi < games && secs() < minutes * 60; gi++) {
+		uint64_t x = seed * 1000003 + (uint64_t)gi * 7919;
+		Seat st[2]; int ex = gi & 1;   // seat of the expert; seat 0 plays first
+		st[0].deck = all[(size_t)(splitmix(x) % all.size())]; st[1].deck = all[(size_t)(splitmix(x) % all.size())];
+		for (int pl = 0; pl < 2; pl++) {
+			st[pl].net = &net; st[pl].temp = 0; st[pl].rec = nullptr;
+			st[pl].make = [&, pl, ex](uint64_t sd) -> std::unique_ptr<HeuristicAgent> {
+				const Brain* br[2] = {&g_brains[(size_t)st[0].deck], &g_brains[(size_t)st[1].deck]};
+				std::unique_ptr<HeuristicAgent> r;
+				if (pl == ex) { auto e = std::make_unique<ExpertAgent>(sd, &net, *br[pl]); e->brains[0] = br[0]; e->brains[1] = br[1]; r = std::move(e); }
+				else { auto s2 = std::make_unique<LiveSearch>(sd, *br[pl]); s2->brains[0] = br[0]; s2->brains[1] = br[1]; r = std::move(s2); }
+				if (!g_books[(size_t)st[pl].deck].empty()) r->book = &g_books[(size_t)st[pl].deck];
+				return r;
+			};
+		}
+		double r = play(st, splitmix(x));
+		if (r < 0) { errors++; continue; }
+		won += ex == 0 ? r : 1 - r; n++;
+		printf("game %d: expert %s (%.1f%% of %d, %.1f min)\n", gi, (ex == 0 ? r : 1 - r) > 0.5 ? "won" : "lost", 100 * won / n, n, secs() / 60); fflush(stdout);
+	}
+	printf("TOTAL expert vs search: %.1f%% of %d games (+/- %.1f)%s\n", 100 * won / std::max(1, n), n, 98 / std::sqrt((double)std::max(1, n)), errors ? " (engine errors)" : "");
+	if (a.count("json")) std::ofstream(a["json"]) << "{\"wins\":" << won << ",\"games\":" << n << "}\n";
+	return 0;
+}
+
 // ---------------------------------------------------------------- mode "belief": learn to guess the opponent's hidden cards
 // Fast games (network on both sides); at some questions the situation is kept with the true hidden cards of the opponent.
 static int belief_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, int threads, uint64_t seed) {
@@ -538,7 +581,7 @@ int main(int argc, char** argv) {
 	std::map<std::string, std::string> a; std::vector<std::string> files;
 	for (int i = 2; i < argc; i++) { std::string k = argv[i]; if (k.rfind("--", 0) == 0 && i + 1 < argc) a[k.substr(2)] = argv[++i]; else files.push_back(k); }
 	auto num = [&](const char* k, double d) { return a.count(k) ? std::atof(a[k].c_str()) : d; };
-	if (mode != "train" && mode != "eval" && mode != "average" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
+	if (mode != "train" && mode != "eval" && mode != "average" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit" && mode != "versus") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
 	g_log_limit = 0;
 	for (auto& f : fs::directory_iterator(a.count("cdb") ? a["cdb"] : "vendor/cdb")) if (f.path().extension() == ".cdb") load_cards(f.path().string());
 	if (mode == "average") {
@@ -615,6 +658,7 @@ int main(int argc, char** argv) {
 	}
 	if (mode == "expert") return expert_mode(net, a, num, codes, all, threads, seed);
 	if (mode == "fit") return fit_mode(net, a, num, threads, seed);
+	if (mode == "versus") return versus_mode(net, a, num, codes, all, seed);
 	if (mode == "belief") return belief_mode(net, a, num, codes, all, threads, seed);
 	// ---- training
 	std::vector<Net> pool;

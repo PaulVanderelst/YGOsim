@@ -1,0 +1,78 @@
+name: Versus
+
+run-name: "Versus: expert search vs Play-page search"
+
+# Which thinking player is stronger: the one of training (runner/expert.h: the network picks the options to try, the better half
+# gets more play-outs, hidden cards dealt from the guesser) or the look-ahead player the Play page used (runner/search.h)?
+# Same network (site/engine/net.bin), random decks. Two budgets of the expert are measured at once.
+
+on:
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: 'Machines per budget (4 cores each)'
+        default: '4'
+      minutes:
+        description: 'Minutes of games per machine'
+        default: '40'
+      sims:
+        description: 'Play-outs per decision of the expert, two budgets'
+        default: '16,32'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.p.outputs.list }}
+    steps:
+      - id: p
+        env: { W: '${{ inputs.workers }}', S: '${{ inputs.sims }}' }
+        run: |
+          python3 -c "
+          import json, os
+          w = max(1, min(9, int(os.environ['W'] or 5)))
+          sims = [int(x) for x in os.environ['S'].split(',') if x.strip()][:2]
+          print('list=' + json.dumps([{'id': i * 100 + k + 1, 'sims': s} for i, s in enumerate(sims) for k in range(w)]))" >> "$GITHUB_OUTPUT"
+
+  play:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        w: ${{ fromJSON(needs.plan.outputs.list) }}
+    name: sims ${{ matrix.w.sims }} · ${{ matrix.w.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-sim
+      - name: Play
+        run: |
+          bash scripts/selfplay.sh build
+          mkdir -p out
+          ./learn versus --in site/engine/net.bin --belief site/engine/belief.bin --procs 4 --minutes ${{ inputs.minutes }} \
+            --sims ${{ matrix.w.sims }} --consider 8 --seed ${{ matrix.w.id }} --json out/v-${{ matrix.w.sims }}-${{ matrix.w.id }}.json | tail -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v-${{ matrix.w.id }}
+          path: out/
+
+  total:
+    needs: play
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: res }
+      - run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, json, math, collections
+          t = collections.defaultdict(lambda: [0.0, 0])
+          for f in glob.glob("res/*/v-*.json"):
+              s = f.split("/")[-1].split("-")[1]; j = json.load(open(f)); t[s][0] += j["wins"]; t[s][1] += j["games"]
+          for s, (w, n) in sorted(t.items(), key=lambda x: int(x[0])):
+              print(f"expert, {s} play-outs, vs Play-page search: {100 * w / max(1, n):.1f}% of {n} games (+/- {98 / math.sqrt(max(1, n)):.1f})")
+          PY
