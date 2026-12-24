@@ -110,7 +110,7 @@ window.playPage = async (app, _arg, params) => {
   };
   // matchup of the two chosen decks in the meta tests
   const matchHtml = () => { const mu = matchupOf(Store.meta, sel.me, sel.ai);
-    return mu ? `<span class="pmu" title="Win rate of ${esc(sel.me)} against ${esc(sel.ai)}: ${mu.games} computer-vs-computer games in the meta tests"><b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b><small>your deck wins</small></span>` : ""; };
+    return mu ? `<span class="pmu" title="Win rate of ${esc(sel.me)} against ${esc(sel.ai)}: ${mu.games} computer-vs-computer games in the meta tests"><b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b><small>${mu.rate >= 0.5 ? "you're favoured" : `${pct(1 - mu.rate, 0)} for them`}</small></span>` : ""; };
   let duels = [];
   const notes = async () => {
     const at = sel.ai, brain = deckByName(at).hasBrain ? await loadBrain(at) : null, v = brain && brain.training && brain.training.validation;

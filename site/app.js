@@ -984,11 +984,12 @@ pages.decks = async (app) => {
   }
   // One tile per deck. A deck with several versions shows one of them: the one used last, or one that matches the search or filter.
   function decksByFamily(list, order) {
-    const blocks = [...groupBy(list, famOf).values()].map(v => ({ v: versionsOf(v[0]), show: activeVersion(v[0], v) }));
-    blocks.sort((a, b) => order(a.show, b.show) || deckTitle(a.show).localeCompare(deckTitle(b.show)));
-    const html = list => `<div class="decks">${list.map(x => deckCardHtml(x.show)).join("")}</div>`;
-    // the user's own decks first; a deck with at least one version in the crate counts as theirs
-    const own = blocks.filter(x => x.v.some(d => d.mine)), rest = blocks.filter(x => !own.includes(x));
+    // families in order (by their best version), each version its own tile, side by side; your versions in the crate block
+    const fams = [...groupBy(list, famOf).values()].map(v => ({ all: [...v].sort(versionOrder), key: [...v].sort((a, b) => order(a, b))[0] }));
+    fams.sort((a, b) => order(a.key, b.key) || famOf(a.key).localeCompare(famOf(b.key)));
+    const tiles = pick => fams.flatMap(f => f.all.filter(pick));
+    const html = list => `<div class="decks">${list.map(deckCardHtml).join("")}</div>`;
+    const own = tiles(d => d.mine), rest = tiles(d => !d.mine);
     if (!own.length) return (decks.some(d => d.mine) || query ? "" : '<button class="btn cratehint" id="crate">📦 Choose which decks are yours</button>') + html(rest);
     // your decks in one block (no mark on each deck), then the others
     return `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${own.length}</span> <button class="link" id="crate">change</button></h3>${html(own)}</section>${rest.length ? `<h3 class="group">Training decks</h3>${html(rest)}` : ""}`;
@@ -996,13 +997,15 @@ pages.decks = async (app) => {
   const myScore = d => mine.has(d.name) ? ` <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : "";
   function deckCardHtml(d) {
       const issues = validate(d), id = coverOf(d), why = deckMatch(d, query);
-      const several = versionsOf(d).length > 1, own = d.mine ? "mine" : "", link = `href="#/deck/${encodeURIComponent(d.name)}"`;
-      return `${several ? `<div class="deckcard several ${own}"><a class="dmain" ${link}>` : `<a class="deckcard ${own}" ${link}>`}
-        ${id ? artTag(id) : '<span class="art"></span>'}
-        <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>
+      // one tile per version: the family's picture, the version's own picture small in the corner, its name under the deck's
+      const vs = versionsOf(d), several = vs.length > 1, own = d.mine ? "mine" : "", link = `href="#/deck/${encodeURIComponent(d.name)}"`;
+      const famId = several ? coverOf(vs[0]) : id, inset = several && id && id !== famId ? `<span class="vart">${artTag(id)}</span>` : "";
+      return `<a class="deckcard ${several ? "ver" : ""} ${own}" ${link}>
+        <span class="artwrap">${famId ? artTag(famId) : '<span class="art"></span>'}${inset}</span>
+        <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>${several ? `<span class="vname">${esc(shortLabel(d))}</span>` : ""}
           <span class="res"><span data-latest="${esc(d.name)}"><span class="muted">…</span></span>${myScore(d)}</span>
           <span class="meta">${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format && d.format !== usualFormat() ? formatOf(d)?.name || d.format : "")}</span></span></span>
-      </a>${several ? versionTabs(d) + "</div>" : ""}`;
+      </a>`;
   }
   // place in the meta, filled in once the tests have loaded
   function fillLatest() {
