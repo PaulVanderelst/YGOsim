@@ -682,8 +682,7 @@ a.trow:hover { text-decoration: none; background: var(--accent-soft); }
 .lastline .muted { color: #c9cfdf; }
 .fc.last, .fz.last { outline: 3px solid #ff9d2e; outline-offset: 1px; box-shadow: 0 0 14px #ff9d2e; }
 .fc.tgt, .fz.tgt { outline: 3px dashed #ff5a5a; outline-offset: 1px; }
-.plevel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 14px; }
-.plevel .seg button, .toolbar .seg [data-level] { padding: 8px 14px; font-size: 14px; }
+
 .seg button:disabled { opacity: .45; cursor: default; }
 
 /* combo book */

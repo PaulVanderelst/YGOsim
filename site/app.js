@@ -715,10 +715,6 @@ function syncDuels() {
   return duelSync;
 }
 function changeDuels(op) { LS.set("duelsPending", JSON.stringify([...lsJSON("duelsPending", []), op])); return syncDuels(); }
-// The computer players you can duel; duels against the basic one carry no `agent`.
-const AGENTS = { basic: { icon: "⚡", name: "Basic", note: "Plays at once, with what it learned from playing against itself." },
-  think: { icon: "🔭", name: "Thinks ahead", note: "Tries its options a few turns ahead before each move. Stronger, and takes a moment to think." } };
-const agentOf = x => x.agent === "think" ? "think" : "basic";
 function tally(duels) {
   const w = duels.filter(x => x.r === "w").length, l = duels.filter(x => x.r === "l").length, d = duels.length - w - l;
   return { n: duels.length, w, l, d, rate: duels.length ? (w + d / 2) / duels.length : null };
@@ -731,21 +727,17 @@ const deckName = n => deckByName(n) ? `<a class="dname" href="#/deck/${encodeURI
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - new Date(t)) / 60000)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} day${Math.round(m / 1440) === 1 ? "" : "s"} ago`; };
 const dur = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
 // Overview of a set of duels: totals, then a table per opponent (or per own deck), then every duel.
-function duelsView(el, all, by, redraw) {
-  const some = k => all.filter(x => agentOf(x) === k), level = some(el.dataset.level).length ? el.dataset.level : "", duels = level ? some(level) : all;
-  const levels = some("think").length ? `<div class="toolbar"><span class="seg">${[["", "All", all], ...Object.entries(AGENTS).map(([k, a]) => [k, `${a.icon} ${a.name}`, some(k)])].map(([k, n, l]) =>
-    `<button type="button" data-level="${k}" class="${k === level ? "on" : ""}" ${l.length ? "" : "disabled"}>${n}${l.length ? ` · ${pct(tally(l).rate, 0)}` : ""}</button>`).join("")}</span></div>` : "";
+function duelsView(el, duels, by, redraw) {
   const t = tally(duels), first = tally(duels.filter(x => x.first)), second = tally(duels.filter(x => !x.first));
   const table = (title, key) => { const rows = [...groupBy(duels, x => x[key])].map(([k, v]) => [k, tally(v), v]).sort((a, b) => b[1].n - a[1].n || b[1].rate - a[1].rate);
     return `<div class="panel"><h2>${title}</h2><table class="compact"><thead><tr><th>Deck</th><th class="num" title="Your wins – the computer's wins">You–CPU</th><th class="num">Win rate</th><th class="hidem">Last duels</th></tr></thead><tbody>${rows.map(([k, r, v]) =>
       `<tr><td>${deckName(k)}</td><td class="num">${score(r)}</td><td class="num wr" style="${heat(r.rate)}">${pct(r.rate, 0)}</td><td class="hidem">${dots(v.slice(0, 5))}</td></tr>`).join("")}</tbody></table></div>`; };
-  el.innerHTML = levels + `<div class="panel"><div class="stats"><div class="stat"><b>${pct(t.rate, 0)}</b><span>your win rate</span></div><div class="stat"><b>${score(t)}</b><span>you–computer in ${t.n} duel${t.n === 1 ? "" : "s"}</span></div>
+  el.innerHTML = `<div class="panel"><div class="stats"><div class="stat"><b>${pct(t.rate, 0)}</b><span>your win rate</span></div><div class="stat"><b>${score(t)}</b><span>you–computer in ${t.n} duel${t.n === 1 ? "" : "s"}</span></div>
       <div class="stat"><b>${first.n ? pct(first.rate, 0) : "–"}</b><span>going first (${first.n})</span></div><div class="stat"><b>${second.n ? pct(second.rate, 0) : "–"}</b><span>going second (${second.n})</span></div>
       <div class="stat"><b>${(duels.reduce((a, x) => a + x.turns, 0) / t.n).toFixed(1)}</b><span>avg turns</span></div><div class="stat">${dots(duels.slice(0, 10))}<span>latest first</span></div></div></div>
     <div class="${by.length > 1 ? "grid2 " : ""}section">${by.map(([k, title]) => table(title, k)).join("")}</div>
     <div class="panel section"><h2>All duels</h2><div class="duels">${duels.map(x => `<div class="duelrow"><span class="tag ${RES[x.r][2]}" title="${RES[x.r][1]} · you–computer">${RES[x.r][3]}</span><span class="who">${deckThumb(x.me)}<span>${esc(x.me)}</span> <span class="muted">vs</span> ${deckThumb(x.ai)}<span>${esc(x.ai)}</span></span>
-      <span class="muted small what">${agentOf(x) === "think" ? `<span class="tag">${AGENTS.think.icon} thinks ahead</span> ` : ""}turn ${x.turns} · went ${x.first ? "first" : "second"}${x.why ? " · " + esc(x.why) : ""}${x.helped ? ` · 🤖 helped ${x.helped}×` : ""} · ${fmtDate(x.at)}</span><button type="button" class="btn sm" data-del="${esc(x.id)}" title="Remove this duel from your results" aria-label="Remove this duel">×</button></div>`).join("")}</div></div>`;
-  $$("[data-level]", el).forEach(b => b.onclick = () => { el.dataset.level = b.dataset.level; duelsView(el, all, by, redraw); });
+      <span class="muted small what">turn ${x.turns} · went ${x.first ? "first" : "second"}${x.why ? " · " + esc(x.why) : ""}${x.helped ? ` · 🤖 helped ${x.helped}×` : ""} · ${fmtDate(x.at)}</span><button type="button" class="btn sm" data-del="${esc(x.id)}" title="Remove this duel from your results" aria-label="Remove this duel">×</button></div>`).join("")}</div></div>`;
   $$("[data-del]", el).forEach(b => b.onclick = async () => { if (!confirm("Remove this duel from your results?")) return; b.disabled = true; await changeDuels({ del: b.dataset.del }); redraw(); });
 }
 
@@ -1464,11 +1456,10 @@ pages.test = async (app, _, params) => {
         <label class="field">Name<input id="fname" type="text" placeholder="e.g. scrap vs field"></label>
         <label class="field">Games per matchup<input id="games" type="number" value="100" min="20" max="20000"></label>
       </div><details class="section"><summary>More settings</summary><div class="form section">
-        <label class="field">Player<select id="agent"><option value="search">thinks ahead (strongest, slow)</option><option value="net">learned (fast)</option><option value="heuristic">old rule-based</option><option value="random">random</option></select></label>
         <label class="field">Rules<select id="rules">${["mr2", "mr3", "mr3-draw", "mr4", "mr5"].map(r => `<option ${r === ((firstFmt && firstFmt.rules) || "mr3") ? "selected" : ""}>${r}</option>`).join("")}</select></label>
         <label class="field">Seed<input id="seed" type="number" value="${Math.floor(Math.random() * 100000)}"></label>
         <label class="check" style="align-self:end"><input id="brains" type="checkbox" checked> use trained players</label>
-      </div><p class="small muted">The meta counts only tests with the strongest player that has tested most decks: thinks ahead.</p></details>
+      </div></details>
       <div id="warn" class="section"></div>
       <div class="row spread"><span id="summary" class="muted"></span><button class="btn primary" id="go">⚔ Start test</button></div>
     </div>`;
@@ -1492,14 +1483,12 @@ pages.test = async (app, _, params) => {
     else { const seen = new Set(); for (const a of state.tested) for (const b of state.opps) if (a !== b) seen.add([a, b].sort().join("|")); pairs = seen.size; }
     const g = +$("#games").value || 0;
     state.pairs = pairs;
-    const slow = $("#agent").value === "search";
-    const mins = testMinutes(pairs, g, slow);
-    $("#summary").innerHTML = pairs ? `<b>${pairs}</b> matchup${pairs > 1 ? "s" : ""} × ${g} games = <b>${(pairs * g).toLocaleString()}</b> games · roughly ${timeText(mins)}${slow && g > 200 ? ' · <span class="neg">for the thinking player, 50–100 games per matchup is plenty</span>' : ""}` : "Pick at least two different decks.";
+    const mins = testMinutes(pairs, g, true);
+    $("#summary").innerHTML = pairs ? `<b>${pairs}</b> matchup${pairs > 1 ? "s" : ""} × ${g} games = <b>${(pairs * g).toLocaleString()}</b> games · roughly ${timeText(mins)}` : "Pick at least two different decks.";
     $("#go").disabled = !pairs;
   };
   $$("input[name=mode]").forEach(r => r.onchange = () => { state.mode = r.value; draw(); });
   $("#games").oninput = draw;
-  $("#agent").onchange = draw;
   $("#allopp").onclick = e => { e.preventDefault(); decks.forEach(d => state.opps.add(d.name)); draw(); };
   $("#noopp").onclick = e => { e.preventDefault(); state.opps.clear(); draw(); };
   $("#go").onclick = async () => {
@@ -1510,7 +1499,7 @@ pages.test = async (app, _, params) => {
     try {
       $("#go").disabled = true;
       await dispatch("fight.yml", { name: name.slice(0, 80), mode: state.mode, decks: [...state.tested].join(","), opponents: rr ? "" : (allOpps ? "all" : [...state.opps].join(",")),
-        games: String(+$("#games").value), agent: $("#agent").value, brains: String($("#brains").checked), rules: $("#rules").value, seed: String(+$("#seed").value) });
+        games: String(+$("#games").value), agent: "search", brains: String($("#brains").checked), rules: $("#rules").value, seed: String(+$("#seed").value) });
       toast("Test started"); location.hash = "#/meta";
     } catch (e) { toast("Could not start: " + e.message, true); $("#go").disabled = false; }
   };
@@ -1747,7 +1736,7 @@ pages.meta = async (app) => {
   const some = stale.length * (N - stale.length) + stale.length * (stale.length - 1) / 2, partial = stale.length > 0 && stale.length < N * 0.7;
   const cell = (a, b) => (meta.byDeck.get(a).opp.find(o => o.name === b) || null);
   const names = rows.filter(r => r.opp.length).map(r => r.deck);
-  app.innerHTML = `<div class="head"><div><h1>Meta</h1><div class="muted">How strong each deck is when the computer plays both sides (${{ search: "thinks ahead, the strongest player", net: "learned player" }[meta.player] || "old rule-based player"}). Every number is the average win rate against the other decks.</div></div></div>
+  app.innerHTML = `<div class="head"><div><h1>Meta</h1><div class="muted">How strong each deck is when the computer plays both sides (${meta.player === "search" ? "current player" : "older, weaker player until the current test is done"}). Every number is the average win rate against the other decks.</div></div></div>
     <div id="mjobs"></div>
     <div class="panel"><div class="row spread"><div>${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> ${stale.length > 1 ? "are" : "is"} new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}<div class="small muted">A test plays ${GAMES} games per matchup; both sides think ahead, so it takes hours.</div></div>
       <div class="row">${partial ? `<button class="btn primary" id="msome">⚔ Test those ${stale.length} <small>~${timeText(testMinutes(some, GAMES, true))}</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">⚔ Test all decks <small>~${timeText(testMinutes(all, GAMES, true))}</small></button><a class="btn" href="#/test">Custom test…</a></div></div></div>
