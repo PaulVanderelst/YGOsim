@@ -509,3 +509,18 @@ Mind Crush and the virus cards were the worst cards in this player's hands.
 - A meta test plays as many matchups at once as the machine has cores, each thinking on one core. Before, one matchup used four cores for its play-outs and half of that time was spent waiting.
 - More play-outs don't make the thinking player stronger: 8 per option against 20 won 52.9% (188 games, +/- 5.6), 60 against 20 was equal too. What limits it is how well the network judges positions, so the meta test uses 10.
 - Profile-guided and link-time optimisation gain 5% or less: not used. The work limit's hook costs nothing measurable.
+
+## Which thinking player is the strongest opponent? (24 Dec 2026, evening)
+
+Measured with `learn versus` (workflow Versus), same network (generation 25), random decks, each side first half of the time:
+
+| Player A against the Play page's search (runner/search.h, 20 play-outs per option) | A won |
+|---|---|
+| Thinking player of training (runner/expert.h, no noise, guesser on), 16 play-outs per decision | 44.1% of 1024 games (±3.1) |
+| Same, 32 play-outs per decision | 42.4% of 554 games (±4.2) |
+| The Play page's search with the hidden-card guesser (runner/belief.h) | 49.2% of 1465 games (±2.6) |
+
+So the Play page already uses the strongest player we have, and it stays as it is. Two consequences:
+- The expert role of the learning loop learns from a thinker that is weaker than plain search (it tries at most 8 options with
+  few play-outs). Its lessons could be better with a stronger thinker, for example more play-outs or search-style budgets.
+- The guesser does not yet make play-outs better: about 25% closer than random on hidden cards, but no measurable effect on wins.

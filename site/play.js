@@ -173,9 +173,13 @@ document.addEventListener("click", e => {
 }, true);
 
 // ------------------------------------------------------------------ the duel
+// Generation of the learned network the computer plays with (engine/net.json, the best one published by the learning loop)
+let netGen = null;
+const loadNetGen = async () => { if (netGen === null) try { const h = await (await fetch("engine/net.json" + (BUILD === "dev" ? "" : "?v=" + BUILD))).json(); netGen = h[h.length - 1].generation; } catch { netGen = 0; } return netGen; };
+const computerName = () => netGen ? `Generation ${netGen}` : "The computer";
 async function startDuel(app, me, ai, meFirst, rules, askAll, match = null) {
   stop();
-  await loadPlayData();
+  await Promise.all([loadPlayData(), loadNetGen()]);
   const human = meFirst ? 0 : 1;
   const decks = meFirst ? [me, ai] : [ai, me];
   const brain = brainKV(await loadBrain(ai.name)) + "\n" + bookKV(await loadBook(ai.name)), yourBrain = brainKV(await loadBrain(me.name));
@@ -183,7 +187,7 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, match = null) {
     ack: LS.get("play.ack", "1") === "1", paneOpen: LS.get("play.pane", "closed") === "open", skip: false, helped: 0 };
   app.innerHTML = `<div class="duel">
     <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
-    <div class="dpanel"><div id="dq" class="dq"><p class="muted">${match ? `Game ${match.games.length + 1} of the match · ${matchScore(match)}<br>` : ""}Starting…</p></div>
+    <div class="dpanel"><div id="dq" class="dq"><p class="muted">${match ? `Game ${match.games.length + 1} of the match · ${matchScore(match)}<br>` : ""}Starting… You face ${netGen ? `the computer's best player, generation ${netGen}` : "the computer"}.</p></div>
       <div class="dtools"><button class="btn small" id="dauto" title="Let the computer answer this one for you" aria-label="Decide for me">🤖<span class="lg"> Decide for me</span></button>
         <button class="btn small" id="dmore" aria-label="More" aria-expanded="false">⋯</button>
         <div class="dctl"><button class="btn small" id="dack" title="Show the opponent's moves one by one, or all at once"></button>
@@ -258,7 +262,7 @@ async function onState(st) {
   S.board = st.board; S.turn = st.turn; S.tp = st.tp; S.phase = st.phase;
   S.lastEvents = st.events;
   drawBoard();
-  if (st.partial) { $("#dq").innerHTML = '<p class="muted"><span class="spin"></span> The opponent is thinking…</p>'; return; }
+  if (st.partial) { $("#dq").innerHTML = '<p class="muted"><span class="spin"></span> ${computerName()} is thinking…</p>'; return; }
   if (st.winner >= 0) { finish(st.winner, st.reason); return; }
   if (!st.q) { $("#dq").innerHTML = '<div class="notice err">The engine stopped without a question.</div>'; return; }
   ask(st.q);
