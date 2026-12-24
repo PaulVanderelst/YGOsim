@@ -1750,7 +1750,7 @@ const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " +
 pages.jobs = async (app) => {
   app.innerHTML = `<div class="head"><div><h1>Computer</h1></div></div>
     <div id="jhero" class="jhero"><p class="muted">Loading…</p></div>
-    <div id="jprog"></div><div id="jother"></div><div id="jnext"></div><div id="jrecent"></div>
+    <div id="jprog"></div><div id="jother"></div><div class="swipe"><div id="jnext"></div><div id="jrecent"></div></div>
     <p class="small"><a href="#/training">${ico("brain")} Deck training (old player, frozen)</a></p>`;
   let lcfg = {};
   try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}

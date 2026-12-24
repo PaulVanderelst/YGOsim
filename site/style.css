@@ -827,3 +827,74 @@ main { padding-top: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { .jhero.on .jdot { animation: none; } }
 :focus-visible { outline: 2px solid var(--cta); outline-offset: 2px; }
+
+/* ---------- phones: each main page fits one screen; things sit side by side, long lists scroll sideways */
+.swipe { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.swipe > div > .panel { margin: 0; }
+@media (max-width: 700px) {
+  main { padding-top: 8px; }
+  .head { margin-bottom: 8px; align-items: center; }
+  h1 { font-size: 26px; margin: 0; }
+  .section { margin-top: 10px; }
+  .panel { padding: 12px; }
+  h2 { font-size: 19px; margin-bottom: 8px; }
+  /* status blocks: text left, numbers right, buttons under the text */
+  .hero, .jhero { flex-wrap: nowrap; padding: 12px 14px; gap: 10px; margin-bottom: 10px; align-items: center; border-left-width: 5px; }
+  .hero h2, .jhero h2 { font-size: 20px; margin-bottom: 2px; }
+  .hero p, .jhero p { font-size: 13px; margin-bottom: 4px; }
+  .hero .acts { margin-top: 8px; gap: 6px; }
+  .hero .acts .btn { padding: 6px 10px; font-size: 13px; }
+  .hero .side { width: auto; flex-direction: column; gap: 6px; padding-left: 10px; border-left: 1px solid var(--line); }
+  .hero .side b { font-size: 24px; }
+  .hero .side span { font-size: 10.5px; margin-top: 1px; max-width: 11ch; }
+  .jhero .jside { display: flex; flex-direction: column; align-items: center; border-left: 1px solid var(--line); padding-left: 10px; }
+  .jhero .jside b { font-size: 28px; display: block; }
+  .jhero .jside span { font-size: 10.5px; text-align: center; max-width: 9ch; }
+  .jbar { height: 8px; margin: 2px 0 4px; }
+  /* Decks: strips that scroll sideways, two rows high */
+  #dlist .decks { grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: 47%;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 2px; }
+  #dlist .decks::-webkit-scrollbar { display: none; }
+  #dlist .decks > * { scroll-snap-align: start; }
+  #dlist .deckcard { min-height: 58px; }
+  #dlist .deckcard .art { width: 50px; }
+  #dlist .deckcard .info { padding: 4px 8px; }
+  #dlist .deckcard .name { font-size: 14px; }
+  .crate { padding: 0 10px 10px; }
+  .crate h3.group { margin: 8px 0 6px; }
+  h3.group { margin: 10px 0 6px; }
+  .deckbar { margin-bottom: 6px; }
+  /* Play: the two decks side by side */
+  .pdecks { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: start; }
+  .pdecks .vs { flex-direction: column; margin-top: 30px; font-size: 13px; }
+  .pdecks .pmu { flex-direction: column; gap: 0; }
+  .pdecks .pmu b { font-size: 15px; padding: 1px 5px; }
+  .pdecks .pmu small { font-size: 9.5px; }
+  .pdeck .deckbtn { flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; }
+  .pdeck .deckbtn > .art { width: 100%; height: 64px; }
+  .pdeck .deckbtn .info { padding: 6px 8px 0; }
+  .pdeck .deckbtn .info small:first-child { font-size: 11px; }
+  .pdeck .deckbtn b { font-size: 14px; }
+  .pdeck .deckbtn .chg { padding: 2px 8px 6px; font-size: 12px; }
+  .pdeck .mini, .pdeck .pnote:empty { display: none; }
+  .pdeck .pnote { font-size: 11px; margin-top: 4px; }
+  .form { gap: 6px 10px; }
+  .form .field { font-size: 12px; }
+  .form .field > select { padding: 5px 8px; }
+  .form .check { font-size: 12px; align-self: center !important; }
+  #pgo { width: 100%; justify-content: center; padding: 11px; font-size: 16px; }
+  .tabs { margin-bottom: 8px; }
+  .tabs a { padding: 6px 10px; }
+  /* Computer: four numbers in a row, short chart, the two lists side by side to swipe */
+  .jstats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+  .jstat { padding: 8px 6px; }
+  .jstat b { font-size: 22px; }
+  .jstat span { font-size: 10.5px; font-weight: 500; line-height: 1.25; }
+  .jchart { height: 64px; }
+  .swipe { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; scrollbar-width: none; }
+  .swipe::-webkit-scrollbar { display: none; }
+  .swipe > div { flex: 0 0 88%; scroll-snap-align: start; }
+  .swipe > div > .panel { max-height: 46vh; overflow-y: auto; }
+  ol.jtime li { padding: 5px 0; }
+  .jrow { padding: 7px 4px; }
+}
