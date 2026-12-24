@@ -30,9 +30,9 @@ Everything you do there is saved in this repository, and tests and training run 
   options a few turns ahead on copies of the duel, on several cores). *My results* can be shown per computer player.
   Every finished duel is saved in `results/duels.json` and shown under *My results* and on the deck's *My duels* tab.
   Several monsters Special Summoned at once: "All in Attack" / "All in Defense" answers the rest. Cards that negate a Summon or activation are not offered against your own cards (`negates` in `site/data/engine-cards.json`).
-  **Players**: the device with the GitHub token belongs to Paul; anybody else registers a name before using the app. A duel carries its player (`p`, none = Paul) and *Play → Players* compares them. Without a token results stay on the device: *My results → Send to Paul* makes a link that adds them on Paul's device.
+  **Players**: anybody picks a name, or registers a new one, before using the app; the same player, Paul too, can play on several devices. A device with the GitHub token starts as Paul. A duel carries its player (`p`, none = Paul) and *Play → Players* compares them. Without a token results stay on the device: *My results → Send* makes a link that adds them on a connected device.
   **Offline phone app**: install the site (iPhone: Safari → Share → Add to Home Screen; Android: Install app). It keeps
-  decks, trained players, combo books, card scripts and pictures on the device (`site/sw.js`, Settings → Offline), so
+  decks, trained players, combo books, card scripts and pictures on the device (`site/sw.js`, Formats → Settings → Offline), so
   duels work without internet; duels played offline are sent to GitHub when the connection is back. Fights, training
   and saving decks need the internet and say so.
   The whole duel (seed, every answer, the log) also goes to `results/duels/<id>.json`; `web/replay.cpp` replays it
@@ -55,7 +55,7 @@ Everything you do there is saved in this repository, and tests and training run 
 2. Settings → Pages → Build and deployment → Source: **GitHub Actions**. Then run the **Publish interface** workflow once
    (it also runs on every change to `site/`).
 3. Create a fine-grained token (only this repository; *Contents* and *Actions*: read and write) and paste it in the
-   interface's Settings page. It is stored only in your browser.
+   interface's Settings (end of the Formats page). It is stored only in your browser.
 
 ## Workflows
 

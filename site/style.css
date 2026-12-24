@@ -713,3 +713,6 @@ table.compact td .tile { width: 40px; display: inline-block; margin-right: 2px; 
 :root[data-theme="dark"] .btn.primary:hover { background: #6c62e6; }
 :root[data-theme="dark"] .seg button.on, :root[data-theme="dark"] .vchip.on, :root[data-theme="dark"] .fchips button.on, :root[data-theme="dark"] .pitem .tick { background: #5b50d6; }
 :root[data-theme="dark"] .deckview { background: #2a1f4d; }
+
+/* settings, folded at the end of the Formats page */
+#setts { scroll-margin-top: 104px; } #setts > summary { cursor: pointer; } #setts > summary h2 { margin: 0; } #settsin > .panel { margin-top: 14px; }
