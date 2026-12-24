@@ -15,9 +15,11 @@ runs:
       run: |
         mkdir -p vendor
         cd vendor
-        git clone -q --depth 1 --recurse-submodules https://github.com/edo9300/ygopro-core core
-        git clone -q --depth 1 https://github.com/ProjectIgnis/CardScripts scripts
-        git clone -q --depth 1 https://github.com/ProjectIgnis/BabelCDB cdb
+        # GitHub sometimes refuses a clone for a moment (403): try again a few times
+        get() { for i in 1 2 3 4 5; do rm -rf "${@: -1}"; git clone -q --depth 1 "$@" && return 0; echo "clone failed, retry $i"; sleep $((i * 15)); done; return 1; }
+        get --recurse-submodules https://github.com/edo9300/ygopro-core core
+        get https://github.com/ProjectIgnis/CardScripts scripts
+        get https://github.com/ProjectIgnis/BabelCDB cdb
         git -C core apply ../../runner/engine.patch   # YGOsim additions to the engine (see runner/engine.patch)
         echo "CORE_SHA=$(git -C core rev-parse HEAD)-$(sha1sum ../runner/engine.patch | cut -c1-12)" >> "$GITHUB_ENV"
 
