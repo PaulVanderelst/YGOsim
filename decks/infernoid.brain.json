@@ -44,15 +44,36 @@
   "16195942": {
    "play": 1.425,
    "chain": 1.0,
-   "pick": 0.0,
+   "pick": -437.939,
    "keep": 0.0,
    "name": "Dark Rebellion Xyz Dragon"
+  },
+  "80117527": {
+   "play": 1.0,
+   "chain": 0.997,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 11: Big Eye"
+  },
+  "51316684": {
+   "play": 1.0,
+   "chain": 0.919,
+   "pick": 0.0,
+   "keep": 54.994,
+   "name": "Infernoid Seitsemas"
+  },
+  "25811989": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -704.296,
+   "keep": 0.0,
+   "name": "Infernoid Piaty"
   }
  },
  "training": {
-  "list": "4fe68e08",
+  "list": "a92b0ff8",
   "player": 3,
-  "finished": "2026-12-23T17:12:07+00:00",
+  "finished": "2026-12-24T11:22:20+00:00",
   "opponents": [
    "bujin",
    "burning-abyss",
@@ -62,7 +83,6 @@
    "geargia",
    "hand-worm",
    "hat",
-   "hero-volcanic",
    "hyperion-agents",
    "infernity",
    "lightsworn-performage",
@@ -71,6 +91,7 @@
    "madolche-speedroid",
    "madolche-tg",
    "mermail",
+   "naturia",
    "nekroz",
    "qliphort",
    "quickdraw",
@@ -82,21 +103,23 @@
    "six-samurai",
    "sylvan",
    "volcanic-control",
+   "yang-zing",
+   "yang-zing-scrap",
    "zombie",
    "zombie-gogogo"
   ],
   "rules": "mr3-draw",
   "games_per_eval": 20,
-  "iterations": 3,
+  "iterations": 15,
   "kept_changes": 2,
-  "minutes": 275.6,
+  "minutes": 232.4,
   "validation": {
-   "games": 1200,
-   "win_rate_before": 0.52,
-   "win_rate_after": 0.5342,
-   "margin95": 0.0283
+   "games": 5280,
+   "win_rate_before": 0.51,
+   "win_rate_after": 0.5066,
+   "margin95": 0.0135
   },
-  "sessions": 1,
+  "sessions": 2,
   "log": [
    {
     "at": "2026-12-23T17:12:07+00:00",
@@ -104,6 +127,13 @@
     "after": 0.5342,
     "minutes": 276,
     "opponents": 30
+   },
+   {
+    "at": "2026-12-24T11:22:20+00:00",
+    "before": 0.51,
+    "after": 0.5066,
+    "minutes": 232,
+    "opponents": 32
    }
   ],
   "history": [
@@ -127,6 +157,111 @@
     "old": 0.52,
     "new": 0.5433,
     "kept": true
+   },
+   {
+    "iteration": 1,
+    "change": "Mecha Phantom Beast Dracossack.pick 0.00 -> -406.44; chain_own_turn 0.25 -> 0.03; Infernoid Patrulea.aim -1 -> +0",
+    "old": 0.5391,
+    "new": 0.5375,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "chain_opp_turn 0.15 -> 0.15",
+    "old": 0.5219,
+    "new": 0.5219,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Lyla, Lightsworn Sorceress.keep 0.00 -> 460.29",
+    "old": 0.5141,
+    "new": 0.5141,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Infernoid Harmadik.pick 0.00 -> -754.82",
+    "old": 0.5047,
+    "new": 0.5,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Number 11: Big Eye.chain 1.00 -> 1.00; Infernoid Seitsemas.keep 0.00 -> 54.99; Infernoid Seitsemas.chain 1.00 -> 0.92",
+    "old": 0.4906,
+    "new": 0.4922,
+    "kept": true
+   },
+   {
+    "iteration": 6,
+    "change": "Lyla, Lightsworn Sorceress.pick 0.00 -> -953.92",
+    "old": 0.5109,
+    "new": 0.5031,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Lumina, Lightsworn Summoner.aim -1 -> +1",
+    "old": 0.5172,
+    "new": 0.5172,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Infernoid Piaty.pick 0.00 -> -704.30; Dark Rebellion Xyz Dragon.pick 0.00 -> -437.94",
+    "old": 0.5266,
+    "new": 0.5359,
+    "kept": true
+   },
+   {
+    "iteration": 9,
+    "change": "Dark Rebellion Xyz Dragon.chain 1.00 -> 0.50",
+    "old": 0.5031,
+    "new": 0.5031,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Reasoning.keep 0.00 -> -284.99; Monster Gate.keep 0.00 -> -213.30",
+    "old": 0.4953,
+    "new": 0.4953,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Charge of the Light Brigade.keep 0.00 -> -494.48",
+    "old": 0.4875,
+    "new": 0.4875,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "attack_margin 0.00 -> -107.06; chain_opp_turn 0.15 -> 0.06; Castel, the Skyblaster Musketeer.aim +1 -> -1",
+    "old": 0.4969,
+    "new": 0.4953,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Raigeki.pick 0.00 -> 1362.31; Infernoid Onuncu.keep 0.00 -> -1197.56; Castel, the Skyblaster Musketeer.chain 1.00 -> 2.21",
+    "old": 0.4969,
+    "new": 0.4969,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Infernoid Attondel.aim +1 -> -1",
+    "old": 0.5141,
+    "new": 0.5141,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Infernoid Onuncu.play 1.00 -> 0.30; Infernoid Antra.pick 0.00 -> -878.69",
+    "old": 0.5312,
+    "new": 0.5172,
+    "kept": false
    }
   ]
  }
