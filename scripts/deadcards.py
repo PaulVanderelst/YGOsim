@@ -22,6 +22,7 @@ for d in decks:
         with tempfile.TemporaryDirectory() as t:
             subprocess.run([a.run, "--cdb", a.cdb, "--scripts", a.scripts, "--deck-a", "decks/%s.ydk" % d, "--deck-b", "decks/%s.ydk" % o,
                             "--games", str(a.games), "--seed", str(a.seed * 100 + i), "--rules", a.rules, "--out", t]
+                           + (["--agent-a", "net", "--agent-b", "net", "--net", "site/engine/net.bin"] if os.path.exists("site/engine/net.bin") else [])
                            + brain(d, "--brain-a") + brain(o, "--brain-b"), check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             s = json.load(open(t + "/summary.json"))
         W += s["wins_a"] + 0.5 * s["draws"]; N += s["games_played"]

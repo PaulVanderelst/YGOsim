@@ -224,6 +224,7 @@ def evaluate(main, extra, seed, games, stats=False):
         cmd = [a.run, "--cdb", a.cdb, "--scripts", a.scripts, "--deck-a", path,
                "--deck-b", os.path.join(a.decks_dir, opp + ".ydk"), "--games", str(games),
                "--seed", str(seed * 101 + i), "--rules", a.rules, "--threads", str(a.threads), "--out", out]
+        if os.path.exists("site/engine/net.bin"): cmd += ["--agent-a", "net", "--agent-b", "net", "--net", "site/engine/net.bin"]  # the strongest player
         for flag, f in (("--brain-b", opp + ".brain.json"), ("--book-b", opp + ".book.json")):
             if os.path.exists(os.path.join(a.decks_dir, f)): cmd += [flag, os.path.join(a.decks_dir, f)]
         try:

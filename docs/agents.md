@@ -329,8 +329,7 @@ New decks work at once (cards start from their printed properties) and get bette
 the time (408 games: 111 s -> 20 s, same results); and looking for Synchro/Xyz materials on a full board could take hours, which froze
 3-10 games per machine and generation: a script now stops after a fixed number of steps (counted, not timed, so duels stay repeatable).
 
-**Night plan.** *Night training* starts self-play every evening (20:43 Belgian winter time) and checks every hour that it still runs,
-until 6:00; at 6:13 the *Strength exam* measures the network and the look-ahead player on every deck (`results/exam.json`).
+**Night plan.** See the last section.
 
 Not measured yet: strength against people. Meta tests, deck search and brain training still use the rule-based player.
 
@@ -391,3 +390,18 @@ Against the network alone (generation 16, same deck, six decks, 84 games each, +
 
 A bigger head start for the network's own choice (0.05) made no visible difference (56.0%). More play-outs: 57.5% of 252 games, fewer: 51.8% of 168.
 The four settings can't be told apart one by one; the strength exam has more games.
+
+## The cycle that runs by itself (24 Dec 2026)
+
+1. **Night** (about 19:00-6:00 in Belgium): *Night training* starts self-play with every deck in `decks/`, so new decks are learned from the next night on.
+2. **A better network** replaces the published one only when it clearly wins more (Play page, meta tests and deck search all use it).
+3. **After the last round** `scripts/night_meta.py` updates the meta: new or changed decks play all others; a full test when there is none yet, or when
+   the last one is a week old and a better network is out.
+
+Meta tests are played by the learned player since this day; the tier list uses only its games once it has tested most decks (before: the old
+player). It is as fast as the old player (42 against 36 games/s here), and matchups differ: HAT against Sylvan 38.7% instead of 24.0% (300 games).
+Not automatic: deck lists are not changed by themselves (workflow *Deck search*), and "thinks ahead" is not used for the meta (too slow).
+GitHub's timer runs hours late or not at all; outside the night window it starts nothing.
+
+Strength exam of 24 Dec (published network, same deck on both sides): network against the old player 81.0% (6,600 games); thinks ahead against the
+network 59.2% (1 turn, 696 games) and 60.2% (2 turns, 648 games). Small and big learning steps: no difference (small ones won 49.8% against big ones, one generation).

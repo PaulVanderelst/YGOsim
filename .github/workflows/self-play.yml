@@ -112,5 +112,8 @@ jobs:
           WORKERS: ${{ inputs.workers }}
         run: |
           case "$LEFT" in ''|*[!0-9]*) LEFT=1;; esac
-          [ "$LEFT" -gt 1 ] || { echo "last generation"; exit 0; }
+          if [ "$LEFT" -le 1 ]; then   # the night is over: bring the meta up to date with the best network
+            git fetch -q --depth 1 origin main; git checkout -q -f FETCH_HEAD
+            python3 scripts/night_meta.py | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
           gh workflow run self-play.yml --ref main -f generations="$((LEFT - 1))" -f minutes="$MINUTES" -f workers="$WORKERS"

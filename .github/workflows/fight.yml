@@ -23,10 +23,10 @@ on:
         description: 'Games per matchup'
         default: '500'
       agent:
-        description: 'Player: heuristic (fast), search (thinks ahead, ~50x slower), random'
+        description: 'Player: net (learned by self-play, the default), heuristic (old rule-based player), search (thinks ahead with the network, much slower), random'
         type: choice
-        options: [heuristic, search, random]
-        default: heuristic
+        options: [net, heuristic, search, random]
+        default: net
       brains:
         description: 'Use each deck''s learned brain when it has one'
         type: boolean
@@ -90,6 +90,7 @@ jobs:
           bad=0
           while read -r I A B; do
             extra=()
+            case "$AGENT" in net|search) extra+=(--net site/engine/net.bin);; esac   # the best network published so far
             if [ "$BRAINS" = "true" ] && [ "$AGENT" != "random" ]; then
               [ -f "decks/$A.brain.json" ] && extra+=(--brain-a "decks/$A.brain.json")
               [ -f "decks/$B.brain.json" ] && extra+=(--brain-b "decks/$B.brain.json")
@@ -142,6 +143,7 @@ jobs:
               "id": e["RUN_ID"], "name": e["NAME"], "mode": e["MODE"], "decks": e["DECKS"],
               "opponents": e["OPPONENTS"] if e["MODE"] == "gauntlet" else "",
               "games_per_matchup": int(e["GAMES"]), "agent": e["AGENT"], "brains": e["BRAINS"] == "true",
+              "network": json.load(open("site/engine/net.json"))[-1]["generation"] if e["AGENT"] in ("net", "search") and os.path.exists("site/engine/net.json") else None,
               "rules": e["RULES"], "seed": e["SEED"], "actions_url": e["RUN_URL"],
               "created": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
           }, open("meta.json", "w"))
