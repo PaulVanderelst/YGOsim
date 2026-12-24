@@ -1012,3 +1012,99 @@ details.fold .section { margin-top: 12px; }
 .deckbtn .vbadge { margin-top: 1px; }
 @media (max-width: 700px) { .pdeck .deckbtn .vbadge { justify-content: center; } }
 @media (max-width: 700px) { .decks { --tile: 64px; } .deckcard .info { justify-content: center; } }
+
+/* ---- Play: new duel, a face-off of two decks, then the options and one button */
+.duelset { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.faceoff { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.fside { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fpick { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; min-width: 0; padding: 12px 10px 10px; text-align: center; font: inherit; color: var(--ink);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; box-shadow: var(--shadow); }
+.fpick:hover { border-color: var(--accent); }
+.fpick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fart { position: relative; width: min(100%, 180px); aspect-ratio: 1; margin-bottom: 8px; border-radius: 10px; overflow: hidden; background: var(--soft); }
+.fart > .art { width: 100%; height: 100%; aspect-ratio: auto; }
+.fchg { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(15, 20, 32, .72); color: #fff; }
+.fchg svg { width: 14px; height: 14px; }
+.fwho { font-size: 12px; color: var(--muted); }
+.fname { max-width: 100%; font-family: var(--display); font-size: 23px; font-weight: 700; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fpick .vbadge { justify-content: center; max-width: 100%; }
+.fmeta { min-height: 15px; color: var(--muted); font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fside > .vtabs { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; background: none; border: 0; scrollbar-width: none; }
+.fside > .vtabs::-webkit-scrollbar { display: none; }
+.fside > .vtabs > * { flex: none; height: 26px; line-height: 24px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font-size: 12px; }
+.fside > .vtabs > .on { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+.fvs { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.fvs > span { font-family: var(--display); font-weight: 700; font-size: 26px; color: var(--muted); letter-spacing: .04em; }
+.fmu { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.fmu b { font-family: var(--display); font-size: 20px; font-weight: 700; padding: 1px 10px; border-radius: 999px; }
+.fmu small { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.precord { display: flex; justify-content: center; gap: 18px; font-size: 13px; color: var(--muted); }
+.precord:empty { display: none; }
+.precord b { color: var(--ink); }
+.popts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 2px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.popt, .ptoggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; min-width: 0; font-size: 14px; }
+.popt > span:first-child, .ptoggle > span { color: var(--muted); }
+.ptoggle > span { color: var(--ink); }
+.popt select { width: auto; min-width: 120px; padding: 6px 10px; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--soft); }
+.seg button { border: 0; margin: 0; padding: 6px 11px; border-radius: 8px; background: transparent; color: var(--muted); font: 600 13px/1.2 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ptoggle { cursor: pointer; }
+.ptoggle input { position: absolute; opacity: 0; pointer-events: none; }
+.ptoggle i { position: relative; flex: none; width: 38px; height: 22px; border-radius: 999px; background: var(--line-strong); transition: background .15s; }
+.ptoggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+.ptoggle input:checked + i { background: var(--cta); }
+.ptoggle input:checked + i::after { left: 19px; }
+.ptoggle input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pgo { width: 100%; justify-content: center; padding: 13px; font-size: 17px; border-radius: 14px; }
+:root[data-theme="dark"] .seg { background: #0f1420; }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { background: #263043; }
+:root[data-theme="dark"] .ptoggle input:not(:checked) + i { background: #34405a; }
+@media (max-width: 700px) {
+  .duelset { gap: 10px; }
+  .faceoff { gap: 6px; }
+  .fpick { padding: 10px 8px 8px; }
+  .fart { width: min(100%, 19vh); margin-bottom: 6px; }
+  .fname { font-size: 20px; }
+  .fvs > span { font-size: 20px; }
+  .fmu b { font-size: 17px; padding: 1px 7px; }
+  .fmu small { font-size: 9.5px; }
+  .popts { grid-template-columns: minmax(0, 1fr); padding: 2px 12px; }
+  .popt, .ptoggle { min-height: 44px; font-size: 13.5px; }
+  .seg button { padding: 6px 9px; font-size: 12.5px; }
+  .pgo { padding: 12px; }
+}
+.popt + .popt, .popt + .ptoggle, .ptoggle + .ptoggle { border-top: 1px solid var(--line); }
+
+/* ---- Play: results and players, same deck labels and pills as the duel set-up */
+#rec .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+#rec .stat { min-width: 0; }
+.dname { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--ink); }
+.dname:hover { text-decoration: none; }
+.dname:hover b { color: var(--accent); }
+.dname .dthumb { width: 36px; height: 36px; border-radius: 8px; }
+.dname .dthumb .art { width: 100%; height: 100%; aspect-ratio: auto; }
+.dn { display: flex; flex-direction: column; min-width: 0; }
+.dn > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dn .vbadge { font-size: 11.5px; }
+.rpill { display: inline-block; min-width: 48px; padding: 2px 9px; border-radius: 999px; text-align: center; font-family: var(--display); font-size: 15px; font-weight: 700; }
+td.num:has(> .rpill) { padding-top: 4px; padding-bottom: 4px; }
+.dside { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.dside .dthumb { width: 26px; height: 26px; border-radius: 6px; }
+.dside .dthumb .art { width: 100%; height: 100%; aspect-ratio: auto; }
+.dside .vbadge .vpic { width: 14px; height: 14px; }
+.duelrow .who { gap: 8px; }
+@media (max-width: 700px) { #rec .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+/* the whole deck side is one card: picture button on top, version chips inside at the bottom */
+.faceoff { align-items: stretch; }
+.fvs { align-self: center; }
+.fside { gap: 0; padding: 0 0 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+.fside:hover { border-color: var(--accent); }
+.fpick { flex: 1; background: none; border: 0; border-radius: 0; box-shadow: none; padding-bottom: 2px; }
+.fside > .vtabs { justify-content: center; padding: 6px 8px 0; }
+.fside > .vtabs:has(> :nth-child(3)) { justify-content: flex-start; }
+.duelrow .who .dside { display: inline-flex; flex-direction: row; align-items: center; }
+.duelrow .who .dside > span { display: inline; }
+.duelrow .who .dside > .dthumb, .duelrow .who .dside .vpic { display: inline-block; }
+.dside .vbadge:empty { display: none; }

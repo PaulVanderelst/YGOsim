@@ -725,20 +725,23 @@ const score = t => `${t.w}–${t.l}${t.d ? "–" + t.d : ""}`;
 const groupBy = (list, f) => { const m = new Map(); for (const x of list) { const k = f(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
 const RES = { w: ["W", "Win", "good", "1–0 win"], l: ["L", "Loss", "bad", "0–1 loss"], d: ["D", "Draw", "grey", "½–½ draw"] };
 const dots = duels => `<span class="dots">${duels.map(x => `<i class="${x.r}" title="${esc(`${RES[x.r][1]}: ${x.me} vs ${x.ai}`)}">${RES[x.r][0]}</i>`).join("")}</span>`;
-const deckName = n => deckByName(n) ? `<a class="dname" href="#/deck/${encodeURIComponent(n)}">${deckThumb(n)}<b>${esc(n)}</b></a>` : `<span class="dname muted">${esc(n)} (deleted)</span>`;
+const deckName = n => { const d = deckByName(n); return d ? `<a class="dname" href="#/deck/${encodeURIComponent(n)}">${deckThumb(n)}<span class="dn"><b>${esc(deckTitle(d))}</b>${verBadge(d)}</span></a>` : `<span class="dname muted">${esc(n)} (deleted)</span>`; };
+// a win rate as a coloured pill
+const ratePill = r => `<span class="rpill" style="${heat(r)}">${pct(r, 0)}</span>`;
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - new Date(t)) / 60000)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} day${Math.round(m / 1440) === 1 ? "" : "s"} ago`; };
 const dur = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
 // Overview of a set of duels: totals, then a table per opponent (or per own deck), then every duel.
+const duelSide = n => { const d = deckByName(n); return `<span class="dside">${deckThumb(n)}<span>${esc(d ? deckTitle(d) : n)}</span>${d ? verBadge(d).replace(/<span class="vlab">.*?<\/span>/, "") : ""}</span>`; };
 function duelsView(el, duels, by, redraw) {
   const t = tally(duels), first = tally(duels.filter(x => x.first)), second = tally(duels.filter(x => !x.first));
   const table = (title, key) => { const rows = [...groupBy(duels, x => x[key])].map(([k, v]) => [k, tally(v), v]).sort((a, b) => b[1].n - a[1].n || b[1].rate - a[1].rate);
     return `<div class="panel"><h2>${title}</h2><table class="compact"><thead><tr><th>Deck</th><th class="num" title="Your wins – the computer's wins">You–CPU</th><th class="num">Win rate</th><th class="hidem">Last duels</th></tr></thead><tbody>${rows.map(([k, r, v]) =>
-      `<tr><td>${deckName(k)}</td><td class="num">${score(r)}</td><td class="num wr" style="${heat(r.rate)}">${pct(r.rate, 0)}</td><td class="hidem">${dots(v.slice(0, 5))}</td></tr>`).join("")}</tbody></table></div>`; };
+      `<tr><td>${deckName(k)}</td><td class="num">${score(r)}</td><td class="num">${ratePill(r.rate)}</td><td class="hidem">${dots(v.slice(0, 5))}</td></tr>`).join("")}</tbody></table></div>`; };
   el.innerHTML = `<div class="panel"><div class="stats"><div class="stat"><b>${pct(t.rate, 0)}</b><span>your win rate</span></div><div class="stat"><b>${score(t)}</b><span>you–computer in ${t.n} duel${t.n === 1 ? "" : "s"}</span></div>
       <div class="stat"><b>${first.n ? pct(first.rate, 0) : "–"}</b><span>going first (${first.n})</span></div><div class="stat"><b>${second.n ? pct(second.rate, 0) : "–"}</b><span>going second (${second.n})</span></div>
       <div class="stat"><b>${(duels.reduce((a, x) => a + x.turns, 0) / t.n).toFixed(1)}</b><span>avg turns</span></div><div class="stat">${dots(duels.slice(0, 10))}<span>latest first</span></div></div></div>
     <div class="${by.length > 1 ? "grid2 " : ""}section">${by.map(([k, title]) => table(title, k)).join("")}</div>
-    <div class="panel section"><h2>All duels</h2><div class="duels">${duels.map(x => `<div class="duelrow"><span class="tag ${RES[x.r][2]}" title="${RES[x.r][1]} · you–computer">${RES[x.r][3]}</span><span class="who">${deckThumb(x.me)}<span>${esc(x.me)}</span> <span class="muted">vs</span> ${deckThumb(x.ai)}<span>${esc(x.ai)}</span></span>
+    <div class="panel section"><h2>All duels</h2><div class="duels">${duels.map(x => `<div class="duelrow"><span class="tag ${RES[x.r][2]}" title="${RES[x.r][1]} · you–computer">${RES[x.r][3]}</span><span class="who">${duelSide(x.me)}<span class="muted">vs</span>${duelSide(x.ai)}</span>
       <span class="muted small what">${x.game ? `match, game ${x.game} · ` : ""}turn ${x.turns} · went ${x.first ? "first" : "second"}${x.why ? " · " + esc(x.why) : ""}${x.helped ? ` · 🤖 helped ${x.helped}×` : ""} · ${fmtDate(x.at)}</span><button type="button" class="btn sm" data-del="${esc(x.id)}" title="Remove this duel from your results" aria-label="Remove this duel">×</button></div>`).join("")}</div></div>`;
   $$("[data-del]", el).forEach(b => b.onclick = async () => { if (!confirm("Remove this duel from your results?")) return; b.disabled = true; await changeDuels({ del: b.dataset.del }); redraw(); });
 }
@@ -1688,7 +1691,7 @@ pages.players = async (app) => {
     .sort((a, b) => (b.t.n > 0) - (a.t.n > 0) || (b.t.rate ?? 0) - (a.t.rate ?? 0) || b.t.n - a.t.n);
   app.innerHTML = `${playTabs("players")}
     <div class="panel"><table class="compact"><thead><tr><th>Player</th><th class="num">Duels</th><th class="num" title="Wins – the computer's wins">Won–lost</th><th class="num">Win rate</th><th class="hidem">Most played</th><th class="hidem">Last duels</th></tr></thead><tbody>
-    ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</td><td class="num">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num wr" ${r.t.n ? `style="${heat(r.t.rate)}"` : ""}>${pct(r.t.rate, 0)}</td><td class="hidem">${r.deck ? `<span class="dname">${deckThumb(r.deck)}${esc(r.deck)}</span>` : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
+    ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</td><td class="num">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num">${r.t.n ? ratePill(r.t.rate) : "–"}</td><td class="hidem">${r.deck ? deckName(r.deck) : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
     <p class="small muted">Everybody's duels against the computer. Tap a player for the details.</p></div>`;
   $$("tr.link", app).forEach(tr => tr.onclick = () => location.hash = "#/record?player=" + encodeURIComponent(tr.dataset.n));
 };
