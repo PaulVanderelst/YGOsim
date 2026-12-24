@@ -825,7 +825,7 @@ const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.max(1, pa
 // ------------------------------------------------------------------ choosing decks
 // One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
 const deckByName = n => allDecks().find(d => d.name === n);
-const DECK_FILTERS = [["all", "All", () => true], ["mine", "📦 My crate", d => d.mine], ["others", "Training decks", d => !d.mine], ["trained", "🧠 Trained", d => d.hasBrain], ["untrained", "Not trained", d => !d.hasBrain],
+const DECK_FILTERS = [["all", "All", () => true], ["mine", "My crate", d => d.mine], ["others", "Training decks", d => !d.mine],
   ["legal", "Legal", d => !validate(d).length], ["illegal", "⚠ Not legal", d => validate(d).length > 0]];
 const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 // null: no match; "": the deck itself matches; else the name of a card in the deck that matches
@@ -837,7 +837,11 @@ function deckMatch(d, query) {
   for (const id of new Set([...d.main, ...d.extra])) { const nm = plain(card(id).name); if (words.every(w => nm.includes(w))) return card(id).name; }
   return null;
 }
-const deckArt = d => { const id = d && coverOf(d); return id ? artTag(id) : '<span class="art"></span>'; };
+// A deck's picture is its family's (the first version's); a version shows its own picture small, in front of its name (verBadge)
+const famCover = d => { const vs = versionsOf(d); return vs.length > 1 ? coverOf(vs[0]) : coverOf(d); };
+const deckArt = d => { const id = d && famCover(d); return id ? artTag(id) : '<span class="art"></span>'; };
+const verBadge = d => { if (!d || versionsOf(d).length < 2) return ""; const id = coverOf(d);
+  return `<span class="vbadge">${id ? `<span class="vpic">${artTag(id)}</span>` : ""}<span class="vlab">${esc(shortLabel(d))}</span></span>`; };
 const deckThumb = name => { const d = deckByName(name); return d ? `<span class="dthumb">${deckArt(d)}</span>` : ""; };
 const deckSub = d => (versionsOf(d).length > 1 ? versionLabel(d) : "") || formatOf(d)?.name || d.format || `${d.main.length} cards`;
 // The format most decks use: the deck list only names a deck's format when it is a different one.
@@ -845,7 +849,7 @@ const usualFormat = () => { const n = {}; for (const d of Store.decks || []) n[d
 const deckFlags = d => `${d.mine ? '<span title="In my crate">📦</span>' : ""}${d.hasBrain ? '<span title="Has a trained player">🧠</span>' : ""}${validate(d).length ? '<span class="neg" title="Not legal in its format">⚠</span>' : ""}`;
 // Button showing the chosen deck; tapping it should open pickDecks
 // sub: what to show under the name instead of the format and marks (the Play page shows the deck's tier there)
-const deckButton = (id, d, label, sub) => `<button type="button" class="deckbtn" id="${id}">${deckArt(d)}<span class="info"><small>${esc(label)}</small><b>${esc(d ? d.name : "Choose a deck")}</b><small>${sub !== undefined ? sub : d ? `${esc(deckSub(d))} ${deckFlags(d)}` : ""}</small></span><span class="chg">Change</span></button>`;
+const deckButton = (id, d, label, sub) => `<button type="button" class="deckbtn" id="${id}">${deckArt(d)}<span class="info"><small>${esc(label)}</small><b>${esc(d ? deckTitle(d) : "Choose a deck")}</b>${verBadge(d)}<small>${sub !== undefined ? sub : d ? `${esc(deckSub(d))} ${deckFlags(d)}` : ""}</small></span><span class="chg">Change</span></button>`;
 // Row of chosen decks (pictures, × removes one) ending with a button that opens the picker
 function deckTiles(names, { max = 12, add = "Choose" } = {}) {
   const shown = names.length > max ? names.slice(0, max - 1) : names;
@@ -869,7 +873,7 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
     ${multi ? `<div class="pfoot"><span class="row"><button type="button" class="btn sm" data-all>Select shown</button><button type="button" class="btn sm" data-none>Clear</button></span><button type="button" class="btn primary" data-done></button></div>`
       : random ? `<div class="pfoot"><button type="button" class="btn" data-random>${ico("dice")} Surprise me</button></div>` : ""}</div>`;
   const item = d => { const on = chosen.has(d.name), why = deckMatch(d, query);
-    return `<button type="button" class="pitem ${on ? "on" : ""}" data-deck="${esc(d.name)}" aria-pressed="${on}" title="${esc(d.name)}">${deckArt(d)}<span class="flags">${deckFlags(d)}</span>${on ? '<span class="tick">✓</span>' : ""}<b>${esc(d.name)}</b><small>${esc(why ? "has " + why : deckSub(d))}</small>${pstat(d)}</button>`; };
+    return `<button type="button" class="pitem ${on ? "on" : ""}" data-deck="${esc(d.name)}" aria-pressed="${on}" title="${esc(d.name)}">${deckArt(d)}${on ? '<span class="tick">✓</span>' : ""}<b>${esc(deckTitle(d))}</b>${verBadge(d)}${why || (d.format && d.format !== usualFormat()) ? `<small>${esc(why ? "has " + why : formatOf(d)?.name || d.format)}</small>` : ""}${pstat(d)}</button>`; };
   // what the Decks page shows (tier, meta win rate, rank) and, when choosing against a deck, the matchup
   const pstat = d => { const meta = Store.meta, mu = vs && vs !== d.name && (vsIsMine ? matchupOf(meta, vs, d.name) : matchupOf(meta, d.name, vs)), line = metaLine(meta, d.name);
     return line || mu ? `<small class="pstat">${line}${mu ? ` <span class="mu" title="${esc(vsIsMine ? vs : d.name)} against ${esc(vsIsMine ? d.name : vs)}: ${mu.games} games in the meta tests">· ${vsIsMine ? "you win" : "vs " + esc(vs)} <b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b></span>` : ""}</small>` : ""; };
@@ -998,11 +1002,10 @@ pages.decks = async (app) => {
   function deckCardHtml(d) {
       const issues = validate(d), id = coverOf(d), why = deckMatch(d, query);
       // one tile per version: the family's picture, the version's own picture small in the corner, its name under the deck's
-      const vs = versionsOf(d), several = vs.length > 1, own = d.mine ? "mine" : "", link = `href="#/deck/${encodeURIComponent(d.name)}"`;
-      const famId = several ? coverOf(vs[0]) : id, inset = several && id && id !== famId ? `<span class="vart">${artTag(id)}</span>` : "";
+      const several = versionsOf(d).length > 1, own = d.mine ? "mine" : "", link = `href="#/deck/${encodeURIComponent(d.name)}"`;
       return `<a class="deckcard ${several ? "ver" : ""} ${own}" ${link}>
-        <span class="artwrap">${famId ? artTag(famId) : '<span class="art"></span>'}${inset}</span>
-        <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>${several ? `<span class="vname">${esc(shortLabel(d))}</span>` : ""}
+        <span class="artwrap">${deckArt(d)}</span>
+        <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>${verBadge(d)}
           <span class="res"><span data-latest="${esc(d.name)}"><span class="muted">…</span></span>${myScore(d)}</span>
           <span class="meta">${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format && d.format !== usualFormat() ? formatOf(d)?.name || d.format : "")}</span></span></span>
       </a>`;
@@ -1932,10 +1935,10 @@ pages.meta = async (app) => {
     <div class="panel mtest"><div class="small">${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}</div>
       <div class="btnrow">${partial ? `<button class="btn primary" id="msome">${ico("test")} Test those ${stale.length} <small>~${timeText(testMinutes(some, GAMES, true))}</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">${ico("test")} Test all decks <small>~${timeText(testMinutes(all, GAMES, true))}</small></button><a class="btn" href="#/test">Custom…</a></div></div>
     ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
-      return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(r.deck)}</small>${r.changed ? '<span class="flag" title="Its list changed since the last test">✎</span>' : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
+      return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}${r.changed ? '<span class="flag" title="Its list changed since the last test">✎</span>' : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
       <p class="small muted">Tap a deck for its matchups and best cards.${ranked.some(r => r.changed) ? " ✎ = the list changed since its last test." : ""}</p></div>` : ""}
     <div id="mreal"></div>
-    ${rest.length ? `<div class="panel section"><h2>Not ranked yet</h2><p class="small muted">Tested against fewer than half of the other decks.</p><div class="tdecks">${rest.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats">${deckArt(deckByName(r.deck))}<b>${r.opp.length}/${N - 1}</b><small>${esc(r.deck)}</small></a>`).join("")}</div></div>` : ""}
+    ${rest.length ? `<div class="panel section"><h2>Not ranked yet</h2><p class="small muted">Tested against fewer than half of the other decks.</p><div class="tdecks">${rest.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats">${deckArt(deckByName(r.deck))}<b>${r.opp.length}/${N - 1}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}</a>`).join("")}</div></div>` : ""}
     ${names.length ? `<details class="panel section"><summary><h2>All matchups</h2></summary><p class="small muted">Win rate of the deck on the left against the deck on top. Newest result of each matchup.</p><div class="scrollx"><table class="matrix"><thead><tr><th></th>${names.map(n => `<th title="${esc(n)}">${deckThumb(n)}</th>`).join("")}</tr></thead><tbody>
       ${names.map(a => `<tr><th class="rowh small"><span class="dname">${deckThumb(a)}${esc(a)}</span></th>${names.map(b => { const c = a !== b && cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${esc(a)} vs ${esc(b)} · ${c.games} games · ${fmtDate(c.run.created)}">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:var(--soft)"></td>'; }).join("")}</tr>`).join("")}</tbody></table></div></details>` : ""}
     <div class="panel section"><h2>Past tests</h2><div id="mlist"></div></div>`;

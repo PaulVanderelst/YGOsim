@@ -1000,3 +1000,15 @@ details.fold .section { margin-top: 12px; }
   .deckcard .res > span:first-child { display: none; }   /* "meta –": the tier list says it; your own score stays */
   .deckcard .vart { right: 2px; bottom: 2px; border-width: 1.5px; border-radius: 5px; }
 }
+/* a version: its own picture, small, in front of its name in gold (the main picture stays the deck's) */
+.vbadge { display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--gold); font-weight: 600; font-size: 12.5px; line-height: 1.2; }
+.vbadge .vpic { width: 18px; height: 18px; border-radius: 4px; overflow: hidden; flex: none; }
+.vbadge .vpic .art { width: 100%; height: 100%; }
+.vbadge .vpic .tname { display: none; }
+.vbadge .vlab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tdeck .vbadge { justify-content: center; font-size: 10px; gap: 3px; padding: 0 3px; }
+.tdeck .vbadge .vpic { width: 12px; height: 12px; border-radius: 3px; }
+.pitem .vbadge { margin: 1px 0 2px; }
+.deckbtn .vbadge { margin-top: 1px; }
+@media (max-width: 700px) { .pdeck .deckbtn .vbadge { justify-content: center; } }
+@media (max-width: 700px) { .decks { --tile: 64px; } .deckcard .info { justify-content: center; } }
