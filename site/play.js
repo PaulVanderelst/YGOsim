@@ -108,7 +108,7 @@ window.playPage = async (app, _arg, params) => {
   const side = (k, who) => { const x = deckByName(sel[k]), meta = metaLine(Store.meta, x.name) || "", fmt = x.format && x.format !== usualFormat() ? esc(formatOf(x)?.name || x.format) : "";
     return `<div class="fside ${k}"><button type="button" class="fpick" id="p${k}" aria-label="Change ${who}">
         <span class="fart">${deckArt(x)}<span class="fchg">${ico("edit")}</span></span>
-        <span class="fwho">${who}</span><b class="fname">${esc(deckTitle(x))}</b>${verBadge(x)}<small class="fmeta">${[meta, fmt].filter(Boolean).join(" · ")}</small></button></div>`; };
+        <span class="fwho">${who}</span><b class="fname">${esc(deckTitle(x))}</b>${verBadge(x) || '<span class="vbadge"></span>'}<small class="fmeta">${[meta, fmt].filter(Boolean).join(" · ")}</small></button></div>`; };
   const drawDecks = () => {
     $("#pdecks").innerHTML = side("me", "Your deck") + `<div class="fvs"><span>VS</span>${matchHtml()}</div>` + side("ai", "Computer");
     $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: sel.ai, onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });

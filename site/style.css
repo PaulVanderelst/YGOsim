@@ -1109,3 +1109,8 @@ td.num:has(> .rpill) { padding-top: 4px; padding-bottom: 4px; }
 .duelrow .who .dside > .dthumb, .duelrow .who .dside .vpic { display: inline-block; }
 .dside .vbadge:empty { display: none; }
 .pitem .vbadge { padding: 0 8px; }
+/* every line of a deck tile keeps its place, empty or not */
+.pitem > b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.pitem > .vbadge { min-height: 16px; }
+.pitem > small { min-height: 14px; display: block; }
+.fpick > .vbadge { min-height: 16px; }
