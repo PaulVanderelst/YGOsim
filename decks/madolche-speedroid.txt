@@ -1,7 +1,7 @@
 # format personal
 # family Madolche
 # variant Speedroid
-# cover 37164373 Madolche Queen Tiaramisu
+# cover 81275020 Speedroid Terrortop
 # main
 3 Madolche Anjelly
 2 Madolche Hootcake
