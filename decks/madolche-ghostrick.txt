@@ -36,3 +36,12 @@
 1 Dark Rebellion Xyz Dragon
 1 Number 47: Nightmare Shark
 1 M-X-Saber Invoker
+# side
+3 Twin Twisters
+2 Dust Tornado
+1 Mystical Space Typhoon
+2 Trap Stun
+2 Light-Imprisoning Mirror
+2 D.D. Crow
+2 System Down
+1 Solemn Strike

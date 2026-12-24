@@ -41,3 +41,10 @@
 # side
 1 Madolche Mewfeuille
 1 Wiretap
+1 Twin Twisters
+2 Dust Tornado
+2 Mystical Space Typhoon
+2 Trap Stun
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+2 System Down

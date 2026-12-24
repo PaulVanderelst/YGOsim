@@ -36,3 +36,11 @@
 1 Ghostrick Alucard
 1 Number 61: Volcasaurus
 1 Stardust Dragon
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Malevolent Catastrophe
+2 Thunder King Rai-Oh
+2 D.D. Crow
+2 Shadow-Imprisoning Mirror
+2 System Down

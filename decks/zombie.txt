@@ -38,3 +38,12 @@
 1 Dark Rebellion Xyz Dragon
 1 Lavalval Chain
 1 Crimson Knight Vampire Bram
+# side
+3 Twin Twisters
+2 Dust Tornado
+1 Mystical Space Typhoon
+2 Trap Stun
+2 Light-Imprisoning Mirror
+2 D.D. Crow
+2 System Down
+1 Solemn Strike

@@ -36,3 +36,11 @@
 1 Ghostrick Alucard
 1 Number 49: Fortune Tune
 1 Downerd Magician
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Malevolent Catastrophe
+2 Light-Imprisoning Mirror
+2 D.D. Crow
+2 Mistake
+2 System Down

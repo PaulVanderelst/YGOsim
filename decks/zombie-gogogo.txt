@@ -34,3 +34,11 @@
 1 Number 103: Ragnazero
 1 Number 106: Giant Hand
 1 Number 66: Master Key Beetle
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+2 Light-Imprisoning Mirror
+2 D.D. Crow
+2 System Down
+2 Solemn Strike

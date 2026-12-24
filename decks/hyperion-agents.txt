@@ -35,3 +35,12 @@
 1 Number 101: Silent Honor ARK
 1 Stardust Dragon
 1 T.G. Hyper Librarian
+# side
+3 Twin Twisters
+1 Dust Tornado
+1 Mystical Space Typhoon
+2 Shadow-Imprisoning Mirror
+2 D.D. Crow
+2 System Down
+2 Ghost Ogre & Snow Rabbit
+2 Cyber Dragon

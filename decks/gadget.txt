@@ -37,3 +37,12 @@
 1 Number 50: Blackship of Corn
 1 Number 80: Rhapsody in Berserk
 1 Number 82: Heartlandraco
+# side
+3 Dust Tornado
+2 Trap Stun
+1 Night Beam
+2 Thunder King Rai-Oh
+2 Banisher of the Radiance
+2 Shadow-Imprisoning Mirror
+2 Light-Imprisoning Mirror
+1 Solemn Strike

@@ -40,3 +40,11 @@
 1 Brionac, Dragon of the Ice Barrier
 1 Trishula, Dragon of the Ice Barrier
 1 Stardust Charge Warrior
+# side
+3 Twin Twisters
+2 Denko Sekka
+2 Malevolent Catastrophe
+2 Light-Imprisoning Mirror
+2 D.D. Crow
+2 System Down
+2 Cyber Dragon

@@ -714,5 +714,11 @@ table.compact td .tile { width: 40px; display: inline-block; margin-right: 2px; 
 :root[data-theme="dark"] .seg button.on, :root[data-theme="dark"] .vchip.on, :root[data-theme="dark"] .fchips button.on, :root[data-theme="dark"] .pitem .tick { background: #5b50d6; }
 :root[data-theme="dark"] .deckview { background: #2a1f4d; }
 
+/* between two games of a match: changing cards with the side deck */
+.mscore { margin-top: 4px; }
+.sidescreen .deckview { grid-template-columns: 1fr; }
+.sidescreen .tile { cursor: pointer; -webkit-touch-callout: none; user-select: none; }
+.sidebar2 { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 14px; margin-top: 12px; padding: 10px 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 /* settings, folded at the end of the Formats page */
 #setts { scroll-margin-top: 104px; } #setts > summary { cursor: pointer; } #setts > summary h2 { margin: 0; } #settsin > .panel { margin-top: 14px; }

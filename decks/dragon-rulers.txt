@@ -40,3 +40,11 @@
 1 Crimson Blader
 1 Ancient Fairy Dragon
 1 Number 50: Blackship of Corn
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+2 D.D. Crow
+2 Light-Imprisoning Mirror
+2 System Down
+2 Ghost Ogre & Snow Rabbit

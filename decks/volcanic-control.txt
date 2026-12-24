@@ -41,3 +41,8 @@
 1 Wild Fire
 1 Reckless Greed
 2 Soul Transition
+1 Twin Twisters
+2 Dust Tornado
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+2 System Down
