@@ -1,4 +1,5 @@
 [
+{"id":"my1d6lpwjqvk","full":true,"at":"2026-12-24T09:33:38.852Z","me":"scrap","ai":"zombie","r":"w","first":false,"turns":6,"why":"LP reached 0","rules":"mr3-draw","list":"d56dcd78","agent":"think"},
 {"id":"my1be6wggeis","full":true,"at":"2026-12-24T08:43:33.625Z","me":"volcanic-control","ai":"naturia","r":"w","first":true,"turns":19,"why":"LP reached 0","rules":"mr3-draw","list":"1500d8c4","agent":"think"},
 {"id":"my1apsovg113","full":true,"at":"2026-12-24T08:24:35.458Z","me":"volcanic-control","ai":"naturia","r":"l","first":false,"turns":24,"why":"LP reached 0","rules":"mr3-draw","list":"1500d8c4","agent":"think"},
 {"id":"my1ac8qmijww","full":true,"at":"2026-12-24T08:14:03.071Z","me":"geargia","ai":"naturia","r":"w","first":true,"turns":3,"why":"LP reached 0","rules":"mr3-draw","list":"2f271e1d","agent":"think"},
