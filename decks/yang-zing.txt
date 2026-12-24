@@ -1,44 +1,45 @@
 # format personal
-# family Yang Zing
 # cover 83755611 Baxia, Brightness of the Yang Zing
+# family Yang Zing
 # main
 3 Bi'an, Earth of the Yang Zing
-3 Jiaotu, Darkness of the Yang Zing
-3 Suanni, Fire of the Yang Zing
 2 Bixi, Water of the Yang Zing
-2 Taotie, Shadow of the Yang Zing
 1 Chiwen, Light of the Yang Zing
+3 Jiaotu, Darkness of the Yang Zing
 1 Pulao, Wind of the Yang Zing
+3 Suanni, Fire of the Yang Zing
+2 Taotie, Shadow of the Yang Zing
 1 Zefraxi, Treasure of the Yang Zing
 1 Dark Hole
 1 Monster Reborn
+1 Pot of Avarice
 1 Pot of Duality
 1 Raigeki
 2 Supply Squad
 2 Yang Zing Path
-3 Yang Zing Creation
 2 Bottomless Trap Hole
 2 Call of the Haunted
 3 Dimensional Prison
-3 Mirror Force
+2 Mirror Force
 3 Storming Mirror Force
+3 Yang Zing Creation
 # extra
 2 Baxia, Brightness of the Yang Zing
-2 Chaofeng, Phantom of the Yang Zing
-2 Yazi, Evil of the Yang Zing
 1 Black Rose Dragon
 1 Brionac, Dragon of the Ice Barrier
+2 Chaofeng, Phantom of the Yang Zing
 1 Crimson Blader
 1 Goyo Guardian
 1 Number 101: Silent Honor ARK
 2 Scrap Dragon
 1 Stardust Dragon
 1 Trishula, Dragon of the Ice Barrier
+2 Yazi, Evil of the Yang Zing
 # side
+2 System Down
 3 Twin Twisters
-2 Dust Tornado
-2 Trap Stun
 2 Compulsory Evacuation Device
+2 Dust Tornado
 2 Light-Imprisoning Mirror
 2 Shadow-Imprisoning Mirror
-2 System Down
+2 Trap Stun
