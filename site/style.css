@@ -958,3 +958,23 @@ details.fold .section { margin-top: 12px; }
   .pdeck .deckbtn .chg { text-align: center; }
   .form .field { gap: 2px; }
 }
+/* deck tiles, easier to read: bigger text; phones one tile per row (full names and versions visible) */
+.decks { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.deckcard .name { font-size: 16px; line-height: 1.25; }
+.deckcard .res, .deckcard .meta { font-size: 13px; }
+.deckcard.several .vtabs > * { font-size: 12px; height: 22px; line-height: 22px; padding: 0 8px; }
+@media (max-width: 700px) {
+  .decks { --tile: 64px; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .deckcard .info { padding: 4px 12px; gap: 1px; }
+  .deckcard .name { font-size: 16.5px; }
+  .deckcard .res { font-size: 13.5px; }
+  .deckcard.several .vtabs { padding: 0 10px 6px; }
+  .deckcard.several .vtabs > * { font-size: 12.5px; }
+}
+@media (max-width: 700px) {
+  .decks { --tile: 84px; }
+  .deckcard.several .info { justify-content: flex-end; padding-top: 6px; }
+  .deckcard .info { overflow: hidden; }
+}
+.decks { --tile: 84px; }
+.deckcard.several .info { justify-content: flex-end; padding-top: 6px; }
