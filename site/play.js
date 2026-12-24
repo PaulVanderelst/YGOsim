@@ -86,7 +86,8 @@ window.playPage = async (app, _arg, params) => {
   const pickMe = (deckByName(params.get("deck")) || activeVersion(decks.find(d => d.name === last.me) || decks[0])).name; // the version showing on the Decks page
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
   const sel = { me: pickMe, ai: pickAi };
-  app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn" href="#/player">👤 ${esc(player())}</a></div>${playTabs("play")}
+  app.innerHTML = `<div class="head"><div><h1>Play</h1><div class="muted">Duel the computer. It plays its strongest version and thinks a turn ahead.</div></div><a class="btn" href="#/player">${ico("user")} ${esc(player())}</a></div>${playTabs("play")}
+    <div id="phero"></div>
     <div class="panel"><div id="pdecks" class="pdecks"></div>
     <div class="form" style="margin-top:14px">
       <label class="field">Play<select id="pmatch"><option value="0">single game</option><option value="1" ${LS.get("play.match", "0") === "1" ? "selected" : ""}>match (best of 3)</option></select></label>
@@ -95,7 +96,7 @@ window.playPage = async (app, _arg, params) => {
       <label class="check" style="align-self:end"><input id="pack" type="checkbox" ${LS.get("play.ack", "1") === "1" ? "checked" : ""}> show the opponent's moves one by one</label>
       <label class="check" style="align-self:end"><input id="pask" type="checkbox" ${LS.get("play.askAll", "0") === "1" ? "checked" : ""}> ask me at every chance to chain</label>
     </div>
-    <div class="row spread" style="margin-top:12px"><span class="muted small">First start downloads the engine and the cards' scripts (a few MB), then it is cached.</span><button class="btn primary" id="pgo">▶ Start duel</button></div></div>`;
+    <div class="row spread" style="margin-top:12px"><span class="muted small">First start downloads the engine and the cards' scripts (a few MB), then it is cached.</span><button class="btn primary" id="pgo">${ico("run")} Start duel</button></div></div>`;
   const rulesFor = () => { const d = deckByName(sel.me); const f = d && formatOf(d); return (f && f.rules) || "mr3"; };
   const drawRules = () => { const r = rulesFor(); $("#prules").innerHTML = Object.keys(RULES).map(k => `<option ${k === r ? "selected" : ""}>${k}</option>`).join(""); };
   const drawDecks = () => {
@@ -117,7 +118,11 @@ window.playPage = async (app, _arg, params) => {
     const me = $("[data-note=me]", app), ai = $("[data-note=ai]", app); if (!me || !ai || sel.ai !== at) return;
     const a = tally(duels.filter(x => x.me === sel.me)), b = tally(duels.filter(x => x.me === sel.me && x.ai === at));
     me.innerHTML = a.n ? `Your results: <b>${score(a)}</b> with this deck${b.n ? `, <b>${score(b)}</b> against ${esc(at)}` : ""}` : "You haven't finished a duel with this deck yet";
-    ai.innerHTML = brain ? `🧠 Trained player${v ? `, wins ${pct(v.win_rate_after, 0)} against the other decks` : ""}` : `Not trained yet: an easier opponent. <a href="#/training">Train it</a>`;
+    ai.innerHTML = "The computer's strongest version, thinking a turn ahead";
+    const all = tally(duels), h = $("#phero", app);
+    if (h) h.innerHTML = heroHtml({ cls: "on", title: all.n ? `You've won ${all.w} of ${all.n} duels` : "Your first duel",
+      text: all.n ? `With ${esc(sel.me)} against ${esc(sel.ai)}: ${b.n ? `<b>${score(b)}</b> so far.` : "never played yet."}` : "Pick your deck and the computer's, then start. Every finished duel counts in your results.",
+      side: all.n ? [[pct(all.rate, 0), "your win rate"], [score(all), "wins–losses"]] : [] });
   };
   drawRules(); drawDecks(); notes();
   if (!Store.meta) getMeta().then(x => { if (x && $("#pdecks")) drawDecks(); });
@@ -351,7 +356,7 @@ async function sideScreen(app, match, cur, rules, askAll) {
       <div class="deckview flat section"><div>${zone("side", "Side", d.side)}${zone("main", "Main", d.main, start.main.length)}${zone("extra", "Extra", d.extra, start.extra.length)}</div></div>
       <div class="sidebar2"><div class="small">${todo ? `<b class="neg">${todo}</b>` : `<b>${n ? `${n} card${n > 1 ? "s" : ""} changed` : "No cards changed"}</b>`}
         ${choose ? `<label class="check">You lost, so you choose: <select id="sfirst"><option value="1">I go first</option><option value="0" ${first ? "" : "selected"}>computer first</option></select></label>` : `<div class="muted">${first ? "You go" : "The computer goes"} first${last.r === "w" ? ": it lost the last game" : ""}</div>`}</div>
-        <div class="row"><button class="btn" id="sstop">Stop here</button><button class="btn primary" id="sgo" ${todo ? "disabled" : ""}>▶ Start game ${match.games.length + 1}</button></div></div></div>`;
+        <div class="row"><button class="btn" id="sstop">Stop here</button><button class="btn primary" id="sgo" ${todo ? "disabled" : ""}>${ico("run")} Start game ${match.games.length + 1}</button></div></div></div>`;
     scrollTo(0, y);
     $$(".sidescreen .tile").forEach(el => el.onclick = () => {
       const id = +el.dataset.id, z = el.dataset.z, to = z !== "side" ? "side" : isExtra(card(id)) ? "extra" : "main";

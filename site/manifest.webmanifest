@@ -1,18 +1,15 @@
 {
   "name": "YGOsim",
   "short_name": "YGOsim",
-  "description": "Yu-Gi-Oh! deck simulator: build decks, run fights, and duel the computer, also offline.",
+  "description": "Yu-Gi-Oh! duel lab: build decks, duel the computer, see the meta and follow the computer learning, also offline.",
   "start_url": "./#/play",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#1a2133",
-  "theme_color": "#1a2133",
+  "background_color": "#0f1420",
+  "theme_color": "#0f1420",
   "icons": [
-    {
-      "src": "https://images.ygoprodeck.com/images/cards_cropped/8057630.jpg",
-      "sizes": "624x624",
-      "type": "image/jpeg",
-      "purpose": "any"
-    }
+    { "src": "icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

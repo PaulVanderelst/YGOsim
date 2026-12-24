@@ -8,7 +8,9 @@ const SCRIPTS = "ygosim-scripts";           // card scripts (ProjectIgnis/CardSc
 const IMAGES = "ygosim-images";             // card pictures, kept across versions
 const SHELL = ["./", "index.html", "app.js" + V, "play.js" + V, "style.css" + V, "manifest.webmanifest",
   "engine/worker.js" + V, "engine/ygosim.js" + V, "engine/ygosim.wasm" + V, "engine/strings.json",
-  "data/cards.json", "data/engine-cards.json", "data/cards-text.json"];
+  "data/cards.json", "data/engine-cards.json", "data/cards-text.json",
+  "icons/logo.svg", "icons/app-192.png", "icons/app-512.png", "icons/app-180.png",
+  "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-condensed-latin-700-normal.woff2"];
 
 self.addEventListener("install", ev => {
   ev.waitUntil((async () => {
