@@ -15,7 +15,7 @@
 //   --agent-a audit    plays like heuristic but judges each choice with look-ahead (YGOSIM_AUDIT=file)
 //   YGOSIM_LINES=file  record each own turn's main-phase actions, position change and result (for scripts/book.py)
 //   --brain-b FILE     same for deck B
-//   search player:     --agent-a search [--search-rollouts 6] [--search-horizon 2] [--search-options 12]
+//   search player:     --agent-a search [--search-rollouts 20] [--search-horizon 1] [--search-options 12]
 //                      [--search-procs CORES] [--search-chains 1] [--search-fair 1]  (plays one game at a time, rollouts in parallel)
 //   learned player:    --agent-a net --net site/engine/net.bin   (runner/net.h; with --net, "search" uses the network too, --search-net 0 = not)
 //   --out DIR          output folder (default results)
@@ -711,6 +711,8 @@ int main(int argc, char** argv) {
 	}
 	if (a.count("--search-rollouts")) g_search.rollouts = std::max(1, std::atoi(a["--search-rollouts"].c_str()));
 	if (a.count("--search-horizon")) g_search.horizon = std::max(1, std::atoi(a["--search-horizon"].c_str()));
+	if (a.count("--search-bonus")) g_search.bonus = std::atof(a["--search-bonus"].c_str());
+	if (a.count("--search-minprob")) g_search.min_prob = std::atof(a["--search-minprob"].c_str());
 	if (a.count("--search-options")) g_search.max_options = std::max(2, std::atoi(a["--search-options"].c_str()));
 	if (a.count("--search-chains")) g_search.chains = a["--search-chains"] != "0";
 	if (a.count("--search-fair")) g_search.fair = a["--search-fair"] != "0";

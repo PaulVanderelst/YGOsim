@@ -20,9 +20,11 @@
 namespace ygosim {
 
 struct SearchConfig {
-	int rollouts = 6;     // play-outs per option
-	int horizon = 2;      // turns to play ahead before scoring the position
+	int rollouts = 20;    // play-outs per option, on average
+	int horizon = 1;      // turns to play ahead before scoring the position
 	int max_options = 12; // options considered per decision
+	double min_prob = 0.03;  // with a network: only options it finds at least this plausible are tried (AlphaZero's idea; 0 = all)
+	double bonus = 0.02;  // head start of the fast player's own choice: another option must look this much better
 	int procs = 2;        // play-outs run at the same time
 	bool chains = true;   // also search chain responses
 	const nn::Net* net = nullptr; // learned player: used for the play-outs and to judge the position at the end
@@ -236,6 +238,14 @@ inline std::vector<std::vector<uint8_t>> search_options(uint8_t type, const uint
 }
 
 #ifndef YGOSIM_WEB
+// Leaves out what the network finds implausible, so that the play-outs go to the real candidates. `base` always stays.
+inline void drop_implausible(std::vector<std::vector<uint8_t>>& opts, const std::vector<uint8_t>& base, const std::map<std::vector<uint8_t>, double>& plausible) {
+	if (!g_search.net || g_search.min_prob <= 0 || plausible.empty()) return;
+	std::vector<std::vector<uint8_t>> keep;
+	for (auto& o : opts) { auto it = plausible.find(o); if (o == base || it == plausible.end() || it->second >= g_search.min_prob) keep.push_back(o); }
+	opts.swap(keep);
+}
+
 struct SearchAgent : NetAgent {
 	const Brain* brains[2] = {nullptr, nullptr}; // brains of engine players 0 and 1 (for play-outs)
 	int lp[2] = {8000, 8000};                    // kept up to date by the runner
@@ -282,6 +292,8 @@ struct SearchAgent : NetAgent {
 		searched++;
 		// the rule-based choice gets a small bonus: it wins ties and close calls
 		std::vector<uint8_t> base = NetAgent::respond(type, p, n, attempt, v);
+		drop_implausible(opts, base, plausible);
+		if (opts.size() < 2) return base;
 		std::vector<double> score(opts.size(), 0);
 		std::vector<int> count(opts.size(), 0);
 		struct Job { size_t opt; int k; };
@@ -323,7 +335,7 @@ struct SearchAgent : NetAgent {
 				if (!running.empty()) finish(0);
 			}
 		};
-		auto mean = [&](size_t o) { return count[o] ? score[o] / count[o] + (opts[o] == base ? 0.02 : 0.0) : -1.0; };
+		auto mean = [&](size_t o) { return count[o] ? score[o] / count[o] + (opts[o] == base ? g_search.bonus : 0.0) : -1.0; };
 		// Successive halving: everyone gets a few play-outs, the better half gets more, and so on,
 		// until the budget (rollouts x options) is spent.
 		long budget = (long)g_search.rollouts * (long)opts.size();
@@ -353,7 +365,7 @@ struct SearchAgent : NetAgent {
 		if (best < 0) return base;
 		if (audit) {
 			size_t bi = (size_t)(std::find(opts.begin(), opts.end(), base) - opts.begin());
-			if (g_audit_log && bi < opts.size()) audit_line(type, p, n, v, base, opts[best], best_v - 0.02 * (opts[best] == base) - (mean(bi) - 0.02), opts.size());
+			if (g_audit_log && bi < opts.size()) audit_line(type, p, n, v, base, opts[best], best_v - g_search.bonus * (opts[best] == base) - (mean(bi) - g_search.bonus), opts.size());
 			return base;  // the fast player's choice is played; we only judged it
 		}
 		if (g_search_log && opts[best] != base && (type == MSG_SELECT_IDLECMD || type == MSG_SELECT_CHAIN)) {

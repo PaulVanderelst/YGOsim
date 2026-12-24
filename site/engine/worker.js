@@ -88,7 +88,7 @@ async function step() {
 }
 
 // ------------------------------------------------------------------ thinking ahead
-const PLAYOUTS = 6;     // per option, on average
+const PLAYOUTS = 20;    // per option, on average
 const MAX_MS = 6000;    // longest think about one decision; the best option so far is played
 let helpers = [];
 let memory = null;      // the duel at the decision being thought about

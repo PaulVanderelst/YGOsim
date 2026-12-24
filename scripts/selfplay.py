@@ -24,7 +24,15 @@ def measure(against, mirror="1"):
     j = json.load(open("/tmp/e.json"))
     return j["wins"], j["games"], {k: round(w / n, 3) for k, (w, n) in j["decks"].items() if n}
 w, n, decks = measure("heuristic")
-entry = {"generation": gen, "time": time.strftime("%Y-%m-%d %H:%M"), "machines": len(files), "vs_rules": round(w / n, 4), "games": n, "decks": decks}
+steps = None   # do small learning steps (even machines) work better than big ones (odd machines)?
+try:
+    num = lambda f: int(re.search(r"net-(\d+)\.bin$", f).group(1))
+    small, big = [f for f in files if num(f) % 2 == 0], [f for f in files if num(f) % 2]
+    learn("average", "--out", "/tmp/small.bin", *small); learn("average", "--out", "/tmp/big.bin", *big)
+    learn("eval", "--in", "/tmp/small.bin", "--against", "/tmp/big.bin", "--games", "40", "--seed", str(gen), "--json", "/tmp/s.json")
+    j = json.load(open("/tmp/s.json")); steps = round(j["wins"] / j["games"], 4)
+except Exception as e: print("no step comparison:", e)
+entry = {"generation": gen, "time": time.strftime("%Y-%m-%d %H:%M"), "machines": len(files), "vs_rules": round(w / n, 4), "games": n, "small_vs_big_steps": steps, "decks": decks}
 better = not os.path.exists(P("published.bin")) and w / n > 0.53
 if os.path.exists(P("published.bin")):
     w2, n2, _ = measure(P("published.bin"))

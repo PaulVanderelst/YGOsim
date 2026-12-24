@@ -559,6 +559,7 @@ struct NetAgent : HeuristicAgent {
 	}
 
 	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) override {
+		plausible.clear();
 		std::map<uint32_t, int> before = activations;
 		std::vector<uint8_t> rule = HeuristicAgent::respond(type, p, n, attempt, v);
 		if (attempt > 0 || !net) return rule;
@@ -582,6 +583,12 @@ struct NetAgent : HeuristicAgent {
 		std::vector<uint32_t> picked;
 		float value = cache.v;
 		std::vector<float> logit = cache.logit;
+		if (!q.multi) {
+			double best = -1e30, sum = 0;
+			for (float l : logit) best = std::max(best, (double)l);
+			for (float l : logit) sum += std::exp(l - best);
+			for (size_t i = 0; i < logit.size(); i++) plausible[q.resp[i]] += out[i] ? 0 : std::exp(logit[i] - best) / sum;
+		}
 		for (size_t j = 0; j < k; j++) {
 			float lp = 0;
 			bool explored = false;
@@ -626,6 +633,7 @@ struct NetAgent : HeuristicAgent {
 		}
 		return q.resp[o];
 	}
+	std::map<std::vector<uint8_t>, double> plausible;  // last question: how likely the network finds each answer
 	int attacker_now = 0;
 	std::map<int32_t, int> attacker_of;        // battle answers -> ATK of the attacking monster
 	void played(uint8_t type, const std::vector<uint8_t>& resp) {  // another choice was made for us (look-ahead)

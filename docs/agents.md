@@ -375,3 +375,19 @@ tributes. Still with the rules: Level sums, zones, names.
 
 **Plateau.** Generations 5-8 and 11 are all at 78-79% against the rules. Single machines no longer improve at the current step size (47.9% against
 their start after 9,728 games, +/- 3.4). From here on even machines use a smaller learning step (0.0003 instead of 0.0008) to compare.
+
+## "Thinks ahead" with the learned player (24 Dec 2026)
+
+With the stronger network the old look-ahead no longer helped: it spent about 6 noisy play-outs on every option, also on those the network knows
+are bad, and then followed the noise. Now only options the network finds at least 3% plausible are tried (`--search-minprob`), which
+makes a game about 5-7x faster at the same number of play-outs, and the time goes into more play-outs per real candidate.
+
+Against the network alone (generation 16, same deck, six decks, 84 games each, +/- 11):
+
+| | 6 play-outs | 20 play-outs |
+|---|---|---|
+| 1 turn ahead | 53.6% (2.2 s/game) | **59.5%** (8.2 s/game), new default |
+| 2 turns ahead | 50.0% (3.1 s/game) | 57.1% (9.9 s/game) |
+
+A bigger head start for the network's own choice (0.05) made no visible difference (56.0%). More play-outs: 57.5% of 252 games, fewer: 51.8% of 168.
+The four settings can't be told apart one by one; the strength exam has more games.
