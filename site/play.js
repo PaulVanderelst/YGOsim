@@ -388,7 +388,7 @@ async function saveDuel(duel) {
   box.innerHTML = `<div>${esc(duel.me)}: <b>${score(a)}</b> · against ${esc(duel.ai)}: <b>${score(b)}</b> · <a href="#/record">My results</a></div><div class="muted" id="dsaved">Saving…</div>`;
   fitPane();
   const ok = await saving, el = $("#dsaved");
-  if (el) el.textContent = ok ? "✓ Saved to your results" : cfg.token ? "Saved in this browser; it will be sent to GitHub later" : `Saved on this device. Send your results to ${OWNER} from My results`;
+  if (el) el.textContent = ok ? "✓ Saved to your results" : cfg.token ? "Saved in this browser; it will be sent to GitHub later" : S.who === OWNER ? "Saved on this device only. Connect it in Settings to save automatically" : `Saved on this device. Send your results to ${OWNER} from My results`;
 }
 
 // One opponent move, told in the pane; the cards it is about are marked on the field. Tap the field or "Next" to go on.

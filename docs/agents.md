@@ -406,3 +406,16 @@ GitHub's timer runs hours late or not at all; outside the night window it starts
 
 Strength exam of 24 Dec (published network, same deck on both sides): network against the old player 81.0% (6,600 games); thinks ahead against the
 network 59.2% (1 turn, 696 games) and 60.2% (2 turns, 648 games). Small and big learning steps: no difference (small ones won 49.8% against big ones, one generation).
+
+## What duels against a person showed: Naturia, 24 Dec 2026
+
+Paul won 3 of 4 against Naturia, a deck that is second in the meta test with the learned player on both sides (71%). Replayed with
+`web/replay.cpp`, which shows both hands:
+
+- Against Geargia the computer ended its turn with **Mirror Force in hand and nothing set**, and lost to one big attack. The network does this
+  on about 3% of its turns (443 of 13,141): against itself it costs nothing, because the other side doesn't attack more boldly into an open field.
+  Now a Trap is always set before ending the turn when nothing is set. Mirrors over all 33 decks: 50.5% (+/- 2.7), so neutral
+  between computers. Setting two or more Traps: 50.8%, no difference either.
+- Naturia Beast / Barkion were never made in the four duels (4-7% of games between computers; it prefers Goyo Guardian). Forcing them whenever possible:
+  55.9% against 56.3% without (8 opponents, 1,040 games each), so no rule was added.
+- Lists tried by hand, same games: fewer Mirror Forces and more tempo 50.7%, Yang Zing Creation 54.7%, more Yang Zing Synchros 50.0%, against 56.3%.

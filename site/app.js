@@ -204,7 +204,7 @@ async function getFile(path) {
   return { text, sha: e.sha };
 }
 async function getJSON(path) { const f = await getFile(path); return f ? JSON.parse(f.text) : null; }
-function needToken() { if (!cfg.token) { toast("Add a GitHub token in Settings to save or start runs.", true); location.hash = "#/settings"; return true; } return false; }
+function needToken() { if (!cfg.token) { toast("Add a GitHub token here, in Settings, to save or start runs.", true); location.hash = "#/settings"; return true; } return false; }
 async function putFile(path, text, message, sha) {
   if (isOffline()) throw offlineError("saving to GitHub");
   const attempt = async (fresh) => {
@@ -670,11 +670,11 @@ async function loadAllDuels(force = false) {
 async function loadDuels(who = player()) { return (await loadAllDuels()).filter(x => playerOf(x) === who); }
 
 // ------------------------------------------------------------------ players
-// A duel belongs to a player: x.p, or the owner when there is none. The owner is whoever has the GitHub token; everybody
-// else registers a name first. Their duels are saved by a device with the token, or sent to the owner as a link.
+// A duel belongs to a player: x.p, or the owner when there is none. Any player, the
+// owner too, can play on any device. Duels are saved by a device with the GitHub token; from other devices they are sent as a link.
 const OWNER = "Paul", PLAYERS = "results/players.json";
 const playerOf = x => x.p || OWNER;
-const player = () => { const n = LS.get("player", ""); return n && (n !== OWNER || cfg.token) ? n : cfg.token ? OWNER : ""; };
+const player = () => LS.get("player", "") || (cfg.token ? OWNER : "");
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 const cleanName = s => String(s || "").normalize("NFC").replace(/\s+/g, " ").trim();
 const validName = s => /^[\p{L}\p{N}][\p{L}\p{N} .'_-]{1,19}$/u.test(s);
@@ -1570,19 +1570,19 @@ pages.record = async (app, _arg, params) => {
     app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn primary" href="#/play">▶ New duel</a></div>${playTabs(mine ? "record" : "players")}${mine ? "" : `<h2 class="section">${esc(who)} <a class="small" href="#/players">← all players</a></h2>`}<div id="rec"></div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
-    if (!mine) { // someone else's results: "their", and only the owner's devices can remove a duel
+    if (!mine) { // someone else's results: "their"
       $$(".stat span", app).forEach(s => { s.textContent = s.textContent.replace("your win rate", "win rate").replace("you–computer", "won–lost"); });
       $$("#rec h2").forEach(h => { h.textContent = h.textContent.replace("Your decks", "Decks"); });
-      if (!cfg.token) $$("[data-del]", app).forEach(b => b.remove());
       if (!duels.length) $("#rec").innerHTML = `<div class="panel empty">${esc(who)} has no duels yet.</div>`;
     }
     const waiting = lsJSON("duelsPending", []), wait = waiting.length, unsent = duels.filter(x => waiting.some(o => o.id === x.id)).length;
     if (!cfg.token) {
+      $$("[data-del]", app).forEach(b => { if (!waiting.some(o => o.id === b.dataset.del)) b.remove(); }); // already on GitHub: only a connected device can remove it
       if (unsent) {
-        $("#rec").insertAdjacentHTML("afterbegin", `<div class="notice row spread"><span>${unsent} duel${unsent > 1 ? "s are" : " is"} on this device only.</span><button class="btn primary" id="sendres">Send to ${OWNER}</button></div>`);
+        $("#rec").insertAdjacentHTML("afterbegin", `<div class="notice row spread"><span>${unsent} duel${unsent > 1 ? "s are" : " is"} on this device only.</span><span class="row">${who === OWNER ? '<a class="btn primary" href="#/settings">Connect this device</a>' : ""}<button class="btn ${who === OWNER ? "" : "primary"}" id="sendres">${who === OWNER ? "Send as a link" : `Send to ${OWNER}`}</button></span></div>`);
         $("#sendres").onclick = () => sendResults(who);
       }
-    } else if (wait) $("#rec").insertAdjacentHTML("afterbegin", `<div class="notice">${wait} change${wait > 1 ? "s are" : " is"} saved in this browser onlyand will be sent again later.</div>`);
+    } else if (wait) $("#rec").insertAdjacentHTML("afterbegin", `<div class="notice">${wait} change${wait > 1 ? "s are" : " is"} saved in this browser only and will be sent again later.</div>`);
   };
   await show();
   if (cfg.token && lsJSON("duelsPending", []).length && await syncDuels() && location.hash === at) show();
@@ -1592,21 +1592,19 @@ pages.record = async (app, _arg, params) => {
 // "Who is playing?": shown before anything else on a device without a player, and from the name at the top.
 pages.player = async (app, _arg, params) => {
   const now = player(), next = params && params.get("next") || "#/play", list = await loadPlayers();
-  const others = cfg.token ? list : list.filter(n => lsJSON("playersHere", []).some(x => sameName(x, n)));
   app.innerHTML = `<div class="who1"><h1>Who is playing?</h1>
-    ${others.length ? `<div class="plist">${others.map(n => `<button type="button" class="btn pbtn ${n === now ? "on" : ""}" data-p="${esc(n)}"><span class="ava">${esc(n[0].toUpperCase())}</span><b>${esc(n)}</b>${n === now ? "<small>playing now</small>" : ""}</button>`).join("")}</div>` : ""}
-    <form class="panel" id="reg"><h2>${others.length ? "New player" : "Register to play"}</h2>
+    ${`<div class="plist">${list.map(n => `<button type="button" class="btn pbtn ${n === now ? "on" : ""}" data-p="${esc(n)}"><span class="ava">${esc(n[0].toUpperCase())}</span><b>${esc(n)}</b>${n === now ? "<small>playing now</small>" : ""}</button>`).join("")}</div>`}
+    <form class="panel" id="reg"><h2>New player</h2>
       <label class="field">Your name<input type="text" id="pname" maxlength="20" autocomplete="nickname" placeholder="First name or nickname"></label>
       <p class="small muted">Your results are kept under this name. They are public, so a nickname is fine.</p>
       <p class="small neg" id="perr" role="alert"></p><button class="btn primary">Register</button></form>
-    ${cfg.token ? "" : `<p class="small muted">Are you ${OWNER}? <a href="#/settings">Connect this device</a> with your GitHub token or the QR code from your other device.</p>`}</div>`;
+    ${cfg.token ? "" : `<p class="small muted">Duels played here stay on this device until you send them from My results. ${OWNER} can <a href="#/settings">connect this device</a> to save them automatically, with the QR code from a connected device.</p>`}</div>`;
   const go = n => { setPlayer(n); toast(`Playing as ${n}`); location.hash = next; };
   $$("[data-p]", app).forEach(b => b.onclick = () => go(b.dataset.p));
   $("#reg").onsubmit = async e => {
     e.preventDefault();
     const n = cleanName($("#pname").value), err = t => { $("#perr").textContent = t; };
     if (!validName(n)) return err("Use 2 to 20 letters or numbers.");
-    if (sameName(n, OWNER)) return err(cfg.token ? `${OWNER} is already in the list above.` : `${OWNER} is the owner of this app. Choose another name, or connect this device if you are ${OWNER}.`);
     const known = list.find(x => sameName(x, n));
     if (known && !confirm(`${known} is already registered. Is that you?`)) return err("Choose another name.");
     const name = known || n;
@@ -1632,7 +1630,7 @@ async function readResultsLink(pack) {
   const bytes = unb64url(pack.slice(1)), raw = pack[0] === "z" ? await pipe(bytes, new DecompressionStream("deflate-raw")) : bytes;
   if (raw.length > 1e6) throw new Error("too long");
   const [who, ...rows] = JSON.parse(new TextDecoder().decode(raw)), name = cleanName(who);
-  if (!validName(name) || sameName(name, OWNER)) throw new Error("name");
+  if (!validName(name)) throw new Error("name");
   const word = s => typeof s === "string" && /^[a-z0-9._-]{1,60}$/i.test(s), duels = [];
   for (const row of rows.slice(0, 300)) {
     const x = Object.fromEntries(LINK_KEYS.map((k, i) => [k, row[i]])), at = new Date(x.at);
@@ -1647,8 +1645,8 @@ pages.import = async (app, pack) => {
   try { got = await readResultsLink(pack); } catch { app.innerHTML = '<div class="notice err">This results link is damaged or incomplete. Ask for a new one.</div>'; return; }
   await Promise.all([loadCards(), loadDecks()]);
   const have = new Set((await loadAllDuels(true)).map(x => x.id)), known = await loadPlayers(), fresh = got.duels.filter(x => !have.has(x.id));
-  const name = known.find(x => sameName(x, got.name)) || got.name; for (const x of fresh) x.p = name;
-  app.innerHTML = `<div class="who1"><h1>Results from ${esc(name)}</h1><div class="panel">${!cfg.token ? `<p>Only ${OWNER} can add these results. Send this link to ${OWNER}.</p>`
+  const name = known.find(x => sameName(x, got.name)) || got.name; for (const x of fresh) if (name === OWNER) delete x.p; else x.p = name;
+  app.innerHTML = `<div class="who1"><h1>Results from ${esc(name)}</h1><div class="panel">${!cfg.token ? `<p>These results can only be added on a device of ${OWNER} that is connected to GitHub. Open this link there.</p>`
     : !fresh.length ? `<p>You already have all ${got.duels.length} duels of this link.</p><a class="btn" href="#/players">Players</a>`
     : `<p><b>${fresh.length} new duel${fresh.length > 1 ? "s" : ""}</b>: ${score(tally(fresh))} against the computer${known.some(x => sameName(x, name)) ? "" : `. ${esc(name)} is a new player`}.</p><div class="row"><button class="btn primary" id="iadd">Add to ${esc(name)}'s results</button><a class="btn" href="#/players">Not now</a></div>`}</div></div>`;
   if ($("#iadd")) $("#iadd").onclick = async e => {
@@ -1779,9 +1777,21 @@ pages.meta = async (app) => {
 };
 const startTest = inputs => dispatch("fight.yml", inputs);
 
-pages.formats = async (app, arg, params) => {
+// Formats and settings share a page: the settings are folded at the end, and #/settings opens them. They are drawn first
+// and on their own, so a wrong token or repository (formats don't load) can still be corrected.
+pages.formats = async (app, arg, params, openSettings = false) => {
+  app.innerHTML = `<div id="fmts"><p class="muted">Loading…</p></div>
+    <details class="section" id="setts" ${openSettings ? "open" : ""}><summary class="panel row spread"><h2>Settings</h2><span class="small muted">GitHub token, offline copy, other devices</span></summary><div id="settsin"></div></details>`;
+  drawSettings($("#settsin"));
+  const el = $("#fmts");
+  try { await drawFormats(el, params); }
+  catch (e) { console.error(e); el.innerHTML = `<div class="head"><div><h1>Formats</h1></div></div><div class="notice err">${esc(e.message)}</div>`; if (!e.offline) $("#setts").open = true; }
+};
+pages.settings = (app, arg, params) => pages.formats(app, arg, params, true);
+async function drawFormats(app, params) {
   await Promise.all([loadCards(), loadFormats()]);
   const formats = Store.formats;
+  if (!formats || !formats.length) throw new Error("The formats could not be loaded. Check the token and repository in Settings below.");
   let cur = formats.find(f => f.id === (params.get("f") || "")) || formats[0];
   const defaultCompare = f => {
     if (f.base && formats.some(x => x.id === f.base)) return f.base;
@@ -1879,7 +1889,7 @@ pages.formats = async (app, arg, params) => {
     };
   };
   draw();
-};
+}
 
 pages.connect = async (app, payload) => {
   try {
@@ -1891,12 +1901,11 @@ pages.connect = async (app, payload) => {
     history.replaceState(null, "", location.pathname + "#/decks"); // remove the token from the address bar
     updateConn(); toast("This device is set up");
     route();
-  } catch { app.innerHTML = '<div class="notice err">This setup link is damaged. Open Settings on your computer and show the QR code again.</div>'; }
+  } catch { app.innerHTML = '<div class="notice err">This setup link is damaged. Open Settings (end of the Formats page) on your connected device and show the QR code again.</div>'; }
 };
 
-pages.settings = async (app) => {
-  app.innerHTML = `<div class="head"><div><h1>Settings</h1><div class="muted">Stored only in this browser.</div></div></div>
-    <div class="panel"><div class="form">
+function drawSettings(app) {
+  app.innerHTML = `<div class="panel"><p class="small muted" style="margin-top:0">Stored only in this browser.</p><div class="form">
       <label class="field">GitHub owner<input id="owner" type="text" value="${esc(cfg.owner)}"></label>
       <label class="field">Repository<input id="repo" type="text" value="${esc(cfg.repo)}"></label>
       <label class="field" style="grid-column:span 2">Access token<input id="token" type="password" value="${esc(cfg.token)}" placeholder="github_pat_…"></label>
@@ -1957,7 +1966,7 @@ pages.settings = async (app) => {
     } catch { $("#qrimg").textContent = "Could not draw the QR code: use Copy link instead."; }
   };
   $("#sclear").onclick = () => { cfg.token = ""; LS.set("token", ""); $("#token").value = ""; updateConn(); toast("Token removed"); };
-};
+}
 
 // The play page lives in play.js, loaded on first visit.
 pages.play = async (app, arg, params) => {
@@ -2064,12 +2073,12 @@ async function route() {
   const [path, query] = location.hash.slice(1).split("?");
   const parts = (path || "/decks").split("/").filter(Boolean);
   const page = parts[0] || "decks", arg = parts[1] ? decodeURIComponent(parts[1]) : "";
-  const navKey = { deck: "decks", edit: "decks", run: "meta", test: "meta", record: "play", players: "play", player: "play", import: "play" }[page] || page;
+  const navKey = { deck: "decks", edit: "decks", run: "meta", test: "meta", record: "play", players: "play", player: "play", import: "play", settings: "formats" }[page] || page;
   $$("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === navKey));
   if (!pages[page]) { location.hash = "#/decks"; return; }
   if (!player() && !["player", "settings", "connect", "import"].includes(page)) { location.replace("#/player?next=" + encodeURIComponent(location.hash || "#/decks")); return; }
   app.innerHTML = '<p class="muted">Loading…</p>';
-  try { await pages[page](app, arg, new URLSearchParams(query || "")); window.scrollTo(0, 0); }
+  try { await pages[page](app, arg, new URLSearchParams(query || "")); window.scrollTo(0, 0); if (page === "settings" && $("#setts")) $("#setts").scrollIntoView(); }
   catch (e) {
     console.error(e);
     app.innerHTML = e.offline ? `<div class="notice">📴 ${esc(e.message)}</div><p><a class="btn" href="#/play">Play a duel</a> <a class="btn" href="#/decks">Decks</a></p>`
