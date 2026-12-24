@@ -1,0 +1,13 @@
+{
+  "note": "How each deck did in real TCG tournaments in its own era (2013-2015): 1 top tier, 2 competitive, 3 rogue, 4 casual. A reference for the Meta page ('Compared with real tournaments'), not used by any player. Written from memory of the era's results: correct it freely.",
+  "tiers": {
+    "nekroz": 1, "burning-abyss": 1, "qliphort": 1, "shaddoll": 1, "dragon-rulers": 1, "mermail": 1, "hat": 1, "bujin": 1,
+    "lightsworn-rulers": 1, "fire-fist": 1,
+    "satellarknight": 2, "geargia": 2, "gadget": 2, "hyperion-agents": 2, "infernity": 2, "infernoid": 2, "sylvan": 2,
+    "yang-zing": 2, "zombie": 2, "quickdraw": 2,
+    "lightsworn-performage": 3, "hand-worm": 3, "hero-volcanic": 3, "volcanic-control": 3, "madolche-ghostrick": 3,
+    "madolche-tg": 3, "madolche-speedroid": 3, "quickdraw-mathematician": 3, "scrap": 3, "scrap-raptor": 3, "six-samurai": 3,
+    "yang-zing-scrap": 3, "zombie-gogogo": 3,
+    "naturia": 4
+  }
+}

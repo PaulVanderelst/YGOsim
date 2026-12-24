@@ -461,6 +461,11 @@ nothing runs; `learning.json` `"always": true` lets it run all day (12 generatio
 only at night. A machine that gets stuck is stopped by the job's time limit; a generation clearly worse than the best is thrown
 away; a failed generation stops the chain and the next half-hour check restarts it.
 
+**Compared with real tournaments.** The Meta page shows how closely the simulated ranking follows real 2013-2015 results
+(`formats/real-tiers.json`, Spearman rank agreement, and the decks rated most differently). With the rule-based player on both sides
+(test of 24 Dec morning) it was **0.04**: no relation at all; Naturia first, Nekroz and Burning Abyss in the bottom half. A player
+that really plays well should raise it by itself, without anyone writing card rules.
+
 **What to watch.** "learning from thinking vs plain self-play" above 50% means expert iteration is the better way: give it more
 machines (`roles`). A rating that climbs with each published version. Hunters often above 55%: the best network has holes, the
 league is doing its job. The share of the old rule-based player in training can go to 0 once the league is large.

@@ -1761,6 +1761,28 @@ pages.training = async (app) => {
 };
 
 // ------------------------------------------------------------------ Meta: how good is each deck?
+// Does the simulated meta look like real tournaments? Rank agreement (Spearman) with formats/real-tiers.json, and the decks the
+// simulation rates most differently. A strong player should bring this up by itself: combo decks up, decks living on misplays down.
+async function drawReality(ranked) {
+  let ref = null;
+  try { const f = await getFile("formats/real-tiers.json"); ref = f && JSON.parse(f.text).tiers; } catch { return; }
+  const el = $("#mreal"); if (!ref || !el) return;
+  const both = ranked.filter(r => ref[r.deck] != null && r.rate != null);
+  if (both.length < 6) return;
+  const rank = vals => { const o = vals.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]), r = new Array(vals.length);
+    for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2; i = j + 1; } return r; };
+  const a = rank(both.map(r => -r.rate)), b = rank(both.map(r => ref[r.deck])), n = both.length, ma = a.reduce((x, y) => x + y) / n, mb = b.reduce((x, y) => x + y) / n;
+  let sab = 0, sa = 0, sb = 0; for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); sa += (a[i] - ma) ** 2; sb += (b[i] - mb) ** 2; }
+  const rho = sab / Math.sqrt(sa * sb), gap = both.map((r, i) => ({ deck: r.deck, d: b[i] - a[i], tier: ref[r.deck] })).sort((x, y) => y.d - x.d);
+  const TN = ["", "top tier", "competitive", "rogue", "casual"], chip = g => `<a class="tag" href="#/deck/${encodeURIComponent(g.deck)}">${esc(g.deck)} <span class="muted">(${TN[g.tier]})</span></a>`;
+  const word = rho >= 0.6 ? "close to" : rho >= 0.3 ? "somewhat like" : rho >= 0 ? "hardly like" : "the opposite of";
+  el.innerHTML = `<div class="panel section"><h2>Compared with real tournaments</h2>
+    <div class="row" style="gap:16px;align-items:center"><div class="stat"><b>${rho.toFixed(2)}</b><span>rank agreement (1 = same order)</span></div>
+    <p class="small muted" style="margin:0;flex:1">The simulated ranking is ${word} how these ${n} decks did in real 2013-2015 tournaments. A stronger computer player should raise this by itself.</p></div>
+    <p class="small" style="margin:10px 0 4px">Rated <b>higher</b> than in reality: ${gap.filter(g => g.d > 0).slice(0, 4).map(chip).join(" ") || "–"}</p>
+    <p class="small" style="margin:4px 0">Rated <b>lower</b> than in reality: ${gap.filter(g => g.d < 0).slice(-4).reverse().map(chip).join(" ") || "–"}</p>
+    <p class="small muted" style="margin:6px 0 0">Reference: <code>formats/real-tiers.json</code> (from memory of the era's results; edit it if you disagree).</p></div>`;
+}
 pages.meta = async (app) => {
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const meta = await loadMeta(), { rows } = meta, ranked = rows.filter(r => r.ranked), rest = rows.filter(r => !r.ranked);
@@ -1775,10 +1797,12 @@ pages.meta = async (app) => {
     ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
       return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(r.deck)}</small>${r.changed ? '<span class="flag" title="Its list changed since the last test">✎</span>' : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
       <p class="small muted">Tap a deck for its matchups and best cards.${ranked.some(r => r.changed) ? " ✎ = the list changed since its last test." : ""}</p></div>` : ""}
+    <div id="mreal"></div>
     ${rest.length ? `<div class="panel section"><h2>Not ranked yet</h2><p class="small muted">Tested against fewer than half of the other decks.</p><div class="tdecks">${rest.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats">${deckArt(deckByName(r.deck))}<b>${r.opp.length}/${N - 1}</b><small>${esc(r.deck)}</small></a>`).join("")}</div></div>` : ""}
     ${names.length ? `<details class="panel section"><summary><h2>All matchups</h2></summary><p class="small muted">Win rate of the deck on the left against the deck on top. Newest result of each matchup.</p><div class="scrollx"><table class="matrix"><thead><tr><th></th>${names.map(n => `<th title="${esc(n)}">${deckThumb(n)}</th>`).join("")}</tr></thead><tbody>
       ${names.map(a => `<tr><th class="rowh small"><span class="dname">${deckThumb(a)}${esc(a)}</span></th>${names.map(b => { const c = a !== b && cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${esc(a)} vs ${esc(b)} · ${c.games} games · ${fmtDate(c.run.created)}">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:var(--soft)"></td>'; }).join("")}</tr>`).join("")}</tbody></table></div></details>` : ""}
     <div class="panel section"><h2>Past tests</h2><div id="mlist"></div></div>`;
+  drawReality(ranked);
   const runs = (await Promise.all((await loadRunList()).map(id => loadSummary(id).catch(() => null)))).filter(Boolean);
   if (!$("#mlist")) return;
   const listRow = r => { const u = underTest(r), top = r.ranking.find(x => !u || u.has(x.deck)); return `<a class="trow" href="#/run/${encodeURIComponent(r.id)}"><span class="grow"><b>${esc(r.name)}</b><small class="muted">${fmtDate(r.created)} · ${r.games_total.toLocaleString()} games</small></span>${top ? `<span class="dname small">${deckThumb(top.deck)}${esc(top.deck)} <b>${pct(top.win_rate, 0)}</b></span>` : ""}</a>`; };
