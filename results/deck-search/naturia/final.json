@@ -1,147 +1,48 @@
 {
- "run": "https://github.com/PaulVanderelst/YGOsim/actions/runs/51292706882",
+ "games": 60,
  "opponents": [
-  "lightsworn-performage",
-  "sylvan",
-  "lightsworn-rulers",
-  "zombie",
-  "bujin",
-  "gadget",
-  "infernity",
-  "zombie-gogogo",
-  "hand-worm",
-  "qliphort",
-  "hat",
-  "fire-fist",
-  "satellarknight",
-  "shaddoll",
   "infernoid",
-  "six-samurai",
-  "mermail",
-  "dragon-rulers",
-  "burning-abyss",
-  "quickdraw",
-  "hyperion-agents",
-  "geargia",
-  "madolche-speedroid",
-  "volcanic-control",
-  "madolche-tg",
-  "hero-volcanic",
-  "quickdraw-mathematician",
+  "yang-zing-scrap",
+  "yang-zing",
+  "gadget",
+  "lightsworn-rulers",
   "scrap-raptor",
-  "scrap",
-  "nekroz"
+  "lightsworn-performage",
+  "madolche-ghostrick",
+  "volcanic-control",
+  "sylvan",
+  "madolche-speedroid",
+  "geargia"
  ],
- "games_per_opponent": 60,
  "winner": {
-  "rate": 0.586,
-  "from": "island-5",
-  "text": "# main\n3 Naturia White Oak\n2 Giant Rat\n2 Lonefire Blossom\n2 Naturia Cliff\n2 Naturia Pumpkin\n1 Artifact Moralltach\n1 Glow-Up Bulb\n1 Naturia Beetle\n1 Naturia Eggplant\n1 Naturia Horneedle\n1 Naturia Hydrangea\n1 Naturia Marron\n1 Naturia Vein\n1 Qliphort Carrier\n1 Rose Lover\n1 The Six Samurai - Zanji\n1 Tytannial, Princess of Camellias\n1 Dark Hole\n1 Foolish Burial\n1 Monster Reborn\n1 Mystical Space Typhoon\n1 Pot of Avarice\n1 Raigeki\n3 Dimensional Prison\n2 Mirror Force\n1 Breakthrough Skill\n1 Dust Tornado\n1 Fiendish Chain\n1 Macro Cosmos\n1 Shadow-Imprisoning Mirror\n1 Torrential Tribute\n# extra\n2 Naturia Barkion\n2 Naturia Beast\n2 Naturia Landoise\n1 Clear Wing Synchro Dragon\n1 Crimson Blader\n1 Ghostrick Alucard\n1 Masked HERO Divine Wind\n1 Naturia Gaiastrio\n1 Naturia Leodrake\n1 Number 101: Silent Honor ARK\n1 Scrap Dragon\n1 Stardust Dragon\n\n"
+  "rate": 0.5430555555555555,
+  "per_opponent": {
+   "infernoid": 0.4166666666666667,
+   "yang-zing-scrap": 0.4,
+   "yang-zing": 0.5333333333333333,
+   "gadget": 0.7,
+   "lightsworn-rulers": 0.5,
+   "scrap-raptor": 0.48333333333333334,
+   "lightsworn-performage": 0.5666666666666667,
+   "madolche-ghostrick": 0.5,
+   "volcanic-control": 0.5333333333333333,
+   "sylvan": 0.65,
+   "madolche-speedroid": 0.5333333333333333,
+   "geargia": 0.7
+  },
+  "from": "island-2",
+  "text": "# main\n3 Bi'an, Earth of the Yang Zing\n3 Naturia Cliff\n3 Naturia Cosmobeet\n3 Naturia White Oak\n3 Suanni, Fire of the Yang Zing\n3 Traptrix Myrmeleo\n2 Gigantes\n1 Naturia Mantis\n3 Supply Squad\n1 Monster Reborn\n1 Raigeki\n3 Dimensional Prison\n3 Mirror Force\n3 Storming Mirror Force\n3 Yang Zing Creation\n2 Bottomless Trap Hole\n# extra\n2 Naturia Barkion\n2 Naturia Beast\n1 Abyss Dweller\n1 Baxia, Brightness of the Yang Zing\n1 Castel, the Skyblaster Musketeer\n1 Chaofeng, Phantom of the Yang Zing\n1 Daigusto Emeral\n1 Goyo Guardian\n1 Naturia Leodrake\n1 Number 101: Silent Honor ARK\n1 Scrap Dragon\n1 Trishula, Dragon of the Ice Barrier\n1 Yazi, Evil of the Yang Zing\n"
  },
- "compared": [
+ "all": [
   {
-   "rate": 0.586,
-   "search_said": 0.61,
-   "from": "island-5"
+   "rate": 0.5430555555555555,
+   "from": "island-2",
+   "text": "# main\n3 Bi'an, Earth of the Yang Zing\n3 Naturia Cliff\n3 Naturia Cosmobeet\n3 Naturia White Oak\n3 Suanni, Fire of the Yang Zing\n3 Traptrix Myrmeleo\n2 Gigantes\n1 Naturia Mantis\n3 Supply Squad\n1 Monster Reborn\n1 Raigeki\n3 Dimensional Prison\n3 Mirror Force\n3 Storming Mirror Force\n3 Yang Zing Creation\n2 Bottomless Trap Hole\n# extra\n2 Naturia Barkion\n2 Naturia Beast\n1 Abyss Dweller\n1 Baxia, Brightness of the Yang Zing\n1 Castel, the Skyblaster Musketeer\n1 Chaofeng, Phantom of the Yang Zing\n1 Daigusto Emeral\n1 Goyo Guardian\n1 Naturia Leodrake\n1 Number 101: Silent Honor ARK\n1 Scrap Dragon\n1 Trishula, Dragon of the Ice Barrier\n1 Yazi, Evil of the Yang Zing\n"
   },
   {
-   "rate": 0.586,
-   "search_said": 0.607,
-   "from": "island-5"
-  },
-  {
-   "rate": 0.518,
-   "search_said": 0.515,
-   "from": "island-1"
-  },
-  {
-   "rate": 0.507,
-   "search_said": 0.509,
-   "from": "island-1"
-  },
-  {
-   "rate": 0.447,
-   "search_said": 0.461,
-   "from": "island-6"
-  },
-  {
-   "rate": 0.42,
-   "search_said": 0.447,
-   "from": "island-6"
-  },
-  {
-   "rate": 0.503,
-   "search_said": 0.506,
-   "from": "island-4"
-  },
-  {
-   "rate": 0.489,
-   "search_said": 0.506,
-   "from": "island-4"
-  },
-  {
-   "rate": 0.5529999999999999,
-   "search_said": 0.5529999999999999,
-   "from": "island-3"
-  },
-  {
-   "rate": 0.5660000000000001,
-   "search_said": 0.551,
-   "from": "island-3"
-  },
-  {
-   "rate": 0.551,
-   "search_said": 0.545,
-   "from": "island-2"
-  },
-  {
-   "rate": 0.494,
-   "search_said": 0.525,
-   "from": "island-2"
-  },
-  {
-   "rate": 0.48200000000000004,
-   "search_said": 0.48200000000000004,
-   "from": "island-8"
-  },
-  {
-   "rate": 0.46799999999999997,
-   "search_said": 0.479,
-   "from": "island-8"
-  },
-  {
-   "rate": 0.478,
-   "search_said": 0.486,
-   "from": "island-7"
-  },
-  {
-   "rate": 0.451,
-   "search_said": 0.473,
-   "from": "island-7"
+   "rate": 0.5194444444444445,
+   "from": "island-2",
+   "text": "# main\n3 Bi'an, Earth of the Yang Zing\n3 Naturia Cliff\n3 Naturia White Oak\n3 Suanni, Fire of the Yang Zing\n3 Traptrix Myrmeleo\n2 Naturia Cosmobeet\n1 Gigantes\n1 Naturia Mantis\n1 Spore\n1 Taotie, Shadow of the Yang Zing\n3 Supply Squad\n1 Monster Reborn\n1 Raigeki\n3 Dimensional Prison\n3 Mirror Force\n3 Storming Mirror Force\n3 Yang Zing Creation\n2 Bottomless Trap Hole\n# extra\n2 Naturia Barkion\n2 Naturia Beast\n1 Abyss Dweller\n1 Baxia, Brightness of the Yang Zing\n1 Castel, the Skyblaster Musketeer\n1 Chaofeng, Phantom of the Yang Zing\n1 Daigusto Emeral\n1 Goyo Guardian\n1 Naturia Leodrake\n1 Number 101: Silent Honor ARK\n1 Scrap Dragon\n1 Trishula, Dragon of the Ice Barrier\n1 Yazi, Evil of the Yang Zing\n"
   }
- ],
- "training": {
-  "log": [
-   "start: naturia vs lightsworn-performage,sylvan,lightsworn-rulers,zombie,bujin,gadget,infernity,zombie-gogogo,hand-worm,qliphort,hat,fire-fist,satellarknight,shaddoll,infernoid,six-samurai,mermail,dragon-rulers,burning-abyss,quickdraw,hyperion-agents,geargia,madolche-speedroid,volcanic-control,madolche-tg,hero-volcanic,quickdraw-mathematician,scrap-raptor,scrap,nekroz, win rate 61.5%",
-   "   1 KEEP  57.6% ->  57.8%  Lonefire Blossom.keep 0.00 -> 1256.45",
-   "   2       60.5% ->  60.2%  Qliphort Carrier.chain 1.00 -> 0.61; Raigeki.chain 1.00 -> 3.93; Naturia Marron.aim -1 -> +1",
-   "   3       60.0% ->  60.3%  chain_opp_turn 0.15 -> 0.18; set_below_atk 1500.00 -> 1884.47",
-   "   4       60.6% ->  60.4%  Breakthrough Skill.aim +1 -> +0; Dust Tornado.play 1.00 -> 1.88; Clear Wing Synchro Dragon.play 1.00 -> 0.28",
-   "   5       60.5% ->  60.2%  Dust Tornado.play 1.00 -> 0.85",
-   "   6       59.0% ->  58.7%  Naturia Marron.aim -1 -> +1; Naturia Marron.aim +1 -> +0",
-   "   7       58.0% ->  57.9%  Naturia Hydrangea.keep 0.00 -> -1274.23",
-   "   8 KEEP  62.1% ->  62.6%  chain_opp_turn 0.15 -> 0.14; Glow-Up Bulb.play 1.00 -> 0.82; Mirror Force.pick 0.00 -> 1410.20",
-   "   9       59.3% ->  59.3%  Naturia Gaiastrio.chain 1.00 -> 1.64; Pot of Avarice.aim -1 -> +0",
-   "  10       58.2% ->  58.4%  Naturia Marron.keep 0.00 -> 696.93; Dust Tornado.play 1.00 -> 1.54; Qliphort Carrier.chain 1.00 -> 1.14",
-   "  11       61.5% ->  61.4%  Dark Hole.play 1.00 -> 0.52; Rose Lover.pick 0.00 -> -1076.84",
-   "  12       58.4% ->  58.3%  Foolish Burial.pick 0.00 -> 1371.69; Naturia Hydrangea.keep 0.00 -> -652.34; Monster Reborn.play 1.00 -> 1.16",
-   "  13       61.6% ->  62.0%  Raigeki.chain 1.00 -> 0.71; Shadow-Imprisoning Mirror.play 1.00 -> 2.19; Clear Wing Synchro Dragon.pick 0.00 -> -1245.85",
-   "  14       61.6% ->  61.6%  chain_on_own 0.15 -> 0.01; Shadow-Imprisoning Mirror.chain 1.00 -> 1.20",
-   "  15       60.8% ->  60.8%  Pot of Avarice.keep 0.00 -> 891.20; Naturia White Oak.aim +0 -> -1",
-   "  16       60.6% ->  60.1%  Tytannial, Princess of Camellias.aim +1 -> +0; Naturia Beast.keep 0.00 -> 2035.88; Fiendish Chain.play 1.00 -> 0.59",
-   "long games: final check with 173 instead of 400 games per opponent",
-   "validation over 5190 games: before 60.2%, after 60.0% (+/- 1.3%)"
-  ],
-  "note": "no clear gain (60.2% before, 60.0% after, +/- 1.3%), so no trained player was kept"
- }
+ ]
 }
