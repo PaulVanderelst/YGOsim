@@ -1,6 +1,6 @@
 name: Versus
 
-run-name: "Versus: expert search vs Play-page search"
+run-name: "Versus: ${{ inputs.player }} vs Play-page search"
 
 # Which thinking player is stronger: the one of training (runner/expert.h: the network picks the options to try, the better half
 # gets more play-outs, hidden cards dealt from the guesser) or the look-ahead player the Play page used (runner/search.h)?
@@ -18,6 +18,9 @@ on:
       sims:
         description: 'Play-outs per decision of the expert, two budgets'
         default: '16,32'
+      player:
+        description: 'Player A: expert (the thinking player of training) or search-guess (the Play-page search with the hidden-card guesser)'
+        default: 'expert'
 
 permissions:
   contents: read
@@ -54,7 +57,7 @@ jobs:
           bash scripts/selfplay.sh build
           mkdir -p out
           ./learn versus --in site/engine/net.bin --belief site/engine/belief.bin --procs 4 --minutes ${{ inputs.minutes }} \
-            --sims ${{ matrix.w.sims }} --consider 8 --seed ${{ matrix.w.id }} --json out/v-${{ matrix.w.sims }}-${{ matrix.w.id }}.json | tail -3
+            --a ${{ inputs.player }} --sims ${{ matrix.w.sims }} --consider 8 --seed ${{ matrix.w.id }} --json out/v-${{ matrix.w.sims }}-${{ matrix.w.id }}.json | tail -3
       - uses: actions/upload-artifact@v4
         with:
           name: v-${{ matrix.w.id }}
@@ -74,5 +77,5 @@ jobs:
           for f in glob.glob("res/*/v-*.json"):
               s = f.split("/")[-1].split("-")[1]; j = json.load(open(f)); t[s][0] += j["wins"]; t[s][1] += j["games"]
           for s, (w, n) in sorted(t.items(), key=lambda x: int(x[0])):
-              print(f"expert, {s} play-outs, vs Play-page search: {100 * w / max(1, n):.1f}% of {n} games (+/- {98 / math.sqrt(max(1, n)):.1f})")
+              print(f"A ({s} play-outs if expert) vs Play-page search: {100 * w / max(1, n):.1f}% of {n} games (+/- {98 / math.sqrt(max(1, n)):.1f})")
           PY

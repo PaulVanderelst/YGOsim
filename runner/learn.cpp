@@ -455,7 +455,14 @@ static int expert_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 // Play page used before (runner/search.h), same network, random decks, each side playing first half of the time.
 struct LiveSearch : SearchAgent {  // the search player reads the life points from the game view, as in the browser
 	using SearchAgent::SearchAgent;
-	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) override { lp[0] = v.lp[0]; lp[1] = v.lp[1]; return SearchAgent::respond(type, p, n, attempt, v); }
+	bool guess = false;              // deal the opponent's hidden cards from the guesser in the play-outs
+	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) override {
+		lp[0] = v.lp[0]; lp[1] = v.lp[1];
+		if (guess && g_belief && attempt == 0 && net) bl::belief_weights(*g_belief, *net, v, n ? p[0] & 1 : 0, g_belief_codes, g_belief_weights);
+		auto r = SearchAgent::respond(type, p, n, attempt, v);
+		g_belief_codes.clear(); g_belief_weights.clear();
+		return r;
+	}
 };
 static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, uint64_t seed) {
 	g_expert.sims = (int)num("sims", 32); g_expert.consider = (int)num("consider", 8); g_expert.c_scale = num("cscale", 0.1); g_expert.noise = false;
@@ -467,7 +474,10 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	auto t0 = std::chrono::steady_clock::now();
 	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
 	double won = 0; int n = 0, errors = 0;
-	printf("expert (%d play-outs, %d options, guesser %s) vs search (%d play-outs per option)\n", g_expert.sims, g_expert.consider, g_belief ? "on" : "off", g_search.rollouts); fflush(stdout);
+	if (!a.count("a")) a["a"] = "expert";
+	if (a["a"] == "search-guess") printf("search with the guesser (%s) vs search (%d play-outs per option)\n", g_belief ? "on" : "MISSING", g_search.rollouts);
+	else printf("expert (%d play-outs, %d options, guesser %s) vs search (%d play-outs per option)\n", g_expert.sims, g_expert.consider, g_belief ? "on" : "off", g_search.rollouts);
+	fflush(stdout);
 	for (int gi = 0; gi < games && secs() < minutes * 60; gi++) {
 		uint64_t x = seed * 1000003 + (uint64_t)gi * 7919;
 		Seat st[2]; int ex = gi & 1;   // seat of the expert; seat 0 plays first
@@ -477,7 +487,8 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 			st[pl].make = [&, pl, ex](uint64_t sd) -> std::unique_ptr<HeuristicAgent> {
 				const Brain* br[2] = {&g_brains[(size_t)st[0].deck], &g_brains[(size_t)st[1].deck]};
 				std::unique_ptr<HeuristicAgent> r;
-				if (pl == ex) { auto e = std::make_unique<ExpertAgent>(sd, &net, *br[pl]); e->brains[0] = br[0]; e->brains[1] = br[1]; r = std::move(e); }
+				if (pl == ex && a["a"] == "search-guess") { auto s2 = std::make_unique<LiveSearch>(sd, *br[pl]); s2->brains[0] = br[0]; s2->brains[1] = br[1]; s2->guess = true; r = std::move(s2); }
+				else if (pl == ex) { auto e = std::make_unique<ExpertAgent>(sd, &net, *br[pl]); e->brains[0] = br[0]; e->brains[1] = br[1]; r = std::move(e); }
 				else { auto s2 = std::make_unique<LiveSearch>(sd, *br[pl]); s2->brains[0] = br[0]; s2->brains[1] = br[1]; r = std::move(s2); }
 				if (!g_books[(size_t)st[pl].deck].empty()) r->book = &g_books[(size_t)st[pl].deck];
 				return r;
@@ -486,9 +497,9 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 		double r = play(st, splitmix(x));
 		if (r < 0) { errors++; continue; }
 		won += ex == 0 ? r : 1 - r; n++;
-		printf("game %d: expert %s (%.1f%% of %d, %.1f min)\n", gi, (ex == 0 ? r : 1 - r) > 0.5 ? "won" : "lost", 100 * won / n, n, secs() / 60); fflush(stdout);
+		printf("game %d: A %s (%.1f%% of %d, %.1f min)\n", gi, (ex == 0 ? r : 1 - r) > 0.5 ? "won" : "lost", 100 * won / n, n, secs() / 60); fflush(stdout);
 	}
-	printf("TOTAL expert vs search: %.1f%% of %d games (+/- %.1f)%s\n", 100 * won / std::max(1, n), n, 98 / std::sqrt((double)std::max(1, n)), errors ? " (engine errors)" : "");
+	printf("TOTAL %s vs search:", a["a"].c_str()); printf(" %.1f%% of %d games (+/- %.1f)%s\n", 100 * won / std::max(1, n), n, 98 / std::sqrt((double)std::max(1, n)), errors ? " (engine errors)" : "");
 	if (a.count("json")) std::ofstream(a["json"]) << "{\"wins\":" << won << ",\"games\":" << n << "}\n";
 	return 0;
 }
