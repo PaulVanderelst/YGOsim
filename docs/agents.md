@@ -433,7 +433,10 @@ option, corrected by the win chances the play-outs found (`softmax(score + sigma
 corrected opinion at once, and to predict the result (half the real result, half the thinking's estimate). A better network makes
 better play-outs, which make better lessons. Settings: `--sims` play-outs per decision (24), `--consider` options tried (8),
 `--cscale` how strongly found win chances correct the opinion (0.1). First test: 9 games, 1,295 lessons, the thinking overruled
-the network in 9% of decisions.
+the network in 9% of decisions. On GitHub a thinking machine plays ~20 games (~2,400 lessons) in 30 minutes, too
+few for learning steps of its own to count once averaged with the self-play machines (millions of decisions each). So every
+thinking machine also saves its lessons (`--save-lessons`), and the merge step trains the averaged network on all of them
+together (`learn fit`, 3 passes, ~17,000 lessons per generation): many players, one learner, as in AlphaZero.
 
 **2. Guessing hidden cards** - `learn belief`, `runner/belief.h`, engine: `OCG_DuelResampleHiddenWeighted`. In every play-out the
 opponent's hand and face-down cards are dealt again. Dealt uniformly, the player can't learn "they set two cards and didn't answer

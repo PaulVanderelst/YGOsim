@@ -298,6 +298,7 @@ static Eval evaluate(const Net* a, const Net* b, int per_deck, bool same, const 
 // Games: thinking player (runner/expert.h) on both sides. Every searched decision leaves a lesson; the network learns to give
 // the corrected opinion directly (cross-entropy) and to predict the result (half the game's result, half the thinking's estimate).
 using Args = std::map<std::string, std::string>;
+static std::vector<std::string> split_list(const std::string& s) { std::vector<std::string> o; std::istringstream i(s); std::string x; while (std::getline(i, x, ',')) if (!x.empty()) o.push_back(x); return o; }
 using Num = std::function<double(const char*, double)>;
 static void fit_lessons(Net& net, Adam& opt, const std::deque<Lesson>& buf, int threads, int steps, size_t mb, float lr, float vw, std::mt19937_64& rng, double& kl, double& vloss, long& n) {
 	struct W { std::vector<std::vector<float>> g; std::vector<float> ge; double kl = 0, vl = 0; long n = 0; };
@@ -334,6 +335,59 @@ static void fit_lessons(Net& net, Adam& opt, const std::deque<Lesson>& buf, int 
 	for (auto& x : w) { kl += x.kl; vloss += x.vl; n += x.n; }
 }
 
+// Lessons on disk (to train one network on the lessons of many machines): card codes, not indexes, so any network can read them.
+static void save_lessons(const std::string& path, const Net& net, const std::deque<Lesson>& v) {
+	std::ofstream f(path, std::ios::binary); if (!f) return;
+	auto u32 = [&](uint32_t x) { f.write((const char*)&x, 4); }; auto fl = [&](float x) { f.write((const char*)&x, 4); };
+	f.write("YGL1", 4); u32((uint32_t)v.size());
+	for (const Lesson& L : v) {
+		u32((uint32_t)L.s.cards.size()); for (auto& [z, i] : L.s.cards) { f.put((char)z); u32(net.vocab[i]); }
+		std::vector<std::pair<uint8_t, float>> gz; for (int k = 0; k < nn::G; k++) if (L.s.g[k]) gz.push_back({(uint8_t)k, L.s.g[k]});
+		u32((uint32_t)gz.size()); for (auto& [k, x] : gz) { f.put((char)k); fl(x); }
+		u32((uint32_t)L.opts.size());
+		for (size_t o = 0; o < L.opts.size(); o++) {
+			u32(net.vocab[L.opts[o].card]); fl(L.pi[o]);
+			std::vector<std::pair<uint8_t, float>> xz; for (int k = 0; k < nn::X; k++) if (L.opts[o].x[k]) xz.push_back({(uint8_t)k, L.opts[o].x[k]});
+			u32((uint32_t)xz.size()); for (auto& [k, x] : xz) { f.put((char)k); fl(x); }
+		}
+		fl(L.v_search); fl(L.z); f.put((char)L.me);
+	}
+}
+static bool load_lessons(const std::string& path, const Net& net, std::deque<Lesson>& v) {
+	std::ifstream f(path, std::ios::binary); if (!f) return false;
+	char h[4]; f.read(h, 4); if (!f || std::memcmp(h, "YGL1", 4)) return false;
+	auto u32 = [&]() { uint32_t x = 0; f.read((char*)&x, 4); return x; }; auto fl = [&]() { float x = 0; f.read((char*)&x, 4); return x; };
+	uint32_t n = u32();
+	for (uint32_t i = 0; i < n && f; i++) {
+		Lesson L;
+		uint32_t c = u32(); for (uint32_t k = 0; k < c && f; k++) { uint8_t z = (uint8_t)f.get(); L.s.cards.push_back({z, net.idx(u32())}); }
+		uint32_t g = u32(); for (uint32_t k = 0; k < g && f; k++) { uint8_t j = (uint8_t)f.get(); float x = fl(); if (j < nn::G) L.s.g[j] = x; }
+		uint32_t o = u32();
+		for (uint32_t k = 0; k < o && f; k++) {
+			nn::Option op; op.card = net.idx(u32()); L.pi.push_back(fl());
+			uint32_t m = u32(); for (uint32_t q = 0; q < m && f; q++) { uint8_t j = (uint8_t)f.get(); float x = fl(); if (j < nn::X) op.x[j] = x; }
+			L.opts.push_back(op);
+		}
+		L.v_search = fl(); L.z = fl(); L.me = (uint8_t)f.get();
+		if (f && L.opts.size() >= 2) v.push_back(std::move(L));
+	}
+	return true;
+}
+
+// mode "fit": train a network on the saved lessons of many machines (the merge step of a generation)
+static int fit_mode(Net& net, Args& a, const Num& num, int threads, uint64_t seed) {
+	std::deque<Lesson> buf;
+	for (auto& f : split_list(a["lessons"])) if (!load_lessons(f, net, buf)) fprintf(stderr, "skipped %s\n", f.c_str());
+	if (buf.size() < 256) { printf("only %zu lessons: nothing learned\n", buf.size()); net.save_file(a["out"], false); return 0; }
+	size_t mb = (size_t)num("minibatch", 256); int steps = std::max(1, (int)(num("epochs", 4) * (double)buf.size() / (double)mb));
+	Adam opt; std::mt19937_64 rng(seed * 991 + 1);
+	double kl = 0, vl = 0; long n = 0;
+	fit_lessons(net, opt, buf, threads, steps, mb, (float)num("lr", 3e-4), (float)num("value-weight", 1.0), rng, kl, vl, n);
+	net.save_file(a["out"], false);
+	printf("learned from %zu lessons (%d steps): lesson gap %.4f, value error %.3f\n", buf.size(), steps, kl / (double)std::max(1L, n), vl / (double)std::max(1L, n));
+	return 0;
+}
+
 static int expert_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, int threads, uint64_t seed) {
 	double minutes = num("minutes", 10);
 	g_expert.sims = (int)num("sims", 32); g_expert.consider = (int)num("consider", 8); g_expert.c_scale = num("cscale", 0.1); g_expert.noise = num("noise", 1) > 0;
@@ -344,7 +398,7 @@ static int expert_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	float lr = (float)num("lr", 3e-4), vw = (float)num("value-weight", 1.0);
 	int per = (int)num("games", 2); size_t cap = (size_t)num("buffer", 30000), mb = (size_t)num("minibatch", 256);
 	double reuse = num("reuse", 3);   // how often each lesson is used for learning, on average
-	std::deque<Lesson> buf; Adam opt; std::mt19937_64 rng(seed * 131 + 9);
+	std::deque<Lesson> buf, all_lessons; Adam opt; std::mt19937_64 rng(seed * 131 + 9);
 	auto t0 = std::chrono::steady_clock::now();
 	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
 	g_stuck = [&] { net.save_file(a["out"], false); };
@@ -373,7 +427,7 @@ static int expert_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 			double r = play(st, splitmix(x));
 			if (r < 0) { errors++; continue; }
 			games++;
-			for (int pl = 0; pl < 2; pl++) for (auto& l : L[pl]) { l.z = (float)(2 * (pl == 0 ? r : 1 - r) - 1); buf.push_back(std::move(l)); fresh++; }
+			for (int pl = 0; pl < 2; pl++) for (auto& l : L[pl]) { l.z = (float)(2 * (pl == 0 ? r : 1 - r) - 1); if (a.count("save-lessons")) all_lessons.push_back(l); buf.push_back(std::move(l)); fresh++; }
 			while (buf.size() > cap) buf.pop_front();
 		}
 		g_watch = false;
@@ -390,6 +444,7 @@ static int expert_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 		if (it % 10 == 0) net.save_file(a["out"], false);
 	}
 	net.save_file(a["out"], false);
+	if (a.count("save-lessons")) save_lessons(a["save-lessons"], net, all_lessons);
 	printf("done: %ld games, %ld lessons\n", games, lessons);
 	if (a.count("json")) { std::ofstream f(a["json"]); f << "{\"games\":" << games << ",\"lessons\":" << lessons << ",\"searched\":" << (long)g_ex_searched << ",\"agree\":" << (long)g_ex_agree << "}\n"; }
 	return 0;
@@ -483,7 +538,7 @@ int main(int argc, char** argv) {
 	std::map<std::string, std::string> a; std::vector<std::string> files;
 	for (int i = 2; i < argc; i++) { std::string k = argv[i]; if (k.rfind("--", 0) == 0 && i + 1 < argc) a[k.substr(2)] = argv[++i]; else files.push_back(k); }
 	auto num = [&](const char* k, double d) { return a.count(k) ? std::atof(a[k].c_str()) : d; };
-	if (mode != "train" && mode != "eval" && mode != "average" && mode != "audit" && mode != "expert" && mode != "belief") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
+	if (mode != "train" && mode != "eval" && mode != "average" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
 	g_log_limit = 0;
 	for (auto& f : fs::directory_iterator(a.count("cdb") ? a["cdb"] : "vendor/cdb")) if (f.path().extension() == ".cdb") load_cards(f.path().string());
 	if (mode == "average") {
@@ -559,6 +614,7 @@ int main(int argc, char** argv) {
 		return 0;
 	}
 	if (mode == "expert") return expert_mode(net, a, num, codes, all, threads, seed);
+	if (mode == "fit") return fit_mode(net, a, num, threads, seed);
 	if (mode == "belief") return belief_mode(net, a, num, codes, all, threads, seed);
 	// ---- training
 	std::vector<Net> pool;

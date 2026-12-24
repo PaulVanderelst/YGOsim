@@ -27,7 +27,7 @@ role)  # one machine of a generation: role ($2) worker number ($3) minutes ($4) 
   expert)   # learn from the thinking player
     from="$ST/latest.bin"
     while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
-      ./learn expert --in "$from" --out "out/net-expert-$W.bin" --minutes "$(left)" "${belief[@]}" --sims 24 --consider 8 --seed "$(seed)" || true
+      ./learn expert --in "$from" --out "out/net-expert-$W.bin" --minutes "$(left)" "${belief[@]}" --sims 24 --consider 8 --seed "$(seed)" --save-lessons "out/lessons-$W-$k.les" || true
       [ -f "out/net-expert-$W.bin" ] && from="out/net-expert-$W.bin"; k=$((k + 1))
     done ;;
   league)   # self-play against itself and the league; the rule-based player only now and then

@@ -20,6 +20,11 @@ files = sorted(glob.glob(parts + "/net-*.bin"))
 if not files: sys.exit("no networks to merge")
 def learn(*a): return subprocess.run(["./learn", *a], capture_output=True, text=True, check=True).stdout
 print(learn("average", "--out", P("new.bin"), *files))
+# the lessons of all thinking machines together (expert iteration's learner): the averaged network learns from all of them
+lessons = sorted(glob.glob(parts + "/lessons-*.les"))
+if lessons:
+    try: print(learn("fit", "--in", P("new.bin"), "--out", P("new.bin"), "--lessons", ",".join(lessons), "--epochs", "3"))
+    except Exception as e: print("lessons not used:", e)
 hist = json.load(open(P("history.json"))) if os.path.exists(P("history.json")) else []
 gen = len(hist) + 1
 def measure(against, mirror="1"):
