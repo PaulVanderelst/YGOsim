@@ -1,8 +1,8 @@
 {
   "always": true,
-  "workers": 15,
+  "workers": 12,
   "minutes": 30,
-  "roles": "expert:7,league:5,exploit:2,belief:1",
+  "roles": "expert:6,league:3,exploit:2,belief:1",
   "generations_per_run": 12,
-  "note": "Learning loop of the computer player (workflow Self-play learning, started by Night training every 30 minutes when nothing runs). always=false: only at night (18:00-05:00 UTC). roles: machines per role, see .github/workflows/self-play.yml."
+  "note": "Learning loop of the computer player (workflow Self-play learning, started by Night training every 30 minutes when nothing runs). always=false: only at night (18:00-05:00 UTC). roles: machines per role, see .github/workflows/self-play.yml. 12 machines leave room for meta tests, trainings and deck searches (GitHub runs about 20 at a time)."
 }
