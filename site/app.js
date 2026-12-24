@@ -838,9 +838,20 @@ function deckMatch(d, query) {
   return null;
 }
 // A deck's picture is its family's (the first version's); a version shows its own picture small, in front of its name (verBadge)
-const famCover = d => { const vs = versionsOf(d); return vs.length > 1 ? coverOf(vs[0]) : coverOf(d); };
+// The deck's picture: the pure version's (no variant) when there is one; else a card every version plays, picked like an automatic picture
+const famCovers = new Map();
+const famCover = d => {
+  const vs = versionsOf(d); if (vs.length < 2) return coverOf(d);
+  const key = vs.map(x => x.name + ":" + (x.cover || 0)).join("|"); if (famCovers.has(key)) return famCovers.get(key);
+  const pure = vs.find(x => !x.variant);
+  let id = pure && coverOf(pure);
+  if (!id) { const ids = x => new Set([...x.main, ...x.extra]), shared = vs.slice(1).reduce((s, x) => { const h = ids(x); return new Set([...s].filter(i => h.has(i))); }, ids(vs[0]));
+    const all = [...vs[0].main, ...vs[0].extra].filter(i => shared.has(i)); id = all.length ? autoCover({ name: famOf(d), main: all, extra: [] }) : coverOf(vs[0]); }
+  famCovers.set(key, id); return id;
+};
 const deckArt = d => { const id = d && famCover(d); return id ? artTag(id) : '<span class="art"></span>'; };
-const verBadge = d => { if (!d || versionsOf(d).length < 2) return ""; const id = coverOf(d);
+// The version's own picture only when it differs from the deck's: the pure version shows its name alone
+const verBadge = d => { if (!d || versionsOf(d).length < 2) return ""; const id = coverOf(d) === famCover(d) ? 0 : coverOf(d);
   return `<span class="vbadge">${id ? `<span class="vpic">${artTag(id)}</span>` : ""}<span class="vlab">${esc(shortLabel(d))}</span></span>`; };
 const deckThumb = name => { const d = deckByName(name); return d ? `<span class="dthumb">${deckArt(d)}</span>` : ""; };
 const deckSub = d => (versionsOf(d).length > 1 ? versionLabel(d) : "") || formatOf(d)?.name || d.format || `${d.main.length} cards`;
