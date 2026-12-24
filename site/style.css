@@ -1114,3 +1114,16 @@ td.num:has(> .rpill) { padding-top: 4px; padding-bottom: 4px; }
 .pitem > .vbadge { min-height: 16px; }
 .pitem > small { min-height: 14px; display: block; }
 .fpick > .vbadge { min-height: 16px; }
+/* smaller picker tiles: more decks per screen */
+.pgrid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 7px; }
+.pitem { padding-bottom: 4px; border-radius: 9px; }
+.pitem b, .pitem small, .pitem .vbadge { padding: 0 6px; }
+.pitem > b { margin-top: 4px; font-size: 12px; }
+.pitem > small { font-size: 10px; min-height: 13px; }
+.pitem > .vbadge { font-size: 10.5px; min-height: 15px; margin: 0; gap: 3px; }
+.pitem .vbadge .vpic { width: 13px; height: 13px; border-radius: 3px; }
+.pitem .pstat { margin-bottom: 2px; white-space: normal; line-height: 1.25; }
+.pitem .tick { width: 20px; height: 20px; font-size: 12px; line-height: 20px; top: 4px; right: 4px; }
+@media (max-width: 700px) { .pgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } }
+.pitem .pstat { white-space: nowrap; margin-bottom: 0; }
+.pitem .pmu b { padding: 0 5px; border-radius: 999px; }
