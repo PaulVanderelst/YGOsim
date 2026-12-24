@@ -91,7 +91,8 @@ jobs:
           at_once=1; think=()
           if [ "$AGENT" = search ]; then
             n=$(grep -c . <<< "$PAIRS"); at_once=$(nproc); [ "$n" -lt "$at_once" ] && at_once=$n
-            think=(--search-procs "$(( ($(nproc) + at_once - 1) / at_once ))")
+            # 10 play-outs per option are as strong as 20 (docs/agents.md, Speed)
+            think=(--search-rollouts 10 --search-procs "$(( ($(nproc) + at_once - 1) / at_once ))")
           fi
           play() {
             local I=$1 A=$2 B=$3 extra

@@ -489,4 +489,5 @@ Mind Crush and the virus cards were the worst cards in this player's hands.
 
 - GitHub built the duel engine without compiler optimisation (meson's default). With `--buildtype=release` the same duels, with the same results, take a quarter of the time; jemalloc saves another 15%. This applies to training, look-ahead and tests alike.
 - A meta test plays as many matchups at once as the machine has cores, each thinking on one core. Before, one matchup used four cores for its play-outs and half of that time was spent waiting.
+- More play-outs don't make the thinking player stronger: 8 per option against 20 won 52.9% (188 games, +/- 5.6), 60 against 20 was equal too. What limits it is how well the network judges positions, so the meta test uses 10.
 - Profile-guided and link-time optimisation gain 5% or less: not used. The work limit's hook costs nothing measurable.

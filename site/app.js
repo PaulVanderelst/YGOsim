@@ -818,7 +818,7 @@ const TIERS = [["S", 0.6, "60% or more"], ["A", 0.55, "55–60%"], ["B", 0.5, "5
 const tierOf = rate => TIERS.findIndex(t => rate >= t[1]);
 const tierBadge = m => { const t = tierOf(m.rate); return `<span class="tbadge t${t}" title="Tier: ${TIERS[t][0]}, ${TIERS[t][2]}">${TIERS[t][0]}</span>`; };
 const timeText = m => m < 100 ? `${m} min` : `${Math.round(m / 60)} h`;
-const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.max(1, pairs / 60) * games * 17 / 60) : Math.max(4, Math.round(4 + pairs * games / 5000));
+const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.max(1, pairs / 60) * games * 9 / 60) : Math.max(4, Math.round(4 + pairs * games / 5000));
 
 // ------------------------------------------------------------------ choosing decks
 // One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
