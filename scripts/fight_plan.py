@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Work out which matchups a test needs, shared out over machines. Prints JSON for the workflow matrix.
 
-Usage: fight_plan.py <mode> <decks> <opponents> [decks_dir] [max_machines]
+Usage: fight_plan.py <mode> <decks> <opponents> [decks_dir] [max_machines] [matchups_per_machine]
   mode       gauntlet (each deck vs each opponent) or round-robin (all decks vs each other)
   decks      comma separated deck names, or 'all' (every deck that isn't archived)
   opponents  comma separated deck names, or 'all' (ignored for round-robin)
@@ -55,6 +55,8 @@ if not pairs:
     sys.exit("no matchups: pick at least two different decks")
 # GitHub allows 256 jobs per run and about 20 at once: a machine plays several matchups one after the other.
 n = min(len(pairs), int(sys.argv[5]) if len(sys.argv) > 5 else 40)
+if len(sys.argv) > 6:  # a machine plays this many matchups at the same time, one per core
+    n = min(n, -(-len(pairs) // int(sys.argv[6])))
 parts = [[] for _ in range(n)]
 for i, (a, b) in enumerate(pairs):
     parts[i % n].append("%d %s %s" % (i, a, b))

@@ -115,7 +115,7 @@ git clone --depth 1 --recurse-submodules https://github.com/edo9300/ygopro-core 
 git clone --depth 1 https://github.com/ProjectIgnis/CardScripts scripts
 git clone --depth 1 https://github.com/ProjectIgnis/BabelCDB cdb
 git -C core apply ../../runner/engine.patch   # adds OCG_DuelResampleHidden, used by the search player
-(cd core && meson setup build && meson compile -C build)
+(cd core && meson setup build --buildtype=release -Db_ndebug=true && meson compile -C build)
 cd ..
 g++ -std=c++17 -O2 -Ivendor/core runner/run.cpp -o run -Lvendor/core/build -locgcore -lsqlite3 -lpthread \
   -Wl,-rpath,"$PWD/vendor/core/build"

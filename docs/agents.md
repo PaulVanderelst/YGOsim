@@ -482,3 +482,8 @@ New deck `dark-world`. New rules for monsters that pay when an effect discards t
 Learned player on both sides, 31 decks: classic list 24% before the rules; final list about 64% (1,860 games, +/- 2.5). The list was found
 with 1,125 random lists (90,000 games) and swaps. Rule-based player: 80% before training its brain, 81% after (3,300 games).
 Mind Crush and the virus cards were the worst cards in this player's hands.
+## Speed (24 December)
+
+- GitHub built the duel engine without compiler optimisation (meson's default). With `--buildtype=release` the same duels, with the same results, take a quarter of the time; jemalloc saves another 15%. This applies to training, look-ahead and tests alike.
+- A meta test plays as many matchups at once as the machine has cores, each thinking on one core. Before, one matchup used four cores for its play-outs and half of that time was spent waiting.
+- Profile-guided and link-time optimisation gain 5% or less: not used. The work limit's hook costs nothing measurable.

@@ -56,9 +56,9 @@ jobs:
           DECKS: ${{ inputs.decks }}
           OPPONENTS: ${{ inputs.opponents }}
           NAME: ${{ inputs.name }}
-          MACHINES: ${{ inputs.agent == 'search' && '256' || '40' }}
+          MACHINES: ${{ inputs.agent == 'search' && '200 4' || '40' }}   # most machines; thinking players: 4 matchups at once per machine
         run: |
-          pairs=$(python3 scripts/fight_plan.py "$MODE" "$DECKS" "$OPPONENTS" decks "$MACHINES")
+          pairs=$(python3 scripts/fight_plan.py "$MODE" "$DECKS" "$OPPONENTS" decks $MACHINES)
           slug=$(echo "$NAME" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//;s/-$//' | cut -c1-40)
           echo "pairs=$pairs" >> "$GITHUB_OUTPUT"
           echo "run_id=$(date -u +%Y%m%d-%H%M%S)-${slug:-fight}" >> "$GITHUB_OUTPUT"
@@ -87,8 +87,14 @@ jobs:
           RULES: ${{ inputs.rules }}
           SEED: ${{ inputs.seed }}
         run: |
-          bad=0
-          while read -r I A B; do
+          # Thinking players use one core each, so a machine plays as many matchups at once as it has cores (left-over cores help the others).
+          at_once=1; think=()
+          if [ "$AGENT" = search ]; then
+            n=$(grep -c . <<< "$PAIRS"); at_once=$(nproc); [ "$n" -lt "$at_once" ] && at_once=$n
+            think=(--search-procs "$(( ($(nproc) + at_once - 1) / at_once ))")
+          fi
+          play() {
+            local I=$1 A=$2 B=$3 extra
             extra=()
             case "$AGENT" in net|search) extra+=(--net site/engine/net.bin);; esac   # the best network published so far
             if [ "$BRAINS" = "true" ] && [ "$AGENT" != "random" ]; then
@@ -101,9 +107,15 @@ jobs:
             ./run --cdb vendor/cdb --scripts vendor/scripts \
               --deck-a "decks/$A.ydk" --deck-b "decks/$B.ydk" --games "$GAMES" \
               --seed "$((SEED * 1000 + I))" --agent-a "$AGENT" --agent-b "$AGENT" --rules "$RULES" \
-              "${extra[@]}" --out "out/m-$I" < /dev/null || { echo "::warning::$A vs $B failed"; rm -rf "out/m-$I"; bad=1; }
+              "${extra[@]}" "${think[@]}" --out "out/m-$I" < /dev/null || { echo "::warning::$A vs $B failed"; rm -rf "out/m-$I"; touch failed; }
+          }
+          while read -r I A B; do
+            [ -n "$I" ] || continue
+            while [ "$(jobs -rp | wc -l)" -ge "$at_once" ]; do wait -n || true; done
+            play "$I" "$A" "$B" &
           done <<< "$PAIRS"
-          exit $bad
+          wait
+          [ ! -f failed ]
       - uses: actions/upload-artifact@v4
         if: always()
         with:

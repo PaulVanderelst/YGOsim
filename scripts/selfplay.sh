@@ -5,7 +5,7 @@ BRANCH=learned-player
 case "$1" in
 build)
   g++ -std=c++17 -O3 -march=native -ffast-math -Ivendor/core runner/learn.cpp -o learn \
-    -Lvendor/core/build -locgcore -lsqlite3 -lpthread -Wl,-rpath,"$PWD/vendor/core/build" ;;
+    -Lvendor/core/build -locgcore -lsqlite3 -lpthread -Wl,--no-as-needed -l:libjemalloc.so.2 -Wl,-z,now -Wl,-rpath,"$PWD/vendor/core/build" ;;
 fetch) # into folder $2 (empty at the very first generation)
   mkdir -p "$2"
   if git fetch -q --depth 1 origin "$BRANCH" 2>/dev/null; then git archive FETCH_HEAD | tar x -C "$2"; else echo "no state yet"; fi ;;

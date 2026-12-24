@@ -7,7 +7,7 @@ runs:
       shell: bash
       run: |
         sudo apt-get update -q
-        sudo apt-get install -y -q build-essential git pkg-config libsqlite3-dev nlohmann-json3-dev
+        sudo apt-get install -y -q build-essential git pkg-config libsqlite3-dev nlohmann-json3-dev libjemalloc2
         python3 -m pip install -q --break-system-packages meson ninja
 
     - name: Fetch engine, scripts, card database
@@ -26,19 +26,19 @@ runs:
       uses: actions/cache@v4
       with:
         path: vendor/core/build
-        key: ocgcore-${{ runner.os }}-${{ env.CORE_SHA }}
+        key: ocgcore-release-${{ runner.os }}-${{ env.CORE_SHA }}
 
     - name: Build engine
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       run: |
         cd vendor/core
-        meson setup build
+        meson setup build --buildtype=release -Db_ndebug=true   # meson's default is an unoptimised build: 4x slower duels
         meson compile -C build
 
     - name: Compile runner
       shell: bash
       run: |
-        g++ -std=c++17 -O2 -Ivendor/core runner/run.cpp -o run \
-          -Lvendor/core/build -locgcore -lsqlite3 -lpthread \
-          -Wl,-rpath,"$PWD/vendor/core/build"
+        g++ -std=c++17 -O3 -march=native -ffast-math -Ivendor/core runner/run.cpp -o run \
+          -Lvendor/core/build -locgcore -lsqlite3 -lpthread -Wl,--no-as-needed -l:libjemalloc.so.2 \
+          -Wl,-z,now -Wl,-rpath,"$PWD/vendor/core/build"
