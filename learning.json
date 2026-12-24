@@ -4,5 +4,10 @@
   "minutes": 30,
   "roles": "expert:6,league:3,exploit:2,belief:1",
   "generations_per_run": 12,
-  "note": "Learning loop of the computer player (workflow Self-play learning, started by Night training every 30 minutes when nothing runs). always=false: only at night (18:00-05:00 UTC). roles: machines per role, see .github/workflows/self-play.yml. 12 machines leave room for meta tests, trainings and deck searches (GitHub runs about 20 at a time)."
+  "note": "Learning loop of the computer player (workflow Self-play learning). Night training checks every 30 minutes and starts it when nothing runs. always=false: only at night (18:00-05:00 UTC). roles: machines per role, see .github/workflows/self-play.yml. Machines (GitHub runs about 20 at a time): a heavy job started by hand (meta test, deck search, deck training, combos, benchmark, exam) goes first and the loop waits for it; automatic heavy work (meta update) runs only in heavy_window (weekday 6 = Sunday, hours UTC), when the loop pauses. See scripts/window.py.",
+  "heavy_window": {
+    "weekday": 6,
+    "start_utc": 7,
+    "end_utc": 19
+  }
 }

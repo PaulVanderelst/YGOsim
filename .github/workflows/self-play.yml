@@ -125,8 +125,7 @@ jobs:
           ROLES: ${{ inputs.roles }}
         run: |
           case "$LEFT" in ''|*[!0-9]*) LEFT=1;; esac
-          if [ "$LEFT" -le 1 ]; then   # the night is over: bring the meta up to date with the best network
-            git fetch -q --depth 1 origin main; git checkout -q -f FETCH_HEAD
-            python3 scripts/night_meta.py | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
-          fi
+          if [ "$LEFT" -le 1 ]; then echo "Last generation of this run; Night training starts the next one."; exit 0; fi
+          # heavy jobs started by hand and the weekly window go first (scripts/window.py); Night training restarts the loop after
+          if ! python3 scripts/window.py loop-may-run > /tmp/why.txt; then cat /tmp/why.txt | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
           gh workflow run self-play.yml --ref main -f generations="$((LEFT - 1))" -f minutes="$MINUTES" -f workers="$WORKERS" -f roles="$ROLES"

@@ -1,10 +1,11 @@
 name: Automatic training
 
+# Started by hand only since 24 Dec 2026: the learned player (learning loop) is what gets better now; retraining the
+# rule-based player's card weights every night shifted what the learned network sees and took machines from it.
+
 # Every night: train the decks that are new or whose list changed since their last training.
 # Switched on and off from the Training page (it enables / disables this workflow).
 on:
-  schedule:
-    - cron: '23 1 * * *'
   workflow_dispatch:
     inputs:
       dry_run:

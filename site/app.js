@@ -1728,7 +1728,7 @@ pages.training = async (app) => {
     const running = decks.filter(d => busy.has(d.name));
     $("#tsum").innerHTML = `<div class="row spread"><div class="tcount"><b>${good.length} of ${decks.length}</b> decks have an up-to-date player${bar(good.length / decks.length, running.length ? `${running.length} training now` : need.length ? `${need.length} still to train` : "all done")}</div>
       ${need.length ? `<button class="btn primary" id="tgo">🧠 Train the ${need.length} deck${need.length > 1 ? "s" : ""} that need${need.length > 1 ? "" : "s"} it</button>` : `<span class="tag good">${running.length ? "Everything else is up to date" : "✓ Nothing to do"}</span>`}</div>
-      <label class="check section"><input type="checkbox" id="tauto" ${auto ? "checked" : ""} ${auto === null ? "disabled" : ""}> <span>Train new and changed decks automatically every night</span></label>${err ? `<p class="neg small">${esc(err)}</p>` : ""}`;
+      <p class="small muted section">No automatic nightly training any more: the learned player (learning loop below) is what gets better now. A training started here goes first; the learning loop pauses until it ends.</p>${err ? `<p class="neg small">${esc(err)}</p>` : ""}`;
     const line = (d, info, act = "") => `<div class="trow"><a class="dname" href="#/deck/${encodeURIComponent(d.name)}?tab=brain">${deckThumb(d.name)}<b>${esc(d.name)}</b></a><div class="tinfo">${info}</div>${act}</div>`;
     $("#tbusy").innerHTML = running.length ? `<div class="panel section"><h2>Training now</h2>${running.map(d => { const j = busy.get(d.name), min = Math.round((Date.now() - new Date(j.started)) / 60000), total = j.minutes + 25;
       return line(d, j.waiting ? '<span class="muted small">Waiting for a free machine</span>' : bar(Math.min(0.97, min / total), min < total ? `about ${dur(Math.max(1, total - min))} left` : "finishing…")); }).join("")}</div>` : "";
@@ -1748,7 +1748,7 @@ pages.training = async (app) => {
     };
     if ($("#tgo")) $("#tgo").onclick = e => start(need, e.target);
     $$("[data-train]", app).forEach(b => b.onclick = () => start([deckByName(b.dataset.train)], b));
-    $("#tauto").onchange = async e => {
+    if ($("#tauto")) $("#tauto").onchange = async e => {
       if (needToken()) { e.target.checked = auto; return; }
       const on = e.target.checked;
       try { await gh(repoPath(`/actions/workflows/auto-train.yml/${on ? "enable" : "disable"}`), { method: "PUT" }); auto = on; toast(on ? "Decks are now trained every night when needed" : "Automatic training is off"); }

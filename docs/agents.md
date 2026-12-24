@@ -469,6 +469,20 @@ away; a failed generation stops the chain and the next half-hour check restarts 
 (test of 24 Dec morning) it was **0.04**: no relation at all; Naturia first, Nekroz and Burning Abyss in the bottom half. A player
 that really plays well should raise it by itself, without anyone writing card rules.
 
+**Machines and ground rules (24 Dec 2026, afternoon).** An audit found four things pulling against the loop: heavy jobs took
+the machines (a generation waited 1.5 hours with 12 of 15 machines queued behind a 12-machine deck search and a 34-job meta test);
+nightly retraining of the rule-based player's card weights and new hand-written rules kept changing what the network sees (it is
+told, for every option, whether the rule-based player would pick it); deck searches tuned lists for a player still learning; the
+meta still came from dummy games. Now: the rule-based player and its card weights are frozen (no nightly training, no new hand
+rules - see CLAUDE.md); a heavy job started by hand goes first and the loop waits for it; automatic heavy work (meta update) runs
+only on Sunday 08:00-20:00 in Belgium (learning.json `heavy_window`, scripts/window.py).
+
+**Next steps towards a much stronger player.** (1) Machines for the loop - done above. (2) More machines to learning from
+thinking once it beats plain self-play (learning.json `roles`). (3) Wean the network off the rule-based player: drop the
+"the rules would pick this" input and its rule-based start, as AlphaZero started from zero. (4) Compute: one rented server (or a
+GPU) running 24/7 as a self-hosted GitHub runner gives the same workflows ~10x the learning, and room for a bigger network.
+(5) Measure against reality: a full thinking-player meta test now and then; "Compared with real tournaments" should climb from 0.04.
+
 **What to watch.** "learning from thinking vs plain self-play" above 50% means expert iteration is the better way: give it more
 machines (`roles`). A rating that climbs with each published version. Hunters often above 55%: the best network has holes, the
 league is doing its job. The share of the old rule-based player in training can go to 0 once the league is large.

@@ -13,7 +13,15 @@ for status in ("queued", "in_progress", "waiting", "pending"):
     if json.loads(gh("run", "list", "-w", "self-play.yml", "-s", status, "-L", "5", "--json", "databaseId")):
         print("Self-play is already running."); sys.exit()
 now = datetime.datetime.now(datetime.timezone.utc)
-if cfg.get("always"):   # the loop runs day and night; after each run the meta is brought up to date, then the next run starts
+# machines: heavy jobs started by hand go first; in the weekly window the meta is brought up to date instead (scripts/window.py)
+import window
+if window.in_window(cfg, now):
+    if window.heavy_running(): print("Weekly window: heavy work is running."); sys.exit()
+    print("Weekly window: the learning loop pauses; the meta is brought up to date with the best network.")
+    subprocess.run([sys.executable, "scripts/night_meta.py"]); sys.exit()
+busy = window.heavy_running()
+if busy: print("A heavy job goes first, the learning loop waits: " + "; ".join(busy[:4])); sys.exit()
+if cfg.get("always"):   # the loop runs day and night, chaining runs of a few generations
     n = int(cfg.get("generations_per_run", 12))
     gh("workflow", "run", "self-play.yml", "--ref", "main", "-f", "generations=%d" % n, "-f", "minutes=%d" % MINUTES, "-f", "workers=%d" % WORKERS, "-f", "roles=" + ROLES)
     print("Learning runs all day (learning.json): started %d generations of %d minutes (%s)." % (n, MINUTES, ROLES or "%d machines" % WORKERS)); sys.exit()
