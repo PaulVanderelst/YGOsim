@@ -39,3 +39,13 @@
 1 Number 103: Ragnazero
 1 Gagaga Cowboy
 1 Lightning Chidori
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+1 Night Beam
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+1 Dimensional Fissure
+1 Macro Cosmos
+1 Soul Drain

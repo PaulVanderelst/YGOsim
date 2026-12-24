@@ -37,3 +37,11 @@
 1 Black Rose Dragon
 1 Mecha Phantom Beast Dracossack
 1 Number 11: Big Eye
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+2 D.D. Crow
+2 System Down

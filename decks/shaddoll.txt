@@ -39,3 +39,12 @@
 1 Crimson Blader
 1 Scrap Dragon
 1 Number 103: Ragnazero
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+1 Night Beam
+2 D.D. Crow
+2 System Down
+1 Super Polymerization
+2 Solemn Strike

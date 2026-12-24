@@ -42,3 +42,11 @@
 1 Minerva, the Exalted Lightsworn
 2 Number 101: Silent Honor ARK
 1 Number 11: Big Eye
+# side
+3 Twin Twisters
+2 Denko Sekka
+2 Mystical Space Typhoon
+2 D.D. Crow
+2 Shadow-Imprisoning Mirror
+2 System Down
+2 Cyber Dragon

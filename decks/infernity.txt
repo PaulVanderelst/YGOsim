@@ -37,3 +37,11 @@
 1 Abyss Dweller
 1 Brionac, Dragon of the Ice Barrier
 1 Black Rose Dragon
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+2 Night Beam
+2 Light-Imprisoning Mirror
+2 System Down
+2 Solemn Strike

@@ -34,3 +34,12 @@
 1 Number 87: Queen of the Night
 1 Stardust Dragon
 1 Starliege Paladynamo
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+2 Thunder King Rai-Oh
+2 Shadow-Imprisoning Mirror
+1 Dimensional Fissure
+1 Macro Cosmos
+2 System Down

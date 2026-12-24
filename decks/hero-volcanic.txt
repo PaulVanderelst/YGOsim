@@ -35,3 +35,11 @@
 1 Masked HERO Vapor
 1 Number 101: Silent Honor ARK
 1 Number 106: Giant Hand
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+2 Thunder King Rai-Oh
+2 Light-Imprisoning Mirror
+2 D.D. Crow
+2 System Down

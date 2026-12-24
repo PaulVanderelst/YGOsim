@@ -36,3 +36,12 @@
 1 Naturia Beast
 1 Number 101: Silent Honor ARK
 1 Shadow of the Six Samurai - Shien
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+2 Light-Imprisoning Mirror
+1 Dimensional Fissure
+1 Macro Cosmos
+2 System Down
+2 Solemn Strike

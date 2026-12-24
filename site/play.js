@@ -89,6 +89,7 @@ window.playPage = async (app, _arg, params) => {
   app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn" href="#/player">👤 ${esc(player())}</a></div>${playTabs("play")}
     <div class="panel"><div id="pdecks" class="pdecks"></div>
     <div class="form" style="margin-top:14px">
+      <label class="field">Play<select id="pmatch"><option value="0">single game</option><option value="1" ${LS.get("play.match", "0") === "1" ? "selected" : ""}>match (best of 3)</option></select></label>
       <label class="field">Who goes first<select id="pfirst"><option value="r">random</option><option value="me">you</option><option value="ai">the computer</option></select></label>
       <label class="field">Rules<select id="prules"></select></label>
       <label class="check" style="align-self:end"><input id="pack" type="checkbox" ${LS.get("play.ack", "1") === "1" ? "checked" : ""}> show the opponent's moves one by one</label>
@@ -123,10 +124,10 @@ window.playPage = async (app, _arg, params) => {
   loadDuels().then(x => { duels = x; notes(); }).catch(() => {});
   $("#pgo").onclick = async () => {
     const me = deckByName(sel.me), ai = deckByName(sel.ai);
-    LS.set("play.me", me.name); LS.set("play.ai", ai.name); LS.set("play.askAll", $("#pask").checked ? "1" : "0"); LS.set("play.ack", $("#pack").checked ? "1" : "0");
+    LS.set("play.me", me.name); LS.set("play.ai", ai.name); LS.set("play.askAll", $("#pask").checked ? "1" : "0"); LS.set("play.ack", $("#pack").checked ? "1" : "0"); LS.set("play.match", $("#pmatch").value);
     const f = $("#pfirst").value, meFirst = f === "me" || (f === "r" && Math.random() < 0.5);
     $("#pgo").disabled = true;
-    try { await startDuel(app, me, ai, meFirst, $("#prules").value, $("#pask").checked); }
+    try { await startDuel(app, me, ai, meFirst, $("#prules").value, $("#pask").checked, $("#pmatch").value === "1" ? newMatch(me, ai) : null); }
     catch (e) { toast(e.message, true); $("#pgo").disabled = false; }
   };
 };
@@ -168,17 +169,17 @@ document.addEventListener("click", e => {
 }, true);
 
 // ------------------------------------------------------------------ the duel
-async function startDuel(app, me, ai, meFirst, rules, askAll) {
+async function startDuel(app, me, ai, meFirst, rules, askAll, match = null) {
   stop();
   await loadPlayData();
   const human = meFirst ? 0 : 1;
   const decks = meFirst ? [me, ai] : [ai, me];
   const brain = brainKV(await loadBrain(ai.name)) + "\n" + bookKV(await loadBook(ai.name)), yourBrain = brainKV(await loadBrain(me.name));
-  const duel = S = { who: player() || OWNER, human, me, ai, rules, askAll, meFirst, queue: Promise.resolve(), sent: 0, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false,
+  const duel = S = { who: player() || OWNER, human, me, ai, rules, askAll, meFirst, match, queue: Promise.resolve(), sent: 0, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false,
     ack: LS.get("play.ack", "1") === "1", paneOpen: LS.get("play.pane", "closed") === "open", skip: false, helped: 0 };
   app.innerHTML = `<div class="duel">
     <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
-    <div class="dpanel"><div id="dq" class="dq"><p class="muted">Starting…</p></div>
+    <div class="dpanel"><div id="dq" class="dq"><p class="muted">${match ? `Game ${match.games.length + 1} of the match · ${matchScore(match)}<br>` : ""}Starting…</p></div>
       <div class="dtools"><button class="btn small" id="dauto" title="Let the computer answer this one for you" aria-label="Decide for me">🤖<span class="lg"> Decide for me</span></button>
         <button class="btn small" id="dmore" aria-label="More" aria-expanded="false">⋯</button>
         <div class="dctl"><button class="btn small" id="dack" title="Show the opponent's moves one by one, or all at once"></button>
@@ -267,23 +268,112 @@ function finish(winner, reason, gaveUp = false) {
   if (worker) { worker.terminate(); worker = null; }
   const won = winner === S.human, draw = winner === 2;
   const why = STR && STR.victory[reason] ? ` (${STR.victory[reason]})` : "";
+  const m = S.match, res = draw ? "d" : won ? "w" : "l", id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  if (m) m.games.push({ id, r: res, first: S.meFirst });
+  const over = m && matchWinner(m);
+  const btn = (id, text, main) => `<button class="btn ${main ? "primary" : ""}" id="${id}">${text}</button>`;
+  const buttons = !m ? btn("tomatch", "Make it a match", true) + btn("again", "Rematch") + btn("swap", "Other player first") + btn("change", "Change decks")
+    : over ? btn("newmatch", "New match", true) + btn("change", "Change decks")
+    : btn("cont", `Continue to game ${m.games.length + 1}`, true) + btn("change", "Stop here");
   $("#dq").innerHTML = `<div class="result ${won ? "won" : draw ? "" : "lost"}"><h2>${draw ? "Draw" : won ? "You win!" : "You lose"}</h2><div class="muted">Turn ${S.turn}${esc(why)}</div>
-    <div class="row" style="margin-top:10px"><button class="btn primary" id="again">Rematch</button><button class="btn" id="swap">Other player first</button><button class="btn" id="change">Change decks</button></div><div id="drec" class="small section"></div></div>`;
+    ${m ? `<div class="mscore">${over ? `<b>${over === "w" ? "You win the match" : "The computer wins the match"}</b> · ` : "Match: "}${matchScore(m)}</div>` : ""}
+    <div class="row" style="margin-top:10px">${buttons}</div><div id="drec" class="small section"></div></div>`;
   fitPane();
   $("#change").onclick = () => { if (location.hash === "#/play") route(); else location.hash = "#/play"; };
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   saveDuelLog(id, won, draw);
   saveDuel({ id, full: true, at: new Date().toISOString(), ...(S.who !== OWNER ? { p: S.who } : {}), me: S.me.name, ai: S.ai.name, r: draw ? "d" : won ? "w" : "l", first: S.meFirst, turns: S.turn,
-    why: gaveUp ? "surrendered" : (STR && STR.victory[reason]) || "", rules: S.rules, list: deckSig(S.me), agent: "think", ...(S.helped ? { helped: S.helped } : {}) });
-  $("#again").onclick = () => startDuel($("#app"), S.me, S.ai, S.meFirst, S.rules, S.askAll);
-  $("#swap").onclick = () => startDuel($("#app"), S.me, S.ai, !S.meFirst, S.rules, S.askAll);
+    why: gaveUp ? "surrendered" : (STR && STR.victory[reason]) || "", rules: S.rules, list: deckSig(m ? m.me : S.me), agent: "think", ...(m ? { match: m.games[0].id, game: m.games.length } : {}), ...(S.helped ? { helped: S.helped } : {}) });
+  const on = (id, f) => { const b = $("#" + id); if (b) b.onclick = f; }, { me, ai, meFirst, rules, askAll } = S;
+  on("again", () => startDuel($("#app"), me, ai, meFirst, rules, askAll));
+  on("swap", () => startDuel($("#app"), me, ai, !meFirst, rules, askAll));
+  on("tomatch", () => { const x = newMatch(me, ai); x.games.push({ id, r: res, first: meFirst }); sideScreen($("#app"), x, me, rules, askAll); }); // the game just played is game 1
+  on("cont", () => sideScreen($("#app"), m, me, rules, askAll));
+  on("newmatch", () => startDuel($("#app"), m.me, m.ai, Math.random() < 0.5, rules, askAll, newMatch(m.me, m.ai)));
 }
+
+// ------------------------------------------------------------------ matches: best of three, changing cards with the side deck in between
+// me / ai: the decks as they started; every match begins again with those lists. games: { id, r: w|l|d, first } of each game.
+const newMatch = (me, ai) => ({ me, ai, games: [] });
+const matchWins = (m, r) => m.games.filter(g => g.r === r).length;
+const matchWinner = m => matchWins(m, "w") >= 2 ? "w" : matchWins(m, "l") >= 2 ? "l" : null;
+const matchScore = m => `you <b>${matchWins(m, "w")}–${matchWins(m, "l")}</b> computer${matchWins(m, "d") ? ` (${matchWins(m, "d")} drawn)` : ""}`;
+
+// What a deck looks like from the other side of the table, counted from its cards: this decides which side cards are good against it.
+function deckTraits(d) {
+  const cs = d.main.map(card), n = f => cs.filter(f).length, mon = c => c.type & T.MONSTER, has = re => c => re.test(c.ltext || "");
+  const gone = has(/(destroyed|sent (from the field )?to the (gy|graveyard)|sent to your (gy|graveyard))[^.]*:? ?[^.]*(special summon|add 1|draw)/);
+  return { traps: n(c => c.type & T.TRAP), back: n(c => !mon(c) && (c.type & (T.TRAP | T.CONT | T.FIELD | T.EQUIP | T.QUICK))),
+    light: n(c => mon(c) && c.attr & 16), dark: n(c => mon(c) && c.attr & 32), machines: n(c => mon(c) && raceName(c.race) === "Machine"),
+    gy: n(c => has(/(from|in) (your|the|either) (gy|graveyard)|(your|either) player's graveyard/)(c)), floats: n(c => mon(c) && gone(c)), search: n(has(/add [^.]*from your deck to your hand/)) };
+}
+const live = (x, from, to) => 3 * Math.max(0, Math.min(1, (x - from) / (to - from)));
+// How useful a card is against a deck: 0 (dead) to 3 (great). Only cards in this table are ever changed by the computer.
+const TECH = {
+  "Twin Twisters": t => live(t.back, 4, 14), "Mystical Space Typhoon": t => live(t.back, 4, 16), "Dust Tornado": t => live(t.back, 4, 16), "Night Beam": t => live(t.back, 4, 17),
+  "Malevolent Catastrophe": t => live(t.back, 6, 18), "Trap Stun": t => live(t.traps, 6, 17), "Denko Sekka": t => live(t.traps, 5, 14), "Wiretap": t => live(t.traps, 3, 14),
+  "D.D. Crow": t => live(t.gy, 6, 18), "The Transmigration Prophecy": t => live(t.gy, 6, 20), "Soul Drain": t => live(t.gy, 8, 22), "Light-Imprisoning Mirror": t => live(t.light, 6, 14), "Shadow-Imprisoning Mirror": t => live(t.dark, 7, 15),
+  "Dimensional Fissure": t => live(Math.max(t.gy, 2 * t.floats), 8, 20), "Macro Cosmos": t => live(Math.max(t.gy, 2 * t.floats), 8, 20), "Banisher of the Radiance": t => live(Math.max(t.gy, 2 * t.floats), 8, 20),
+  "System Down": t => live(t.machines, 8, 13), "Cyber Dragon": t => 1.3 + live(t.machines, 6, 14) / 2, "Thunder King Rai-Oh": t => 0.8 + live(t.search, 4, 12) / 2, "Mistake": t => live(t.search, 5, 14),
+  "Ghost Ogre & Snow Rabbit": () => 1.5, "Solemn Strike": () => 1.9, "Super Polymerization": t => live(t.dark, 8, 18), "Compulsory Evacuation Device": () => 1.7,
+  "Dimensional Prison": () => 2.2, "Mirror Force": () => 2.2, "Storming Mirror Force": () => 2.3, "Blazing Mirror Force": () => 1.8, "Bottomless Trap Hole": () => 1.5, "Fiendish Chain": () => 1.5, "Breakthrough Skill": () => 1.5,
+  "Forbidden Lance": () => 1.2, "Mind Crush": () => 1.2, "Karma Cut": () => 1.3, "Phoenix Wing Wind Blast": () => 1.3, "Lose 1 Turn": () => 1.2, "Threatening Roar": () => 1.2, "Upstart Goblin": () => 1.3, "Starlight Road": () => 0.5,
+  "Reckless Greed": () => 1.3, "Pot of Duality": () => 1.4, "One Day of Peace": () => 1.2, "Honest": () => 1.6, "Ryko, Lightsworn Hunter": () => 1.4, "Gorz the Emissary of Darkness": () => 1.3, "Tragoedia": () => 1.3,
+};
+// The deck changed for this opponent: the best side cards come in for the weakest all-round cards of the main deck. Cards the deck is built on stay.
+function autoSide(d, opp) {
+  const t = deckTraits(opp), val = id => { const f = TECH[card(id).name]; return f ? f(t) : null; };
+  const out = { ...d, main: [...d.main], extra: [...d.extra], side: [...d.side] }, swaps = [];
+  const inn = d.side.filter(id => !isExtra(card(id)) && val(id) !== null).sort((a, b) => val(b) - val(a)), cut = d.main.filter(id => val(id) !== null).sort((a, b) => val(a) - val(b));
+  for (let i = 0; i < Math.min(inn.length, cut.length, 7) && val(inn[i]) >= val(cut[i]) + 0.4; i++) {
+    out.main.splice(out.main.indexOf(cut[i]), 1, inn[i]); out.side.splice(out.side.indexOf(inn[i]), 1, cut[i]); swaps.push([cut[i], inn[i]]);
+  }
+  return { deck: out, swaps };
+}
+// Between two games. cur: your deck as it was in the last game.
+async function sideScreen(app, match, cur, rules, askAll) {
+  stop(); S = null;
+  app.innerHTML = '<p class="muted"><span class="spin"></span> Opening your side deck…</p>';
+  await loadTexts();
+  const d = { ...cur, main: [...cur.main], extra: [...cur.extra], side: [...cur.side] }, last = match.games[match.games.length - 1], start = match.me;
+  const ai = autoSide(match.ai, match.me); // the computer changes its deck too, against the deck it saw
+  const choose = last.r === "l"; // the loser chooses who begins
+  let note = "", first = last.r === "l" ? true : last.r === "w" ? false : !last.first;
+  const moved = () => { const left = [...d.main, ...d.extra]; for (const id of [...start.main, ...start.extra]) { const i = left.indexOf(id); if (i >= 0) left.splice(i, 1); } return left.length; };
+  const draw = () => {
+    const y = scrollY, dm = d.main.length - start.main.length, dx = d.extra.length - start.extra.length, n = moved();
+    const need = (x, what) => x > 0 ? `Take ${x} card${x > 1 ? "s" : ""} out of the ${what} deck` : x < 0 ? `Put ${-x} card${x < -1 ? "s" : ""} into the ${what} deck` : "";
+    const todo = [need(dm, "main"), need(dx, "extra")].filter(Boolean).join(" · ");
+    const zone = (name, title, ids, goal) => `<div class="zone ${name}"><h4>${title} (${ids.length}${goal !== undefined && goal !== ids.length ? " of " + goal : ""})</h4>${ids.length ? `<div class="dgrid x15">${sortCards(ids).map(id => tile(id, { zone: name })).join("")}</div>` : '<div class="empty">Empty</div>'}</div>`;
+    app.innerHTML = `<div class="sidescreen"><div class="head"><div><h1>Game ${match.games.length + 1}</h1><div class="muted">${matchScore(match)} · against ${esc(match.ai.name)}</div></div></div>
+      <div class="panel"><p style="margin-top:0">${start.side.length ? "Tap a card to move it between your deck and your side deck. Hold it to read it." : `This deck has no side deck. Add one on its <a href="#/edit/${encodeURIComponent(start.name)}">edit page</a> for the next match.`}
+        <span class="muted">${ai.swaps.length ? `The computer changed ${ai.swaps.length} card${ai.swaps.length > 1 ? "s" : ""}.` : "The computer keeps its deck."}</span></p>
+        ${start.side.length ? `<div class="row"><button class="btn small" id="sauto">💡 Suggest changes</button><button class="btn small" id="sreset" ${n ? "" : "disabled"}>Original deck</button></div>${note ? `<p class="small" style="margin-bottom:0">${note}</p>` : ""}` : ""}</div>
+      <div class="deckview flat section"><div>${zone("side", "Side", d.side)}${zone("main", "Main", d.main, start.main.length)}${zone("extra", "Extra", d.extra, start.extra.length)}</div></div>
+      <div class="sidebar2"><div class="small">${todo ? `<b class="neg">${todo}</b>` : `<b>${n ? `${n} card${n > 1 ? "s" : ""} changed` : "No cards changed"}</b>`}
+        ${choose ? `<label class="check">You lost, so you choose: <select id="sfirst"><option value="1">I go first</option><option value="0" ${first ? "" : "selected"}>computer first</option></select></label>` : `<div class="muted">${first ? "You go" : "The computer goes"} first${last.r === "w" ? ": it lost the last game" : ""}</div>`}</div>
+        <div class="row"><button class="btn" id="sstop">Stop here</button><button class="btn primary" id="sgo" ${todo ? "disabled" : ""}>▶ Start game ${match.games.length + 1}</button></div></div></div>`;
+    scrollTo(0, y);
+    $$(".sidescreen .tile").forEach(el => el.onclick = () => {
+      const id = +el.dataset.id, z = el.dataset.z, to = z !== "side" ? "side" : isExtra(card(id)) ? "extra" : "main";
+      d[z].splice(d[z].indexOf(id), 1); d[to].push(id); draw();
+    });
+    const set = (x, text = "") => { note = text; for (const z of ["main", "extra", "side"]) d[z] = [...x[z]]; draw(); };
+    if ($("#sauto")) $("#sauto").onclick = () => { const x = autoSide(start, match.ai);
+      set(x.deck, x.swaps.length ? `<b>In:</b> ${esc(countNames(x.swaps.map(s => s[1])))}<br><b>Out:</b> ${esc(countNames(x.swaps.map(s => s[0])))}` : "Nothing in your side deck is clearly better against this deck."); };
+    if ($("#sreset")) $("#sreset").onclick = () => set(start);
+    if ($("#sfirst")) $("#sfirst").onchange = e => { first = e.target.value === "1"; };
+    $("#sstop").onclick = () => { if (location.hash === "#/play") route(); else location.hash = "#/play"; };
+    $("#sgo").onclick = async e => { e.target.disabled = true; try { await startDuel(app, d, ai.deck, first, rules, askAll, match); } catch (x) { toast(x.message, true); e.target.disabled = false; } };
+  };
+  scrollTo(0, 0); draw();
+}
+const countNames = ids => [...groupBy(ids, id => card(id).name)].map(([n, l]) => `${l.length} ${n}`).join(", ");
 
 // The whole duel (seed, every answer, the log you saw) in results/duels/<id>.json, to look into a game afterwards.
 async function saveDuelLog(id, won, draw) {
   if (!S.cfg) return;
   const text = h => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
-  const rec = { id, at: new Date().toISOString(), player: S.who, me: S.me.name, ai: S.ai.name, result: draw ? "draw" : won ? "won" : "lost", agent: "think",
+  const rec = { id, at: new Date().toISOString(), player: S.who, ...(S.match ? { match: S.match.games[0].id, game: S.match.games.length } : {}), me: S.me.name, ai: S.ai.name, result: draw ? "draw" : won ? "won" : "lost", agent: "think",
     rules: S.rules, turns: S.turn, cfg: S.cfg, resps: S.resps, log: S.log.map(text) };
   // kept on the device until it's sent (offline, or if GitHub is unreachable): see outboxAdd in app.js
   await outboxAdd(`results/duels/${id}.json`, JSON.stringify(rec) + "\n", `Duel log: ${S.me.name} vs ${S.ai.name}`);
@@ -543,7 +633,7 @@ function cardMenuFor(prefix) {
   const stopHold = () => { clearTimeout(timer); from = null; };
   document.addEventListener("pointerdown", e => {
     stopHold(); held = 0;
-    const c = e.target.closest && $(".duel") && e.target.closest(".duel [data-id], .modal .vi [data-id]");
+    const c = e.target.closest && $(".duel, .sidescreen") && e.target.closest(".duel [data-id], .sidescreen [data-id], .modal .vi [data-id]");
     if (!c || !+c.dataset.id) return;
     from = [e.clientX, e.clientY];
     timer = setTimeout(() => { held = Date.now(); showCard(+c.dataset.id); }, 450);
@@ -551,7 +641,7 @@ function cardMenuFor(prefix) {
   document.addEventListener("pointermove", e => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) stopHold(); });
   for (const t of ["pointerup", "pointercancel"]) document.addEventListener(t, () => { stopHold(); if (held) held = Date.now(); });
   document.addEventListener("click", e => { if (held && Date.now() - held < 400) { held = 0; e.preventDefault(); e.stopPropagation(); } }, true);
-  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".duel [data-id], .modal .vi [data-id]") && matchMedia("(pointer: coarse)").matches) e.preventDefault(); });
+  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".duel [data-id], .sidescreen [data-id], .modal .vi [data-id]") && matchMedia("(pointer: coarse)").matches) e.preventDefault(); });
 }
 // A question made of a list of options (main phase, battle, chain, yes/no, effect choices...)
 function askOptions(title, opts, extraButtons = [], sub = "", listAll = false) {

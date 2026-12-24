@@ -36,3 +36,11 @@
 1 Daigusto Emeral
 1 Constellar Omega
 1 Number 61: Volcasaurus
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+2 Shadow-Imprisoning Mirror
+2 D.D. Crow
+2 System Down
+2 Solemn Strike

@@ -35,3 +35,11 @@
 1 Number 101: Silent Honor ARK
 1 Stardust Dragon
 1 Trishula, Dragon of the Ice Barrier
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+2 Compulsory Evacuation Device
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+2 System Down

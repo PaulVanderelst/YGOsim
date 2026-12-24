@@ -34,3 +34,11 @@
 1 Leviair the Sea Dragon
 1 Daigusto Emeral
 1 Ghostrick Dullahan
+# side
+3 Twin Twisters
+2 Denko Sekka
+2 Malevolent Catastrophe
+2 Mystical Space Typhoon
+2 D.D. Crow
+2 Shadow-Imprisoning Mirror
+2 System Down

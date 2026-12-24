@@ -35,6 +35,8 @@ Everything you do there is saved in this repository, and tests and training run 
   decks, trained players, combo books, card scripts and pictures on the device (`site/sw.js`, Settings → Offline), so
   duels work without internet; duels played offline are sent to GitHub when the connection is back. Fights, training
   and saving decks need the internet and say so.
+  A duel can be a single game or a match (best of 3); a single game can still become a match afterwards. Between games you
+  change cards with the side deck (`sideScreen` in `site/play.js`); the computer does too, with simple rules (`TECH`, `autoSide`).
   The whole duel (seed, every answer, the log) also goes to `results/duels/<id>.json`; `web/replay.cpp` replays it
   natively move by move: `replay <cdb dir> <scripts dir> results/duels/<id>.json`.
   Surrendering counts as a loss; a duel you leave halfway is not counted.

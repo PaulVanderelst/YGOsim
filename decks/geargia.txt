@@ -36,3 +36,11 @@
 1 Number 106: Giant Hand
 # side
 2 Trap Stun
+1 Twin Twisters
+3 Dust Tornado
+2 Night Beam
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+1 Dimensional Fissure
+1 Macro Cosmos
+1 Solemn Strike

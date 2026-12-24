@@ -38,3 +38,12 @@
 1 Number 47: Nightmare Shark
 1 Number 80: Rhapsody in Berserk
 1 Number 82: Heartlandraco
+# side
+1 Twin Twisters
+2 Dust Tornado
+2 Mystical Space Typhoon
+2 Trap Stun
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+2 D.D. Crow
+2 System Down

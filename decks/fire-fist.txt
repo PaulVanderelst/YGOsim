@@ -37,3 +37,12 @@
 1 Daigusto Emeral
 1 Number 61: Volcasaurus
 1 Brotherhood of the Fire Fist - Horse Prince
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+1 Dimensional Fissure
+1 Macro Cosmos
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+2 System Down

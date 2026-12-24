@@ -37,3 +37,11 @@
 1 Lavalval Chain
 1 Diamond Dire Wolf
 1 Gagaga Cowboy
+# side
+3 Twin Twisters
+2 Denko Sekka
+2 Malevolent Catastrophe
+2 Mystical Space Typhoon
+2 D.D. Crow
+2 Shadow-Imprisoning Mirror
+2 System Down

@@ -166,7 +166,7 @@ async function applyTree(old, t) {
   if (any(/^results\/runs/)) Store.runs = null;
   if (any(/^results\/duels/)) Store.duels = null;
   const page = location.hash.slice(2).split(/[/?]/)[0] || "decks";
-  if (["decks", "deck", "meta", "training", "record", "run", "play"].includes(page) && !touched && !$(".modal") && !$(".duel")) { const y = scrollY; await route(); scrollTo(0, y); }
+  if (["decks", "deck", "meta", "training", "record", "run", "play"].includes(page) && !touched && !$(".modal") && !$(".duel, .sidescreen")) { const y = scrollY; await route(); scrollTo(0, y); }
 }
 async function listDir(path) {
   const t = await repoTree(), pre = path.replace(/\/$/, "") + "/", out = [];
@@ -737,7 +737,7 @@ function duelsView(el, duels, by, redraw) {
       <div class="stat"><b>${(duels.reduce((a, x) => a + x.turns, 0) / t.n).toFixed(1)}</b><span>avg turns</span></div><div class="stat">${dots(duels.slice(0, 10))}<span>latest first</span></div></div></div>
     <div class="${by.length > 1 ? "grid2 " : ""}section">${by.map(([k, title]) => table(title, k)).join("")}</div>
     <div class="panel section"><h2>All duels</h2><div class="duels">${duels.map(x => `<div class="duelrow"><span class="tag ${RES[x.r][2]}" title="${RES[x.r][1]} · you–computer">${RES[x.r][3]}</span><span class="who">${deckThumb(x.me)}<span>${esc(x.me)}</span> <span class="muted">vs</span> ${deckThumb(x.ai)}<span>${esc(x.ai)}</span></span>
-      <span class="muted small what">turn ${x.turns} · went ${x.first ? "first" : "second"}${x.why ? " · " + esc(x.why) : ""}${x.helped ? ` · 🤖 helped ${x.helped}×` : ""} · ${fmtDate(x.at)}</span><button type="button" class="btn sm" data-del="${esc(x.id)}" title="Remove this duel from your results" aria-label="Remove this duel">×</button></div>`).join("")}</div></div>`;
+      <span class="muted small what">${x.game ? `match, game ${x.game} · ` : ""}turn ${x.turns} · went ${x.first ? "first" : "second"}${x.why ? " · " + esc(x.why) : ""}${x.helped ? ` · 🤖 helped ${x.helped}×` : ""} · ${fmtDate(x.at)}</span><button type="button" class="btn sm" data-del="${esc(x.id)}" title="Remove this duel from your results" aria-label="Remove this duel">×</button></div>`).join("")}</div></div>`;
   $$("[data-del]", el).forEach(b => b.onclick = async () => { if (!confirm("Remove this duel from your results?")) return; b.disabled = true; await changeDuels({ del: b.dataset.del }); redraw(); });
 }
 
@@ -1617,7 +1617,7 @@ pages.player = async (app, _arg, params) => {
 };
 
 // ---- results of players without a token, sent to the owner as a link
-const LINK_KEYS = ["id", "at", "me", "ai", "r", "first", "turns", "why", "rules", "list", "agent", "helped"];
+const LINK_KEYS = ["id", "at", "me", "ai", "r", "first", "turns", "why", "rules", "list", "agent", "helped", "match", "game"];
 const b64url = bytes => { let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const unb64url = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
@@ -1638,7 +1638,7 @@ async function readResultsLink(pack) {
     const x = Object.fromEntries(LINK_KEYS.map((k, i) => [k, row[i]])), at = new Date(x.at);
     if (!/^[a-z0-9]{8,24}$/.test(x.id) || isNaN(at) || !word(x.me) || !word(x.ai) || !["w", "l", "d"].includes(x.r)) continue;
     duels.push({ id: x.id, full: true, at: at.toISOString(), me: x.me, ai: x.ai, r: x.r, first: !!x.first, turns: Math.max(0, Math.min(999, x.turns | 0)), why: String(x.why || "").slice(0, 60),
-      rules: word(x.rules) ? x.rules : "", list: word(x.list) ? x.list : "", ...(x.agent === "think" ? { agent: "think" } : {}), ...(x.helped > 0 ? { helped: Math.min(999, x.helped | 0) } : {}), p: name });
+      rules: word(x.rules) ? x.rules : "", list: word(x.list) ? x.list : "", ...(x.agent === "think" ? { agent: "think" } : {}), ...(x.helped > 0 ? { helped: Math.min(999, x.helped | 0) } : {}), ...(x.game > 0 && word(x.match) ? { match: x.match, game: Math.min(99, x.game | 0) } : {}), p: name });
   }
   return { name, duels };
 }
