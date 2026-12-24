@@ -558,7 +558,41 @@ struct NetAgent : HeuristicAgent {
 		return pick;
 	}
 
+	// Ending the turn with a Trap in hand and nothing set: a person sees an open field and attacks with everything
+	// (Geargia against Naturia, 24 Dec 2026: Mirror Force stayed in hand). Returns the action that sets the Trap, or -1.
+	static int32_t trap_to_set(const uint8_t* p, size_t n, const GameView& v) {
+		uint8_t me = p[0] & 1;
+		for (uint32_t i = 0; i < 5; i++) {
+			OCG_QueryInfo q = {};
+			q.flags = QUERY_POSITION; q.con = me; q.loc = LOCATION_SZONE; q.seq = i;
+			uint32_t len = 0, pos = 0;
+			const uint8_t* b = (const uint8_t*)OCG_DuelQuery(v.duel, &len, &q);
+			if (b && len >= 10) { std::memcpy(&pos, b + 6, 4); if (pos & POS_FACEDOWN) return -1; }
+		}
+		static const size_t extra[5] = {6, 6, 3, 6, 6};
+		Rd r(p, n);
+		r.get<uint8_t>();
+		for (int t = 0; t < 5; t++) {
+			uint32_t c = r.get<uint32_t>();
+			for (uint32_t i = 0; i < c && r.ok; i++) {
+				const Card* k = card_info(r.get<uint32_t>());
+				r.skip(extra[t]);
+				if (t == 4 && k && (k->data.type & TYPE_TRAP)) return (int32_t)((i << 16) | 4);
+			}
+		}
+		return -1;
+	}
+
 	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) override {
+		std::vector<uint8_t> a = decide(type, p, n, attempt, v);
+		if (type == MSG_SELECT_IDLECMD && attempt == 0 && !record && a.size() == 4 && (a[0] | a[1] << 8) == 7) {
+			int32_t set = trap_to_set(p, n, v);
+			if (set >= 0) return i32(set);
+		}
+		return a;
+	}
+
+	std::vector<uint8_t> decide(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) {
 		plausible.clear();
 		std::map<uint32_t, int> before = activations;
 		std::vector<uint8_t> rule = HeuristicAgent::respond(type, p, n, attempt, v);
