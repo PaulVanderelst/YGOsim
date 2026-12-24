@@ -910,3 +910,30 @@ main > .tabs:first-child, main > div > .tabs:first-child { margin-top: 0; }
 .tdeck b { font-size: 13px; line-height: 1.3; }
 .tdeck small { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
 @media (max-width: 700px) { .tdecks { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 4px; padding: 4px; } }
+/* decks: every tile the same height, with or without version tabs (82 + 29 px; phones 66 + 29 px) */
+.deckcard:not(.several) { min-height: 111px; }
+@media (max-width: 700px) { .deckcard:not(.several) { min-height: 95px; } }
+/* meta: test buttons share one line, no scrolling */
+.mtest .btnrow { overflow: visible; min-width: 0; }
+.mtest .btnrow .btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 700px) { .mtest .btnrow .btn { flex: 1 1 0; padding: 7px 6px; font-size: 12.5px; } .mtest .btnrow .btn small { display: none; } }
+/* computer: "What comes next" and "Done recently" as two tabs of one panel, same size */
+.jtabs { margin-top: 22px; }
+.jtabs .tabs { margin: -4px 0 10px; }
+.jtabs .jbody { height: 340px; overflow-y: auto; }
+.jtabs .jbody > div[hidden] { display: none; }
+@media (max-width: 700px) { .jtabs { margin-top: 16px; } .jtabs .jbody { height: 38vh; } }
+/* settings: each section one box, its title inside; the arrow shows it folds */
+details.fold { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px 16px 14px; }
+details.fold > summary { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; margin: 0 !important; }
+details.fold > summary h2 { margin: 0; display: flex; align-items: center; gap: 8px; }
+details.fold > summary .chev .ico { transition: transform .2s; color: var(--muted); width: 20px; height: 20px; }
+details.fold[open] > summary .chev .ico { transform: rotate(90deg); }
+details.fold:not([open]) { padding-bottom: 4px; }
+details.fold .panel { box-shadow: none; border: 0; padding: 0; background: transparent; }
+details.fold .section { margin-top: 12px; }
+.fbar { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; margin-bottom: 10px; }
+.fbar select { flex: 1 1 auto; min-width: 0; }
+.fbar .btn { white-space: nowrap; flex: none; }
+@media (max-width: 700px) { details.fold { padding: 2px 12px 12px; } .fbar .btn { padding: 7px 9px; font-size: 13px; } .fbar select { font-size: 13px; padding: 6px 6px; } }
+@media (prefers-reduced-motion: reduce) { details.fold > summary .chev .ico { transition: none; } }

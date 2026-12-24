@@ -87,7 +87,6 @@ window.playPage = async (app, _arg, params) => {
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
   const sel = { me: pickMe, ai: pickAi };
   app.innerHTML = `${playTabs("play")}
-    <div id="phero"></div>
     <div class="panel"><div id="pdecks" class="pdecks"></div>
     <div class="form" style="margin-top:14px">
       <label class="field">Play<select id="pmatch"><option value="0">single game</option><option value="1" ${LS.get("play.match", "0") === "1" ? "selected" : ""}>match (best of 3)</option></select></label>

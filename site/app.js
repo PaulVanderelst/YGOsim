@@ -1733,7 +1733,7 @@ const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " +
 
 pages.jobs = async (app) => {
   app.innerHTML = `<div id="jhero" class="jhero"><p class="muted">Loading…</p></div>
-    <div id="jprog"></div><div id="jother"></div><div class="swipe"><div id="jnext"></div><div id="jrecent"></div></div>
+    <div id="jprog"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>
     <p class="small"><a href="#/training">${ico("brain")} Deck training (old player, frozen)</a></p>`;
   let lcfg = {};
   try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
@@ -1743,6 +1743,10 @@ pages.jobs = async (app) => {
   const nextWindow = () => { const d = new Date(); for (let i = 0; i < 8; i++) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + i, +win.start_utc)); if (((x.getUTCDay() + 6) % 7) === +win.weekday && (i > 0 || d.getUTCHours() < +win.end_utc)) return x; } return null; };
   const hm = d => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
   const day = d => d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  $$("[data-jt]", app).forEach(a => a.onclick = () => {
+    $$("[data-jt]", app).forEach(x => x.classList.toggle("on", x === a));
+    $("#jnext").hidden = a.dataset.jt !== "next"; $("#jrecent").hidden = a.dataset.jt !== "recent";
+  });
   const draw = async () => {
     if (!$("#jhero")) return false;
     const [r, hist] = await Promise.all([
@@ -1813,12 +1817,12 @@ pages.jobs = async (app) => {
     else if (heavy.length || waits) steps.push(["🔁", "Learning resumes", "when the machines are free"]);
     steps.push(["🔁", "Each generation", `${GEN} min on ${esc(rolesText(lcfg.roles))}, ~${MERGE} min to measure`]);
     if (nw) steps.push(["🗓️", inWindow() ? "Sunday break, now" : `Sunday break · ${day(nw)}`, `${hm(nw)}–${hm(new Date(Date.UTC(nw.getUTCFullYear(), nw.getUTCMonth(), nw.getUTCDate(), +win.end_utc)))}: meta update`]);
-    $("#jnext").innerHTML = `<div class="panel section"><h2>What comes next</h2><ol class="jtime">${steps.map(([ic, t, d]) => `<li><span class="jic">${ic}</span><div><b>${t}</b><div class="small muted">${d}</div></div></li>`).join("")}</ol></div>`;
+    $("#jnext").innerHTML = `<ol class="jtime">${steps.map(([ic, t, d]) => `<li><span class="jic">${ic}</span><div><b>${t}</b><div class="small muted">${d}</div></div></li>`).join("")}</ol>`;
     // ---- done recently (site upkeep only when it failed)
     const RES = { success: ["good", "done"], failure: ["bad", "failed"], cancelled: ["grey", "stopped"], skipped: ["grey", "skipped"] };
     const recent = runs.filter(x => x.status === "completed" && wfOf(x) !== "night.yml" && (JOBS[wfOf(x)] || {}).c !== "site" || (x.status === "completed" && x.conclusion === "failure")).slice(0, 12);
-    $("#jrecent").innerHTML = `<div class="panel section"><h2>Done recently</h2>${recent.map(x => { const j = jobOf(x), [c, t] = RES[x.conclusion] || ["grey", x.conclusion || ""];
-      return `<a class="jrow" href="${esc(x.html_url)}" target="_blank" rel="noopener"><span class="jic">${j.ic}</span><div class="grow"><b>${esc(j.name(x))}</b><div class="small muted">${ago(x.updated_at)} · took ${span(mins(x.run_started_at || x.created_at, x.updated_at))}</div></div><span class="tag ${c}">${t}</span></a>`; }).join("") || '<p class="muted">Nothing yet.</p>'}</div>`;
+    $("#jrecent").innerHTML = `${recent.map(x => { const j = jobOf(x), [c, t] = RES[x.conclusion] || ["grey", x.conclusion || ""];
+      return `<a class="jrow" href="${esc(x.html_url)}" target="_blank" rel="noopener"><span class="jic">${j.ic}</span><div class="grow"><b>${esc(j.name(x))}</b><div class="small muted">${ago(x.updated_at)} · took ${span(mins(x.run_started_at || x.created_at, x.updated_at))}</div></div><span class="tag ${c}">${t}</span></a>`; }).join("") || '<p class="muted">Nothing yet.</p>'}`;
     $$("[data-cancel]").forEach(b => b.onclick = async () => {
       if (!confirm("Stop this job?")) return;
       b.disabled = true;
@@ -1963,8 +1967,8 @@ const startTest = inputs => dispatch("fight.yml", inputs);
 // Formats and settings share a page: the settings are folded at the end, and #/settings opens them. They are drawn first
 // and on their own, so a wrong token or repository (formats don't load) can still be corrected.
 pages.formats = async (app, arg, params, openSettings = false) => {
-  app.innerHTML = `<details class="fold" id="fmtfold" open><summary class="panel row spread"><h2 style="margin:0">${ico("list")} Formats</h2><span class="small muted">banlists</span></summary><div id="fmts"><p class="muted">Loading…</p></div></details>
-    <details class="fold section" id="setts" ${cfg.token ? "" : "open"}><summary class="panel row spread"><h2 style="margin:0">${ico("cog")} Connection and devices</h2><span class="small muted">GitHub token, offline copy, other devices</span></summary><div id="settsin"></div></details>`;
+  app.innerHTML = `<details class="fold" id="fmtfold" open><summary><h2>${ico("list")} Formats</h2><span class="chev">${ico("chevron")}</span></summary><div id="fmts"><p class="muted">Loading…</p></div></details>
+    <details class="fold section" id="setts" ${cfg.token ? "" : "open"}><summary><h2>${ico("cog")} Connection and devices</h2><span class="chev">${ico("chevron")}</span></summary><div id="settsin"></div></details>`;
   drawSettings($("#settsin"));
   const el = $("#fmts");
   try { await drawFormats(el, params); }
@@ -2000,9 +2004,8 @@ async function drawFormats(app, params) {
     for (const id of ids) { const a = limitIn(other, id), b = limitIn(cur, id); if (a !== b) groups[b].push({ id, a, b }); }
     const changes = groups.reduce((n, g) => n + g.length, 0);
     const zoneCls = ["forb", "lim", "semi", "free"];
-    app.innerHTML = `<div class="head" style="margin-bottom:10px"><div></div>
-      <div class="row"><select id="fsel">${formats.map(f => `<option value="${esc(f.id)}" ${f === cur ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select>
-      <button class="btn" id="newf">+ New</button><button class="btn" id="importb">Import list</button><button class="btn primary" id="fsave">${cur.dirty ? "Save changes" : "Save"}</button></div></div>
+    app.innerHTML = `<div class="fbar"><select id="fsel">${formats.map(f => `<option value="${esc(f.id)}" ${f === cur ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select>
+      <button class="btn" id="newf">${ico("plus")} New</button><button class="btn" id="importb">${ico("upload")} Import</button><button class="btn primary" id="fsave">${cur.dirty ? "Save changes" : "Save"}</button></div>
       <div class="panel"><div class="row">
         <label class="field">Name<input id="fn" type="text" value="${esc(cur.name)}"></label>
         <label class="field">Rules<select id="fr">${RULES.map(([v, n]) => `<option value="${v}" ${v === cur.rules ? "selected" : ""}>${n}</option>`).join("")}</select></label>
