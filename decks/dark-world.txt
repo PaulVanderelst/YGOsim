@@ -1,46 +1,48 @@
 # format personal
 # cover 34230233 Grapha, Dragon Lord of Dark World
 # main
-3 Broww, Huntsman of Dark World
-3 Grapha, Dragon Lord of Dark World
-3 Snoww, Unlight of Dark World
-2 Goldd, Wu-Lord of Dark World
 1 Beiige, Vanguard of Dark World
+3 Broww, Huntsman of Dark World
+2 Goldd, Wu-Lord of Dark World
+1 Graff, Malebranche of the Burning Abyss
+3 Grapha, Dragon Lord of Dark World
+1 Scarm, Malebranche of the Burning Abyss
+3 Snoww, Unlight of Dark World
 2 Tour Guide From the Underworld
 2 Trance Archfiend
-1 Graff, Malebranche of the Burning Abyss
-1 Scarm, Malebranche of the Burning Abyss
+2 Allure of Darkness
 3 Dark World Dealings
-3 The Gates of Dark World
+3 Dragged Down into the Grave
 1 Monster Reborn
 1 Raigeki
 1 Terraforming
-3 Blazing Mirror Force
-3 Dimensional Prison
-3 Mirror Force
+3 The Gates of Dark World
+1 Blazing Mirror Force
 2 Bottomless Trap Hole
-2 Storming Mirror Force
+1 Crush Card Virus
+1 Eradicator Epidemic Virus
+3 Mind Crush
 # extra
-2 Dante, Traveler of the Burning Abyss
 1 Abyss Dweller
-1 Alchemic Magician
+1 Castel, the Skyblaster Musketeer
 1 Crimson Blader
 1 Daigusto Emeral
+2 Dante, Traveler of the Burning Abyss
 1 Dark Rebellion Xyz Dragon
 1 Diamond Dire Wolf
+1 Divine Dragon Knight Felgrand
 1 Gagaga Cowboy
+1 Ghostrick Alucard
 1 Leviair the Sea Dragon
 1 Number 101: Silent Honor ARK
-1 Number 20: Giga-Brilliant
-1 Number 39: Utopia
 1 Number 47: Nightmare Shark
 1 Number 61: Volcasaurus
 # side
-3 Mystical Space Typhoon
-3 Dust Tornado
-2 Trap Stun
-2 Light-Imprisoning Mirror
-2 System Down
-1 Torrential Tribute
 1 Dark Hole
+3 Mystical Space Typhoon
+2 System Down
+3 Dust Tornado
+2 Light-Imprisoning Mirror
 1 Skill Drain
+1 Torrential Tribute
+2 Trap Stun
