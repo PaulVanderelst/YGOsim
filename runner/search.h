@@ -83,6 +83,14 @@ inline double judge_position(OCG_Duel duel, GameView& view, uint8_t me, const in
 	return 0.9 * (0.5 + 0.5 * c.v) + 0.1 * rough;
 }
 
+// Leaves out what the network finds implausible, so that the play-outs go to the real candidates. `base` always stays.
+inline void drop_implausible(std::vector<std::vector<uint8_t>>& opts, const std::vector<uint8_t>& base, const std::map<std::vector<uint8_t>, double>& plausible) {
+	if (!g_search.net || g_search.min_prob <= 0 || plausible.empty()) return;
+	std::vector<std::vector<uint8_t>> keep;
+	for (auto& o : opts) { auto it = plausible.find(o); if (o == base || it == plausible.end() || it->second >= g_search.min_prob) keep.push_back(o); }
+	opts.swap(keep);
+}
+
 // Runs inside the copied game: answer the pending question with `resp`, play on, return the score.
 inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vector<uint8_t>& resp, uint64_t seed,
                       const Brain* brains[2], int lp0, int lp1, int salt) {
@@ -238,14 +246,6 @@ inline std::vector<std::vector<uint8_t>> search_options(uint8_t type, const uint
 }
 
 #ifndef YGOSIM_WEB
-// Leaves out what the network finds implausible, so that the play-outs go to the real candidates. `base` always stays.
-inline void drop_implausible(std::vector<std::vector<uint8_t>>& opts, const std::vector<uint8_t>& base, const std::map<std::vector<uint8_t>, double>& plausible) {
-	if (!g_search.net || g_search.min_prob <= 0 || plausible.empty()) return;
-	std::vector<std::vector<uint8_t>> keep;
-	for (auto& o : opts) { auto it = plausible.find(o); if (o == base || it == plausible.end() || it->second >= g_search.min_prob) keep.push_back(o); }
-	opts.swap(keep);
-}
-
 struct SearchAgent : NetAgent {
 	const Brain* brains[2] = {nullptr, nullptr}; // brains of engine players 0 and 1 (for play-outs)
 	int lp[2] = {8000, 8000};                    // kept up to date by the runner
