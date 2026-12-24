@@ -469,3 +469,16 @@ that really plays well should raise it by itself, without anyone writing card ru
 **What to watch.** "learning from thinking vs plain self-play" above 50% means expert iteration is the better way: give it more
 machines (`roles`). A rating that climbs with each published version. Hunters often above 55%: the best network has holes, the
 league is doing its job. The share of the old rule-based player in training can go to 0 once the league is large.
+
+## Dark World (24 Dec 2026)
+
+New deck `dark-world`. New rules for monsters that pay when an effect discards them (Dark World), used only in decks that have them:
+- The Gates of Dark World / Dark World Dealings are used while such a monster is in hand, and discard it instead of a useful Spell or Trap
+  (Grapha first, then those that summon themselves).
+- Grapha is not banished to pay for The Gates while another Fiend can be, and is the first search of Snoww.
+- With Grapha in the GY, a small Dark World monster is summoned to bring it back.
+- The learned player has never trained with this deck and often overruled these choices; for them it now follows the rules (about +6 points).
+
+Learned player on both sides, 31 decks: classic list 24% before the rules; final list about 64% (1,860 games, +/- 2.5). The list was found
+with 1,125 random lists (90,000 games) and swaps. Rule-based player: 80% before training its brain, 81% after (3,300 games).
+Mind Crush and the virus cards were the worst cards in this player's hands.

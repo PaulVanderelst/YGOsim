@@ -56,6 +56,21 @@ def summon_flags(desc, monster):
         1024 if "choose a number from 1 to 3" in d and "gains 500 atk for each card" in d else 0)
 
 
+def discard_flags(desc, monster):
+    """1<<21 = pays when an effect discards it, 1<<22 = comes back from the GY by itself, 1<<23 = its effect makes us discard.
+    Same rules as is_discard_gain / is_reviver / is_discarder in runner/common.h."""
+    d = (desc or "").lower()
+    f = 0
+    if monster and ("this card is discarded to the gy" in d or "this card is discarded to the graveyard" in d):
+        f |= 1 << 21
+    if monster and any("special summon this card " + x in d for x in ("(from your gy)", "from your gy", "(from your graveyard)", "from your graveyard")):
+        f |= 1 << 22
+    if any(k in d for k in ("; discard 1 fiend", "then discard 1 card", "then each player discards", "discard 1 fiend monster, and if you do",
+                            "discard 1 fiend-type monster, and if you do", "discard up to 3 monster cards", "discard any number of cards, and if you do")):
+        f |= 1 << 23
+    return f
+
+
 def float_flags(desc, monster):
     """8192 = pays us when destroyed / sent to the GY / leaving the field (Yang Zing, Scrap, Shaddoll): always take it.
     16384 = destroys one of our cards together with the opponent's (Scrap Dragon).

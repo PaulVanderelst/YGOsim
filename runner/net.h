@@ -603,8 +603,9 @@ struct NetAgent : HeuristicAgent {
 		last_ok = false;
 		if (observe && attempt == 0 && n) (*observe)(v, (uint8_t)(p[0] & 1));
 		std::map<uint32_t, int> before = activations;
+		sure = false;
 		std::vector<uint8_t> rule = HeuristicAgent::respond(type, p, n, attempt, v);
-		if (attempt > 0 || !net) return rule;
+		if (attempt > 0 || !net || sure) return rule;
 		NetQuestion q;
 		if (!net_question(*net, type, p, n, v, rule, attacker_now, q)) return rule;
 		if (type == MSG_SELECT_BATTLECMD) { attacker_of.clear(); for (size_t i = 0; i < q.resp.size(); i++) { int32_t val; std::memcpy(&val, q.resp[i].data(), 4); attacker_of[val] = (int)q.atk[i]; } }

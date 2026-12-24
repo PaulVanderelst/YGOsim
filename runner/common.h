@@ -124,6 +124,21 @@ inline bool is_floater(const std::string& d) {
 }
 // Monsters that destroy one of our cards together with the opponent's (Scrap Dragon, Scrap Twin Dragon): not with themselves as the price.
 inline std::set<uint32_t> g_trades_own;
+// Monsters that pay when an effect discards them (Dark World, Fabled); monsters that come back from the GY by themselves (Grapha: never
+// banish them as a payment); cards whose effect (not cost) makes us discard (The Gates of Dark World, Dark World Dealings).
+inline std::set<uint32_t> g_discard_gain, g_revives, g_discarders;
+inline bool is_discard_gain(const std::string& d) {
+	return d.find("this card is discarded to the gy") != std::string::npos || d.find("this card is discarded to the graveyard") != std::string::npos;
+}
+inline bool is_reviver(const std::string& d) {
+	return d.find("special summon this card (from your gy)") != std::string::npos || d.find("special summon this card from your gy") != std::string::npos ||
+	       d.find("special summon this card (from your graveyard)") != std::string::npos || d.find("special summon this card from your graveyard") != std::string::npos;
+}
+inline bool is_discarder(const std::string& d) {
+	for (const char* k : {"; discard 1 fiend", "then discard 1 card", "then each player discards", "discard 1 fiend monster, and if you do", "discard 1 fiend-type monster, and if you do", "discard up to 3 monster cards", "discard any number of cards, and if you do"})
+		if (d.find(k) != std::string::npos) return true;
+	return false;
+}
 // "Tribute up to N monsters from your hand and/or field, and ... draw" (Nekroz of Valkyrus): never with itself as the only price.
 inline std::set<uint32_t> g_tribute_draw;
 inline bool is_tribute_draw(const std::string& d) {
@@ -212,6 +227,9 @@ inline void load_cards(const std::string& path) {
 			if ((c.data.type & TYPE_MONSTER) && has_pump(d)) g_pump[id] = 1500;
 			if (is_play_first(d, c.data.type)) g_play_first.insert(id);
 			if (is_floater(d)) g_floats.insert(id);
+			if ((c.data.type & TYPE_MONSTER) && is_discard_gain(d)) g_discard_gain.insert(id);
+			if ((c.data.type & TYPE_MONSTER) && is_reviver(d)) g_revives.insert(id);
+			if (is_discarder(d)) g_discarders.insert(id);
 			if ((c.data.type & TYPE_MONSTER) && is_tribute_draw(d)) g_tribute_draw.insert(id);
 			if (uint8_t rf = ritual_flags(d, c.data.type)) g_ritual[id] = rf;
 			if ((c.data.type & TYPE_MONSTER) && (d.find("target 1 card you control and") != std::string::npos || d.find("select 1 card you control and") != std::string::npos)) g_trades_own.insert(id);
