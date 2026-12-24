@@ -108,10 +108,9 @@ window.playPage = async (app, _arg, params) => {
   const side = (k, who) => { const x = deckByName(sel[k]), meta = metaLine(Store.meta, x.name) || "", fmt = x.format && x.format !== usualFormat() ? esc(formatOf(x)?.name || x.format) : "";
     return `<div class="fside ${k}"><button type="button" class="fpick" id="p${k}" aria-label="Change ${who}">
         <span class="fart">${deckArt(x)}<span class="fchg">${ico("edit")}</span></span>
-        <span class="fwho">${who}</span><b class="fname">${esc(deckTitle(x))}</b>${verBadge(x)}<small class="fmeta">${[meta, fmt].filter(Boolean).join(" · ")}</small></button>${versionTabs(x)}</div>`; };
+        <span class="fwho">${who}</span><b class="fname">${esc(deckTitle(x))}</b>${verBadge(x)}<small class="fmeta">${[meta, fmt].filter(Boolean).join(" · ")}</small></button></div>`; };
   const drawDecks = () => {
     $("#pdecks").innerHTML = side("me", "Your deck") + `<div class="fvs"><span>VS</span>${matchHtml()}</div>` + side("ai", "Computer");
-    $$("#pdecks [data-ver]").forEach(b => b.onclick = () => { const k = b.closest(".fside").classList.contains("ai") ? "ai" : "me"; sel[k] = b.dataset.ver; if (k === "me") { useVersion(deckByName(sel.me)); drawRules(); } drawDecks(); notes(); });
     $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: sel.ai, onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });
     $("#pai").onclick = () => pickDecks({ title: "Computer's deck", selected: [sel.ai], random: true, vs: sel.me, vsIsMine: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
   };
