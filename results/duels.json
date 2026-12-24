@@ -1,4 +1,5 @@
 [
+{"id":"my257i06emmc","full":true,"at":"2026-12-24T22:38:09.897Z","me":"madolche-speedroid","ai":"naturia","r":"w","first":false,"turns":8,"why":"LP reached 0","rules":"mr3-draw","list":"b9b84da7","agent":"think"},
 {"id":"my1lttfnrtwl","full":true,"at":"2026-12-24T13:35:38.826Z","me":"madolche-speedroid","ai":"naturia","r":"w","first":false,"turns":15,"why":"LP reached 0","rules":"mr3-draw","list":"b9b84da7","agent":"think","match":"my1levvykcsg","game":2},
 {"id":"my1levvykcsg","full":true,"at":"2026-12-24T13:24:02.163Z","me":"madolche-speedroid","ai":"naturia","r":"w","first":true,"turns":3,"why":"LP reached 0","rules":"mr3-draw","list":"b9b84da7","agent":"think"},
 {"id":"my1d6lpwjqvk","full":true,"at":"2026-12-24T09:33:38.852Z","me":"scrap","ai":"zombie","r":"w","first":false,"turns":6,"why":"LP reached 0","rules":"mr3-draw","list":"d56dcd78","agent":"think"},
