@@ -86,7 +86,7 @@ window.playPage = async (app, _arg, params) => {
   const pickMe = (deckByName(params.get("deck")) || activeVersion(decks.find(d => d.name === last.me) || decks[0])).name; // the version showing on the Decks page
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
   const sel = { me: pickMe, ai: pickAi };
-  app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn" href="#/player">${ico("user")} ${esc(player())}</a></div>${playTabs("play")}
+  app.innerHTML = `${playTabs("play")}
     <div id="phero"></div>
     <div class="panel"><div id="pdecks" class="pdecks"></div>
     <div class="form" style="margin-top:14px">

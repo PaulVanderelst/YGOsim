@@ -925,10 +925,8 @@ pages.decks = async (app) => {
   const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   let meta = null; const mine = groupBy(await loadDuels().catch(() => []), x => x.me);
   app.innerHTML = `
-    <div class="head"><div><h1>Decks</h1></div></div>
-    <div id="dhero"></div>
     <div class="deckbar"><input type="search" id="dq" placeholder="Search ${decks.length} decks…" autocomplete="off" aria-label="Search a deck, version or card">
-      <button class="btn" id="dopt" aria-expanded="false" aria-controls="dopts">Filter</button></div>
+      <button class="btn" id="dopt" aria-expanded="false" aria-controls="dopts">Filter</button><a class="btn primary" href="#/edit/">${ico("plus")} New</a></div>
     <div id="dopts" class="dopts" hidden><div class="fchips">${DECK_FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div>
       <label class="small muted">Sort <select id="dsort"><option value="rate">By tier</option><option value="name">By name</option><option value="mine">My best win rate</option><option value="played">My most played</option></select></label></div>
     ${decks.length ? `<div id="dlist"></div>`
@@ -1013,22 +1011,8 @@ pages.decks = async (app) => {
       if (m && m.ranked) el.title = `Meta: average win rate against ${m.opp.length} decks, number ${m.rank} of ${meta.ranked}`;
     });
   }
-  const fillHero = () => {
-    const box = $("#dhero", app); if (!box) return;
-    const crate = decks.filter(d => d.mine), pool = crate.length ? crate : decks, all = tally([...mine.values()].flat());
-    const fams = list => new Set(list.map(famOf)).size;   // decks counted as on the tiles: one per deck, whatever its versions
-    const rate = d => meta ? rateOf(meta.byDeck.get(d.name)) : lastRates[d.name] ?? -1;
-    const best = [...pool].sort((a, b) => rate(b) - rate(a))[0], br = best && rate(best);
-    box.innerHTML = heroHtml({
-      title: crate.length ? `${fams(crate)} decks in your crate` : `${fams(decks)} decks`,
-      text: best && br >= 0 ? `Strongest${crate.length ? " of yours" : ""}: <a href="#/deck/${encodeURIComponent(best.name)}"><b>${esc(best.name)}</b></a>, ${pct(br, 0)}` : "",
-      acts: `<a class="btn primary" href="#/play">${ico("play")} Duel the computer</a><a class="btn" href="#/edit/">${ico("plus")} New deck</a>`,
-      side: [[String(fams(decks)), "decks in all"], [all.n ? score(all) : "–", "your duels, wins–losses"]] });
-  };
-  fillHero();
   drawList();
   meta = await loadMeta().catch(() => null);
-  fillHero();
   if (meta) LS.set("metaRates", JSON.stringify(Object.fromEntries(meta.rows.filter(r => r.ranked).map(r => [r.deck, +r.rate.toFixed(4)]))));
   if (sort === "rate") drawList(); else fillLatest();
 };
@@ -1582,7 +1566,7 @@ pages.record = async (app, _arg, params) => {
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const show = async () => {
     const duels = await loadDuels(who);
-    app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn primary" href="#/play">${ico("run")} New duel</a></div>${playTabs(mine ? "record" : "players")}${mine ? "" : `<h2 class="section">${esc(who)} <a class="small" href="#/players">← all players</a></h2>`}<div id="rec"></div>`;
+    app.innerHTML = `${playTabs(mine ? "record" : "players")}${mine ? "" : `<h2 class="section">${esc(who)} <a class="small" href="#/players">← all players</a></h2>`}<div id="rec"></div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
     if (!mine) { // someone else's results: "their"
@@ -1683,7 +1667,7 @@ pages.players = async (app) => {
   const all = groupBy(await loadAllDuels(), playerOf), now = player();
   const rows = (await loadPlayers()).map(n => { const v = all.get(n) || [], decks = [...groupBy(v, x => x.me)].sort((a, b) => b[1].length - a[1].length); return { n, v, t: tally(v), deck: decks[0] && decks[0][0] }; })
     .sort((a, b) => (b.t.n > 0) - (a.t.n > 0) || (b.t.rate ?? 0) - (a.t.rate ?? 0) || b.t.n - a.t.n);
-  app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn" href="#/player?next=${encodeURIComponent("#/players")}">${ico("user")} Change player</a></div>${playTabs("players")}
+  app.innerHTML = `${playTabs("players")}
     <div class="panel"><table class="compact"><thead><tr><th>Player</th><th class="num">Duels</th><th class="num" title="Wins – the computer's wins">Won–lost</th><th class="num">Win rate</th><th class="hidem">Most played</th><th class="hidem">Last duels</th></tr></thead><tbody>
     ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</td><td class="num">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num wr" ${r.t.n ? `style="${heat(r.t.rate)}"` : ""}>${pct(r.t.rate, 0)}</td><td class="hidem">${r.deck ? `<span class="dname">${deckThumb(r.deck)}${esc(r.deck)}</span>` : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
     <p class="small muted">Everybody's duels against the computer. Tap a player for the details.</p></div>`;
@@ -1748,8 +1732,7 @@ const mins = (a, b = Date.now()) => Math.max(0, Math.round((new Date(b) - new Da
 const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
 
 pages.jobs = async (app) => {
-  app.innerHTML = `<div class="head"><div><h1>Computer</h1></div></div>
-    <div id="jhero" class="jhero"><p class="muted">Loading…</p></div>
+  app.innerHTML = `<div id="jhero" class="jhero"><p class="muted">Loading…</p></div>
     <div id="jprog"></div><div id="jother"></div><div class="swipe"><div id="jnext"></div><div id="jrecent"></div></div>
     <p class="small"><a href="#/training">${ico("brain")} Deck training (old player, frozen)</a></p>`;
   let lcfg = {};
@@ -1935,14 +1918,10 @@ pages.meta = async (app) => {
   const cell = (a, b) => (meta.byDeck.get(a).opp.find(o => o.name === b) || null);
   const names = rows.filter(r => r.opp.length).map(r => r.deck);
   const top = [...ranked].sort((a, b) => b.rate - a.rate)[0];
-  app.innerHTML = `<div class="head"><div><h1>Meta</h1></div></div>
-    ${heroHtml({ cls: meta.player === "search" ? "" : "pause",
-      title: top ? `Top deck: ${esc(top.deck)}` : "No ranking yet",
-      text: meta.player === "search" ? "" : "From the older, weaker player until the current test is done.",
-      side: [[top ? pct(top.rate, 0) : "–", "the top deck's average"], [String(ranked.length), "decks ranked"], ['<span id="mrho">–</span>', "agreement with real tournaments"]] })}
+  app.innerHTML = `
     <div id="mjobs"></div>
-    <div class="panel"><div class="row spread"><div>${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> ${stale.length > 1 ? "are" : "is"} new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}</div>
-      <div class="row">${partial ? `<button class="btn primary" id="msome">${ico("test")} Test those ${stale.length} <small>~${timeText(testMinutes(some, GAMES, true))}</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">${ico("test")} Test all decks <small>~${timeText(testMinutes(all, GAMES, true))}</small></button><a class="btn" href="#/test">Custom test…</a></div></div></div>
+    <div class="panel mtest"><div class="small">${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}</div>
+      <div class="btnrow">${partial ? `<button class="btn primary" id="msome">${ico("test")} Test those ${stale.length} <small>~${timeText(testMinutes(some, GAMES, true))}</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">${ico("test")} Test all decks <small>~${timeText(testMinutes(all, GAMES, true))}</small></button><a class="btn" href="#/test">Custom…</a></div></div>
     ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
       return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(r.deck)}</small>${r.changed ? '<span class="flag" title="Its list changed since the last test">✎</span>' : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
       <p class="small muted">Tap a deck for its matchups and best cards.${ranked.some(r => r.changed) ? " ✎ = the list changed since its last test." : ""}</p></div>` : ""}
@@ -1984,9 +1963,8 @@ const startTest = inputs => dispatch("fight.yml", inputs);
 // Formats and settings share a page: the settings are folded at the end, and #/settings opens them. They are drawn first
 // and on their own, so a wrong token or repository (formats don't load) can still be corrected.
 pages.formats = async (app, arg, params, openSettings = false) => {
-  app.innerHTML = `<div class="head"><div><h1>Settings</h1></div></div>
-    <details class="section" id="setts" ${openSettings ? "open" : ""}><summary class="panel row spread"><h2 style="margin:0">${ico("cog")} Connection and devices</h2><span class="small muted">GitHub token, offline copy, other devices</span></summary><div id="settsin"></div></details>
-    <div id="fmts" class="section"><p class="muted">Loading…</p></div>`;
+  app.innerHTML = `<details class="fold" id="fmtfold" open><summary class="panel row spread"><h2 style="margin:0">${ico("list")} Formats</h2><span class="small muted">banlists</span></summary><div id="fmts"><p class="muted">Loading…</p></div></details>
+    <details class="fold section" id="setts" ${cfg.token ? "" : "open"}><summary class="panel row spread"><h2 style="margin:0">${ico("cog")} Connection and devices</h2><span class="small muted">GitHub token, offline copy, other devices</span></summary><div id="settsin"></div></details>`;
   drawSettings($("#settsin"));
   const el = $("#fmts");
   try { await drawFormats(el, params); }
@@ -2022,7 +2000,7 @@ async function drawFormats(app, params) {
     for (const id of ids) { const a = limitIn(other, id), b = limitIn(cur, id); if (a !== b) groups[b].push({ id, a, b }); }
     const changes = groups.reduce((n, g) => n + g.length, 0);
     const zoneCls = ["forb", "lim", "semi", "free"];
-    app.innerHTML = `<div class="head" style="margin-bottom:10px"><div><h2 style="margin:0">Formats</h2><div class="muted small">Forbidden &amp; limited lists used to check decks and run fights.</div></div>
+    app.innerHTML = `<div class="head" style="margin-bottom:10px"><div></div>
       <div class="row"><select id="fsel">${formats.map(f => `<option value="${esc(f.id)}" ${f === cur ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select>
       <button class="btn" id="newf">+ New</button><button class="btn" id="importb">Import list</button><button class="btn primary" id="fsave">${cur.dirty ? "Save changes" : "Save"}</button></div></div>
       <div class="panel"><div class="row">

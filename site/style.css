@@ -851,15 +851,6 @@ main { padding-top: 28px; }
   .jhero .jside b { font-size: 28px; display: block; }
   .jhero .jside span { font-size: 10.5px; text-align: center; max-width: 9ch; }
   .jbar { height: 8px; margin: 2px 0 4px; }
-  /* Decks: strips that scroll sideways, two rows high */
-  #dlist .decks { grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: 47%;
-    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 2px; }
-  #dlist .decks::-webkit-scrollbar { display: none; }
-  #dlist .decks > * { scroll-snap-align: start; }
-  #dlist .deckcard { min-height: 58px; }
-  #dlist .deckcard .art { width: 50px; }
-  #dlist .deckcard .info { padding: 4px 8px; }
-  #dlist .deckcard .name { font-size: 14px; }
   .crate { padding: 0 10px 10px; }
   .crate h3.group { margin: 8px 0 6px; }
   h3.group { margin: 10px 0 6px; }
@@ -897,4 +888,18 @@ main { padding-top: 28px; }
   .swipe > div > .panel { max-height: 46vh; overflow-y: auto; }
   ol.jtime li { padding: 5px 0; }
   .jrow { padding: 7px 4px; }
+}
+/* meta: the test buttons on one line */
+.mtest { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mtest .btnrow { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.mtest .btnrow .btn { white-space: nowrap; }
+/* settings: foldable sections */
+details.fold > summary { list-style: none; cursor: pointer; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold[open] > summary { margin-bottom: 10px; }
+main > .tabs:first-child, main > div > .tabs:first-child { margin-top: 0; }
+@media (max-width: 700px) {
+  .mtest .btnrow { width: 100%; }
+  .mtest .btnrow .btn { padding: 7px 10px; font-size: 13px; flex: 1 1 auto; justify-content: center; }
+  .mtest .btnrow .btn small { font-size: 11px; }
 }
