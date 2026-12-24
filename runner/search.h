@@ -31,6 +31,10 @@ struct SearchConfig {
 	bool fair = true;     // re-deal the opponent's hidden cards in every copy (needs the patched engine)
 };
 inline SearchConfig g_search;
+// Guessed hidden cards (runner/belief.h): per card code, weights for hand / face-down Spell-Trap / face-down monster. Set by the
+// thinking player before its play-outs; empty = every card equally likely. Each play-out deals the opponent's hidden cards from it.
+inline std::vector<uint32_t> g_belief_codes;
+inline std::vector<float> g_belief_weights;
 inline FILE* g_search_log = nullptr; // YGOSIM_SEARCH_LOG: where the search player disagreed with the rules
 inline FILE* g_audit_log = nullptr;  // YGOSIM_AUDIT: every judged decision of the "audit" player (JSON lines)
 inline std::mutex g_search_log_mutex;
@@ -101,7 +105,10 @@ inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vecto
 		OCG_LoadScript(duel, lua.data(), (uint32_t)lua.size(), "shuffle0.lua");
 		std::string lua1 = "Duel.ShuffleDeck(1)";
 		OCG_LoadScript(duel, lua1.data(), (uint32_t)lua1.size(), "shuffle1.lua");
-		if (g_search.fair) OCG_DuelResampleHidden(duel, (uint8_t)(1 - me), seed * 2654435761ULL + (uint64_t)salt);
+		if (g_search.fair) {
+			if (!g_belief_codes.empty()) OCG_DuelResampleHiddenWeighted(duel, (uint8_t)(1 - me), seed * 2654435761ULL + (uint64_t)salt, g_belief_codes.data(), g_belief_weights.data(), (uint32_t)g_belief_codes.size());
+			else OCG_DuelResampleHidden(duel, (uint8_t)(1 - me), seed * 2654435761ULL + (uint64_t)salt);
+		}
 	}
 	NetAgent a0(seed * 31 + 7, g_search.net, brains[0] ? *brains[0] : Brain());
 	NetAgent a1(seed * 31 + 11, g_search.net, brains[1] ? *brains[1] : Brain());

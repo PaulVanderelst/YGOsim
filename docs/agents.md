@@ -419,3 +419,48 @@ Paul won 3 of 4 against Naturia, a deck that is second in the meta test with the
 - Naturia Beast / Barkion were never made in the four duels (4-7% of games between computers; it prefers Goyo Guardian). Forcing them whenever possible:
   55.9% against 56.3% without (8 opponents, 1,040 games each), so no rule was added.
 - Lists tried by hand, same games: fewer Mirror Forces and more tempo 50.7%, Yang Zing Creation 54.7%, more Yang Zing Synchros 50.0%, against 56.3%.
+
+## The learning loop (24 Dec 2026)
+
+Goal: a player that finds good play by itself, as chess engines did, instead of rules written by hand. The loop has the four parts
+that made AlphaZero, poker and StarCraft programs stronger than people, at the scale of free GitHub machines.
+
+**1. Learning from its own thinking (expert iteration)** - `learn expert`, `runner/expert.h`. Self-play only learns from who won
+in the end: one result for ~200 decisions. Here the thinking player plays both sides; at every decision it tries the options the
+network finds most promising in copies of the game (Gumbel MuZero's root search: a little random noise picks which options are
+tried, then sequential halving gives the better half more play-outs). Each decision leaves a lesson: the network's opinion of every
+option, corrected by the win chances the play-outs found (`softmax(score + sigma(win chance))`). The network learns to give that
+corrected opinion at once, and to predict the result (half the real result, half the thinking's estimate). A better network makes
+better play-outs, which make better lessons. Settings: `--sims` play-outs per decision (24), `--consider` options tried (8),
+`--cscale` how strongly found win chances correct the opinion (0.1). First test: 9 games, 1,295 lessons, the thinking overruled
+the network in 9% of decisions.
+
+**2. Guessing hidden cards** - `learn belief`, `runner/belief.h`, engine: `OCG_DuelResampleHiddenWeighted`. In every play-out the
+opponent's hand and face-down cards are dealt again. Dealt uniformly, the player can't learn "they set two cards and didn't answer
+my big summon: probably no Solemn Warning". A small separate network guesses, from what a player may see, how likely each card of
+the opponent's Main Deck is in their hand, face-down in the Spell/Trap Zone, or face-down in the Monster Zone; it learns from
+finished games, where the truth is known. The thinking player deals from these guesses (a fifth stays uniform, so a wrong guess
+never rules a card out). First test, 3 minutes: guess error 3.40 against 4.11 for "every card equally likely". File
+`state/belief.bin`, published as `site/engine/belief.bin`.
+
+**3. A league instead of the dummy** - `learn train --rules-share 0.05 --pool-share 0.4`. Training mostly against the rule-based
+player teaches how to beat a dummy (the reason Naturia, which relies on misplays, topped the meta). Now: itself, its earlier best
+versions, and **weakness hunters**: networks that train only against the best one (`--pool published --pool-share 1`). A hunter
+that wins more than 55% joins the league, so the main network has to learn to beat what it found; a hunter that finds nothing in
+8 generations starts over.
+
+**4. Measuring** - every generation: against the best network (publish only when clearly better), against the old rule-based
+player, the **rating** (Elo: the best network's rating goes up by the measured edge of each better one), learning from thinking
+against plain self-play (averaged networks of each role play each other), the guesser's error, and the hunters' scores. All in
+`history.json` on branch `learned-player` and on the Training page ("Learning loop").
+
+**How it runs.** One generation = one run of *Self-play learning*: 15 machines for 30 minutes, each in a role (`roles`:
+`expert:7,league:5,exploit:2,belief:1`), then a merge job averages the learners (expert + league), measures, keeps the guesser and
+the hunters, saves the state and starts the next generation. *Night training* looks every 30 minutes and restarts the loop when
+nothing runs; `learning.json` `"always": true` lets it run all day (12 generations per run, then the meta is updated), `false`
+only at night. A machine that gets stuck is stopped by the job's time limit; a generation clearly worse than the best is thrown
+away; a failed generation stops the chain and the next half-hour check restarts it.
+
+**What to watch.** "learning from thinking vs plain self-play" above 50% means expert iteration is the better way: give it more
+machines (`roles`). A rating that climbs with each published version. Hunters often above 55%: the best network has holes, the
+league is doing its job. The share of the old rule-based player in training can go to 0 once the league is large.

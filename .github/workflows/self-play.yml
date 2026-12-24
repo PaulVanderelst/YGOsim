@@ -2,8 +2,12 @@ name: Self-play learning
 
 run-name: "Self-play: ${{ inputs.generations }} generations to go"
 
-# The learned player ("net", runner/net.h) improves by playing against itself, the rule-based player and its earlier versions.
-# One run = one generation: many machines start from the same network, play and learn on their own, and their networks are averaged.
+# The learned player ("net", runner/net.h) gets better in a loop. One run = one generation: many machines start from the same
+# network, each in a role, and the networks of the learners are averaged:
+#   expert   learns from the thinking player (runner/expert.h): every searched decision is a lesson ("expert iteration")
+#   league   self-play against itself and a league of earlier best versions and weakness hunters (PPO, runner/learn.cpp)
+#   exploit  weakness hunter: learns only to beat the best network; when it clearly does, it joins the league
+#   belief   learns to guess the opponent's hidden cards (runner/belief.h); the thinking player deals hidden cards from it
 # The new network is measured against the rule-based player and the last published network. Then the next generation starts.
 # State (current network, earlier versions, history) lives on the branch "learned-player", without old copies.
 # The network in site/engine/net.bin (used by "net" players and the Play page) is replaced only when the new one wins more.
@@ -18,8 +22,11 @@ on:
         description: 'Minutes of self-play per generation and machine'
         default: '20'
       workers:
-        description: 'Machines (4 cores each, max 18)'
+        description: 'Machines (4 cores each, max 18); ignored when roles are given'
         default: '16'
+      roles:
+        description: 'Machines per role, e.g. expert:7,league:5,exploit:2,belief:1 (empty: all league, as before)'
+        default: 'expert:7,league:5,exploit:2,belief:1'
 
 permissions:
   contents: write
@@ -38,9 +45,19 @@ jobs:
       - id: p
         env:
           W: ${{ inputs.workers }}
+          ROLES: ${{ inputs.roles }}
         run: |
           case "$W" in ''|*[!0-9]*) W=14;; esac; [ "$W" -gt 18 ] && W=18; [ "$W" -lt 1 ] && W=1
-          echo "list=[$(seq -s, 1 "$W")]" >> "$GITHUB_OUTPUT"
+          python3 - "$W" "$ROLES" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          w, roles = int(sys.argv[1]), sys.argv[2].strip()
+          out = []
+          for part in (roles.split(",") if roles else ["league:%d" % w]):
+              r, _, n = part.partition(":")
+              out += [r.strip()] * int(n or 1)
+          out = out[:18]
+          print("list=" + json.dumps([{"id": i + 1, "role": r} for i, r in enumerate(out)]))
+          PY
 
   play:
     needs: plan
@@ -49,7 +66,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        worker: ${{ fromJSON(needs.plan.outputs.list) }}
+        w: ${{ fromJSON(needs.plan.outputs.list) }}
+    name: ${{ matrix.w.role }} ${{ matrix.w.id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,23 +77,17 @@ jobs:
         shell: bash
         env:
           MINUTES: ${{ inputs.minutes }}
-          WORKER: ${{ matrix.worker }}
+          WORKER: ${{ matrix.w.id }}
+          ROLE: ${{ matrix.w.role }}
         run: |
           scripts/selfplay.sh build
           scripts/selfplay.sh fetch state
           case "$MINUTES" in ''|*[!0-9]*) MINUTES=25;; esac; [ "$MINUTES" -gt 90 ] && MINUTES=90
-          pool=$(find state -path "*/pool/*.bin" | sort | paste -sd, -)
-          end=$(( $(date +%s) + MINUTES * 60 )); from=state/latest.bin; k=0
-          LR=0.0008; [ $((WORKER % 2)) -eq 0 ] && LR=0.0003   # comparison: even machines learn in smaller steps (their networks: artifacts net-*)
-          echo "learning step $LR"
-          while left=$(( (end - $(date +%s)) / 60 )); [ "$left" -gt 0 ]; do   # again after a duel that got stuck
-            ./learn train --in "$from" --pool "$pool" --out "net-$WORKER.bin" --minutes "$left" --lr "$LR" --seed "$(( (GITHUB_RUN_ID % 1000000 * 20 + WORKER) * 10 + k ))" || true
-            from="net-$WORKER.bin"; k=$((k + 1)); [ "$k" -lt 9 ] || break
-          done
+          scripts/selfplay.sh role "$ROLE" "$WORKER" "$MINUTES" state
       - uses: actions/upload-artifact@v4
         with:
-          name: net-${{ matrix.worker }}
-          path: net-${{ matrix.worker }}.bin
+          name: part-${{ matrix.w.id }}
+          path: out/
           retention-days: 1
 
   merge:
@@ -90,7 +102,7 @@ jobs:
       - uses: ./.github/actions/setup-sim
       - uses: actions/download-artifact@v4
         with:
-          pattern: net-*
+          pattern: part-*
           path: parts
           merge-multiple: true
       - name: Average, measure, save, publish if better
@@ -110,10 +122,11 @@ jobs:
           LEFT: ${{ inputs.generations }}
           MINUTES: ${{ inputs.minutes }}
           WORKERS: ${{ inputs.workers }}
+          ROLES: ${{ inputs.roles }}
         run: |
           case "$LEFT" in ''|*[!0-9]*) LEFT=1;; esac
           if [ "$LEFT" -le 1 ]; then   # the night is over: bring the meta up to date with the best network
             git fetch -q --depth 1 origin main; git checkout -q -f FETCH_HEAD
             python3 scripts/night_meta.py | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-          gh workflow run self-play.yml --ref main -f generations="$((LEFT - 1))" -f minutes="$MINUTES" -f workers="$WORKERS"
+          gh workflow run self-play.yml --ref main -f generations="$((LEFT - 1))" -f minutes="$MINUTES" -f workers="$WORKERS" -f roles="$ROLES"

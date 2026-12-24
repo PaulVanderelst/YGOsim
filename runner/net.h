@@ -9,6 +9,7 @@
 // self-play when to do something else (runner/learn.cpp). It only sees what a player may know: the opponent's hand and
 // face-down cards are hidden.
 #pragma once
+#include <functional>
 #include <array>
 #include <cmath>
 #include "agent.h"
@@ -583,6 +584,11 @@ struct NetAgent : HeuristicAgent {
 		return -1;
 	}
 
+	// Hooks for learning from the thinking player (runner/expert.h): keep the last question as the network saw it, and let a
+	// watcher look at every question (to learn to guess hidden cards). Off by default: they cost time.
+	bool keep_last = false, last_ok = false;
+	NetQuestion last_q; std::vector<float> last_logit; std::vector<char> last_out; float last_value = 0;
+	std::function<void(const GameView&, uint8_t)>* observe = nullptr;
 	std::vector<uint8_t> respond(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) override {
 		std::vector<uint8_t> a = decide(type, p, n, attempt, v);
 		if (type == MSG_SELECT_IDLECMD && attempt == 0 && !record && a.size() == 4 && (a[0] | a[1] << 8) == 7) {
@@ -594,6 +600,8 @@ struct NetAgent : HeuristicAgent {
 
 	std::vector<uint8_t> decide(uint8_t type, const uint8_t* p, size_t n, int attempt, const GameView& v) {
 		plausible.clear();
+		last_ok = false;
+		if (observe && attempt == 0 && n) (*observe)(v, (uint8_t)(p[0] & 1));
 		std::map<uint32_t, int> before = activations;
 		std::vector<uint8_t> rule = HeuristicAgent::respond(type, p, n, attempt, v);
 		if (attempt > 0 || !net) return rule;
@@ -612,6 +620,7 @@ struct NetAgent : HeuristicAgent {
 			}
 		}
 		net->forward(q.s, q.opts, cache);
+		if (keep_last) { last_q = q; last_logit = cache.logit; last_out = out; last_value = cache.v; last_ok = true; }
 		size_t k = 1;
 		if (q.multi) { uint32_t c; std::memcpy(&c, &rule[4], 4); k = c; }
 		std::vector<uint32_t> picked;

@@ -1,13 +1,12 @@
 name: Night training
 
-# Keeps the learned player training every night (about 19:00 to 6:00 in Belgium). Each start looks whether self-play is already running
+# Keeps the learned player training: all day when learning.json says "always", else every night (about 19:00 to 6:00 in Belgium). Each start looks whether self-play is already running
 # and whether it is night; if so, it starts as many generations as fit before the morning. GitHub's timer is often hours late or skips a
 # start, hence the many starts. After the last generation the meta is updated (scripts/night_meta.py).
 # Switch off: Actions -> Night training -> Disable workflow.
 on:
   schedule:            # UTC
-    - cron: '13,43 13-23 * * *'
-    - cron: '13,43 0-3 * * *'
+    - cron: '13,43 * * * *'   # every half hour: starts learning when nothing runs (learning.json says all day or only at night)
   workflow_dispatch:
 
 permissions:

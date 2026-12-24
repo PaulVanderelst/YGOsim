@@ -10,10 +10,12 @@
 // decisions that turned out better than expected more likely, the others less likely, in small safe steps (PPO).
 // Opponents: itself, the rule-based player with its trained brains, and earlier versions of itself.
 #include <chrono>
+#include <deque>
 #include <functional>
 #include <thread>
 #include "net.h"
 #include "search.h"
+#include "expert.h"
 using namespace ygosim;
 using nn::Net; using nn::Decision;
 
@@ -84,7 +86,11 @@ static void audit_answer(Audit& a, uint8_t type, const std::vector<uint8_t>& q, 
 }
 
 static double g_explore_any = 0, g_explore_extra = 0;
-struct Seat { int deck; const Net* net; double temp; std::vector<Decision>* rec; long decided = 0, differs = 0; Audit* audit = nullptr; };
+struct Seat { int deck; const Net* net; double temp; std::vector<Decision>* rec; long decided = 0, differs = 0; Audit* audit = nullptr;
+	std::function<std::unique_ptr<HeuristicAgent>(uint64_t)> make;   // another kind of player (thinking players in mode "expert")
+	std::function<void(const GameView&, uint8_t)>* observe = nullptr; // sees every question (mode "belief")
+};
+static double g_game_seconds = 20;   // a game that takes longer: the player whose turn it is loses (stalling)
 
 // One game; returns 1 / 0 / 0.5 for player 0 (goes first), -1 on an engine error.
 static double play(Seat seat[2], uint64_t seed) {
@@ -93,7 +99,8 @@ static double play(Seat seat[2], uint64_t seed) {
 	NetAgent* na[2] = {nullptr, nullptr};
 	for (int p = 0; p < 2; p++) {
 		uint64_t s = seed * 7919 + (p ? 101 : 13);
-		if (seat[p].net) { auto a = std::make_unique<NetAgent>(s, seat[p].net, g_brains[seat[p].deck]); a->temperature = seat[p].temp; a->explore_any = g_explore_any; a->explore_extra = g_explore_extra; a->record = seat[p].rec; na[p] = a.get(); ag[p] = std::move(a); }
+		if (seat[p].make) ag[p] = seat[p].make(s);
+		else if (seat[p].net) { auto a = std::make_unique<NetAgent>(s, seat[p].net, g_brains[seat[p].deck]); a->temperature = seat[p].temp; a->explore_any = g_explore_any; a->explore_extra = g_explore_extra; a->record = seat[p].rec; a->observe = seat[p].observe; na[p] = a.get(); ag[p] = std::move(a); }
 		else ag[p] = std::make_unique<HeuristicAgent>(s, g_brains[seat[p].deck]);
 		if (!g_books[seat[p].deck].empty()) ag[p]->book = &g_books[seat[p].deck];
 	}
@@ -110,7 +117,7 @@ static double play(Seat seat[2], uint64_t seed) {
 	auto began = std::chrono::steady_clock::now();
 	for (long iter = 0; iter < 60000 && result == -2; iter++) {
 		// a few card combinations loop for minutes: the player whose turn it is loses
-		if ((iter & 63) == 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count() > 20) { result = view.turn_player == 0 ? 0 : 1; break; }  // stalling loses
+		if ((iter & 63) == 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count() > g_game_seconds) { result = view.turn_player == 0 ? 0 : 1; break; }  // stalling loses
 		int st = OCG_DuelProcess(duel);
 		uint32_t len = 0;
 		const uint8_t* buf = (const uint8_t*)OCG_DuelGetMessage(duel, &len);
@@ -191,7 +198,7 @@ static void judge(std::vector<Decision>& d, double won, float lambda) {
 
 struct Adam {
 	std::vector<std::vector<float>> m, v; long t = 0;
-	void step(Net& n, std::vector<std::vector<float>>& g, float lr) {
+	template<class M> void step(M& n, std::vector<std::vector<float>>& g, float lr) {
 		if (m.empty()) for (auto& q : n.p) { m.emplace_back(q.n, 0.0f); v.emplace_back(q.n, 0.0f); }
 		t++;
 		double norm = 0; for (auto& q : g) for (float x : q) norm += (double)x * x;
@@ -287,6 +294,188 @@ static Eval evaluate(const Net* a, const Net* b, int per_deck, bool same, const 
 	});
 	return e;
 }
+// ---------------------------------------------------------------- mode "expert": learn from the thinking player
+// Games: thinking player (runner/expert.h) on both sides. Every searched decision leaves a lesson; the network learns to give
+// the corrected opinion directly (cross-entropy) and to predict the result (half the game's result, half the thinking's estimate).
+using Args = std::map<std::string, std::string>;
+using Num = std::function<double(const char*, double)>;
+static void fit_lessons(Net& net, Adam& opt, const std::deque<Lesson>& buf, int threads, int steps, size_t mb, float lr, float vw, std::mt19937_64& rng, double& kl, double& vloss, long& n) {
+	struct W { std::vector<std::vector<float>> g; std::vector<float> ge; double kl = 0, vl = 0; long n = 0; };
+	std::vector<W> w((size_t)threads);
+	for (auto& x : w) for (auto& q : net.p) x.g.emplace_back(q.n, 0.0f);
+	for (int st = 0; st < steps; st++) {
+		std::vector<size_t> pick(mb); for (auto& i : pick) i = (size_t)(rng() % buf.size());
+		float scale = 1.0f / (float)mb;
+		parallel(threads, [&](int th) {
+			W& x = w[(size_t)th];
+			for (auto& q : x.g) std::fill(q.begin(), q.end(), 0.0f);
+			x.ge.assign(net.emb.size(), 0.0f);
+			Net::Cache c; std::vector<float> dl, pr;
+			for (size_t k = (size_t)th; k < mb; k += (size_t)threads) {
+				const Lesson& L = buf[pick[k]];
+				net.forward(L.s, L.opts, c);
+				size_t m = L.opts.size();
+				float best = *std::max_element(c.logit.begin(), c.logit.begin() + (long)m), sum = 0;
+				pr.assign(m, 0); for (size_t i = 0; i < m; i++) sum += pr[i] = std::exp(c.logit[i] - best);
+				dl.assign(m, 0);
+				for (size_t i = 0; i < m; i++) { pr[i] /= sum; dl[i] = (pr[i] - L.pi[i]) * scale; if (L.pi[i] > 1e-6f) x.kl += L.pi[i] * (std::log(L.pi[i]) - std::log(std::max(pr[i], 1e-9f))); }
+				float target = 0.5f * L.z + 0.5f * (2 * L.v_search - 1), ve = c.v - target;
+				net.backward(L.s, L.opts, c, vw * ve * scale, dl, x.g, x.ge);
+				x.vl += ve * ve; x.n++;
+			}
+			for (size_t i = 0; i < net.vocab.size(); i++) { const float* gg = &x.ge[i * nn::D]; float* e = &x.g[Net::E][i * nn::D]; const float* at = &net.attr[i * nn::A];
+				for (int d = 0; d < nn::D; d++) e[d] += gg[d];
+				for (int b = 0; b < nn::A; b++) if (at[b]) for (int d = 0; d < nn::D; d++) x.g[Net::T][(size_t)(b * nn::D + d)] += at[b] * gg[d]; }
+		});
+		for (int th = 1; th < threads; th++) for (size_t k = 0; k < net.p.size(); k++) for (size_t i = 0; i < w[0].g[k].size(); i++) w[0].g[k][i] += w[(size_t)th].g[k][i];
+		opt.step(net, w[0].g, lr);
+		net.refresh();
+	}
+	for (auto& x : w) { kl += x.kl; vloss += x.vl; n += x.n; }
+}
+
+static int expert_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, int threads, uint64_t seed) {
+	double minutes = num("minutes", 10);
+	g_expert.sims = (int)num("sims", 32); g_expert.consider = (int)num("consider", 8); g_expert.c_scale = num("cscale", 0.1); g_expert.noise = num("noise", 1) > 0;
+	g_search.procs = (int)num("procs", threads); g_search.horizon = (int)num("horizon", 1); g_search.net = &net; g_search.fair = true;
+	g_game_seconds = num("game-seconds", 1200);
+	bl::Belief belief;
+	if (a.count("belief") && belief.load_file(a["belief"])) { belief.add_cards(codes); g_belief = &belief; printf("hidden cards dealt from the guesser %s\n", a["belief"].c_str()); }
+	float lr = (float)num("lr", 3e-4), vw = (float)num("value-weight", 1.0);
+	int per = (int)num("games", 2); size_t cap = (size_t)num("buffer", 30000), mb = (size_t)num("minibatch", 256);
+	double reuse = num("reuse", 3);   // how often each lesson is used for learning, on average
+	std::deque<Lesson> buf; Adam opt; std::mt19937_64 rng(seed * 131 + 9);
+	auto t0 = std::chrono::steady_clock::now();
+	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
+	g_stuck = [&] { net.save_file(a["out"], false); };
+	watchdog((int)num("watchdog", 1500));
+	long games = 0, lessons = 0, errors = 0; double kl = 0, vl = 0; long fn = 0;
+	printf("thinking player: %d play-outs per decision, at most %d options, %d at a time, %d turn(s) ahead\n", g_expert.sims, g_expert.consider, g_search.procs, g_search.horizon); fflush(stdout);
+	for (int it = 1; secs() < minutes * 60; it++) {
+		size_t fresh = 0;
+		for (int gi = 0; gi < per && secs() < minutes * 60; gi++) {
+			uint64_t x = seed * 1000003 + (uint64_t)it * 7919 + (uint64_t)gi;
+			std::vector<Lesson> L[2];
+			Seat st[2];
+			st[0].deck = all[(size_t)(splitmix(x) % all.size())]; st[1].deck = (int)(splitmix(x) % g_decks.size());
+			if (splitmix(x) & 1) std::swap(st[0].deck, st[1].deck);
+			for (int pl = 0; pl < 2; pl++) {
+				st[pl].net = &net; st[pl].temp = 0; st[pl].rec = nullptr;
+				st[pl].make = [&, pl](uint64_t sd) -> std::unique_ptr<HeuristicAgent> {
+					auto e = std::make_unique<ExpertAgent>(sd, &net, g_brains[(size_t)st[pl].deck]);
+					e->brains[0] = &g_brains[(size_t)st[0].deck]; e->brains[1] = &g_brains[(size_t)st[1].deck];
+					e->lessons = &L[pl];
+					if (!g_books[(size_t)st[pl].deck].empty()) e->book = &g_books[(size_t)st[pl].deck];
+					return e;
+				};
+			}
+			g_watch = true;
+			double r = play(st, splitmix(x));
+			if (r < 0) { errors++; continue; }
+			games++;
+			for (int pl = 0; pl < 2; pl++) for (auto& l : L[pl]) { l.z = (float)(2 * (pl == 0 ? r : 1 - r) - 1); buf.push_back(std::move(l)); fresh++; }
+			while (buf.size() > cap) buf.pop_front();
+		}
+		g_watch = false;
+		lessons += (long)fresh;
+		if (buf.size() < mb) continue;
+		int steps = std::max(1, (int)(reuse * (double)fresh / (double)mb));
+		fit_lessons(net, opt, buf, threads, steps, mb, lr, vw, rng, kl, vl, fn);
+		if (it % 5 == 1 || secs() >= minutes * 60) {
+			long s = g_ex_searched, ag = g_ex_agree;
+			printf("%5.1f min  games %ld  lessons %ld  thinking differed from the network in %.1f%% of %ld decisions  play-outs %ld (%ld too long)  lesson gap %.3f  value error %.3f%s\n",
+			       secs() / 60, games, lessons, 100.0 * (double)(s - ag) / (double)std::max(1L, s), s, (long)g_ex_rollouts, (long)g_ex_timeouts, kl / (double)std::max(1L, fn), vl / (double)std::max(1L, fn), errors ? " (engine errors)" : "");
+			fflush(stdout); kl = vl = 0; fn = 0;
+		}
+		if (it % 10 == 0) net.save_file(a["out"], false);
+	}
+	net.save_file(a["out"], false);
+	printf("done: %ld games, %ld lessons\n", games, lessons);
+	if (a.count("json")) { std::ofstream f(a["json"]); f << "{\"games\":" << games << ",\"lessons\":" << lessons << ",\"searched\":" << (long)g_ex_searched << ",\"agree\":" << (long)g_ex_agree << "}\n"; }
+	return 0;
+}
+
+// ---------------------------------------------------------------- mode "belief": learn to guess the opponent's hidden cards
+// Fast games (network on both sides); at some questions the situation is kept with the true hidden cards of the opponent.
+static int belief_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, int threads, uint64_t seed) {
+	bl::Belief b;
+	if (a.count("belief") && b.load_file(a["belief"])) { b.add_cards(codes); printf("guesser: %s\n", a["belief"].c_str()); }
+	else { b.add_cards(codes); b.init(seed); printf("new guesser\n"); }
+	double minutes = num("minutes", 10), keep = num("keep", 0.25); int batch = (int)num("games", 256); size_t mb = (size_t)num("minibatch", 256);
+	float lr = (float)num("lr", 1e-3);
+	Adam opt; std::mt19937_64 rng(seed * 17 + 3);
+	auto t0 = std::chrono::steady_clock::now();
+	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
+	std::string out = a.count("out-belief") ? a["out-belief"] : "belief.bin";
+	g_stuck = [&] { b.save_file(out); };
+	watchdog(60);
+	double loss_sum = 0, prior_sum = 0; long ln = 0; long games = 0;
+	std::vector<double> hist_loss, hist_prior;
+	for (int it = 1; secs() < minutes * 60; it++) {
+		std::vector<bl::Sample> data; std::mutex mu; std::atomic<int> next{0};
+		uint64_t base = rng();
+		g_alive++; g_watch = true;
+		parallel(threads, [&](int) {
+			std::mt19937_64 r2(base ^ (uint64_t)std::hash<std::thread::id>{}(std::this_thread::get_id()));
+			std::function<void(const GameView&, uint8_t)> obs = [&](const GameView& v, uint8_t me) {
+				if (std::uniform_real_distribution<double>(0, 1)(r2) > keep) return;
+				bl::Sample x; std::vector<int> copies;
+				bl::main_deck_cards(v.deck_cards[1 - me], x.cand, copies);
+				if (x.cand.size() < 2 || !bl::hidden_truth(v.duel, (uint8_t)(1 - me), x.cand, x)) return;
+				x.s = net_state(net, v, me, MSG_SELECT_IDLECMD);
+				std::lock_guard<std::mutex> l(mu); data.push_back(std::move(x));
+			};
+			for (;;) {
+				int i = next++; if (i >= batch) return;
+				uint64_t x = base + (uint64_t)i * 1000003;
+				Seat st[2];
+				st[0] = {all[(size_t)(splitmix(x) % all.size())], &net, 0.3, nullptr}; st[1] = {(int)(splitmix(x) % g_decks.size()), &net, 0.3, nullptr};
+				st[0].observe = st[1].observe = &obs;
+				if (play(st, splitmix(x)) >= 0) { std::lock_guard<std::mutex> l(mu); games++; }
+			}
+		});
+		g_watch = false;
+		if (data.size() < mb) continue;
+		// prior: every card as likely as its number of copies (the uniform deal) - the guesser must beat it
+		for (auto& x : data) {
+			std::map<uint32_t, int> n; for (auto& [z, i] : x.s.cards) if (z == nn::Z_ODECK) n[net.vocab[i]]++;
+			double tot = 0; for (uint32_t c : x.cand) tot += std::max(1, n[nn::Net::canon(c)]);
+			for (int sl = 0; sl < bl::S; sl++) if (x.has[sl]) for (size_t k = 0; k < x.cand.size(); k++) if (x.target[sl][k] > 0) prior_sum -= x.target[sl][k] * std::log(std::max(1, n[nn::Net::canon(x.cand[k])]) / tot);
+		}
+		std::vector<size_t> order(data.size()); std::iota(order.begin(), order.end(), 0u); std::shuffle(order.begin(), order.end(), rng);
+		struct W { std::vector<std::vector<float>> g; double loss = 0; };
+		std::vector<W> w((size_t)threads);
+		for (auto& x : w) for (auto& q : b.p) x.g.emplace_back(q.n, 0.0f);
+		for (int ep = 0; ep < (int)num("epochs", 2); ep++)
+		for (size_t at = 0; at + mb <= order.size(); at += mb) {
+			float scale = 1.0f / (float)mb;
+			parallel(threads, [&](int th) {
+				W& x = w[(size_t)th]; for (auto& q : x.g) std::fill(q.begin(), q.end(), 0.0f);
+				bl::Belief::Cache c;
+				for (size_t k = at + (size_t)th; k < at + mb; k += (size_t)threads) { const bl::Sample& sm = data[order[k]]; b.forward(net, sm.s, sm.cand, c); float l = b.backward(net, sm, c, scale, x.g); if (ep == 0) x.loss += l; }
+			});
+			for (int th = 1; th < threads; th++) for (size_t k = 0; k < b.p.size(); k++) for (size_t i = 0; i < w[0].g[k].size(); i++) w[0].g[k][i] += w[(size_t)th].g[k][i];
+			opt.step(b, w[0].g, lr);
+		}
+		for (auto& x : w) loss_sum += x.loss;
+		ln += (long)(data.size() / mb * mb);
+		// the prior was summed over all samples, the loss only over full minibatches: compare per sample
+		double pr = prior_sum / (double)data.size(), lo = loss_sum / (double)std::max(1L, ln);
+		hist_loss.push_back(lo); hist_prior.push_back(pr);
+		printf("%5.1f min  round %d  games %ld  situations %zu  guess error %.3f (equal chances: %.3f)\n", secs() / 60, it, games, data.size(), lo, pr); fflush(stdout);
+		loss_sum = prior_sum = 0; ln = 0;
+		if (it % 5 == 0) b.save_file(out);
+	}
+	b.save_file(out);
+	if (a.count("json") && !hist_loss.empty()) {
+		size_t k = std::min<size_t>(3, hist_loss.size()); double l = 0, p = 0;
+		for (size_t i = hist_loss.size() - k; i < hist_loss.size(); i++) { l += hist_loss[i]; p += hist_prior[i]; }
+		std::ofstream(a["json"]) << "{\"guess_error\":" << l / (double)k << ",\"equal_chances_error\":" << p / (double)k << ",\"games\":" << games << "}\n";
+	}
+	printf("done: %ld games\n", games);
+	return 0;
+}
+
 static std::vector<std::string> split(const std::string& s) { std::vector<std::string> o; std::istringstream i(s); std::string x; while (std::getline(i, x, ',')) if (!x.empty()) o.push_back(x); return o; }
 
 int main(int argc, char** argv) {
@@ -294,7 +483,7 @@ int main(int argc, char** argv) {
 	std::map<std::string, std::string> a; std::vector<std::string> files;
 	for (int i = 2; i < argc; i++) { std::string k = argv[i]; if (k.rfind("--", 0) == 0 && i + 1 < argc) a[k.substr(2)] = argv[++i]; else files.push_back(k); }
 	auto num = [&](const char* k, double d) { return a.count(k) ? std::atof(a[k].c_str()) : d; };
-	if (mode != "train" && mode != "eval" && mode != "average" && mode != "audit") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
+	if (mode != "train" && mode != "eval" && mode != "average" && mode != "audit" && mode != "expert" && mode != "belief") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
 	g_log_limit = 0;
 	for (auto& f : fs::directory_iterator(a.count("cdb") ? a["cdb"] : "vendor/cdb")) if (f.path().extension() == ".cdb") load_cards(f.path().string());
 	if (mode == "average") {
@@ -369,6 +558,8 @@ int main(int argc, char** argv) {
 		if (a.count("json")) std::ofstream(a["json"]) << js << "}\n";
 		return 0;
 	}
+	if (mode == "expert") return expert_mode(net, a, num, codes, all, threads, seed);
+	if (mode == "belief") return belief_mode(net, a, num, codes, all, threads, seed);
 	// ---- training
 	std::vector<Net> pool;
 	for (auto& f : split(a["pool"])) { Net x; if (x.load_file(f)) { x.add_cards(codes); pool.push_back(std::move(x)); } }

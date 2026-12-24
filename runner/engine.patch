@@ -75,16 +75,18 @@ index a172686..5d36c15 100644
  		return true;
  	luaL_checkstack(current_state, 2, nullptr);
 diff --git a/ocgapi.cpp b/ocgapi.cpp
-index 26dc09c..eda7b20 100644
+index 26dc09c..1660eb2 100644
 --- a/ocgapi.cpp
 +++ b/ocgapi.cpp
-@@ -7,11 +7,18 @@
+@@ -7,11 +7,20 @@
  #include <cstring> //std::memcpy
  #include <new> //std::nothrow
  #include <vector>
 +#include <random>
 +#include <algorithm>
  #include "ocgapi.h"
++#include <unordered_map>
++#include <array>
  #include "interpreter.h"
  #include "duel.h"
  #include "field.h"
@@ -97,7 +99,7 @@ index 26dc09c..eda7b20 100644
  
  void OCG_GetVersion(int* major, int* minor) {
  	if(major)
-@@ -21,6 +28,7 @@ void OCG_GetVersion(int* major, int* minor) {
+@@ -21,6 +30,7 @@ void OCG_GetVersion(int* major, int* minor) {
  }
  
  int OCG_CreateDuel(OCG_Duel* out_ocg_duel, const OCG_DuelOptions* options_ptr) {
@@ -105,7 +107,7 @@ index 26dc09c..eda7b20 100644
  	if(out_ocg_duel == nullptr)
  		return OCG_DUEL_CREATION_NO_OUTPUT;
  	auto options = *options_ptr;
-@@ -55,11 +63,13 @@ int OCG_CreateDuel(OCG_Duel* out_ocg_duel, const OCG_DuelOptions* options_ptr) {
+@@ -55,11 +65,13 @@ int OCG_CreateDuel(OCG_Duel* out_ocg_duel, const OCG_DuelOptions* options_ptr) {
  }
  
  void OCG_DestroyDuel(OCG_Duel ocg_duel) {
@@ -119,7 +121,7 @@ index 26dc09c..eda7b20 100644
  	auto* pduel = static_cast<duel*>(ocg_duel);
  	auto& game_field = *(pduel->game_field);
  	const auto& info = *info_ptr;
-@@ -104,11 +114,13 @@ void OCG_DuelNewCard(OCG_Duel ocg_duel, const OCG_NewCardInfo* info_ptr) {
+@@ -104,11 +116,13 @@ void OCG_DuelNewCard(OCG_Duel ocg_duel, const OCG_NewCardInfo* info_ptr) {
  }
  
  void OCG_StartDuel(OCG_Duel ocg_duel) {
@@ -133,7 +135,7 @@ index 26dc09c..eda7b20 100644
  	auto* pduel = static_cast<duel*>(ocg_duel);
  	pduel->buff.clear();
  	auto flag = OCG_DUEL_STATUS_END;
-@@ -133,10 +145,80 @@ void OCG_DuelSetResponse(OCG_Duel ocg_duel, const void* buffer, uint32_t length)
+@@ -133,10 +147,115 @@ void OCG_DuelSetResponse(OCG_Duel ocg_duel, const void* buffer, uint32_t length)
  }
  
  int OCG_LoadScript(OCG_Duel ocg_duel, const char* buffer, uint32_t length, const char* name) {
@@ -142,10 +144,29 @@ index 26dc09c..eda7b20 100644
  	return pduel->lua->load_script(buffer, length, name);
  }
  
++/* weights (optional): per card code, how likely it is in the hand [0], face-down in the Spell/Trap Zone [1], face-down in the Monster Zone [2];
++   codes without a weight count as 0.05 (still possible). Without weights every card is equally likely. */
++static void resample_hidden(OCG_Duel ocg_duel, uint8_t team, uint64_t seed, const std::unordered_map<uint32_t, std::array<float, 3>>* wt);
 +void OCG_DuelResampleHidden(OCG_Duel ocg_duel, uint8_t team, uint64_t seed) {
++	resample_hidden(ocg_duel, team, seed, nullptr);
++}
++void OCG_DuelResampleHiddenWeighted(OCG_Duel ocg_duel, uint8_t team, uint64_t seed, const uint32_t* codes, const float* weights, uint32_t count) {
++	std::unordered_map<uint32_t, std::array<float, 3>> wt;
++	for(uint32_t i = 0; i < count; ++i)
++		wt[codes[i]] = { weights[3 * i], weights[3 * i + 1], weights[3 * i + 2] };
++	resample_hidden(ocg_duel, team, seed, &wt);
++}
++static void resample_hidden(OCG_Duel ocg_duel, uint8_t team, uint64_t seed, const std::unordered_map<uint32_t, std::array<float, 3>>* wt) {
 +	auto* pduel = static_cast<duel*>(ocg_duel);
 +	if(team > 1)
 +		return;
++	auto weight = [&](card* c, int k) -> double {
++		if(!wt)
++			return 1.0;
++		auto it = wt->find(c->data.code);
++		double w = it == wt->end() ? 0.05 : it->second[k];
++		return w > 1e-4 ? w : 1e-4;
++	};
 +	auto& pl = pduel->game_field->player[team];
 +	std::mt19937_64 rng(seed);
 +	auto hidden = [](card* c) {
@@ -162,6 +183,16 @@ index 26dc09c..eda7b20 100644
 +	for(auto i : hand_idx) pool.push_back(pl.list_hand[i]);
 +	pool.insert(pool.end(), pl.list_main.begin(), pl.list_main.end());
 +	std::shuffle(pool.begin(), pool.end(), rng);
++	if(wt) {  /* weighted draw without replacement: the first cards of the pool become the hand */
++		for(size_t k = 0; k < hand_idx.size() && k < pool.size(); ++k) {
++			double tot = 0;
++			for(size_t j = k; j < pool.size(); ++j) tot += weight(pool[j], 0);
++			double x = std::uniform_real_distribution<double>(0, tot)(rng);
++			size_t pick = k;
++			for(size_t j = k; j < pool.size(); ++j) { x -= weight(pool[j], 0); if(x <= 0) { pick = j; break; } }
++			std::swap(pool[k], pool[pick]);
++		}
++	}
 +	auto hand_state = pl.list_hand[hand_idx[0]]->current;
 +	auto deck_state = pl.list_main[0]->current;
 +	for(size_t k = 0; k < hand_idx.size(); ++k) {
@@ -194,6 +225,12 @@ index 26dc09c..eda7b20 100644
 +			if(cand.empty())
 +				continue;
 +			size_t j = cand[std::uniform_int_distribution<size_t>(0, cand.size() - 1)(rng)];
++			if(wt) {
++				double tot = 0;
++				for(size_t q : cand) tot += weight(pl.list_main[q], monsters ? 2 : 1);
++				double x = std::uniform_real_distribution<double>(0, tot)(rng);
++				for(size_t q : cand) { x -= weight(pl.list_main[q], monsters ? 2 : 1); if(x <= 0) { j = q; break; } }
++			}
 +			card* d = pl.list_main[j];
 +			zone[i] = d;
 +			pl.list_main[j] = c;
@@ -215,16 +252,17 @@ index 26dc09c..eda7b20 100644
  	auto* pduel = static_cast<duel*>(ocg_duel);
  	if(team > 1)
 diff --git a/ocgapi.h b/ocgapi.h
-index b95a2cf..c04d4e0 100644
+index b95a2cf..b5bc4fe 100644
 --- a/ocgapi.h
 +++ b/ocgapi.h
-@@ -40,6 +40,9 @@ OCGAPI void OCG_DuelSetResponse(OCG_Duel ocg_duel, const void* buffer, uint32_t
+@@ -40,6 +40,10 @@ OCGAPI void OCG_DuelSetResponse(OCG_Duel ocg_duel, const void* buffer, uint32_t
  OCGAPI int OCG_LoadScript(OCG_Duel ocg_duel, const char* buffer, uint32_t length, const char* name);
  
  OCGAPI uint32_t OCG_DuelQueryCount(OCG_Duel ocg_duel, uint8_t team, uint32_t loc);
 +/* YGOsim: replace a player's hidden hand cards and face-down field cards with random cards from their
 +   own deck (same kind for field cards), for look-ahead copies of a game. Public cards stay. */
 +OCGAPI void OCG_DuelResampleHidden(OCG_Duel ocg_duel, uint8_t team, uint64_t seed);
++OCGAPI void OCG_DuelResampleHiddenWeighted(OCG_Duel ocg_duel, uint8_t team, uint64_t seed, const uint32_t* codes, const float* weights, uint32_t count);
  OCGAPI void* OCG_DuelQuery(OCG_Duel ocg_duel, uint32_t* length, const OCG_QueryInfo* info_ptr);
  OCGAPI void* OCG_DuelQueryLocation(OCG_Duel ocg_duel, uint32_t* length, const OCG_QueryInfo* info_ptr);
  OCGAPI void* OCG_DuelQueryField(OCG_Duel ocg_duel, uint32_t* length);

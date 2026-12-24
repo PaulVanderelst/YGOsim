@@ -16,11 +16,44 @@ save)  # one commit without history, so the repository doesn't grow
   c=$(git commit-tree "$(git write-tree)" -m "Learned player: state")
   rm -f "$GIT_INDEX_FILE"; unset GIT_INDEX_FILE
   git push -q -f origin "$c:refs/heads/$BRANCH" ;;
+role)  # one machine of a generation: role ($2) worker number ($3) minutes ($4) state folder ($5); results go to out/
+  ROLE=$2; W=$3; MIN=$4; ST=$5; mkdir -p out
+  end=$(( $(date +%s) + MIN * 60 )); k=0
+  seed() { echo $(( (GITHUB_RUN_ID % 1000000 * 20 + W) * 10 + k )); }
+  left() { echo $(( (end - $(date +%s)) / 60 )); }
+  pool=$(find "$ST" -path "*/pool/*.bin" | sort | paste -sd, -)
+  belief=(); [ -f "$ST/belief.bin" ] && belief=(--belief "$ST/belief.bin")
+  case "$ROLE" in
+  expert)   # learn from the thinking player
+    from="$ST/latest.bin"
+    while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
+      ./learn expert --in "$from" --out "out/net-expert-$W.bin" --minutes "$(left)" "${belief[@]}" --sims 24 --consider 8 --seed "$(seed)" || true
+      [ -f "out/net-expert-$W.bin" ] && from="out/net-expert-$W.bin"; k=$((k + 1))
+    done ;;
+  league)   # self-play against itself and the league; the rule-based player only now and then
+    from="$ST/latest.bin"; LR=0.0005
+    while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
+      ./learn train --in "$from" --pool "$pool" --out "out/net-league-$W.bin" --minutes "$(left)" --lr "$LR" --rules-share 0.05 --pool-share 0.4 --seed "$(seed)" || true
+      [ -f "out/net-league-$W.bin" ] && from="out/net-league-$W.bin"; k=$((k + 1))
+    done ;;
+  exploit)  # weakness hunter: only against the best network
+    from="$ST/exploiter-$((W % 2)).bin"; [ -f "$from" ] || from="$ST/latest.bin"
+    best="$ST/published.bin"; [ -f "$best" ] || best="$ST/latest.bin"
+    while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
+      ./learn train --in "$from" --pool "$best" --pool-share 1 --rules-share 0 --out "out/exploit-$((W % 2)).bin" --minutes "$(left)" --lr 0.0008 --seed "$(seed)" || true
+      [ -f "out/exploit-$((W % 2)).bin" ] && from="out/exploit-$((W % 2)).bin"; k=$((k + 1))
+    done ;;
+  belief)   # learn to guess the opponent's hidden cards
+    ./learn belief --in "$ST/latest.bin" "${belief[@]}" --out-belief out/belief.bin --minutes "$MIN" --json out/belief.json --seed "$(seed)" || true ;;
+  *) echo "unknown role $ROLE"; exit 1 ;;
+  esac
+  ls -la out ;;
 publish) # state/publish.bin exists only when the new network is better
   [ -f "$2/publish.bin" ] || { echo "not published"; exit 0; }
-  cp "$2/publish.bin" /tmp/net.bin; cp "$2/history.json" /tmp/net.json
+  cp "$2/publish.bin" /tmp/net.bin; cp "$2/history.json" /tmp/net.json; [ -f "$2/belief.bin" ] && cp "$2/belief.bin" /tmp/belief.bin
   git fetch -q --depth 1 origin main; git checkout -q -f -B publish FETCH_HEAD
   cp /tmp/net.bin site/engine/net.bin; cp /tmp/net.json site/engine/net.json
+  [ -f /tmp/belief.bin ] && cp /tmp/belief.bin site/engine/belief.bin && git add site/engine/belief.bin
   git add site/engine/net.bin site/engine/net.json
   git diff --cached --quiet && exit 0
   git commit -q -m "Learned player: better network"

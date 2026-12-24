@@ -1675,12 +1675,43 @@ pages.players = async (app) => {
   $$("tr.link", app).forEach(tr => tr.onclick = () => location.hash = "#/record?player=" + encodeURIComponent(tr.dataset.n));
 };
 // ------------------------------------------------------------------ Training: are the computer players good?
+// The learning loop of the computer player (workflow Self-play learning): history of the generations, from the state branch
+async function drawLoop() {
+  const box = $("#tloop"); if (!box) return;
+  let h;
+  try { const r = await fetch(`${cfg.raw}/${cfg.owner}/${cfg.repo}/learned-player/history.json`, { cache: "no-store" }); if (!r.ok) return; h = await r.json(); } catch { return; }
+  if (!Array.isArray(h) || !h.length || !$("#tloop")) return;
+  const last = h[h.length - 1], recent = h.slice(-40);
+  const ago = t => { const m = Math.round((Date.now() - new Date(t.replace(" ", "T") + "Z")) / 60000); return m < 90 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+  // small line chart: rating when known, else win rate against the rule-based player
+  const pts = recent.map(e => e.rating ?? null), useR = pts.filter(x => x !== null).length >= 2, ys = useR ? pts : recent.map(e => e.vs_rules * 100);
+  const vals = ys.filter(x => x !== null && x !== undefined), lo = Math.min(...vals), hi = Math.max(...vals), W = 320, H = 70;
+  const xy = ys.map((y, i) => y === null || y === undefined ? null : [recent.length > 1 ? i * W / (recent.length - 1) : W / 2, H - 6 - (hi > lo ? (y - lo) / (hi - lo) : 0.5) * (H - 12)]).filter(Boolean);
+  const chart = `<svg viewBox="0 0 ${W} ${H}" class="loopchart" preserveAspectRatio="none"><polyline points="${xy.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2"/>${recent.map((e, i) => e.published && xy[i] ? `<circle cx="${xy[i][0].toFixed(1)}" cy="${xy[i][1].toFixed(1)}" r="3.5" fill="var(--good)"><title>Generation ${e.generation}: published</title></circle>` : "").join("")}</svg>`;
+  const pc = x => x === null || x === undefined ? "–" : pct(x, 0);
+  const b = last.belief, guess = b && b.equal_chances_error ? 1 - b.guess_error / b.equal_chances_error : null;
+  const ex = last.exploiters ? Object.values(last.exploiters) : [];
+  const pubs = h.filter(e => e.published).length;
+  box.hidden = false;
+  box.innerHTML = `<div class="row spread"><h2 style="margin:0">🔁 Learning loop</h2><span class="muted small">generation ${last.generation} · ${ago(last.time)}</span></div>
+    <p class="muted small">The computer player teaches itself: it learns from its own thinking, plays a league of its earlier versions and of weakness hunters, and learns to guess hidden cards. A new version is used only when it clearly beats the best one (${pubs} so far).</p>
+    <div class="loopgrid">
+      <div class="stat"><b>${last.rating ? Math.round(last.rating) : "–"}</b><span>rating of this generation${useR ? "" : " (first measurements)"}</span></div>
+      <div class="stat"><b>${pc(last.vs_published)}</b><span>against the best version</span></div>
+      <div class="stat"><b>${pc(last.vs_rules)}</b><span>against the old rule-based player</span></div>
+      <div class="stat"><b>${pc(last.expert_vs_league)}</b><span>learning from thinking vs plain self-play</span></div>
+      <div class="stat"><b>${guess === null ? "–" : pct(guess, 0)}</b><span>hidden cards: better than blind guessing</span></div>
+      <div class="stat"><b>${ex.length ? ex.map(pc).join(" · ") : "–"}</b><span>weakness hunters vs the best</span></div>
+    </div>
+    <div class="small muted" style="margin-top:8px">${useR ? "Rating" : "Win rate against the rule-based player"}, last ${recent.length} generations (green: a new best version)</div>${chart}`;
+}
 pages.training = async (app) => {
   let first = loadJobs(); first.catch(() => {});
   const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const brains = new Map(await Promise.all(decks.map(async d => [d.name, d.hasBrain ? await loadBrain(d.name) : null])));
   app.innerHTML = `<div class="head"><div><h1>Training</h1><div class="muted">Makes the computer good at each deck. It plays thousands of games and keeps what wins more often. These are the opponents you meet in Play.</div></div></div>
-    <div class="panel" id="tsum"></div><div id="tbusy"></div><div id="tneed"></div><div id="tdone"></div>`;
+    <div class="panel" id="tsum"></div><div class="panel section" id="tloop" hidden></div><div id="tbusy"></div><div id="tneed"></div><div id="tdone"></div>`;
+  drawLoop();
   let auto = null, busySeen = null;
   const drawPage = async () => {
     let jobs = [], err = "";
