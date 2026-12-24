@@ -1,0 +1,592 @@
+{
+ "deck": "yang-zing-scrap",
+ "global": {
+  "attack_margin": -201.438,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.807,
+  "chain_on_own": 0.417,
+  "chain_vs_attack": 0.6,
+  "chain_opp_turn": 0.15,
+  "chain_own_turn": 0.625,
+  "chain_vs_summon": 0.75,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "28388296": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -516.039,
+   "keep": 0.0,
+   "name": "Scrap Factory"
+  },
+  "83755611": {
+   "play": 0.507,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Baxia, Brightness of the Yang Zing"
+  },
+  "66500065": {
+   "play": 1.0,
+   "chain": 0.415,
+   "pick": -58.873,
+   "keep": 0.0,
+   "name": "Bi'an, Earth of the Yang Zing"
+  },
+  "44095762": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1141.077,
+   "name": "Mirror Force"
+  },
+  "70342110": {
+   "play": 1.0,
+   "chain": 0.999,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dimensional Prison"
+  },
+  "53573406": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Masked Chameleon",
+   "aim": 0
+  },
+  "50278554": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Scrap Twin Dragon",
+   "aim": -1
+  },
+  "48739166": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -761.549,
+   "keep": 0.0,
+   "name": "Number 101: Silent Honor ARK"
+  },
+  "17626381": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 2446.815,
+   "name": "Supply Squad"
+  },
+  "97077563": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Call of the Haunted",
+   "aim": 1
+  },
+  "19048328": {
+   "play": 1.0,
+   "chain": 0.815,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Chaofeng, Phantom of the Yang Zing"
+  }
+ },
+ "training": {
+  "list": "bd3a051c",
+  "player": 3,
+  "finished": "2026-12-24T10:58:54+00:00",
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hyperion-agents",
+   "infernity",
+   "infernoid",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-ghostrick",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "naturia",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "sylvan",
+   "volcanic-control",
+   "yang-zing",
+   "zombie",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 62,
+  "kept_changes": 8,
+  "minutes": 201.6,
+  "validation": {
+   "games": 12800,
+   "win_rate_before": 0.8505,
+   "win_rate_after": 0.8484,
+   "margin95": 0.0062
+  },
+  "sessions": 1,
+  "log": [
+   {
+    "at": "2026-12-24T10:58:54+00:00",
+    "before": 0.8505,
+    "after": 0.8484,
+    "minutes": 202,
+    "opponents": 32
+   }
+  ],
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Storming Mirror Force.pick 0.00 -> -483.41; Scrap Factory.keep 0.00 -> -1233.88",
+    "old": 0.8484,
+    "new": 0.8484,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Raigeki.keep 0.00 -> 534.46",
+    "old": 0.8422,
+    "new": 0.8422,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Raigeki.chain 1.00 -> 9.49; Scrap Factory.chain 1.00 -> 1.03",
+    "old": 0.8313,
+    "new": 0.8313,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Scrap Factory.pick 0.00 -> -516.04; Baxia, Brightness of the Yang Zing.play 1.00 -> 0.76",
+    "old": 0.8594,
+    "new": 0.8625,
+    "kept": true
+   },
+   {
+    "iteration": 5,
+    "change": "Suanni, Fire of the Yang Zing.chain 1.00 -> 1.78; chain_vs_opponent 0.65 -> 0.23; Clear Wing Synchro Dragon.chain 1.00 -> 1.57",
+    "old": 0.8688,
+    "new": 0.8688,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 0.67",
+    "old": 0.8594,
+    "new": 0.8594,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Yang Zing Creation.play 1.00 -> 0.99; Scrap Dragon.keep 0.00 -> 476.73; Bottomless Trap Hole.play 1.00 -> 0.74",
+    "old": 0.8453,
+    "new": 0.8469,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Yazi, Evil of the Yang Zing.play 1.00 -> 0.85; chain_own_turn 0.25 -> 0.37",
+    "old": 0.8422,
+    "new": 0.8422,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Baxia, Brightness of the Yang Zing.play 0.76 -> 0.41; Masked Chameleon.aim -1 -> +1; Dimensional Prison.chain 1.00 -> 0.86",
+    "old": 0.8703,
+    "new": 0.8672,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "battle_eagerness 1.00 -> 0.80; Trishula, Dragon of the Ice Barrier.play 1.00 -> 1.76",
+    "old": 0.8609,
+    "new": 0.8688,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "chain_vs_summon 0.75 -> 0.91; Bottomless Trap Hole.chain 1.00 -> 0.59; Monster Reborn.chain 1.00 -> 1.92",
+    "old": 0.8609,
+    "new": 0.8562,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "chain_vs_opponent 0.65 -> 0.81; Bi'an, Earth of the Yang Zing.pick 0.00 -> -58.87",
+    "old": 0.8719,
+    "new": 0.8734,
+    "kept": true
+   },
+   {
+    "iteration": 13,
+    "change": "Storming Mirror Force.play 1.00 -> 1.46; Scrap Beast.aim +1 -> -1; chain_own_turn 0.25 -> 0.44",
+    "old": 0.8453,
+    "new": 0.8391,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Scrap Twin Dragon.chain 1.00 -> 1.74; Raigeki.chain 1.00 -> 0.79",
+    "old": 0.8547,
+    "new": 0.8547,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Scrap Beast.aim +1 -> -1",
+    "old": 0.8422,
+    "new": 0.8422,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Stardust Dragon.play 1.00 -> 1.23; set_below_atk 1500.00 -> 1615.49; Scrap Dragon.chain 1.00 -> 0.53",
+    "old": 0.8766,
+    "new": 0.8516,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Yazi, Evil of the Yang Zing.play 1.00 -> 0.49",
+    "old": 0.8375,
+    "new": 0.8375,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Yazi, Evil of the Yang Zing.play 1.00 -> 0.42; Clear Wing Synchro Dragon.chain 1.00 -> 0.99; chain_vs_summon 0.75 -> 0.96",
+    "old": 0.8609,
+    "new": 0.8609,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Mirror Force.keep 0.00 -> 1141.08; Baxia, Brightness of the Yang Zing.play 0.76 -> 0.51; Dimensional Prison.chain 1.00 -> 1.00",
+    "old": 0.8531,
+    "new": 0.8547,
+    "kept": true
+   },
+   {
+    "iteration": 20,
+    "change": "Bixi, Water of the Yang Zing.chain 1.00 -> 1.77; Call of the Haunted.pick 0.00 -> 393.57; Scrap Chimera.keep 0.00 -> -349.75",
+    "old": 0.8516,
+    "new": 0.85,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Taotie, Shadow of the Yang Zing.pick 0.00 -> 1085.37",
+    "old": 0.8547,
+    "new": 0.8547,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "chain_on_own 0.15 -> 0.42; chain_own_turn 0.25 -> 0.62",
+    "old": 0.8422,
+    "new": 0.8453,
+    "kept": true
+   },
+   {
+    "iteration": 23,
+    "change": "Jiaotu, Darkness of the Yang Zing.chain 1.00 -> 1.02; Dimensional Prison.aim +1 -> -1",
+    "old": 0.8453,
+    "new": 0.8328,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Scrap Chimera.aim -1 -> +1; set_below_atk 1500.00 -> 1040.41; Jiaotu, Darkness of the Yang Zing.chain 1.00 -> 3.15",
+    "old": 0.8422,
+    "new": 0.8422,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Scrap Beast.chain 1.00 -> 1.61",
+    "old": 0.8438,
+    "new": 0.8438,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Bi'an, Earth of the Yang Zing.chain 1.00 -> 0.41",
+    "old": 0.8672,
+    "new": 0.8703,
+    "kept": true
+   },
+   {
+    "iteration": 27,
+    "change": "Bi'an, Earth of the Yang Zing.keep 0.00 -> -782.69; Scrap Twin Dragon.keep 0.00 -> 1053.10",
+    "old": 0.8625,
+    "new": 0.8625,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Scrap Beast.pick 0.00 -> 1771.72; Clear Wing Synchro Dragon.pick 0.00 -> -1073.76",
+    "old": 0.8594,
+    "new": 0.8406,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Dimensional Prison.pick 0.00 -> -715.44; Baxia, Brightness of the Yang Zing.aim +1 -> +0",
+    "old": 0.8344,
+    "new": 0.8359,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Scrap Factory.pick -516.04 -> -914.18; Scrap Factory.play 1.00 -> 0.77",
+    "old": 0.8187,
+    "new": 0.8187,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Scrap Beast.pick 0.00 -> -357.05; Scrap Beast.aim +1 -> -1",
+    "old": 0.8641,
+    "new": 0.8625,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Goyo Guardian.play 1.00 -> 0.48",
+    "old": 0.8484,
+    "new": 0.8484,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Scrap Chimera.chain 1.00 -> 1.55; Goyo Guardian.chain 1.00 -> 0.65",
+    "old": 0.8422,
+    "new": 0.8422,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Bottomless Trap Hole.keep 0.00 -> -204.77",
+    "old": 0.8469,
+    "new": 0.8484,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Yang Zing Creation.pick 0.00 -> 503.91",
+    "old": 0.8484,
+    "new": 0.8484,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "attack_margin 0.00 -> -392.99; Scrap Archfiend.pick 0.00 -> -755.53",
+    "old": 0.8672,
+    "new": 0.8531,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "set_below_atk 1500.00 -> 1966.75; Call of the Haunted.keep 0.00 -> 1244.26",
+    "old": 0.8359,
+    "new": 0.8313,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Dimensional Prison.keep 0.00 -> 154.59",
+    "old": 0.8562,
+    "new": 0.8547,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Masked Chameleon.aim -1 -> +1",
+    "old": 0.8516,
+    "new": 0.8516,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Call of the Haunted.pick 0.00 -> 199.93",
+    "old": 0.8734,
+    "new": 0.8719,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "set_below_atk 1500.00 -> 1722.65",
+    "old": 0.8531,
+    "new": 0.8484,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "attack_margin 0.00 -> 129.74",
+    "old": 0.8391,
+    "new": 0.8391,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Taotie, Shadow of the Yang Zing.keep 0.00 -> -584.65",
+    "old": 0.85,
+    "new": 0.8469,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Chaofeng, Phantom of the Yang Zing.pick 0.00 -> 1010.67; Number 101: Silent Honor ARK.keep 0.00 -> 1244.35",
+    "old": 0.85,
+    "new": 0.8484,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Scrap Factory.chain 1.00 -> 0.37",
+    "old": 0.8562,
+    "new": 0.8562,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Goyo Guardian.play 1.00 -> 1.87; chain_own_turn 0.62 -> 0.52",
+    "old": 0.8531,
+    "new": 0.8578,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Masked Chameleon.aim -1 -> +0; Scrap Twin Dragon.aim +1 -> +0; Number 101: Silent Honor ARK.pick 0.00 -> -761.55",
+    "old": 0.8234,
+    "new": 0.825,
+    "kept": true
+   },
+   {
+    "iteration": 48,
+    "change": "chain_own_turn 0.62 -> 0.62",
+    "old": 0.8578,
+    "new": 0.8578,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Supply Squad.keep 0.00 -> 2446.81; attack_margin 0.00 -> -201.44",
+    "old": 0.8719,
+    "new": 0.8781,
+    "kept": true
+   },
+   {
+    "iteration": 50,
+    "change": "Scrap Twin Dragon.aim +0 -> +1; Bixi, Water of the Yang Zing.play 1.00 -> 2.27; Call of the Haunted.aim -1 -> +0",
+    "old": 0.8453,
+    "new": 0.8391,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Scrap Archfiend.chain 1.00 -> 3.79; Monster Reborn.chain 1.00 -> 0.78; Clear Wing Synchro Dragon.keep 0.00 -> -121.56",
+    "old": 0.8516,
+    "new": 0.8516,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Stardust Dragon.keep 0.00 -> -573.00; set_below_atk 1500.00 -> 1380.97",
+    "old": 0.8406,
+    "new": 0.8406,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "chain_own_turn 0.62 -> 0.60; Scrap Dragon.play 1.00 -> 0.84; Goyo Guardian.chain 1.00 -> 1.08",
+    "old": 0.8516,
+    "new": 0.8484,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Baxia, Brightness of the Yang Zing.play 0.51 -> 1.03",
+    "old": 0.8438,
+    "new": 0.8422,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Call of the Haunted.aim -1 -> +1; Chaofeng, Phantom of the Yang Zing.chain 1.00 -> 0.82; Scrap Twin Dragon.aim +0 -> -1",
+    "old": 0.8516,
+    "new": 0.8531,
+    "kept": true
+   },
+   {
+    "iteration": 56,
+    "change": "Taotie, Shadow of the Yang Zing.keep 0.00 -> 596.34; Dark Hole.keep 0.00 -> -611.29",
+    "old": 0.8688,
+    "new": 0.8672,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Scrap Beast.keep 0.00 -> 757.89",
+    "old": 0.8281,
+    "new": 0.8281,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Stardust Dragon.keep 0.00 -> -72.99; attack_margin -201.44 -> -376.45",
+    "old": 0.8469,
+    "new": 0.8453,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Raigeki.keep 0.00 -> -292.49",
+    "old": 0.8313,
+    "new": 0.8313,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Trishula, Dragon of the Ice Barrier.keep 0.00 -> -909.42",
+    "old": 0.8562,
+    "new": 0.8562,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Bi'an, Earth of the Yang Zing.pick -58.87 -> 1009.84",
+    "old": 0.8453,
+    "new": 0.8391,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "battle_eagerness 1.00 -> 0.39",
+    "old": 0.8406,
+    "new": 0.8406,
+    "kept": false
+   }
+  ]
+ }
+}
