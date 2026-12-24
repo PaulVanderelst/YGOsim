@@ -86,7 +86,7 @@ window.playPage = async (app, _arg, params) => {
   const pickMe = (deckByName(params.get("deck")) || activeVersion(decks.find(d => d.name === last.me) || decks[0])).name; // the version showing on the Decks page
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
   const sel = { me: pickMe, ai: pickAi };
-  app.innerHTML = `<div class="head"><div><h1>Play</h1><div class="muted">Duel the computer. It plays its strongest version and thinks a turn ahead.</div></div><a class="btn" href="#/player">${ico("user")} ${esc(player())}</a></div>${playTabs("play")}
+  app.innerHTML = `<div class="head"><div><h1>Play</h1></div><a class="btn" href="#/player">${ico("user")} ${esc(player())}</a></div>${playTabs("play")}
     <div id="phero"></div>
     <div class="panel"><div id="pdecks" class="pdecks"></div>
     <div class="form" style="margin-top:14px">
@@ -96,7 +96,7 @@ window.playPage = async (app, _arg, params) => {
       <label class="check" style="align-self:end"><input id="pack" type="checkbox" ${LS.get("play.ack", "1") === "1" ? "checked" : ""}> show the opponent's moves one by one</label>
       <label class="check" style="align-self:end"><input id="pask" type="checkbox" ${LS.get("play.askAll", "0") === "1" ? "checked" : ""}> ask me at every chance to chain</label>
     </div>
-    <div class="row spread" style="margin-top:12px"><span class="muted small">First start downloads the engine and the cards' scripts (a few MB), then it is cached.</span><button class="btn primary" id="pgo">${ico("run")} Start duel</button></div></div>`;
+    <div class="row spread" style="margin-top:12px"><span></span><button class="btn primary" id="pgo">${ico("run")} Start duel</button></div></div>`;
   const rulesFor = () => { const d = deckByName(sel.me); const f = d && formatOf(d); return (f && f.rules) || "mr3"; };
   const drawRules = () => { const r = rulesFor(); $("#prules").innerHTML = Object.keys(RULES).map(k => `<option ${k === r ? "selected" : ""}>${k}</option>`).join(""); };
   const drawDecks = () => {
@@ -118,10 +118,10 @@ window.playPage = async (app, _arg, params) => {
     const me = $("[data-note=me]", app), ai = $("[data-note=ai]", app); if (!me || !ai || sel.ai !== at) return;
     const a = tally(duels.filter(x => x.me === sel.me)), b = tally(duels.filter(x => x.me === sel.me && x.ai === at));
     me.innerHTML = a.n ? `Your results: <b>${score(a)}</b> with this deck${b.n ? `, <b>${score(b)}</b> against ${esc(at)}` : ""}` : "You haven't finished a duel with this deck yet";
-    ai.innerHTML = "The computer's strongest version, thinking a turn ahead";
+    ai.innerHTML = "";
     const all = tally(duels), h = $("#phero", app);
     if (h) h.innerHTML = heroHtml({ cls: "on", title: all.n ? `You've won ${all.w} of ${all.n} duels` : "Your first duel",
-      text: all.n ? `With ${esc(sel.me)} against ${esc(sel.ai)}: ${b.n ? `<b>${score(b)}</b> so far.` : "never played yet."}` : "Pick your deck and the computer's, then start. Every finished duel counts in your results.",
+      text: all.n && b.n ? `${esc(sel.me)} vs ${esc(sel.ai)}: <b>${score(b)}</b>` : "",
       side: all.n ? [[pct(all.rate, 0), "your win rate"], [score(all), "wins–losses"]] : [] });
   };
   drawRules(); drawDecks(); notes();

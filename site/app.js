@@ -925,7 +925,7 @@ pages.decks = async (app) => {
   const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   let meta = null; const mine = groupBy(await loadDuels().catch(() => []), x => x.me);
   app.innerHTML = `
-    <div class="head"><div><h1>Decks</h1><div class="muted">Your crate and every deck the computer knows. Tap one for its list, matchups and best cards.</div></div></div>
+    <div class="head"><div><h1>Decks</h1></div></div>
     <div id="dhero"></div>
     <div class="deckbar"><input type="search" id="dq" placeholder="Search ${decks.length} decks…" autocomplete="off" aria-label="Search a deck, version or card">
       <button class="btn" id="dopt" aria-expanded="false" aria-controls="dopts">Filter</button></div>
@@ -1021,7 +1021,7 @@ pages.decks = async (app) => {
     const best = [...pool].sort((a, b) => rate(b) - rate(a))[0], br = best && rate(best);
     box.innerHTML = heroHtml({
       title: crate.length ? `${fams(crate)} decks in your crate` : `${fams(decks)} decks`,
-      text: best && br >= 0 ? `Strongest ${crate.length ? "of yours" : ""} in the meta: <a href="#/deck/${encodeURIComponent(best.name)}"><b>${esc(best.name)}</b></a>, ${pct(br, 0)} on average against the others.` : "Tap a deck to see how it does.",
+      text: best && br >= 0 ? `Strongest${crate.length ? " of yours" : ""}: <a href="#/deck/${encodeURIComponent(best.name)}"><b>${esc(best.name)}</b></a>, ${pct(br, 0)}` : "",
       acts: `<a class="btn primary" href="#/play">${ico("play")} Duel the computer</a><a class="btn" href="#/edit/">${ico("plus")} New deck</a>`,
       side: [[String(fams(decks)), "decks in all"], [all.n ? score(all) : "–", "your duels, wins–losses"]] });
   };
@@ -1748,10 +1748,10 @@ const mins = (a, b = Date.now()) => Math.max(0, Math.round((new Date(b) - new Da
 const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
 
 pages.jobs = async (app) => {
-  app.innerHTML = `<div class="head"><div><h1>Computer</h1><div class="muted">How strong the computer player is, how it teaches itself, and what runs on GitHub.</div></div></div>
+  app.innerHTML = `<div class="head"><div><h1>Computer</h1></div></div>
     <div id="jhero" class="jhero"><p class="muted">Loading…</p></div>
     <div id="jprog"></div><div id="jother"></div><div id="jnext"></div><div id="jrecent"></div>
-    <div class="panel section row spread"><div><h2 style="margin:0">Deck players</h2><p class="small muted" style="margin:4px 0 0">Each deck also has card weights for the old rule-based player. They are frozen now: the learned player is what gets better.</p></div><a class="btn" href="#/training">${ico("brain")} Deck training</a></div>`;
+    <p class="small"><a href="#/training">${ico("brain")} Deck training (old player, frozen)</a></p>`;
   let lcfg = {};
   try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
   const GEN = +lcfg.minutes || 30, MERGE = 15;
@@ -1781,17 +1781,17 @@ pages.jobs = async (app) => {
       const runningLeft = players.filter(j => j.status === "in_progress" && j.started_at).map(j => Math.max(0, GEN + 2 - mins(j.started_at)));
       const total = GEN + MERGE + 3, leftNow = merging ? Math.max(2, MERGE - mins(merge.started_at)) : (runningLeft.length ? Math.max(...runningLeft) : GEN) + MERGE, el = total - leftNow;
       cls = "on"; title = `Learning · generation ${gen ?? ""}`;
-      text = merging ? "The machines have played. Now the new version is measured against the best one; it replaces it only if it's clearly stronger."
-        : playing || queued ? `${playing} machine${playing === 1 ? " is" : "s are"} playing and learning${queued ? `, ${queued} still waiting for GitHub` : ""}. After ${GEN} minutes the new version is measured against the best one.`
+      text = merging ? "Measuring the new version against the best one."
+        : playing || queued ? `${playing} machine${playing === 1 ? "" : "s"} learning${queued ? `, ${queued} waiting for GitHub` : ""}.`
         : "Getting the machines ready.";
       prog = `<div class="jbar"><i style="width:${Math.max(3, Math.min(100, Math.round(100 * el / total)))}%"></i></div><div class="small muted">${merging ? "measuring" : "playing"} · ${queued && !merging ? "the end depends on the machines still waiting" : `about ${span(Math.max(1, leftNow))} left in this generation`}</div>`;
-    } else if (inWindow()) { cls = "pause"; title = "Sunday break"; text = "The learning pauses so the meta can be brought up to date with the best version. It starts again by itself at the end of the window."; }
-    else if (heavy.length) { cls = "pause"; title = "Paused for your job"; text = `${heavy.map(x => `<b>${esc(jobOf(x).name(x))}</b>`).join(", ")} ${heavy.length > 1 ? "need" : "needs"} the machines first. The learning starts again by itself when ${heavy.length > 1 ? "they're" : "it's"} done.`; }
-    else if (waits) { cls = "pause"; title = "About to start again"; text = "The learning was paused; it restarts within 5 minutes."; }
-    else { cls = "off"; title = "Not running"; text = "The learning should restart by itself within minutes. If it stays like this, a backup check starts it every half hour."; }
+    } else if (inWindow()) { cls = "pause"; title = "Sunday break"; text = "Updating the meta; learning resumes after."; }
+    else if (heavy.length) { cls = "pause"; title = "Paused for your job"; text = `${heavy.map(x => `<b>${esc(jobOf(x).name(x))}</b>`).join(", ")} first; learning resumes after.`; }
+    else if (waits) { cls = "pause"; title = "About to start again"; text = ""; }
+    else { cls = "off"; title = "Not running"; text = "It restarts by itself."; }
     const pubs = H.filter(e => e.published).length;
     $("#jhero").className = "jhero " + cls;
-    $("#jhero").innerHTML = `<div class="grow"><h2><span class="jdot"></span>${title}</h2><p>${text}</p>${prog}</div>
+    $("#jhero").innerHTML = `<div class="grow"><h2><span class="jdot"></span>${title}</h2>${text ? `<p>${text}</p>` : ""}${prog}</div>
       ${H.length ? `<div class="jside"><b>${pubs}</b><span>better version${pubs === 1 ? "" : "s"} found</span></div>` : ""}`;
     // ---- progress of the computer player
     if (H.length) {
@@ -1801,14 +1801,14 @@ pages.jobs = async (app) => {
       const X = i => R.length > 1 ? 8 + i * (W - 16) / (R.length - 1) : W / 2, Y = v => HH - 10 - (Math.max(lo, v) - lo) / Math.max(1, hi - lo) * (HH - 20);
       const line = R.map((e, i) => `${X(i).toFixed(1)},${Y(100 * e.vs_rules).toFixed(1)}`).join(" ");
       const b = last.belief, guess = b && b.equal_chances_error ? 1 - b.guess_error / b.equal_chances_error : null;
-      const card = (big, label, hint, tone = "") => `<div class="jstat ${tone}"><b>${big}</b><span>${label}</span><small>${hint}</small></div>`;
+      const card = (big, label, hint, tone = "") => `<div class="jstat ${tone}"><b>${big}</b><span>${label}</span></div>`;
       const vp = last.vs_published, ve = last.expert_vs_league;
       $("#jprog").innerHTML = `<div class="panel section"><div class="row spread"><h2 style="margin:0">How strong is it?</h2><span class="small muted">last generation: ${last.generation} · ${ago(last.time.replace(" ", "T") + "Z")}</span></div>
         <div class="jstats">
-          ${card(pct(last.vs_rules, 0), "wins against the old player", "the rule-based player it started from")}
-          ${card(vp == null ? "–" : pct(vp, 0), "against its best version", "a new version needs about 55% to replace it", vp > 0.55 ? "good" : "")}
-          ${card(ve == null ? "–" : pct(ve, 0), "thinking vs self-play", "above 50%: learning from its own thinking works better", ve > 0.52 ? "good" : "")}
-          ${card(guess == null ? "–" : pct(guess, 0), "better at guessing hidden cards", "than guessing blindly from the decklist")}
+          ${card(pct(last.vs_rules, 0), "wins against the old player", "")}
+          ${card(vp == null ? "–" : pct(vp, 0), "vs its best version (55% to replace it)", "", vp > 0.55 ? "good" : "")}
+          ${card(ve == null ? "–" : pct(ve, 0), "learning by thinking vs self-play", "", ve > 0.52 ? "good" : "")}
+          ${card(guess == null ? "–" : pct(guess, 0), "better at guessing hidden cards", "")}
         </div>
         <div class="small muted" style="margin:14px 0 4px">Wins against the old player, last ${R.length} generations · <span class="gdot"></span> a better version was found</div>
         <svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none">
@@ -1826,11 +1826,10 @@ pages.jobs = async (app) => {
         <div class="jact"><a class="link small" href="${esc(x.html_url)}" target="_blank" rel="noopener">details</a>${cfg.token ? `<button class="link small neg" data-cancel="${x.id}">stop</button>` : ""}</div></div>`; }).join("")}</div>` : "";
     // ---- what comes next
     const nw = nextWindow(), steps = [];
-    if (loop) steps.push(["🔁", "Next generation", "right after this one, by itself"]);
-    else if (heavy.length || waits) steps.push(["🔁", "Learning starts again", "as soon as the machines are free (checked every 5 minutes)"]);
-    steps.push(["🔁", "Every generation", `${GEN} min of play on ${esc(rolesText(lcfg.roles))}, then ~${MERGE} min to measure it`]);
-    if (nw) steps.push(["🗓️", inWindow() ? "Sunday break, now" : `Sunday break · ${day(nw)}`, `${hm(nw)}–${hm(new Date(Date.UTC(nw.getUTCFullYear(), nw.getUTCMonth(), nw.getUTCDate(), +win.end_utc)))}: the meta is updated with the best version`]);
-    steps.push(["✋", "Your own tests and trainings", "go first: the learning pauses while they run"]);
+    if (loop) steps.push(["🔁", "Next generation", "right after this one"]);
+    else if (heavy.length || waits) steps.push(["🔁", "Learning resumes", "when the machines are free"]);
+    steps.push(["🔁", "Each generation", `${GEN} min on ${esc(rolesText(lcfg.roles))}, ~${MERGE} min to measure`]);
+    if (nw) steps.push(["🗓️", inWindow() ? "Sunday break, now" : `Sunday break · ${day(nw)}`, `${hm(nw)}–${hm(new Date(Date.UTC(nw.getUTCFullYear(), nw.getUTCMonth(), nw.getUTCDate(), +win.end_utc)))}: meta update`]);
     $("#jnext").innerHTML = `<div class="panel section"><h2>What comes next</h2><ol class="jtime">${steps.map(([ic, t, d]) => `<li><span class="jic">${ic}</span><div><b>${t}</b><div class="small muted">${d}</div></div></li>`).join("")}</ol></div>`;
     // ---- done recently (site upkeep only when it failed)
     const RES = { success: ["good", "done"], failure: ["bad", "failed"], cancelled: ["grey", "stopped"], skipped: ["grey", "skipped"] };
@@ -1854,7 +1853,7 @@ pages.training = async (app) => {
   const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const brains = new Map(await Promise.all(decks.map(async d => [d.name, d.hasBrain ? await loadBrain(d.name) : null])));
   app.innerHTML = `<div class="head"><div><a class="small" href="#/computer">${ico("back")} Computer</a><h1>Deck training</h1><div class="muted">Makes the computer good at each deck. It plays thousands of games and keeps what wins more often. These are the opponents you meet in Play.</div></div></div>
-    <div class="panel" id="tsum"></div><div class="panel section" id="tloop" hidden></div><p class="small"><a href="#/computer">${ico("computer")} See the computer's learning and everything that runs</a></p><div id="tbusy"></div><div id="tneed"></div><div id="tdone"></div>`;
+    <div class="panel" id="tsum"></div><div class="panel section" id="tloop" hidden></div><div id="tbusy"></div><div id="tneed"></div><div id="tdone"></div>`;
   drawLoop();
   let auto = null, busySeen = null;
   const drawPage = async () => {
@@ -1936,14 +1935,13 @@ pages.meta = async (app) => {
   const cell = (a, b) => (meta.byDeck.get(a).opp.find(o => o.name === b) || null);
   const names = rows.filter(r => r.opp.length).map(r => r.deck);
   const top = [...ranked].sort((a, b) => b.rate - a.rate)[0];
-  app.innerHTML = `<div class="head"><div><h1>Meta</h1><div class="muted">How strong each deck is when the computer plays both sides. Every number is the average win rate against the other decks.</div></div></div>
+  app.innerHTML = `<div class="head"><div><h1>Meta</h1></div></div>
     ${heroHtml({ cls: meta.player === "search" ? "" : "pause",
       title: top ? `Top deck: ${esc(top.deck)}` : "No ranking yet",
-      text: (meta.player === "search" ? "Played by the current computer player, thinking ahead on both sides." : "Still from the older, weaker player: the test with the current one isn't finished. Decks that live on its mistakes may rank too high.")
-        + ` <span id="mrealtxt"></span>`,
+      text: meta.player === "search" ? "" : "From the older, weaker player until the current test is done.",
       side: [[top ? pct(top.rate, 0) : "–", "the top deck's average"], [String(ranked.length), "decks ranked"], ['<span id="mrho">–</span>', "agreement with real tournaments"]] })}
-    <div id="mjobs"></div><p class="small"><a href="#/computer">${ico("computer")} See what runs and what is planned</a></p>
-    <div class="panel"><div class="row spread"><div>${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> ${stale.length > 1 ? "are" : "is"} new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}<div class="small muted">A test plays ${GAMES} games per matchup; both sides think ahead, so it takes hours.</div></div>
+    <div id="mjobs"></div>
+    <div class="panel"><div class="row spread"><div>${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> ${stale.length > 1 ? "are" : "is"} new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}</div>
       <div class="row">${partial ? `<button class="btn primary" id="msome">${ico("test")} Test those ${stale.length} <small>~${timeText(testMinutes(some, GAMES, true))}</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">${ico("test")} Test all decks <small>~${timeText(testMinutes(all, GAMES, true))}</small></button><a class="btn" href="#/test">Custom test…</a></div></div></div>
     ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
       return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(r.deck)}</small>${r.changed ? '<span class="flag" title="Its list changed since the last test">✎</span>' : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
@@ -1986,7 +1984,7 @@ const startTest = inputs => dispatch("fight.yml", inputs);
 // Formats and settings share a page: the settings are folded at the end, and #/settings opens them. They are drawn first
 // and on their own, so a wrong token or repository (formats don't load) can still be corrected.
 pages.formats = async (app, arg, params, openSettings = false) => {
-  app.innerHTML = `<div class="head"><div><h1>Settings</h1><div class="muted">Formats and banlists, the connection to GitHub, the phone app and your other devices.</div></div></div>
+  app.innerHTML = `<div class="head"><div><h1>Settings</h1></div></div>
     <details class="section" id="setts" ${openSettings ? "open" : ""}><summary class="panel row spread"><h2 style="margin:0">${ico("cog")} Connection and devices</h2><span class="small muted">GitHub token, offline copy, other devices</span></summary><div id="settsin"></div></details>
     <div id="fmts" class="section"><p class="muted">Loading…</p></div>`;
   drawSettings($("#settsin"));
