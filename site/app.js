@@ -891,9 +891,9 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
   // what the Decks page shows (tier, meta win rate, rank) and, when choosing against a deck, the matchup
   const pstat = d => { const meta = Store.meta, mu = vs && vs !== d.name && (vsIsMine ? matchupOf(meta, vs, d.name) : matchupOf(meta, d.name, vs)), line = metaLine(meta, d.name);
     return line || mu ? `<small class="pstat">${line}${mu ? ` <span class="mu" title="${esc(vsIsMine ? vs : d.name)} against ${esc(vsIsMine ? d.name : vs)}: ${mu.games} games in the meta tests">· ${vsIsMine ? "you win" : "vs " + esc(vs)} <b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b></span>` : ""}</small>` : ""; };
-  // one deck to pick: one picture per deck, with a switch for its versions
-  const one = d => versionsOf(d).filter(x => decks.includes(x)).length < 2 ? item(d) : `<div class="pfam">${item(d).replace(`<b>${esc(d.name)}</b>`, () => `<b>${esc(famOf(d))}</b>`)}${versionTabs(d)}</div>`;
-  const perDeck = list => [...groupBy(list, famOf).values()].map(v => activeVersion(v[0], v));
+  // each version is its own tile, versions of a deck next to each other
+  const one = item;
+  const perDeck = list => [...groupBy(list, famOf).values()].flatMap(v => [...v].sort(versionOrder));
   const group = (name, list, fam) => list.length ? `<div class="pgroup">${name ? `<h3>${esc(name)}${fam && multi ? ` <button type="button" class="link" data-fam="${esc(fam)}">select all ${list.length}</button>` : ""}</h3>` : ""}<div class="pgrid">${list.map(multi ? item : one).join("")}</div></div>` : "";
   const draw = () => {
     const f = DECK_FILTERS.find(x => x[0] === filter)[2];
@@ -904,7 +904,7 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
     if (query) html = group("", multi ? shown : perDeck(shown));
     else if (!multi) {
       const recent = filter !== "all" ? [] : LS.get("recentDecks", "").split(",").map(n => decks.find(d => d.name === n)).filter(Boolean);
-      html = group("Recently used", perDeck(recent)) + group(recent.length ? "Decks" : "", perDeck(shown).sort((a, b) => deckTitle(a).localeCompare(deckTitle(b))));
+      html = group("Recently used", recent) + group(recent.length ? "Decks" : "", perDeck([...shown].sort((a, b) => deckTitle(a).localeCompare(deckTitle(b)))));
     }
     else {
       const fams = [...new Set(shown.map(famOf))].filter(x => shown.filter(d => famOf(d) === x).length > 1).sort((a, b) => a.localeCompare(b));

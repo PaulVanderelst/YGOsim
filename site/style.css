@@ -1108,3 +1108,4 @@ td.num:has(> .rpill) { padding-top: 4px; padding-bottom: 4px; }
 .duelrow .who .dside > span { display: inline; }
 .duelrow .who .dside > .dthumb, .duelrow .who .dside .vpic { display: inline-block; }
 .dside .vbadge:empty { display: none; }
+.pitem .vbadge { padding: 0 8px; }
