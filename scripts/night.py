@@ -10,8 +10,9 @@ try: cfg = json.load(open("learning.json"))
 except Exception: cfg = {}
 MINUTES, WORKERS, ROLES = int(cfg.get("minutes", MINUTES)), int(cfg.get("workers", WORKERS)), cfg.get("roles", ROLES)
 for status in ("queued", "in_progress", "waiting", "pending"):
-    if json.loads(gh("run", "list", "-w", "self-play.yml", "-s", status, "-L", "5", "--json", "databaseId")):
-        print("Self-play is already running."); sys.exit()
+    for wf in ("self-play.yml", "loop-wait.yml"):
+        if json.loads(gh("run", "list", "-w", wf, "-s", status, "-L", "5", "--json", "databaseId")):
+            print("The learning loop is running or waiting."); sys.exit()
 now = datetime.datetime.now(datetime.timezone.utc)
 # machines: heavy jobs started by hand go first; in the weekly window the meta is brought up to date instead (scripts/window.py)
 import window
@@ -19,6 +20,8 @@ if window.in_window(cfg, now):
     if window.heavy_running(): print("Weekly window: heavy work is running."); sys.exit()
     print("Weekly window: the learning loop pauses; the meta is brought up to date with the best network.")
     subprocess.run([sys.executable, "scripts/night_meta.py"]); sys.exit()
+if cfg.get("always"):   # backup only: the loop keeps itself going (scripts/loop_next.py)
+    subprocess.run([sys.executable, "scripts/loop_next.py", "start"]); sys.exit()
 busy = window.heavy_running()
 if busy: print("A heavy job goes first, the learning loop waits: " + "; ".join(busy[:4])); sys.exit()
 if cfg.get("always"):   # the loop runs day and night, chaining runs of a few generations

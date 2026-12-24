@@ -125,7 +125,5 @@ jobs:
           ROLES: ${{ inputs.roles }}
         run: |
           case "$LEFT" in ''|*[!0-9]*) LEFT=1;; esac
-          if [ "$LEFT" -le 1 ]; then echo "Last generation of this run; Night training starts the next one."; exit 0; fi
-          # heavy jobs started by hand and the weekly window go first (scripts/window.py); Night training restarts the loop after
-          if ! python3 scripts/window.py loop-may-run > /tmp/why.txt; then cat /tmp/why.txt | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          gh workflow run self-play.yml --ref main -f generations="$((LEFT - 1))" -f minutes="$MINUTES" -f workers="$WORKERS" -f roles="$ROLES"
+          # next generation, a new run (learning.json "always"), or the waiting job when a heavy job / the weekly window goes first
+          python3 scripts/loop_next.py next "$LEFT" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -19,7 +19,9 @@ not through play rules written by hand. See docs/agents.md, "The learning loop".
 
 ## Machines (GitHub runs about 20 jobs at a time)
 
-The learning loop (Self-play learning, restarted by Night training) uses every free hour. A heavy job started by hand (meta test,
+The learning loop (Self-play learning) uses every free hour and keeps itself going (scripts/loop_next.py: each generation starts the
+next one; when it must wait, the job "Learning loop waits" checks every 5 minutes and restarts it; Night training every half hour
+is only a backup, GitHub's timer skips hours). Follow everything on the site's Jobs page. A heavy job started by hand (meta test,
 deck search, deck training, combos, benchmark, exam) goes first: the loop finishes its generation and waits, then restarts
 within 30 minutes. Automatic heavy work (meta update) runs only in the weekly window (learning.json `heavy_window`, Sunday
 08:00-20:00 in Belgium). Rules in scripts/window.py. Don't start long heavy jobs casually: each one pauses the learning.

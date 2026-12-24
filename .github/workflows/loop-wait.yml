@@ -1,0 +1,29 @@
+name: Learning loop waits
+
+run-name: "Learning loop waits"
+
+# The learning loop pauses while a heavy job started by hand runs, and in the weekly window (scripts/window.py). This job waits
+# for that (checking every 5 minutes, one machine), starts the weekly meta update in the window, and restarts the loop as soon as
+# it may run. GitHub's own timer is too unreliable for that (it skips scheduled runs for hours).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: loop-wait
+  cancel-in-progress: false
+
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait, then restart the learning loop
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/loop_next.py wait | tee -a "$GITHUB_STEP_SUMMARY"

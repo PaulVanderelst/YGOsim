@@ -1676,11 +1676,11 @@ pages.players = async (app) => {
 };
 // ------------------------------------------------------------------ Training: are the computer players good?
 // The learning loop of the computer player (workflow Self-play learning): history of the generations, from the state branch
-async function drawLoop() {
-  const box = $("#tloop"); if (!box) return;
+async function drawLoop(sel = "#tloop") {
+  const box = $(sel); if (!box) return;
   let h;
   try { const r = await fetch(`${cfg.raw}/${cfg.owner}/${cfg.repo}/learned-player/history.json`, { cache: "no-store" }); if (!r.ok) return; h = await r.json(); } catch { return; }
-  if (!Array.isArray(h) || !h.length || !$("#tloop")) return;
+  if (!Array.isArray(h) || !h.length || !$(sel)) return;
   const last = h[h.length - 1], recent = h.slice(-40);
   const ago = t => { const m = Math.round((Date.now() - new Date(t.replace(" ", "T") + "Z")) / 60000); return m < 90 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   // small line chart: rating when known, else win rate against the rule-based player
@@ -1705,12 +1705,83 @@ async function drawLoop() {
     </div>
     <div class="small muted" style="margin-top:8px">${useR ? "Rating" : "Win rate against the rule-based player"}, last ${recent.length} generations (green: a new best version)</div>${chart}`;
 }
+// ------------------------------------------------------------------ jobs: what runs on GitHub, what is planned
+const JOB_KIND = {
+  "self-play.yml": ["🔁", "Learning loop"], "fight.yml": ["⚔", "Meta test"], "train.yml": ["🧠", "Deck training"], "deck-search.yml": ["🔎", "Deck search"],
+  "combos.yml": ["📘", "Combos / weaknesses"], "bench.yml": ["📏", "Benchmark"], "exam.yml": ["📏", "Strength exam"], "auto-train.yml": ["🧠", "Automatic training"],
+  "night.yml": ["🌙", "Loop starter"], "loop-wait.yml": ["⏸", "Learning loop waits"], "pages.yml": ["🛠", "Publish site"], "web-engine.yml": ["🛠", "Browser engine"], "convert-decks.yml": ["🛠", "Convert decks"],
+"card-dates.yml": ["🛠", "Card dates"],
+};
+const HEAVY_JOBS = ["fight.yml", "deck-search.yml", "train.yml", "combos.yml", "bench.yml", "exam.yml"];
+const wfOf = x => (x.path || "").split("/").pop();
+const ROLE_WORDS = { expert: ["learning from its thinking", "learning from their thinking"], league: ["playing the league", "playing the league"], exploit: ["weakness hunter", "weakness hunters"], belief: ["hidden-card guesser", "hidden-card guessers"] };
+const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ").replace(/^(\d+) learning/, "$1 machines learning") || "the usual machines";
+const jobDur = (a, b) => { const m = Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
+pages.jobs = async (app) => {
+  app.innerHTML = `<div class="head"><div><h1>Jobs</h1><div class="muted">What runs on GitHub, what waits, what is planned. GitHub runs about 20 machines at a time.</div></div></div>
+    <div class="panel section" id="jnow"><p class="muted">Loading…</p></div>
+    <div class="panel section" id="jloop"></div>
+    <div class="panel section" id="jplan"></div>
+    <div class="panel section" id="jrecent"></div>`;
+  let lcfg = {};
+  try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
+  const win = lcfg.heavy_window || { weekday: 6, start_utc: 7, end_utc: 19 };
+  const inWindow = (d = new Date()) => ((d.getUTCDay() + 6) % 7) === +win.weekday && d.getUTCHours() >= +win.start_utc && d.getUTCHours() < +win.end_utc;
+  const nextWindow = () => { const d = new Date(); for (let i = 0; i < 8; i++) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + i, +win.start_utc)); if (((x.getUTCDay() + 6) % 7) === +win.weekday && (i > 0 || d.getUTCHours() < +win.end_utc)) return x; } return null; };
+  const when = d => d.toLocaleString(undefined, { weekday: "long", hour: "2-digit", minute: "2-digit" });
+  drawLoop("#jloop");
+  const draw = async () => {
+    if (!$("#jnow")) return false;
+    const r = await gh(repoPath("/actions/runs?per_page=80")).catch(() => null);
+    const runs = (r && r.workflow_runs) || [];
+    const active = runs.filter(x => x.status !== "completed" && wfOf(x) !== "night.yml");
+    const parts = await Promise.all(active.map(x => gh(repoPath(`/actions/runs/${x.id}/jobs?per_page=100`)).then(j => (j && j.jobs) || []).catch(() => [])));
+    const row = (x, jobs) => {
+      const [ic, kind] = JOB_KIND[wfOf(x)] || ["⚙", x.name], waiting = x.status !== "in_progress";
+      const done = jobs.filter(j => j.status === "completed").length, run = jobs.filter(j => j.status === "in_progress").length, wait = jobs.length - done - run;
+      const phase = wfOf(x) === "self-play.yml" ? (jobs.some(j => j.name === "merge" && j.status === "in_progress") ? "merging and measuring" : run ? `${jobs.filter(j => j.status === "in_progress" && j.name !== "merge").length} machines learning` : "") : "";
+      return `<div class="jrow"><span class="jic">${ic}</span><div class="grow"><b>${esc(x.display_title || x.name)}</b><div class="small muted">${esc(kind)} · ${waiting ? "waiting for machines" : "started " + ago(x.run_started_at || x.created_at)}${phase ? " · " + phase : ""}</div>
+        ${jobs.length > 1 ? bar(done / jobs.length, `${done} of ${jobs.length} parts done${run ? ` · ${run} running` : ""}${wait ? ` · ${wait} waiting` : ""}`) : ""}</div>
+        <div class="row" style="gap:6px"><a class="btn small" href="${esc(x.html_url)}" target="_blank" rel="noopener">GitHub</a>${cfg.token ? `<button class="btn small" data-cancel="${x.id}">Stop</button>` : ""}</div></div>`;
+    };
+    $("#jnow").innerHTML = `<h2>Now</h2>${active.length ? active.map((x, i) => row(x, parts[i])).join("") : '<p class="muted">Nothing runs.</p>'}`;
+    // the learning loop: running, or why it waits
+    const loopRun = active.find(x => wfOf(x) === "self-play.yml"), heavy = active.filter(x => HEAVY_JOBS.includes(wfOf(x))), waits = active.find(x => wfOf(x) === "loop-wait.yml");
+    const left = loopRun && +(((loopRun.display_title || "").match(/(\d+) generations? to go/) || [])[1] || 0);
+    const status = loopRun ? `🟢 Learning: one generation (${lcfg.minutes || 30} min of play on ~${lcfg.workers || 15} machines, then merge and measure)${left > 1 ? `; ${left - 1} more in this run` : ""}.`
+      : inWindow() ? "⏸ Paused: weekly window for heavy work (meta update)."
+      : heavy.length ? `⏸ Waits for: ${heavy.map(x => esc(x.display_title || x.name)).join(", ")}. It restarts within 30 minutes after.`
+      : waits ? "⏸ Waiting: it starts again within 5 minutes."
+      : "⏳ Not running: it restarts by itself; if it doesn't, the half-hourly check starts it.";
+    const st = $("#jloopstate") || (() => { const d = document.createElement("div"); d.id = "jloopstate"; d.className = "notice info"; $("#jloop").before(d); return d; })();
+    st.innerHTML = status;
+    // planned
+    const nw = nextWindow();
+    $("#jplan").innerHTML = `<h2>Planned</h2><ul class="plan">
+      <li><b>Learning loop</b> - all the time${lcfg.always === false ? " (set to nights only)" : ""}: generations of ${lcfg.minutes || 30} minutes on ${esc(rolesText(lcfg.roles))}. A heavy job started by hand goes first; the loop waits and starts again by itself.</li>
+      <li><b>Weekly window</b> - ${nw ? (inWindow() ? "now, until " + new Date(Date.UTC(nw.getUTCFullYear(), nw.getUTCMonth(), nw.getUTCDate(), +win.end_utc)).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : when(nw)) : "–"}: the loop pauses and the meta is brought up to date with the best network.</li>
+      <li><b>Backup check</b> - every half hour if GitHub's timer allows (it often skips hours): starts the loop if it ever stopped.</li>
+      <li><b>Publish site</b> - on every change, and Mondays for new cards.</li></ul>`;
+    // recent
+    const recent = runs.filter(x => x.status === "completed" && wfOf(x) !== "night.yml" && (!["pages.yml", "convert-decks.yml", "web-engine.yml"].includes(wfOf(x)) || x.conclusion === "failure")).slice(0, 15);
+    const RES = { success: ["good", "done"], failure: ["bad", "failed"], cancelled: ["grey", "stopped"] };
+    $("#jrecent").innerHTML = `<h2>Recently</h2>${recent.map(x => { const [ic] = JOB_KIND[wfOf(x)] || ["⚙"], [c, t] = RES[x.conclusion] || ["grey", x.conclusion || ""];
+      return `<a class="jrow link" href="${esc(x.html_url)}" target="_blank" rel="noopener"><span class="jic">${ic}</span><div class="grow"><b>${esc(x.display_title || x.name)}</b><div class="small muted">${ago(x.updated_at)} · ${jobDur(x.run_started_at || x.created_at, x.updated_at)}</div></div><span class="tag ${c}">${t}</span></a>`; }).join("") || '<p class="muted">Nothing yet.</p>'}`;
+    $$("[data-cancel]").forEach(b => b.onclick = async () => {
+      if (!confirm("Stop this job?")) return;
+      b.disabled = true;
+      try { await gh(repoPath(`/actions/runs/${b.dataset.cancel}/cancel`), { method: "POST" }); toast("Stopping…"); setTimeout(draw, 4000); } catch (e) { toast("Could not stop: " + e.message, true); b.disabled = false; }
+    });
+    return !!cfg.token;   // refresh every 30 s (needs the token: GitHub allows few calls without it)
+  };
+  poll(draw);
+};
 pages.training = async (app) => {
   let first = loadJobs(); first.catch(() => {});
   const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const brains = new Map(await Promise.all(decks.map(async d => [d.name, d.hasBrain ? await loadBrain(d.name) : null])));
   app.innerHTML = `<div class="head"><div><h1>Training</h1><div class="muted">Makes the computer good at each deck. It plays thousands of games and keeps what wins more often. These are the opponents you meet in Play.</div></div></div>
-    <div class="panel" id="tsum"></div><div class="panel section" id="tloop" hidden></div><div id="tbusy"></div><div id="tneed"></div><div id="tdone"></div>`;
+    <div class="panel" id="tsum"></div><div class="panel section" id="tloop" hidden></div><p class="small"><a href="#/jobs">⚙ All jobs: what runs now, what is planned →</a></p><div id="tbusy"></div><div id="tneed"></div><div id="tdone"></div>`;
   drawLoop();
   let auto = null, busySeen = null;
   const drawPage = async () => {
@@ -1791,7 +1862,7 @@ pages.meta = async (app) => {
   const cell = (a, b) => (meta.byDeck.get(a).opp.find(o => o.name === b) || null);
   const names = rows.filter(r => r.opp.length).map(r => r.deck);
   app.innerHTML = `<div class="head"><div><h1>Meta</h1><div class="muted">How strong each deck is when the computer plays both sides (${meta.player === "search" ? "current player" : "older, weaker player until the current test is done"}). Every number is the average win rate against the other decks.</div></div></div>
-    <div id="mjobs"></div>
+    <div id="mjobs"></div><p class="small"><a href="#/jobs">⚙ All jobs: what runs now, what is planned, the learning loop →</a></p>
     <div class="panel"><div class="row spread"><div>${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> ${stale.length > 1 ? "are" : "is"} new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}<div class="small muted">A test plays ${GAMES} games per matchup; both sides think ahead, so it takes hours.</div></div>
       <div class="row">${partial ? `<button class="btn primary" id="msome">⚔ Test those ${stale.length} <small>~${timeText(testMinutes(some, GAMES, true))}</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">⚔ Test all decks <small>~${timeText(testMinutes(all, GAMES, true))}</small></button><a class="btn" href="#/test">Custom test…</a></div></div></div>
     ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
