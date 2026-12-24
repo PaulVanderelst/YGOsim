@@ -837,8 +837,11 @@ struct HeuristicAgent : Agent {
 	bool take_floats = true;                 // the rules for cards that pay when destroyed; off only to measure them (agent "heuristic-nofloat")
 
 	// Rules added on 23 Dec 2026, switchable to measure each one (agent "heuristic-r<sum of numbers>"; "heuristic-r0" = before).
-	enum : unsigned { R_RITUAL = 1, R_SUM = 2, R_RELEASE = 4, R_DUPLICATE = 8, R_NOBLUFF = 16, R_TRADE = 32, R_STACK = 64 };
-	unsigned rules = 127;
+	enum : unsigned { R_RITUAL = 1, R_SUM = 2, R_RELEASE = 4, R_DUPLICATE = 8, R_NOBLUFF = 16, R_TRADE = 32, R_STACK = 64, R_DISCARD = 128 };
+	unsigned rules = 255;
+	bool sure = false;                       // this answer follows from what the cards do: the network does not overrule it
+
+
 
 	bool is_cost(uint64_t h) const { return hint_cost(h) || ((rules & R_RELEASE) && h == H_RELEASE); }
 
@@ -1251,6 +1254,33 @@ struct HeuristicAgent : Agent {
 			for (size_t i = s0; i < s1; i++) if (opts[i].code == kBambooShoot) opts[i].w = (fodder && !there ? 14 : 0.02) * brain.card(kBambooShoot).play;
 			for (size_t i = s3; i < s4; i++) if (opts[i].code == kBambooShoot) opts[i].w = 0.01;
 		}
+		if (rules & R_DISCARD) {
+			// Monsters that pay when discarded (Dark World): use the cards that discard them, with one of them in hand.
+			bool plays_them = false, gain = false, grapha = false, fodder = false, body_there = false;
+			if (v.deck_cards[me]) for (uint32_t c : *v.deck_cards[me]) plays_them |= g_discard_gain.count(c) > 0;
+			if (plays_them) {
+				uint32_t arch = 0;
+				for (uint32_t h : query_codes(v.duel, me, LOCATION_HAND)) gain |= g_discard_gain.count(h) > 0;
+				for (uint32_t g : query_codes(v.duel, me, LOCATION_GRAVE)) {
+					if (g_revives.count(g) && g_discard_gain.count(g)) { grapha = true; arch = g; }
+					else if (const Card* c = card_info(g)) fodder |= (c->data.type & TYPE_MONSTER) && c->data.race == 0x8;
+				}
+				for (auto& m : b.mine) body_there |= m.present && arch && m.code != arch && same_archetype(arch, m.code);
+				std::set<uint32_t> field;  // our Spells/Traps on the field
+				for (uint32_t c : query_codes(v.duel, me, LOCATION_SZONE)) if (c) field.insert(c);
+				for (size_t i = s4; i < s6; i++) {
+					const Card* c = card_info(opts[i].code);
+					bool fld = c && (c->data.type & TYPE_FIELD), from_hand = i < s5 || opts[i].loc == LOCATION_HAND;
+					if (fld && from_hand) { opts[i].w = field.count(opts[i].code) ? 0.05 : i >= s5 ? 17 * brain.card(opts[i].code).play : 0.05; continue; }
+					if (i < s5 || !g_discarders.count(opts[i].code)) continue;
+					opts[i].w = gain && opts[i].w > 0 && !activations[opts[i].code] ? 15 * brain.card(opts[i].code).play : opts[i].w * 0.3;
+					if (fld && grapha && !fodder) opts[i].w *= 0.1;  // The Gates would have to banish Grapha
+				}
+				// Grapha waits in the GY: any other monster of its archetype on the field brings it back.
+				if (grapha && !body_there)
+					for (size_t i = s0; i < s1; i++) if (same_archetype(arch, opts[i].code) && card_level(opts[i].code) <= 4) opts[i].w += 6;
+			}
+		}
 		// "You cannot Special Summon the turn you activate this": only once no Special Summon is on offer.
 		if (s2 > s1)
 			for (size_t i = s5; i < s6; i++) if (g_locks_special.count(opts[i].code)) opts[i].w *= 0.05;
@@ -1338,6 +1368,10 @@ struct HeuristicAgent : Agent {
 		}
 		if (book_pick >= 0) best = (size_t)book_pick;  // a remembered line is followed, not explored around
 		if (best < s6) actions_this_turn++;
+		if (rules & R_DISCARD) {  // discard engine with something to discard; a body that brings Grapha back
+			if (best >= s5 && best < s6 && opts[best].w > 10 && g_discarders.count(opts[best].code) && brain.card(opts[best].code).play > 0.3) sure = true;
+			if (best < s1 && opts[best].w > 11 && g_discard_gain.count(opts[best].code)) sure = true;
+		}
 		naturia_tribute = take_floats && best < s1 && opts[best].code == kBambooShoot;
 		if (best >= s5 && best < s6) activations[opts[best].code]++;
 		if (best >= s1 && best < s2 && opts[best].loc == LOCATION_SZONE) pendulum_summoning = true;
@@ -1611,15 +1645,30 @@ struct HeuristicAgent : Agent {
 			if (mn == 0) return cards_resp({});
 			auto price = [&](const C& c) {  // monsters that pay when destroyed are the cheapest
 				double x = value(c) + brain.card(c.code).keep;
+				if ((rules & R_DISCARD) && c.l.loc == LOCATION_GRAVE && g_revives.count(c.code)) x += 5000;  // Grapha comes back from there
 				if (take_floats && c.l.loc == LOCATION_MZONE && is_monster(c.code) && g_floats.count(c.code)) x -= 1500;
 				return x;
 			};
 			std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) { return price(cs[x]) < price(cs[y]); });
+			if ((rules & R_DISCARD) && cs[order.back()].l.loc == LOCATION_GRAVE && g_revives.count(cs[order.back()].code) && !g_revives.count(cs[order[0]].code)) sure = true;
 			order.resize(mn);
 			return cards_resp(order);
 		}
 		if (is_cost(hint) || (hint == H_TOGRAVE && !any_theirs)) {
 			// Paying with our own cards: the least valuable, as few as allowed.
+			if ((rules & R_DISCARD) && v.acting_code && !any_theirs && (hint == H_DISCARD || hint == H_TOGRAVE)) {
+				// Discarded by an effect: monsters that pay for it first, the biggest effects (Grapha, then those that summon themselves) in front.
+				auto price = [&](const C& c) {
+					double x = value(c) + brain.card(c.code).keep;
+					if (c.l.loc == LOCATION_HAND && g_discard_gain.count(c.code))
+						x = -3000 + brain.card(c.code).keep - (target_missing(v, me, c.code, 0) ? 0 : base_atk(c.code));
+					return x;
+				};
+				std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) { return price(cs[x]) < price(cs[y]); });
+				order.resize(std::max<uint32_t>(mn, 1u) > mx ? mx : std::max<uint32_t>(mn, 1u));
+				sure = cs[order[0]].l.loc == LOCATION_HAND && g_discard_gain.count(cs[order[0]].code) > 0;
+				return cards_resp(order);
+			}
 			std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) {
 				bool tx = cs[x].l.con != me, ty = cs[y].l.con != me;
 				if (tx != ty) return ty;  // our cards first (opponent's are rarely offered for costs)
@@ -1646,6 +1695,12 @@ struct HeuristicAgent : Agent {
 		}
 		if (hint_gain(hint)) {
 			// Gaining cards (search, revive, special summon): the most valuable, ours or theirs.
+			if ((rules & R_DISCARD) && hint == H_ATOHAND && !any_theirs) {
+				// First copy of the one that destroys and comes back (Grapha), if it is neither in hand nor in the GY.
+				bool have = false;
+				for (uint32_t z : {LOCATION_HAND, LOCATION_GRAVE, LOCATION_MZONE}) for (uint32_t c : query_codes(v.duel, me, z)) have |= g_revives.count(c) && g_discard_gain.count(c);
+				if (!have) for (auto& c : cs) if (g_revives.count(c.code) && g_discard_gain.count(c.code)) { sure = true; std::vector<uint32_t> one_{c.i}; return cards_resp(one_); }
+			}
 			std::stable_sort(order.begin(), order.end(), [&](uint32_t x, uint32_t y) { return value(cs[x]) > value(cs[y]); });
 			order.resize(std::max<uint32_t>(mn, 1u) > mx ? mx : std::max<uint32_t>(mn, 1u));
 			return cards_resp(order);
