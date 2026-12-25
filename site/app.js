@@ -84,6 +84,16 @@ async function gh(path, opts = {}) {
   return type.includes("json") ? r.json() : r.text();
 }
 const repoPath = p => `/repos/${cfg.owner}/${cfg.repo}${p}`;
+// All jobs of a workflow run: GitHub gives at most 100 per page, and a full meta test has about 143
+async function runJobs(id) {
+  const all = [];
+  for (let page = 1; page <= 5; page++) {
+    const r = await gh(repoPath(`/actions/runs/${id}/jobs?per_page=100&page=${page}`));
+    const jobs = (r && r.jobs) || []; all.push(...jobs);
+    if (jobs.length < 100 || (r && r.total_count && all.length >= r.total_count)) break;
+  }
+  return all;
+}
 const enc = p => p.split("/").map(encodeURIComponent).join("/");
 async function getBranch() {
   return cfg.branch ||= LS.get(`branch.${cfg.owner}/${cfg.repo}`, "") || "main"; // fetchTree corrects a wrong guess
@@ -1663,7 +1673,7 @@ pages.jobs = async (app) => {
     if (!$("#jhero")) return false;
     const runs = (r && r.workflow_runs) || [], H = Array.isArray(hist) ? hist : [], last = H[H.length - 1];
     const active = runs.filter(x => x.status !== "completed" && wfOf(x) !== "night.yml");
-    const jobsOf = new Map(await Promise.all(active.map(x => gh(repoPath(`/actions/runs/${x.id}/jobs?per_page=100`)).then(j => [x.id, (j && j.jobs) || []]).catch(() => [x.id, []]))));
+    const jobsOf = new Map(await Promise.all(active.map(x => runJobs(x.id).then(j => [x.id, j]).catch(() => [x.id, []]))));
     const loop = active.find(x => wfOf(x) === "self-play.yml"), waits = active.find(x => wfOf(x) === "loop-wait.yml");
     const heavy = active.filter(x => HEAVY_JOBS.includes(wfOf(x))), gen = last ? last.generation + 1 : null;
     // ---- the big status
@@ -1809,7 +1819,7 @@ pages.meta = async (app) => {
     if (!el) return false;
     if (seen && [...seen].some(id => !busy.some(j => j.id === id))) { Store.runs = null; Store.tree = null; toast("Test finished"); pages.meta(app); return false; }
     seen = new Set(busy.map(j => j.id));
-    const parts = await Promise.all(busy.map(async j => { const r = j.waiting ? null : await gh(repoPath(`/actions/runs/${j.id}/jobs?per_page=100`)).catch(() => null);
+    const parts = await Promise.all(busy.map(async j => { const r = j.waiting ? null : await runJobs(j.id).then(jobs => ({ jobs, total_count: jobs.length })).catch(() => null);
       const p = ((r && r.jobs) || []).filter(x => / of \d+$| vs /.test(x.name)); return [p.filter(x => x.status === "completed").length, p.length]; }));
     const lastFail = list[0] && !list[0].busy && !list[0].ok && list[0].result !== "cancelled" && Date.now() - new Date(list[0].started) < 864e5 ? list[0] : null;
     el.innerHTML = busy.map((j, i) => `<div class="panel jobcard"><b>Testing: ${esc(j.name)}</b>${bar(parts[i][1] ? parts[i][0] / parts[i][1] : 0.02, parts[i][1] ? (parts[i][0] === parts[i][1] ? "adding up the results…" : `${parts[i][0]} of ${parts[i][1]} parts done · started ${ago(j.started)}`) : "getting ready…")}<div class="small muted">The results appear on this page by themselves.</div></div>`).join("")
