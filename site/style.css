@@ -1127,3 +1127,4 @@ td.num:has(> .rpill) { padding-top: 4px; padding-bottom: 4px; }
 @media (max-width: 700px) { .pgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } }
 .pitem .pstat { white-space: nowrap; margin-bottom: 0; }
 .pitem .pmu b { padding: 0 5px; border-radius: 999px; }
+.logo { border-radius: 8px; object-fit: cover; }  /* Core Reinforcement artwork */

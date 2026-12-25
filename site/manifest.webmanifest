@@ -8,8 +8,11 @@
   "background_color": "#0f1420",
   "theme_color": "#0f1420",
   "icons": [
-    { "src": "icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icons/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "https://images.ygoprodeck.com/images/cards_cropped/8057630.jpg",
+      "sizes": "624x624",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
   ]
 }
