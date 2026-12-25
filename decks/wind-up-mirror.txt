@@ -3,46 +3,45 @@
 # variant Mirror Force
 # cover 44095762 Mirror Force
 # main
-3 Cyber Dragon
-1 Sangan
-2 Thunder King Rai-Oh
-2 Tour Guide From the Underworld
 2 Wind-Up Magician
+3 Wind-Up Shark
+3 Wind-Up Warrior
 3 Wind-Up Rabbit
 3 Wind-Up Rat
-3 Wind-Up Shark
-1 Book of Moon
-1 Dark Hole
-1 Heavy Storm
+2 Tour Guide From the Underworld
+1 Edge Imp Sabres
 1 Monster Reborn
-2 Pot of Duality
 1 Raigeki
-2 Twin Twisters
+1 Foolish Burial
+1 Night Beam
+1 Dark Hole
+3 Mystical Space Typhoon
 3 Wind-Up Factory
-3 Dimensional Prison
+2 Zenmaiday
+3 Call of the Haunted
 3 Mirror Force
-3 Storming Mirror Force
+2 Storming Mirror Force
+2 Dimensional Prison
 # extra
+1 Gaia Dragon, the Thunder Charger
+1 Tiras, Keeper of Genesis
+1 Number 61: Volcasaurus
+1 Shark Fortress
+1 Wind-Up Arsenal Zenmaioh
+2 Wind-Up Zenmaister
+1 Number 101: Silent Honor ARK
 1 Abyss Dweller
+1 Number 103: Ragnazero
 1 Castel, the Skyblaster Musketeer
 1 Dark Rebellion Xyz Dragon
-1 Gagaga Cowboy
+1 Wind-Up Zenmaines
+1 M-X-Saber Invoker
 1 Ghostrick Alucard
-1 Leviair the Sea Dragon
-1 Number 101: Silent Honor ARK
-1 Number 39: Utopia
-1 Number 61: Volcasaurus
-1 Tiras, Keeper of Genesis
-1 Wind-Up Arsenal Zenmaioh
-1 Wind-Up Carrier Zenmaity
-2 Wind-Up Zenmaines
-1 Wind-Up Zenmaister
 # side
-2 D.D. Crow
+3 D.D. Crow
 2 Dust Tornado
 2 Light-Imprisoning Mirror
-3 Mystical Space Typhoon
 2 System Down
 2 Trap Stun
-1 Twin Twisters
+3 Twin Twisters
 1 Dimensional Fissure
