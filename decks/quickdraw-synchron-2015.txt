@@ -1,0 +1,40 @@
+# format personal
+# family quickdraw
+# variant 2015 tournament
+# main
+3 Quickdraw Synchron
+2 Junk Synchron
+2 Tuningware
+2 Synchron Explorer
+1 Dandylion
+3 Quillbolt Hedgehog
+1 Spore
+3 Darksea Rescue
+1 Glow-Up Bulb
+2 Level Eater
+1 Jinzo
+1 Plaguespreader Zombie
+1 One for One
+2 Machine Duplication
+1 Raigeki
+1 Dark Hole
+3 Tuning
+2 Mystical Space Typhoon
+1 Torrential Tribute
+2 Call of the Haunted
+2 Mirror Force
+2 Starlight Road
+1 Compulsory Evacuation Device
+# extra
+2 Stardust Dragon
+1 Red Dragon Archfiend
+1 Red Nova Dragon
+1 Shooting Star Dragon
+2 Formula Synchron
+1 Armory Arm
+1 Junk Archer
+1 Junk Destroyer
+1 Drill Warrior
+1 Black Rose Dragon
+1 Junk Gardna
+2 Junk Warrior
