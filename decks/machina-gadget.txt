@@ -1,0 +1,28 @@
+# format personal
+# family gadget
+# variant Machina
+# main
+3 Green Gadget
+1 Machina Cannon
+3 Machina Fortress
+3 Machina Gearframe
+3 Red Gadget
+3 Tin Goldfish
+3 Yellow Gadget
+1 Dark Hole
+1 Monster Reborn
+3 Twin Twisters
+2 Bottomless Trap Hole
+2 Compulsory Evacuation Device
+2 Dimensional Prison
+2 Mirror Force
+2 Solemn Warning
+1 Ultimate Offering
+# extra
+2 Abyss Dweller
+2 Castel, the Skyblaster Musketeer
+1 Daigusto Emeral
+2 Gear Gigant X
+1 Lavalval Chain
+2 Number 101: Silent Honor ARK
+1 Number 11: Big Eye
