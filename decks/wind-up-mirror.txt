@@ -1,7 +1,7 @@
 # format personal
-# cover 81122844 Wind-Up Carrier Zenmaity
 # family Wind-Up
 # variant Mirror Force
+# cover 44095762 Mirror Force
 # main
 1 Sangan
 2 Tour Guide From the Underworld
