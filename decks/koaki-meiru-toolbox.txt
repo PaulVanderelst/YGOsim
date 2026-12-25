@@ -1,0 +1,55 @@
+# format personal
+# family Koa'ki Meiru
+# variant Toolbox
+# main
+1 Koa'ki Meiru Maximus
+1 Redox, Dragon Ruler of Boulders
+3 Koa'ki Meiru Urnight
+2 Koa'ki Meiru Crusader
+1 Koa'ki Meiru Drago
+1 Koa'ki Meiru Beetle
+1 Koa'ki Meiru Overload
+1 Koa'ki Meiru Wall
+1 Koa'ki Meiru Guardian
+1 Koa'ki Meiru Sandman
+1 Koa'ki Meiru Tornado
+1 Koa'ki Meiru Boulder
+2 Summoner Monk
+3 Diamond Core of Koa'ki Meiru
+2 Iron Core of Koa'ki Meiru
+1 Raigeki
+1 Monster Reborn
+2 Forbidden Lance
+2 Mystical Space Typhoon
+2 Fire Formation - Tenki
+2 Dimensional Prison
+1 Torrential Tribute
+1 Compulsory Evacuation Device
+1 Bottomless Trap Hole
+2 Fiendish Chain
+2 Call of the Haunted
+1 Solemn Warning
+# extra
+1 Brotherhood of the Fire Fist - Tiger King
+1 Abyss Dweller
+1 Lavalval Chain
+1 Daigusto Emeral
+1 Gagaga Cowboy
+1 Bujintei Kagutsuchi
+1 Castel, the Skyblaster Musketeer
+1 Diamond Dire Wolf
+2 Number 103: Ragnazero
+1 Dark Rebellion Xyz Dragon
+1 Number 101: Silent Honor ARK
+1 Number 82: Heartlandraco
+1 Number 80: Rhapsody in Berserk
+1 Number 50: Blackship of Corn
+# side
+3 Flying "C"
+1 Dark Hole
+1 Twin Twisters
+3 Spell Shattering Arrow
+2 Stygian Dirge
+1 Soul Drain
+2 Shadow-Imprisoning Mirror
+2 Light-Imprisoning Mirror
