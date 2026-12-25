@@ -188,18 +188,18 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, match = null) {
   app.innerHTML = `<div class="duel">
     <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
     <div class="dpanel"><div id="dq" class="dq"><p class="muted">${match ? `Game ${match.games.length + 1} of the match · ${matchScore(match)}<br>` : ""}Starting… You face ${netGen ? `the computer's best player, generation ${netGen}` : "the computer"}.</p></div>
-      <div class="dtools"><button class="btn small" id="dauto" title="Let the computer answer this one for you" aria-label="Decide for me">🤖<span class="lg"> Decide for me</span></button>
+      <div class="dtools"><button class="btn small" id="dauto" title="Let the computer answer this one for you" aria-label="Decide for me">${ico("bot")}<span class="lg"> Decide for me</span></button>
         <button class="btn small" id="dmore" aria-label="More" aria-expanded="false">⋯</button>
         <div class="dctl"><button class="btn small" id="dack" title="Show the opponent's moves one by one, or all at once"></button>
           <button class="btn small" id="dlist" title="Also list the choices you can tap on the field"></button>
-          <button class="btn small" id="dlogbtn">📜 Log</button><button class="btn small" id="dquit">⚑ Surrender</button></div></div>
+          <button class="btn small" id="dlogbtn">${ico("scroll")} Log</button><button class="btn small" id="dquit">${ico("flag")} Surrender</button></div></div>
       <div id="dlog" class="dlog"></div></div></div>`;
   scrollTo(0, 0);
   $("#dauto").onclick = () => { if (S.q && !S.busy) { S.helped++; send("auto"); } };
   $("#dquit").onclick = () => { if (!S.ended && confirm("Surrender this duel? It counts as a loss.")) finish(1 - S.human, 0, true); };
   $("#dlogbtn").onclick = () => $(".duel").classList.toggle("showlog");
   $("#dlog").onclick = e => { if (!e.target.closest(".lc")) $(".duel").classList.remove("showlog"); };
-  const drawAck = () => { $("#dack").textContent = S.ack ? "👣 Opponent: step by step" : "⏩ Opponent: all at once"; $("#dlist").textContent = S.paneOpen ? "☰ Listing every choice" : "☰ List every choice"; };
+  const drawAck = () => { $("#dack").innerHTML = S.ack ? ico("step") + " Opponent: step by step" : ico("fastforward") + " Opponent: all at once"; $("#dlist").innerHTML = ico("list") + (S.paneOpen ? " Listing every choice" : " List every choice"); };
   $("#dlist").onclick = () => { S.paneOpen = !S.paneOpen; LS.set("play.pane", S.paneOpen ? "open" : "closed"); drawAck(); fitPane(); };
   const more = on => { $(".dtools").classList.toggle("open", on); $("#dmore").setAttribute("aria-expanded", on); };
   $("#dmore").onclick = () => more(!$(".dtools").classList.contains("open"));
@@ -355,7 +355,7 @@ async function sideScreen(app, match, cur, rules, askAll) {
     app.innerHTML = `<div class="sidescreen"><div class="head"><div><h1>Game ${match.games.length + 1}</h1><div class="muted">${matchScore(match)} · against ${esc(match.ai.name)}</div></div></div>
       <div class="panel"><p style="margin-top:0">${start.side.length ? "Tap a card to move it between your deck and your side deck. Hold it to read it." : `This deck has no side deck. Add one on its <a href="#/edit/${encodeURIComponent(start.name)}">edit page</a> for the next match.`}
         <span class="muted">${ai.swaps.length ? `The computer changed ${ai.swaps.length} card${ai.swaps.length > 1 ? "s" : ""}.` : "The computer keeps its deck."}</span></p>
-        ${start.side.length ? `<div class="row"><button class="btn small" id="sauto">💡 Suggest changes</button><button class="btn small" id="sreset" ${n ? "" : "disabled"}>Original deck</button></div>${note ? `<p class="small" style="margin-bottom:0">${note}</p>` : ""}` : ""}</div>
+        ${start.side.length ? `<div class="row"><button class="btn small" id="sauto">${ico("bulb")} Suggest changes</button><button class="btn small" id="sreset" ${n ? "" : "disabled"}>Original deck</button></div>${note ? `<p class="small" style="margin-bottom:0">${note}</p>` : ""}` : ""}</div>
       <div class="deckview flat section"><div>${zone("side", "Side", d.side)}${zone("main", "Main", d.main, start.main.length)}${zone("extra", "Extra", d.extra, start.extra.length)}</div></div>
       <div class="sidebar2"><div class="small">${todo ? `<b class="neg">${todo}</b>` : `<b>${n ? `${n} card${n > 1 ? "s" : ""} changed` : "No cards changed"}</b>`}
         ${choose ? `<label class="check">You lost, so you choose: <select id="sfirst"><option value="1">I go first</option><option value="0" ${first ? "" : "selected"}>computer first</option></select></label>` : `<div class="muted">${first ? "You go" : "The computer goes"} first${last.r === "w" ? ": it lost the last game" : ""}</div>`}</div>
@@ -614,7 +614,10 @@ function fitPane() {
   if (list && matchMedia(PHONE).matches && list.scrollHeight > list.clientHeight + 2) dq.classList.add("strip");
 }
 window.addEventListener("resize", () => { if ($(".duel") && $("#dq")) fitPane(); });
-const optChip = (o, i) => `<button class="chip ${o.dup ? "dup" : ""}" data-i="${i}" ${o.code ? `data-id="${shown(o.code)}"` : ""} ${o.key ? `data-k="${o.key}"` : ""}>${o.code ? `<img src="${img(shown(o.code))}" alt="" onerror="this.style.visibility='hidden'">` : ""}<span><b>${esc(o.code ? cname(o.code) : o.label)}</b>${o.code ? `<small>${esc(o.label)}${o.where ? " · " + esc(o.where) : ""}</small>` : ""}</span></button>`;
+// A choice label may start with a symbol (⚡ activate, ⚔ battle, ⏩ all at once, ✊✋✌ rock-paper-scissors): drawn as an icon
+const LEAD_ICONS = { "⚡": "zap", "⚔": "swords", "⏩": "fastforward", "✊": "rock", "✋": "hand", "✌": "scissors" };
+const labelHtml = s => { s = String(s ?? ""); const n = LEAD_ICONS[s[0]]; return n ? ico(n) + " " + esc(s.slice(1).trim()) : esc(s); };
+const optChip = (o, i) => `<button class="chip ${o.dup ? "dup" : ""}" data-i="${i}" ${o.code ? `data-id="${shown(o.code)}"` : ""} ${o.key ? `data-k="${o.key}"` : ""}>${o.code ? `<img src="${img(shown(o.code))}" alt="" onerror="this.style.visibility='hidden'">` : ""}<span><b>${o.code ? esc(cname(o.code)) : labelHtml(o.label)}</b>${o.code ? `<small>${labelHtml(o.label)}${o.where ? " · " + esc(o.where) : ""}</small>` : ""}</span></button>`;
 // You tapped a glowing card: what it can do, as buttons in the pane.
 function cardMenuFor(prefix) {
   const opts = (S.opts || []).filter(o => o.key && (o.key === prefix || o.key.startsWith(prefix + ".")));
@@ -624,7 +627,7 @@ function cardMenuFor(prefix) {
   drawBoard();
   const dq = $("#dq"), code = opts[0].code, same = opts.every(o => o.code === code);
   dq.innerHTML = `<div class="qt">${same ? esc(cname(code)) : "Choose a card"}</div>
-    <div class="chips menu">${opts.map(o => same ? `<button class="chip do" data-i="${S.opts.indexOf(o)}"><span><b>${esc(o.label)}</b></span></button>` : optChip({ ...o, key: null }, S.opts.indexOf(o))).join("")}</div>
+    <div class="chips menu">${opts.map(o => same ? `<button class="chip do" data-i="${S.opts.indexOf(o)}"><span><b>${labelHtml(o.label)}</b></span></button>` : optChip({ ...o, key: null }, S.opts.indexOf(o))).join("")}</div>
     <div class="row qbtns"><button class="btn" data-back>Back</button>${same ? "<button class=\"btn\" data-info>Read the card</button>" : ""}</div>`;
   fitPane();
   dq.onclick = e => {
@@ -658,7 +661,7 @@ function askOptions(title, opts, extraButtons = [], sub = "", listAll = false) {
   S.redraw = () => askOptions(title, opts, extraButtons, sub, listAll);
   const keys = new Set(opts.filter(o => o.key).map(o => o.key));
   setQ(`<div class="qt">${title}</div>${sub ? `<div class="muted small qsub">${sub}</div>` : ""}<div class="chips">${opts.map(chip).join("")}</div>
-    ${extraButtons.length ? `<div class="row qbtns">${extraButtons.map((b, i) => `<button class="btn ${b.primary ? "primary" : ""}" data-x="${i}">${esc(b.label)}</button>`).join("")}</div>` : ""}`, {
+    ${extraButtons.length ? `<div class="row qbtns">${extraButtons.map((b, i) => `<button class="btn ${b.primary ? "primary" : ""}" data-x="${i}">${labelHtml(b.label)}</button>`).join("")}</div>` : ""}`, {
     actKeys: keys,
     onCardClick: key => cardMenuFor(key),
   });

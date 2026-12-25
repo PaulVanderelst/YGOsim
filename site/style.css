@@ -1137,3 +1137,5 @@ td.num:has(> .rpill) { padding-top: 4px; padding-bottom: 4px; }
 .bvcards .tile { width: 46px; flex: none; }
 .cvs select { min-width: 200px; }
 @media (max-width: 700px) { .bestvs { grid-template-columns: minmax(0, 1fr); } .bvrow { grid-template-columns: minmax(0, 120px) minmax(0, 1fr); } .bvcards .tile { width: 42px; } }
+.jic .ico { width: 18px; height: 18px; }
+.chip b .ico, .qbtns .ico { width: 15px; height: 15px; vertical-align: -2px; margin-right: 2px; }

@@ -419,7 +419,7 @@ function autoCover(d) {
   return best;
 }
 const coverOf = d => d.cover && hasCard(d, d.cover) ? d.cover : autoCover(d);
-const coverButton = d => `<button class="coverbtn" id="cover" title="Change the deck image" aria-label="Change the deck image">${coverOf(d) ? artTag(coverOf(d)) : '<span class="art"></span>'}<i>✎</i></button>`;
+const coverButton = d => `<button class="coverbtn" id="cover" title="Change the deck image" aria-label="Change the deck image">${coverOf(d) ? artTag(coverOf(d)) : '<span class="art"></span>'}<i>${ico("edit")}</i></button>`;
 // Popup to choose the deck image among the deck's own cards; onPick gets a card id, or 0 for automatic.
 function pickCover(d, onPick) {
   const ids = [...new Set([...sortCards(d.extra), ...sortCards(d.main), ...sortCards(d.side)])];
@@ -752,7 +752,7 @@ function duelsView(el, duels, by, redraw) {
       <div class="stat"><b>${(duels.reduce((a, x) => a + x.turns, 0) / t.n).toFixed(1)}</b><span>avg turns</span></div><div class="stat">${dots(duels.slice(0, 10))}<span>latest first</span></div></div></div>
     <div class="${by.length > 1 ? "grid2 " : ""}section">${by.map(([k, title]) => table(title, k)).join("")}</div>
     <div class="panel section"><h2>All duels</h2><div class="duels">${duels.map(x => `<div class="duelrow"><span class="tag ${RES[x.r][2]}" title="${RES[x.r][1]} · you–computer">${RES[x.r][3]}</span><span class="who">${duelSide(x.me)}<span class="muted">vs</span>${duelSide(x.ai)}</span>
-      <span class="muted small what">${x.game ? `match, game ${x.game} · ` : ""}turn ${x.turns} · went ${x.first ? "first" : "second"}${x.why ? " · " + esc(x.why) : ""}${x.helped ? ` · 🤖 helped ${x.helped}×` : ""} · ${fmtDate(x.at)}</span><button type="button" class="btn sm" data-del="${esc(x.id)}" title="Remove this duel from your results" aria-label="Remove this duel">×</button></div>`).join("")}</div></div>`;
+      <span class="muted small what">${x.game ? `match, game ${x.game} · ` : ""}turn ${x.turns} · went ${x.first ? "first" : "second"}${x.why ? " · " + esc(x.why) : ""}${x.helped ? ` · ${ico("bot")} helped ${x.helped}×` : ""} · ${fmtDate(x.at)}</span><button type="button" class="btn sm" data-del="${esc(x.id)}" title="Remove this duel from your results" aria-label="Remove this duel">×</button></div>`).join("")}</div></div>`;
   $$("[data-del]", el).forEach(b => b.onclick = async () => { if (!confirm("Remove this duel from your results?")) return; b.disabled = true; await changeDuels({ del: b.dataset.del }); redraw(); });
 }
 
@@ -831,7 +831,7 @@ const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.max(1, pa
 // One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
 const deckByName = n => allDecks().find(d => d.name === n);
 const DECK_FILTERS = [["all", "All", () => true], ["mine", "My crate", d => d.mine], ["others", "Other decks", d => !d.mine],
-  ["legal", "Legal", d => !validate(d).length], ["illegal", "⚠ Not legal", d => validate(d).length > 0]];
+  ["legal", "Legal", d => !validate(d).length], ["illegal", "Not legal", d => validate(d).length > 0]];
 const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 // null: no match; "": the deck itself matches; else the name of a card in the deck that matches
 function deckMatch(d, query) {
@@ -862,7 +862,7 @@ const deckThumb = name => { const d = deckByName(name); return d ? `<span class=
 const deckSub = d => (versionsOf(d).length > 1 ? versionLabel(d) : "") || formatOf(d)?.name || d.format || `${d.main.length} cards`;
 // The format most decks use: the deck list only names a deck's format when it is a different one.
 const usualFormat = () => { const n = {}; for (const d of Store.decks || []) n[d.format] = (n[d.format] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
-const deckFlags = d => `${d.mine ? '<span title="In my crate">📦</span>' : ""}${validate(d).length ? '<span class="neg" title="Not legal in its format">⚠</span>' : ""}`;
+const deckFlags = d => `${d.mine ? `<span title="In my crate">${ico("crate")}</span>` : ""}${validate(d).length ? `<span class="neg" title="Not legal in its format">${ico("alert")}</span>` : ""}`;
 // Button showing the chosen deck; tapping it should open pickDecks
 // sub: what to show under the name instead of the format and marks (the Play page shows the deck's tier there)
 const deckButton = (id, d, label, sub) => `<button type="button" class="deckbtn" id="${id}">${deckArt(d)}<span class="info"><small>${esc(label)}</small><b>${esc(d ? deckTitle(d) : "Choose a deck")}</b>${verBadge(d)}<small>${sub !== undefined ? sub : d ? `${esc(deckSub(d))} ${deckFlags(d)}` : ""}</small></span><span class="chg">Change</span></button>`;
@@ -1010,7 +1010,7 @@ pages.decks = async (app) => {
     const tiles = pick => fams.flatMap(f => f.all.filter(pick));
     const html = list => `<div class="decks">${list.map(deckCardHtml).join("")}</div>`;
     const own = tiles(d => d.mine), rest = tiles(d => !d.mine);
-    if (!own.length) return (decks.some(d => d.mine) || query ? "" : '<button class="btn cratehint" id="crate">📦 Choose which decks are yours</button>') + html(rest);
+    if (!own.length) return (decks.some(d => d.mine) || query ? "" : `<button class="btn cratehint" id="crate">${ico("crate")} Choose which decks are yours</button>`) + html(rest);
     // your decks in one block (no mark on each deck), then the others
     return `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${own.length}</span> <button class="link" id="crate">change</button></h3>${html(own)}</section>${rest.length ? `<h3 class="group">Other decks</h3>${html(rest)}` : ""}`;
   }
@@ -1023,7 +1023,7 @@ pages.decks = async (app) => {
         <span class="artwrap">${deckArt(d)}</span>
         <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>${verBadge(d)}
           <span class="res"><span data-latest="${esc(d.name)}"><span class="muted">…</span></span>${myScore(d)}</span>
-          <span class="meta">${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">⚠ ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format && d.format !== usualFormat() ? formatOf(d)?.name || d.format : "")}</span></span></span>
+          <span class="meta">${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${ico("alert")} ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format && d.format !== usualFormat() ? formatOf(d)?.name || d.format : "")}</span></span></span>
       </a>`;
   }
   // place in the meta, filled in once the tests have loaded
@@ -1276,17 +1276,17 @@ pages.deck = async (app, name, params) => {
   const issues = validate(d);
   app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}</h1>
       <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div><div class="small" id="dtier">&nbsp;</div></div></div>
-    <div class="row deckbtns"><button class="btn" id="crate"></button><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><button class="btn" id="archive"></button><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">▶ Play</a></div></div>
+    <div class="row deckbtns"><button class="btn" id="crate"></button><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">${ico("edit")} Edit</a><button class="btn" id="archive"></button><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">${ico("play")} Play</a></div></div>
     ${versionTabs(d, x => `#/deck/${encodeURIComponent(x.name)}${tab === "deck" ? "" : "?tab=" + tab}`)}
     <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My duels</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
     <div id="tab"></div>`;
-  if (d.archived) $(".head", app).insertAdjacentHTML("afterend", '<div class="notice" id="archnote">🗄 This deck is archived: it is left out of the deck lists and the meta.</div>');
+  if (d.archived) $(".head", app).insertAdjacentHTML("afterend", `<div class="notice" id="archnote">${ico("archive")} This deck is archived: it is left out of the deck lists and the meta.</div>`);
   else loadMeta().then(meta => {
     const m = meta.byDeck.get(d.name), box = $("#dtier", app); if (!box || !m) return;
     box.innerHTML = m.ranked ? `${tierBadge(m)} <b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank} of ${meta.ranked}${m.changed ? " · list changed since" : ""}</span>` : '<span class="muted">Not ranked in the meta yet</span>';
   }).catch(() => {});
   const archBtn = $("#archive");
-  archBtn.textContent = d.archived ? "🗄 Restore" : "🗄 Archive";
+  archBtn.innerHTML = ico("archive") + (d.archived ? " Restore" : " Archive");
   archBtn.title = d.archived ? "Put it back in the deck lists" : "Put this deck away; you can restore it at any time";
   archBtn.onclick = async () => {
     if (needToken()) return;
@@ -1296,7 +1296,7 @@ pages.deck = async (app, name, params) => {
   };
   const crateBtn = $("#crate");
   if (d.archived) crateBtn.hidden = true;
-  const drawCrate = () => { crateBtn.textContent = d.mine ? "📦 In my crate ✓" : "📦 Add to crate"; crateBtn.title = d.mine ? "Tap to take it out" : ""; crateBtn.classList.toggle("mine", d.mine); };
+  const drawCrate = () => { crateBtn.innerHTML = ico("crate") + (d.mine ? " In my crate" : " Add to crate"); crateBtn.title = d.mine ? "Tap to take it out" : ""; crateBtn.classList.toggle("mine", d.mine); };
   drawCrate();
   crateBtn.onclick = async () => {
     if (needToken()) return;
@@ -1413,7 +1413,7 @@ pages.test = async (app, _, params) => {
         <label class="field">Seed<input id="seed" type="number" value="${Math.floor(Math.random() * 100000)}"></label>
       </div></details>
       <div id="warn" class="section"></div>
-      <div class="row spread"><span id="summary" class="muted"></span><button class="btn primary" id="go">⚔ Start test</button></div>
+      <div class="row spread"><span id="summary" class="muted"></span><button class="btn primary" id="go">${ico("test")} Start test</button></div>
     </div>`;
   const draw = () => {
     const rr = state.mode === "round-robin";
@@ -1632,21 +1632,21 @@ const HEAVY_JOBS = ["fight.yml", "deck-search.yml", "train.yml", "combos.yml", "
 const strip = (t, re) => (t || "").replace(re, "").replace(/ · \d+ min$/, "").replace(/ · \d+ × \d+ min$/, "");
 // every GitHub workflow in plain words: icon, colour, name
 const JOBS = {
-  "self-play.yml": { ic: "🔁", c: "learn", name: (x, g) => g ? `Learning · generation ${g}` : "Learning · one generation" },
-  "loop-wait.yml": { ic: "⏸️", c: "wait", name: () => "Learning paused, waiting" },
-  "fight.yml": { ic: "⚔️", c: "test", name: x => "Meta test · " + strip(x.display_title, /^(Test|Fight): /) },
-  "train.yml": { ic: "🧠", c: "train", name: x => "Training " + strip(x.display_title, /^Train: /) },
-  "deck-search.yml": { ic: "🔎", c: "test", name: x => "Deck search · " + strip(x.display_title, /^Deck search: /).replace(/ \(.*$/, "") },
-  "combos.yml": { ic: "📘", c: "test", name: () => "Combos and weaknesses" },
-  "bench.yml": { ic: "📏", c: "test", name: () => "Benchmark" },
-  "exam.yml": { ic: "🎓", c: "test", name: () => "Strength exam" },
-  "auto-train.yml": { ic: "🧠", c: "train", name: () => "Automatic training" },
-  "night.yml": { ic: "🌙", c: "site", name: () => "Backup check" },
-  "pages.yml": { ic: "🌐", c: "site", name: () => "Updating the site" },
-  "web-engine.yml": { ic: "⚙️", c: "site", name: () => "Updating the browser engine" },
-  "convert-decks.yml": { ic: "🗂️", c: "site", name: () => "Converting deck lists" },
+  "self-play.yml": { ic: ico("loop"), c: "learn", name: (x, g) => g ? `Learning · generation ${g}` : "Learning · one generation" },
+  "loop-wait.yml": { ic: ico("pause"), c: "wait", name: () => "Learning paused, waiting" },
+  "fight.yml": { ic: ico("swords"), c: "test", name: x => "Meta test · " + strip(x.display_title, /^(Test|Fight): /) },
+  "train.yml": { ic: ico("brain"), c: "train", name: x => "Training " + strip(x.display_title, /^Train: /) },
+  "deck-search.yml": { ic: ico("search"), c: "test", name: x => "Deck search · " + strip(x.display_title, /^Deck search: /).replace(/ \(.*$/, "") },
+  "combos.yml": { ic: ico("book"), c: "test", name: () => "Combos and weaknesses" },
+  "bench.yml": { ic: ico("ruler"), c: "test", name: () => "Benchmark" },
+  "exam.yml": { ic: ico("exam"), c: "test", name: () => "Strength exam" },
+  "auto-train.yml": { ic: ico("brain"), c: "train", name: () => "Automatic training" },
+  "night.yml": { ic: ico("moon"), c: "site", name: () => "Backup check" },
+  "pages.yml": { ic: ico("globe"), c: "site", name: () => "Updating the site" },
+  "web-engine.yml": { ic: ico("cog"), c: "site", name: () => "Updating the browser engine" },
+  "convert-decks.yml": { ic: ico("files"), c: "site", name: () => "Converting deck lists" },
 };
-const jobOf = x => JOBS[wfOf(x)] || { ic: "⚙️", c: "site", name: () => x.display_title || x.name };
+const jobOf = x => JOBS[wfOf(x)] || { ic: ico("cog"), c: "site", name: () => x.display_title || x.name };
 const mins = (a, b = Date.now()) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
 const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
 
@@ -1731,10 +1731,10 @@ pages.jobs = async (app) => {
         <div class="jact"><a class="link small" href="${esc(x.html_url)}" target="_blank" rel="noopener">details</a>${cfg.token ? `<button class="link small neg" data-cancel="${x.id}">stop</button>` : ""}</div></div>`; }).join("")}</div>` : "";
     // ---- what comes next
     const nw = nextWindow(), steps = [];
-    if (loop) steps.push(["🔁", "Next generation", "right after this one"]);
-    else if (heavy.length || waits) steps.push(["🔁", "Learning resumes", "when the machines are free"]);
-    steps.push(["🔁", "Each generation", `${GEN} min on ${esc(rolesText(lcfg.roles))}, ~${MERGE} min to measure`]);
-    if (nw) steps.push(["🗓️", inWindow() ? "Sunday break, now" : `Sunday break · ${day(nw)}`, `${hm(nw)}–${hm(new Date(Date.UTC(nw.getUTCFullYear(), nw.getUTCMonth(), nw.getUTCDate(), +win.end_utc)))}: meta update`]);
+    if (loop) steps.push([ico("loop"), "Next generation", "right after this one"]);
+    else if (heavy.length || waits) steps.push([ico("loop"), "Learning resumes", "when the machines are free"]);
+    steps.push([ico("loop"), "Each generation", `${GEN} min on ${esc(rolesText(lcfg.roles))}, ~${MERGE} min to measure`]);
+    if (nw) steps.push([ico("calendar"), inWindow() ? "Sunday break, now" : `Sunday break · ${day(nw)}`, `${hm(nw)}–${hm(new Date(Date.UTC(nw.getUTCFullYear(), nw.getUTCMonth(), nw.getUTCDate(), +win.end_utc)))}: meta update`]);
     $("#jnext").innerHTML = `<ol class="jtime">${steps.map(([ic, t, d]) => `<li><span class="jic">${ic}</span><div><b>${t}</b><div class="small muted">${d}</div></div></li>`).join("")}</ol>`;
     // ---- done recently (site upkeep only when it failed)
     const RES = { success: ["good", "done"], failure: ["bad", "failed"], cancelled: ["grey", "stopped"], skipped: ["grey", "skipped"] };
@@ -1793,7 +1793,7 @@ pages.meta = async (app) => {
     <div class="panel mtest"><div class="small">${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}</div>
       <div class="btnrow">${partial ? `<button class="btn primary" id="msome">${ico("test")} Test those ${stale.length} <small>~${timeText(testMinutes(some, GAMES, true))}</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">${ico("test")} Test all decks <small>~${timeText(testMinutes(all, GAMES, true))}</small></button><a class="btn" href="#/test">Custom…</a></div></div>
     ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
-      return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}${r.changed ? '<span class="flag" title="Its list changed since the last test">✎</span>' : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
+      return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}${r.changed ? '<span class="flag" title="Its list changed since the last test">${ico("edit")}</span>' : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
       <p class="small muted">Tap a deck for its matchups and best cards.${ranked.some(r => r.changed) ? " ✎ = the list changed since its last test." : ""}</p></div>` : ""}
     <div id="mreal"></div>
     ${rest.length ? `<div class="panel section"><h2>Not ranked yet</h2><p class="small muted">Tested against fewer than half of the other decks.</p><div class="tdecks">${rest.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats">${deckArt(deckByName(r.deck))}<b>${r.opp.length}/${N - 1}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}</a>`).join("")}</div></div>` : ""}
@@ -1980,7 +1980,7 @@ function drawSettings(app) {
       <p class="small muted">The app keeps decks, the computer player, card scripts and pictures on this device, so you can play without internet.
       Duels you play offline are sent to GitHub when you're back online. Tests and saving decks need the internet.</p>
       <div id="offstatus" class="small"></div>
-      <div class="row section"><button class="btn" id="offnow">⬇ Update offline copy now</button><span id="offprog" class="small muted"></span></div></div>
+      <div class="row section"><button class="btn" id="offnow">${ico("download")} Update offline copy now</button><span id="offprog" class="small muted"></span></div></div>
     <div class="panel"><h2>Set up your phone or another computer</h2>
       <p class="small muted">Shows a QR code and a link that carry these settings, token included. Scan it with your phone's camera and the site opens ready to use.
       Anyone who gets this code or link can change your repository: only scan or open it on your own devices, and don't send it to others.</p>
@@ -2044,7 +2044,7 @@ async function updateConn() {
   const el = $("#conn");
   const waiting = lsJSON("duelsPending", []).length + await outboxCount();
   const wait = waiting ? ` · ${waiting} to send` : "";
-  if (isOffline()) { el.className = "conn off"; el.textContent = "📴 Offline" + wait; el.title = "Playing and browsing work. Saving and tests wait for the internet."; return; }
+  if (isOffline()) { el.className = "conn off"; el.innerHTML = ico("offline") + " Offline" + esc(wait); el.title = "Playing and browsing work. Saving and tests wait for the internet."; return; }
   el.className = "conn " + (cfg.token ? "ok" : "ro");
   el.textContent = `${player() || "Register"}${cfg.token ? wait : ""}`;
   el.title = `${cfg.token ? waiting ? "Saved on this device, will be sent to GitHub. " : "Connected. " : "This device can't save to GitHub. "}Tap to change player`;
@@ -2147,7 +2147,7 @@ async function route() {
   try { await pages[page](app, arg, new URLSearchParams(query || "")); window.scrollTo(0, 0); if (page === "settings" && $("#setts")) $("#setts").scrollIntoView(); }
   catch (e) {
     console.error(e);
-    app.innerHTML = e.offline ? `<div class="notice">📴 ${esc(e.message)}</div><p><a class="btn" href="#/play">Play a duel</a> <a class="btn" href="#/decks">Decks</a></p>`
+    app.innerHTML = e.offline ? `<div class="notice">${ico("offline")} ${esc(e.message)}</div><p><a class="btn" href="#/play">Play a duel</a> <a class="btn" href="#/decks">Decks</a></p>`
       : `<div class="notice err">${esc(e.message)}</div>${e.status === 404 || /not found/i.test(e.message) || e.status === 401 ? '<p><a class="btn" href="#/settings">Check settings</a></p>' : ""}`;
   }
 }
