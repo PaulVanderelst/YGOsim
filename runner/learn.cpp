@@ -390,7 +390,7 @@ static int fit_mode(Net& net, Args& a, const Num& num, int threads, uint64_t see
 
 static int expert_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, int threads, uint64_t seed) {
 	double minutes = num("minutes", 10);
-	g_expert.sims = (int)num("sims", 32); g_expert.consider = (int)num("consider", 8); g_expert.c_scale = num("cscale", 0.1); g_expert.noise = num("noise", 1) > 0;
+	g_expert.sims = (int)num("sims", 32); g_expert.consider = (int)num("consider", 8); g_expert.c_scale = num("cscale", 0.1); g_expert.noise = num("noise", 1) > 0; g_expert.per_option = (int)num("per-option", 0);
 	g_search.procs = (int)num("procs", threads); g_search.horizon = (int)num("horizon", 1); g_search.net = &net; g_search.fair = true;
 	g_game_seconds = num("game-seconds", 1200);
 	bl::Belief belief;
@@ -404,7 +404,9 @@ static int expert_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	g_stuck = [&] { net.save_file(a["out"], false); };
 	watchdog((int)num("watchdog", 1500));
 	long games = 0, lessons = 0, errors = 0; double kl = 0, vl = 0; long fn = 0;
-	printf("thinking player: %d play-outs per decision, at most %d options, %d at a time, %d turn(s) ahead\n", g_expert.sims, g_expert.consider, g_search.procs, g_search.horizon); fflush(stdout);
+	if (g_expert.per_option > 0) printf("thinking player: search as the Play page, %d play-outs per plausible option, %d at a time\n", g_expert.per_option, g_search.procs);
+	else printf("thinking player: %d play-outs per decision, at most %d options, %d at a time, %d turn(s) ahead\n", g_expert.sims, g_expert.consider, g_search.procs, g_search.horizon);
+	fflush(stdout);
 	for (int it = 1; secs() < minutes * 60; it++) {
 		size_t fresh = 0;
 		for (int gi = 0; gi < per && secs() < minutes * 60; gi++) {
@@ -465,7 +467,7 @@ struct LiveSearch : SearchAgent {  // the search player reads the life points fr
 	}
 };
 static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, uint64_t seed) {
-	g_expert.sims = (int)num("sims", 32); g_expert.consider = (int)num("consider", 8); g_expert.c_scale = num("cscale", 0.1); g_expert.noise = false;
+	g_expert.sims = (int)num("sims", 32); g_expert.consider = (int)num("consider", 8); g_expert.c_scale = num("cscale", 0.1); g_expert.noise = false; g_expert.per_option = (int)num("per-option", 0);
 	g_search.procs = (int)num("procs", 2); g_search.net = &net; g_search.fair = true; g_search.rollouts = (int)num("rollouts", 20);
 	g_game_seconds = num("game-seconds", 1800);
 	bl::Belief belief;
@@ -476,6 +478,7 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	double won = 0; int n = 0, errors = 0;
 	if (!a.count("a")) a["a"] = "expert";
 	if (a["a"] == "search-guess") printf("search with the guesser (%s) vs search (%d play-outs per option)\n", g_belief ? "on" : "MISSING", g_search.rollouts);
+	else if (g_expert.per_option > 0) printf("expert, search style (%d play-outs per option, guesser %s) vs search (%d play-outs per option)\n", g_expert.per_option, g_belief ? "on" : "off", g_search.rollouts);
 	else printf("expert (%d play-outs, %d options, guesser %s) vs search (%d play-outs per option)\n", g_expert.sims, g_expert.consider, g_belief ? "on" : "off", g_search.rollouts);
 	fflush(stdout);
 	for (int gi = 0; gi < games && secs() < minutes * 60; gi++) {

@@ -105,6 +105,20 @@ jobs:
           pattern: part-*
           path: parts
           merge-multiple: true
+      # replay buffer: the lessons of the 3 generations before this one, kept in the Actions cache
+      - name: Which generation
+        id: gen
+        run: |
+          scripts/selfplay.sh fetch pre >/dev/null
+          G=$(python3 -c "import json,os; p='pre/history.json'; print(len(json.load(open(p))) + 1 if os.path.exists(p) else 1)")
+          echo "g=$G" >> "$GITHUB_OUTPUT"; echo "g1=$((G - 1))" >> "$GITHUB_OUTPUT"; echo "g2=$((G - 2))" >> "$GITHUB_OUTPUT"; echo "g3=$((G - 3))" >> "$GITHUB_OUTPUT"
+          rm -rf pre
+      - uses: actions/cache/restore@v4
+        with: { path: 'old/g${{ steps.gen.outputs.g1 }}', key: 'lessons-g${{ steps.gen.outputs.g1 }}' }
+      - uses: actions/cache/restore@v4
+        with: { path: 'old/g${{ steps.gen.outputs.g2 }}', key: 'lessons-g${{ steps.gen.outputs.g2 }}' }
+      - uses: actions/cache/restore@v4
+        with: { path: 'old/g${{ steps.gen.outputs.g3 }}', key: 'lessons-g${{ steps.gen.outputs.g3 }}' }
       - name: Average, measure, save, publish if better
         shell: bash
         env:
@@ -116,6 +130,11 @@ jobs:
           scripts/selfplay.sh save state
           scripts/selfplay.sh publish state
           if [ -f state/publish.bin ]; then gh workflow run pages.yml --ref main || true; fi
+          mkdir -p "old/g${{ steps.gen.outputs.g }}"; cp parts/lessons-*.les "old/g${{ steps.gen.outputs.g }}/" 2>/dev/null || true
+      - uses: actions/cache/save@v4
+        if: ${{ hashFiles(format('old/g{0}/*.les', steps.gen.outputs.g)) != '' }}
+        continue-on-error: true
+        with: { path: 'old/g${{ steps.gen.outputs.g }}', key: 'lessons-g${{ steps.gen.outputs.g }}' }
       - name: Next generation
         env:
           GH_TOKEN: ${{ github.token }}

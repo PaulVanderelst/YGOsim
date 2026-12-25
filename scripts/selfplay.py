@@ -21,9 +21,13 @@ if not files: sys.exit("no networks to merge")
 def learn(*a): return subprocess.run(["./learn", *a], capture_output=True, text=True, check=True).stdout
 print(learn("average", "--out", P("new.bin"), *files))
 # the lessons of all thinking machines together (expert iteration's learner): the averaged network learns from all of them
+# plus those of the last generations (folder "old", restored by the workflow): a replay buffer, as AlphaZero and KataGo keep,
+# so that one generation's games don't pull the network away from what it learned just before
 lessons = sorted(glob.glob(parts + "/lessons-*.les"))
-if lessons:
-    try: print(learn("fit", "--in", P("new.bin"), "--out", P("new.bin"), "--lessons", ",".join(lessons), "--epochs", "3"))
+older = sorted(glob.glob("old/*/lessons-*.les"))
+if lessons or older:
+    print("lessons: %d files of this generation, %d of the 3 before" % (len(lessons), len(older)))
+    try: print(learn("fit", "--in", P("new.bin"), "--out", P("new.bin"), "--lessons", ",".join(lessons + older), "--epochs", "2"))
     except Exception as e: print("lessons not used:", e)
 hist = json.load(open(P("history.json"))) if os.path.exists(P("history.json")) else []
 gen = len(hist) + 1

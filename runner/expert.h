@@ -26,6 +26,10 @@ struct ExpertConfig {
 	double c_visit = 50, c_scale = 0.1;  // how strongly found win chances correct the network: sigma(q) = (c_visit + most play-outs) * c_scale * q
 	bool noise = true;      // training: Gumbel noise chooses which options are tried and which is played
 	int rollout_seconds = 20;  // a play-out that takes longer is given up (some card loops never end)
+	// > 0: search like the Play page (runner/search.h), measured stronger on 24 Dec 2026 (the network's top 8 with 16-32
+	// play-outs won only 42-44% against it): every option the network finds plausible, this many play-outs per option on
+	// average, the better half by win rate gets more, the best win rate is played. The lessons are made the same way.
+	int per_option = 0;
 };
 inline ExpertConfig g_expert;
 inline const bl::Belief* g_belief = nullptr;
@@ -107,13 +111,41 @@ struct ExpertAgent : NetAgent {
 		for (size_t i = 0; i < q.opts.size(); i++) if (!last_out[i]) logit[i] = last_logit[i];
 		if (g_expert.noise) for (size_t i : cand) { double u = std::uniform_real_distribution<double>(1e-12, 1.0)(rng); g[i] = -std::log(-std::log(u)); }
 		std::vector<size_t> alive = cand;
-		std::sort(alive.begin(), alive.end(), [&](size_t a, size_t b) { return g[a] + logit[a] > g[b] + logit[b]; });
-		if ((int)alive.size() > g_expert.consider) alive.resize((size_t)g_expert.consider);
+		const bool style_search = g_expert.per_option > 0;
+		if (style_search) {
+			alive.clear();
+			for (size_t i : cand) { auto it = plausible.find(q.resp[i]); if (q.resp[i] == base || g_search.min_prob <= 0 || (it != plausible.end() && it->second >= g_search.min_prob)) alive.push_back(i); }
+			if (alive.size() < 2) return base;
+		} else {
+			std::sort(alive.begin(), alive.end(), [&](size_t a, size_t b) { return g[a] + logit[a] > g[b] + logit[b]; });
+			if ((int)alive.size() > g_expert.consider) alive.resize((size_t)g_expert.consider);
+		}
 		// the guessed hidden cards, once for all play-outs of this decision
 		if (g_belief) bl::belief_weights(*g_belief, *net, v, me, g_belief_codes, g_belief_weights); else { g_belief_codes.clear(); g_belief_weights.clear(); }
 		std::vector<double> sum(q.opts.size(), 0); std::vector<int> cnt(q.opts.size(), 0);
 		auto Q = [&](size_t i) { return cnt[i] ? sum[i] / cnt[i] : 0.5; };
 		auto sigma = [&](double qv) { int mx = 0; for (int c : cnt) mx = std::max(mx, c); return (g_expert.c_visit + mx) * g_expert.c_scale * qv; };
+		size_t best = alive[0];
+		if (style_search) {
+			// successive halving as runner/search.h: everyone gets 2 play-outs, the better half twice as many, ... until the budget is spent
+			auto mean = [&](size_t i) { return cnt[i] ? Q(i) + (q.resp[i] == base ? g_search.bonus : 0.0) : -1.0; };
+			long budget = (long)g_expert.per_option * (long)alive.size(); int per = 2, salt = 0;
+			std::vector<size_t> live = alive;
+			while (budget > 0 && !live.empty()) {
+				std::vector<size_t> jobs;
+				for (int k = 0; k < per; k++) for (size_t i : live) jobs.push_back(i);
+				if ((long)jobs.size() > budget) jobs.resize((size_t)budget);
+				budget -= (long)jobs.size();
+				run(v, me, q.resp, jobs, salt, sum, cnt);
+				salt += (int)jobs.size();
+				if (live.size() <= 2) { if (budget > 0) { per = (int)std::max<long>(1, budget / (long)live.size()); continue; } break; }
+				std::sort(live.begin(), live.end(), [&](size_t a, size_t b) { return mean(a) > mean(b); });
+				live.resize((live.size() + 1) / 2);
+				per *= 2;
+			}
+			double bv = -2;
+			for (size_t i : alive) if (cnt[i] && mean(i) > bv) { bv = mean(i); best = i; }
+		} else {
 		int rounds = std::max(1, (int)std::ceil(std::log2((double)alive.size())));
 		int budget = std::max(g_expert.sims, 2 * (int)alive.size()), salt = 0;
 		while (true) {
@@ -127,7 +159,8 @@ struct ExpertAgent : NetAgent {
 			alive.resize((alive.size() + 1) / 2);
 			if (alive.size() == 1) break;
 		}
-		size_t best = alive[0];
+		best = alive[0];
+		}
 		// the lesson: completed win chances (options not tried count as the mixed value), corrected opinion
 		double vnet = 0.5 + 0.5 * last_value, pis = 0, piq = 0; int tot = 0;
 		{

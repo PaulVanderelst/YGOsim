@@ -524,3 +524,29 @@ So the Play page already uses the strongest player we have, and it stays as it i
 - The expert role of the learning loop learns from a thinker that is weaker than plain search (it tries at most 8 options with
   few play-outs). Its lessons could be better with a stronger thinker, for example more play-outs or search-style budgets.
 - The guesser does not yet make play-outs better: about 25% closer than random on hidden cards, but no measurable effect on wins.
+
+## Review of the learning loop and what changed (25 Dec 2026)
+
+Seen: generations 34-51 never beat generation 33 and slowly slipped (51: 45% against it, the network gap to the pool grew,
+the guesser's error went from 3.2 to 3.5). Likely cause: the thinking player that wrote the lessons (the network's top 8
+options, 24 play-outs per decision) is weaker than the plain search of the Play page (42-44% against it, see above). Once the
+network had caught up with that teacher there was nothing left to learn, and the self-play networks averaged into it pulled it around.
+
+Ideas weighed (no web search was available, so from the published work):
+
+| Idea | Expected gain | Cost | Decision |
+|---|---|---|---|
+| Teacher = the strongest search we have (all plausible options, 20 play-outs each, successive halving) | high | ~5x fewer lessons per hour | done (`learn expert --per-option 20`) |
+| Pure expert iteration (AlphaZero): almost every machine makes lessons | high: self-play (REINFORCE) never beat the thinking player | none | done: roles expert:10, league:1, exploit:1 |
+| Replay buffer: learn from the lessons of the last 3 generations too (AlphaZero, KataGo) | medium-high: against drift | Actions cache | done (merge job) |
+| Hidden-card guesser machine | none measured (49.2% of 1465 games) | 1 machine | paused; the last model stays |
+| Weakness hunters | watchdog, all under 50% | 2 machines | 1 kept |
+| Shorter play-outs ended by the network's win estimate (AlphaZero's value instead of full rollouts) | maybe high: many more play-outs per second | must be measured (learn versus) | next |
+| Playout-cap randomization (KataGo: full search on a quarter of the moves, fast moves elsewhere) | medium: more games per hour | small | after the above |
+| Bigger network | medium, once lessons are plentiful | new network format for the app | later |
+| ReBeL / Student of Games / DeepNash (game-theoretic, hidden information) | high in theory | GPU, public-belief search the engine can't do | no |
+| DouZero-style massive self-play without search | proven for card games | far more games than we can play | no |
+
+The flywheel: the play-outs are played by the network itself, so a better network makes a better search, which writes
+better lessons. The Play page uses the same search, so Paul's opponent gets stronger with every published generation.
+Watch on the Training page: "vs best" should climb above 53% again and the rating should rise.

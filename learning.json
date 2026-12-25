@@ -2,9 +2,9 @@
   "always": true,
   "workers": 12,
   "minutes": 30,
-  "roles": "expert:6,league:3,exploit:2,belief:1",
+  "roles": "expert:10,league:1,exploit:1",
   "generations_per_run": 12,
-  "note": "Learning loop of the computer player (workflow Self-play learning). Night training checks every 30 minutes and starts it when nothing runs. always=false: only at night (18:00-05:00 UTC). roles: machines per role, see .github/workflows/self-play.yml. Machines (GitHub runs about 20 at a time): a heavy job started by hand (meta test, deck search, deck training, combos, benchmark, exam) goes first and the loop waits for it; automatic heavy work (meta update) runs only in heavy_window (weekday 6 = Sunday, hours UTC), when the loop pauses. See scripts/window.py.",
+  "note": "Learning loop of the computer player (workflow Self-play learning). Night training checks every 30 minutes and starts it when nothing runs. always=false: only at night (18:00-05:00 UTC). roles: machines per role, see .github/workflows/self-play.yml. Machines (GitHub runs about 20 at a time): a heavy job started by hand (meta test, deck search, deck training, combos, benchmark, exam) goes first and the loop waits for it; automatic heavy work (meta update) runs only in heavy_window (weekday 6 = Sunday, hours UTC), when the loop pauses. See scripts/window.py. Since 25 Dec 2026: the thinking machines search as the Play page does (measured strongest); lessons of the last 3 generations are kept (replay buffer); the guesser machine is paused (no measured gain), see docs/agents.md.",
   "heavy_window": {
     "weekday": 6,
     "start_utc": 7,
