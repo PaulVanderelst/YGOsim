@@ -4,10 +4,10 @@
 3 Brotherhood of the Fire Fist - Gorilla
 3 Brotherhood of the Fire Fist - Spirit
 3 Brotherhood of the Fire Fist - Rooster
-2 Brotherhood of the Fire Fist - Raven
+3 Brotherhood of the Fire Fist - Raven
 2 Coach Soldier Wolfbark
 3 Fire Formation - Tenki
-2 Fire Formation - Tensu
+3 Fire Formation - Tensu
 1 Fire Formation - Gyokkou
 1 Dark Hole
 1 Monster Reborn
@@ -18,7 +18,6 @@
 1 Solemn Warning
 1 Torrential Tribute
 2 Fiendish Chain
-2 Fire Formation - Domei
 1 Compulsory Evacuation Device
 1 Dimensional Prison
 1 Breakthrough Skill
