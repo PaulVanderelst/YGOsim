@@ -1,0 +1,47 @@
+# format personal
+# main
+3 Karakuri Komachi mdl 224 "Ninishi"
+2 Karakuri Merchant mdl 177 "Inashichi"
+1 Karakuri Ninja mdl 7749 "Nanashick"
+2 Karakuri Ninja mdl 919 "Kuick"
+2 Karakuri Soldier mdl 236 "Nisamu"
+3 Karakuri Strategist mdl 248 "Nishipachi"
+2 Karakuri Watchdog mdl 313 "Saizan"
+2 Psychic Commander
+1 Redox, Dragon Ruler of Boulders
+2 Emergency Teleport
+3 Instant Fusion
+2 Iron Call
+1 Limiter Removal
+1 Book of Moon
+2 Mystical Space Typhoon
+1 Dark Hole
+1 Monster Reborn
+1 Bottomless Trap Hole
+2 Breakthrough Skill
+2 Call of the Haunted
+1 Solemn Warning
+3 Trap Stun
+# extra
+2 Panzer Dragon
+1 Black Rose Dragon
+1 Crimson Blader
+3 Karakuri Shogun mdl 00 "Burei"
+3 Karakuri Steel Shogun mdl 00X "Bureido"
+1 Leo, the Keeper of the Sacred Tree
+1 Naturia Barkion
+1 Naturia Beast
+1 Scrap Dragon
+1 Divine Dragon Knight Felgrand
+# side
+2 D.D. Crow
+1 Mystical Space Typhoon
+1 Prohibition
+1 Chaos Trap Hole
+2 Light-Imprisoning Mirror
+1 Mind Drain
+1 Mistake
+1 Rivalry of Warlords
+2 Shadow-Imprisoning Mirror
+1 Soul Drain
+2 Dimensional Prison
