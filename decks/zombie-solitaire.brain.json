@@ -1,0 +1,777 @@
+{
+ "deck": "zombie",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.209,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0.15,
+  "chain_vs_attack": 0.6,
+  "chain_opp_turn": 0.15,
+  "chain_own_turn": 0.374,
+  "chain_vs_summon": 0.57,
+  "set_below_atk": 1343.629
+ },
+ "cards": {
+  "44508094": {
+   "play": 1.0,
+   "chain": 0.814,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Stardust Dragon"
+  },
+  "7391448": {
+   "play": 1.0,
+   "chain": 0.4,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Goyo Guardian"
+  },
+  "48739166": {
+   "play": 1.263,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 101: Silent Honor ARK"
+  },
+  "6021033": {
+   "play": 0.504,
+   "chain": 1.0,
+   "pick": -515.095,
+   "keep": 0.0,
+   "name": "Doomkaiser Dragon"
+  },
+  "77044671": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -1524.68,
+   "keep": 0.0,
+   "name": "Pyramid Turtle"
+  },
+  "50321796": {
+   "play": 2.561,
+   "chain": 1.0,
+   "pick": -266.169,
+   "keep": 0.0,
+   "name": "Brionac, Dragon of the Ice Barrier"
+  },
+  "92826944": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 434.604,
+   "keep": 0.0,
+   "name": "Mezuki"
+  },
+  "70342110": {
+   "play": 1.0,
+   "chain": 0.812,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dimensional Prison"
+  },
+  "16195942": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 639.824,
+   "keep": 0.0,
+   "name": "Dark Rebellion Xyz Dragon",
+   "aim": 0
+  },
+  "57281778": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -1298.702,
+   "name": "Ryu Kokki"
+  },
+  "12580477": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 285.658,
+   "keep": -681.995,
+   "name": "Raigeki"
+  },
+  "38250531": {
+   "play": 0.638,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Crimson Knight Vampire Bram"
+  },
+  "48976825": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 505.22,
+   "keep": 0.0,
+   "name": "Burial from a Different Dimension"
+  },
+  "5186893": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -816.758,
+   "name": "Red-Eyes Zombie Dragon"
+  },
+  "73580471": {
+   "play": 1.0,
+   "chain": 0.329,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Black Rose Dragon",
+   "aim": 0
+  },
+  "84749824": {
+   "play": 0.222,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Solemn Warning"
+  },
+  "52687916": {
+   "play": 0.854,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Trishula, Dragon of the Ice Barrier"
+  },
+  "59969392": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 208.839,
+   "name": "Archfiend Zombie-Skull"
+  },
+  "29401950": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 435.246,
+   "keep": 0.0,
+   "name": "Bottomless Trap Hole"
+  },
+  "50078509": {
+   "play": 2.107,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Fiendish Chain"
+  }
+ },
+ "training": {
+  "list": "b8db5458",
+  "player": 3,
+  "finished": "2026-12-23T00:50:53+00:00",
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "infernity",
+   "infernoid",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "sylvan",
+   "volcanic-control",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 80,
+  "kept_changes": 12,
+  "minutes": 189.5,
+  "validation": {
+   "games": 11600,
+   "win_rate_before": 0.6475,
+   "win_rate_after": 0.6439,
+   "margin95": 0.0087
+  },
+  "sessions": 1,
+  "log": [
+   {
+    "at": "2026-12-23T00:50:53+00:00",
+    "before": 0.6475,
+    "after": 0.6439,
+    "minutes": 190,
+    "opponents": 29
+   }
+  ],
+  "history": [
+   {
+    "iteration": 1,
+    "change": "chain_vs_summon 0.75 -> 0.75; Fiendish Chain.pick 0.00 -> -729.34; Archfiend Zombie-Skull.pick 0.00 -> -706.28",
+    "old": 0.6552,
+    "new": 0.6534,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "chain_vs_attack 0.60 -> 0.51",
+    "old": 0.6586,
+    "new": 0.6621,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Stardust Dragon.chain 1.00 -> 0.81; battle_eagerness 1.00 -> 1.21; Goyo Guardian.chain 1.00 -> 0.40",
+    "old": 0.6517,
+    "new": 0.6534,
+    "kept": true
+   },
+   {
+    "iteration": 4,
+    "change": "Scrap Dragon.aim +1 -> +0; Crimson Knight Vampire Bram.aim +1 -> -1; Dimensional Prison.aim +1 -> +0",
+    "old": 0.6534,
+    "new": 0.6534,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Uni-Zombie.keep 0.00 -> 967.41; Trishula, Dragon of the Ice Barrier.chain 1.00 -> 1.95; Scrap Dragon.keep 0.00 -> -317.17",
+    "old": 0.6466,
+    "new": 0.6466,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Crimson Knight Vampire Bram.pick 0.00 -> -952.69; Zombie Master.play 1.00 -> 2.07",
+    "old": 0.631,
+    "new": 0.6293,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Red-Eyes Zombie Dragon.keep 0.00 -> -351.73",
+    "old": 0.619,
+    "new": 0.619,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Scrap Dragon.aim +1 -> +0; Book of Life.keep 0.00 -> -3216.10; Dark Rebellion Xyz Dragon.aim +1 -> -1",
+    "old": 0.6707,
+    "new": 0.6741,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Pyramid Turtle.keep 0.00 -> -711.51",
+    "old": 0.6362,
+    "new": 0.6345,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Dark Hole.pick 0.00 -> -367.43; battle_eagerness 1.21 -> 1.21",
+    "old": 0.6293,
+    "new": 0.6293,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "chain_opp_turn 0.15 -> 0.25; Zombie Master.keep 0.00 -> 781.36",
+    "old": 0.6448,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 1.26; Doomkaiser Dragon.pick 0.00 -> -515.10; Pyramid Turtle.pick 0.00 -> -960.05",
+    "old": 0.6448,
+    "new": 0.6638,
+    "kept": true
+   },
+   {
+    "iteration": 13,
+    "change": "Doomkaiser Dragon.play 1.00 -> 0.50; Brionac, Dragon of the Ice Barrier.pick 0.00 -> -266.17; Mezuki.pick 0.00 -> 434.60",
+    "old": 0.6431,
+    "new": 0.6552,
+    "kept": true
+   },
+   {
+    "iteration": 14,
+    "change": "chain_vs_summon 0.75 -> 0.57",
+    "old": 0.6224,
+    "new": 0.6276,
+    "kept": true
+   },
+   {
+    "iteration": 15,
+    "change": "Dimensional Prison.chain 1.00 -> 0.81",
+    "old": 0.6552,
+    "new": 0.6569,
+    "kept": true
+   },
+   {
+    "iteration": 16,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -333.47; Raigeki.keep 0.00 -> -850.62",
+    "old": 0.6259,
+    "new": 0.6241,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Number 101: Silent Honor ARK.play 1.26 -> 0.47; Heavy Storm.pick 0.00 -> 1014.99; Solemn Warning.chain 1.00 -> 0.68",
+    "old": 0.6655,
+    "new": 0.6241,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Black Rose Dragon.pick 0.00 -> 1204.00",
+    "old": 0.6379,
+    "new": 0.6379,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "battle_eagerness 1.21 -> 0.66; Red-Eyes Zombie Dragon.play 1.00 -> 0.67; Pyramid Turtle.chain 1.00 -> 2.91",
+    "old": 0.6672,
+    "new": 0.6103,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "chain_vs_opponent 0.65 -> 0.56",
+    "old": 0.6724,
+    "new": 0.669,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Crimson Knight Vampire Bram.aim +1 -> +0; Ryu Kokki.keep 0.00 -> -504.77",
+    "old": 0.6517,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Heavy Storm.keep 0.00 -> 0.92",
+    "old": 0.6466,
+    "new": 0.6466,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 0.68",
+    "old": 0.6328,
+    "new": 0.6328,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "battle_eagerness 1.21 -> 0.65; Abyss Dweller.play 1.00 -> 0.34; Number 101: Silent Honor ARK.chain 1.00 -> 2.15",
+    "old": 0.6483,
+    "new": 0.6362,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Pyramid Turtle.play 1.00 -> 0.45",
+    "old": 0.6328,
+    "new": 0.6276,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Archfiend Zombie-Skull.pick 0.00 -> 2243.91",
+    "old": 0.6328,
+    "new": 0.6328,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 0.64",
+    "old": 0.6379,
+    "new": 0.6379,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Blue-Blooded Oni.keep 0.00 -> 1374.26",
+    "old": 0.6638,
+    "new": 0.6638,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Mezuki.aim -1 -> +1",
+    "old": 0.65,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "attack_margin 0.00 -> 470.11",
+    "old": 0.6241,
+    "new": 0.5966,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Goyo Guardian.play 1.00 -> 3.58; Trishula, Dragon of the Ice Barrier.play 1.00 -> 1.53",
+    "old": 0.6241,
+    "new": 0.6241,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Dark Rebellion Xyz Dragon.aim +1 -> +0; Ryu Kokki.keep 0.00 -> -1298.70; Raigeki.keep 0.00 -> -681.99",
+    "old": 0.6466,
+    "new": 0.65,
+    "kept": true
+   },
+   {
+    "iteration": 33,
+    "change": "chain_vs_summon 0.57 -> 0.67; Goblin Zombie.pick 0.00 -> 270.15; Castel, the Skyblaster Musketeer.aim +1 -> -1",
+    "old": 0.6707,
+    "new": 0.6707,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Pyramid Turtle.play 1.00 -> 0.51",
+    "old": 0.6276,
+    "new": 0.6259,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "set_below_atk 1500.00 -> 1343.63; Crimson Knight Vampire Bram.play 1.00 -> 0.64; Burial from a Different Dimension.pick 0.00 -> 505.22",
+    "old": 0.6207,
+    "new": 0.6241,
+    "kept": true
+   },
+   {
+    "iteration": 36,
+    "change": "Crimson Blader.chain 1.00 -> 1.39",
+    "old": 0.6724,
+    "new": 0.6724,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Crimson Blader.pick 0.00 -> -244.94",
+    "old": 0.6552,
+    "new": 0.6552,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Burial from a Different Dimension.aim +1 -> +0",
+    "old": 0.6431,
+    "new": 0.6466,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "chain_opp_turn 0.15 -> 0.44",
+    "old": 0.6397,
+    "new": 0.6397,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Blue-Blooded Oni.pick 0.00 -> -1408.22; set_below_atk 1343.63 -> 1645.34; Vampire Sorcerer.play 1.00 -> 0.90",
+    "old": 0.6638,
+    "new": 0.6552,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Goyo Guardian.chain 0.40 -> 0.80",
+    "old": 0.6414,
+    "new": 0.6414,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "set_below_atk 1343.63 -> 1357.84",
+    "old": 0.6293,
+    "new": 0.6293,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Brionac, Dragon of the Ice Barrier.play 1.00 -> 2.56; Red-Eyes Zombie Dragon.keep 0.00 -> -816.76; Black Rose Dragon.chain 1.00 -> 0.33",
+    "old": 0.6931,
+    "new": 0.6983,
+    "kept": true
+   },
+   {
+    "iteration": 44,
+    "change": "Black Rose Dragon.play 1.00 -> 1.00; Vampire Sorcerer.keep 0.00 -> 592.14; Book of Life.pick 0.00 -> 612.69",
+    "old": 0.6328,
+    "new": 0.631,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Dark Rebellion Xyz Dragon.pick 0.00 -> 639.82; Solemn Warning.play 1.00 -> 0.22; Pyramid Turtle.pick -960.05 -> -1524.68",
+    "old": 0.6328,
+    "new": 0.6345,
+    "kept": true
+   },
+   {
+    "iteration": 46,
+    "change": "Burial from a Different Dimension.chain 1.00 -> 1.25; Abyss Dweller.chain 1.00 -> 5.37",
+    "old": 0.6534,
+    "new": 0.6517,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "chain_own_turn 0.25 -> 0.37; Trishula, Dragon of the Ice Barrier.play 1.00 -> 0.85; Archfiend Zombie-Skull.keep 0.00 -> 208.84",
+    "old": 0.6259,
+    "new": 0.6362,
+    "kept": true
+   },
+   {
+    "iteration": 48,
+    "change": "Mystical Space Typhoon.aim +1 -> +0; Crimson Blader.pick 0.00 -> -343.94; Mystical Space Typhoon.keep 0.00 -> 126.48",
+    "old": 0.6345,
+    "new": 0.6069,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Goblin Zombie.play 1.00 -> 2.73; Castel, the Skyblaster Musketeer.chain 1.00 -> 0.86",
+    "old": 0.6724,
+    "new": 0.6724,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Plaguespreader Zombie.play 1.00 -> 1.04",
+    "old": 0.6276,
+    "new": 0.6293,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Number 101: Silent Honor ARK.play 1.26 -> 2.52; battle_eagerness 1.21 -> 0.80; battle_eagerness 0.80 -> 0.95",
+    "old": 0.6483,
+    "new": 0.6086,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Abyss Dweller.chain 1.00 -> 0.14",
+    "old": 0.631,
+    "new": 0.631,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Dark Rebellion Xyz Dragon.pick 639.82 -> 967.35; chain_vs_attack 0.60 -> 0.62",
+    "old": 0.6879,
+    "new": 0.6862,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Bottomless Trap Hole.pick 0.00 -> 435.25; Fiendish Chain.play 1.00 -> 2.11; Raigeki.pick 0.00 -> 285.66",
+    "old": 0.6534,
+    "new": 0.6586,
+    "kept": true
+   },
+   {
+    "iteration": 55,
+    "change": "Castel, the Skyblaster Musketeer.keep 0.00 -> 608.22; Lavalval Chain.pick 0.00 -> 24.88",
+    "old": 0.6741,
+    "new": 0.6724,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Bottomless Trap Hole.play 1.00 -> 3.44; Doomkaiser Dragon.play 0.50 -> 0.85",
+    "old": 0.6603,
+    "new": 0.6483,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Pyramid Turtle.keep 0.00 -> -917.30; Trishula, Dragon of the Ice Barrier.pick 0.00 -> -382.85; Fiendish Chain.keep 0.00 -> 691.85",
+    "old": 0.6483,
+    "new": 0.6483,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Goyo Guardian.play 1.00 -> 1.37",
+    "old": 0.6879,
+    "new": 0.6879,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Mystical Space Typhoon.aim +1 -> +0; Heavy Storm.play 1.00 -> 0.56; Solemn Warning.chain 1.00 -> 0.91",
+    "old": 0.669,
+    "new": 0.6621,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Dark Hole.chain 1.00 -> 1.18",
+    "old": 0.6776,
+    "new": 0.6776,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Red-Eyes Zombie Dragon.pick 0.00 -> 591.92",
+    "old": 0.6552,
+    "new": 0.6534,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Dimensional Prison.pick 0.00 -> -466.23; Plaguespreader Zombie.play 1.00 -> 0.61",
+    "old": 0.6483,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Dark Rebellion Xyz Dragon.play 1.00 -> 1.06; Dark Rebellion Xyz Dragon.aim +0 -> -1; battle_eagerness 1.21 -> 1.62",
+    "old": 0.6259,
+    "new": 0.6207,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "chain_vs_attack 0.60 -> 0.51; Heavy Storm.keep 0.00 -> 1096.84",
+    "old": 0.6345,
+    "new": 0.619,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Castel, the Skyblaster Musketeer.pick 0.00 -> 39.65; Uni-Zombie.play 1.00 -> 1.68; Archfiend Zombie-Skull.pick 0.00 -> -787.67",
+    "old": 0.6862,
+    "new": 0.6569,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Plaguespreader Zombie.chain 1.00 -> 1.28",
+    "old": 0.65,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Number 101: Silent Honor ARK.keep 0.00 -> 1051.56",
+    "old": 0.6483,
+    "new": 0.6483,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Blue-Blooded Oni.pick 0.00 -> -189.65",
+    "old": 0.6241,
+    "new": 0.6241,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Black Rose Dragon.aim +1 -> +0; battle_eagerness 1.21 -> 1.37; Brionac, Dragon of the Ice Barrier.chain 1.00 -> 0.18",
+    "old": 0.6466,
+    "new": 0.6466,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Burial from a Different Dimension.aim +1 -> -1; Abyss Dweller.pick 0.00 -> 196.17; Number 101: Silent Honor ARK.aim +1 -> -1",
+    "old": 0.6224,
+    "new": 0.6414,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Solemn Warning.keep 0.00 -> -353.81; Number 101: Silent Honor ARK.pick 0.00 -> -697.39",
+    "old": 0.6534,
+    "new": 0.6534,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "chain_own_turn 0.37 -> 0.56; Pyramid Turtle.chain 1.00 -> 1.46; Fiendish Chain.pick 0.00 -> -1361.81",
+    "old": 0.6138,
+    "new": 0.5966,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Solemn Warning.chain 1.00 -> 2.18; Ryu Kokki.play 1.00 -> 0.64; Uni-Zombie.keep 0.00 -> -1081.27",
+    "old": 0.6414,
+    "new": 0.619,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Black Rose Dragon.aim +1 -> +0",
+    "old": 0.6759,
+    "new": 0.6776,
+    "kept": true
+   },
+   {
+    "iteration": 75,
+    "change": "Book of Life.chain 1.00 -> 2.23",
+    "old": 0.6448,
+    "new": 0.6448,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Book of Life.keep 0.00 -> -1277.77; Doomkaiser Dragon.keep 0.00 -> 129.12; Goblin Zombie.play 1.00 -> 1.60",
+    "old": 0.6741,
+    "new": 0.6862,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Crimson Knight Vampire Bram.chain 1.00 -> 1.23; Dark Rebellion Xyz Dragon.pick 639.82 -> 1121.56; Plaguespreader Zombie.play 1.00 -> 1.15",
+    "old": 0.6534,
+    "new": 0.6517,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Red-Eyes Zombie Dragon.chain 1.00 -> 2.59",
+    "old": 0.6517,
+    "new": 0.6517,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "Goblin Zombie.play 1.00 -> 1.10",
+    "old": 0.6466,
+    "new": 0.6466,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Red-Eyes Zombie Dragon.keep -816.76 -> -800.49; Black Rose Dragon.play 1.00 -> 0.56; Archfiend Zombie-Skull.pick 0.00 -> 666.78",
+    "old": 0.6397,
+    "new": 0.6379,
+    "kept": false
+   }
+  ]
+ }
+}

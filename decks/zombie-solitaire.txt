@@ -1,0 +1,50 @@
+# format personal
+# version of Zombie: variant Solitaire
+# cover 49959355 Uni-Zombie
+# main
+3 Shiranui Solitaire
+3 Uni-Zombie
+3 Mezuki
+3 Zombie Master
+3 Goblin Zombie
+2 Tristan, Knight of the Underworld
+1 Plaguespreader Zombie
+1 Foolish Burial
+2 Allure of Darkness
+2 Book of Life
+1 Monster Reborn
+1 Dark Hole
+1 Raigeki
+1 Heavy Storm
+2 Mystical Space Typhoon
+2 Call of the Haunted
+2 Solemn Warning
+2 Bottomless Trap Hole
+2 Breakthrough Skill
+2 Compulsory Evacuation Device
+1 Solemn Judgment
+# extra
+1 Scrap Dragon
+1 Crimson Blader
+1 Stardust Dragon
+1 Black Rose Dragon
+1 Trishula, Dragon of the Ice Barrier
+1 Brionac, Dragon of the Ice Barrier
+1 Doomkaiser Dragon
+1 Goyo Guardian
+1 Star Eater
+1 Castel, the Skyblaster Musketeer
+1 Dark Rebellion Xyz Dragon
+1 Abyss Dweller
+1 Diamond Dire Wolf
+1 Lavalval Chain
+1 Number 101: Silent Honor ARK
+# side
+2 Dimensional Prison
+2 Fiendish Chain
+1 Torrential Tribute
+2 D.D. Crow
+2 System Down
+2 Trap Stun
+2 Dust Tornado
+2 Light-Imprisoning Mirror
