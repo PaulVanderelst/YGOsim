@@ -1,0 +1,47 @@
+# format personal
+# family Koa'ki Meiru
+# variant Drago
+# cover 12435193 Koa'ki Meiru Drago
+# main
+2 Cardcar D
+2 Koa'ki Meiru Crusader
+3 Koa'ki Meiru Drago
+1 Koa'ki Meiru Maximus
+3 Koa'ki Meiru Urnight
+1 Thunder King Rai-Oh
+3 Diamond Core of Koa'ki Meiru
+1 Dimensional Fissure
+3 Fire Formation - Tenki
+3 Iron Core of Koa'ki Meiru
+2 Mystical Space Typhoon
+3 Pot of Duality
+3 Upstart Goblin
+2 Call of the Haunted
+1 Compulsory Evacuation Device
+1 Dimensional Prison
+1 Macro Cosmos
+2 Reckoned Power
+1 Solemn Warning
+2 Time-Space Trap Hole
+# extra
+2 Brotherhood of the Fire Fist - Tiger King
+1 Lavalval Chain
+2 Diamond Dire Wolf
+2 Castel, the Skyblaster Musketeer
+1 Abyss Dweller
+1 Number 101: Silent Honor ARK
+1 Number 103: Ragnazero
+1 Daigusto Emeral
+1 Gagaga Cowboy
+1 Number 106: Giant Hand
+1 Number 50: Blackship of Corn
+1 Steelswarm Roach
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+1 Thunder King Rai-Oh
+2 Fiendish Chain
+2 Light-Imprisoning Mirror
+1 Shadow-Imprisoning Mirror
+2 System Down
