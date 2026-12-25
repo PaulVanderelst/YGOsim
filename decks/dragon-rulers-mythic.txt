@@ -1,0 +1,50 @@
+# format personal
+# family Dragon Rulers
+# variant Mythic
+# main
+3 Mythic Water Dragon
+3 Mythic Tree Dragon
+1 Book of Moon
+3 Eclipse Wyvern
+1 Debris Dragon
+1 Blaster, Dragon Ruler of Infernos
+1 Tempest, Dragon Ruler of Storms
+1 Redox, Dragon Ruler of Boulders
+1 Tidal, Dragon Ruler of Waterfalls
+1 Flamvell Guard
+1 Dragunity Corsesca
+1 Red-Eyes Darkness Metal Dragon
+2 The White Stone of Legend
+2 Blue-Eyes White Dragon
+3 Beast King Barbaros
+1 Gold Sarcophagus
+1 Dark Hole
+1 Raigeki
+3 Trade-In
+3 Cards of Consonance
+3 Mystical Space Typhoon
+1 Night Beam
+2 Trap Stun
+# extra
+1 Number 46: Dragluon
+1 Number 62: Galaxy-Eyes Prime Photon Dragon
+2 Galaxy-Eyes Full Armor Photon Dragon
+2 Number 107: Galaxy-Eyes Tachyon Dragon
+1 Number 15: Gimmick Puppet Giant Grinder
+1 Divine Dragon Knight Felgrand
+1 Number 11: Big Eye
+1 Mecha Phantom Beast Dracossack
+1 Number 103: Ragnazero
+1 Number 101: Silent Honor ARK
+1 Stardust Spark Dragon
+1 Hot Red Dragon Archfiend
+1 Scrap Dragon
+# side
+2 System Down
+2 Spell Shattering Arrow
+2 Shadow-Imprisoning Mirror
+2 Light-Imprisoning Mirror
+2 Twin Twisters
+2 Cardcar D
+2 Night Beam
+1 Trap Stun
