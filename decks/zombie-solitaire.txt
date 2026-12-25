@@ -1,6 +1,6 @@
 # format personal
 # version of Zombie: variant Solitaire
-# cover 49959355 Uni-Zombie
+# cover 94801854 Shiranui Solitaire
 # main
 3 Shiranui Solitaire
 3 Uni-Zombie
