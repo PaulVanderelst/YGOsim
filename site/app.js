@@ -1359,8 +1359,26 @@ function deckStats(el, run, name) {
       <div class="panel"><h3>Game length</h3>${histogram(s.turn_histogram)}</div>
       <div class="panel"><h3>How games end</h3><div class="row small">${reasons.map(([k, v]) => `<span class="tag grey">${esc(k.replace(/_/g, " "))}: ${v}</span>`).join("")}</div></div>
     </div>
-    <div class="panel section"><h3>Cards</h3><div id="ctable" class="scrollx"></div></div>`;
+    <div class="panel section"><div class="row spread"><h3 style="margin:0">Cards</h3>
+      <label class="field cvs" hidden>Against<select id="cvs"><option value="">all opponents</option>${ms.map(m => `<option value="${esc(m.opp)}">${esc(m.opp)} (${pct(m.rate, 0)})</option>`).join("")}</select></label></div>
+      <div id="ctable" class="scrollx"></div></div>
+    <div class="panel section" id="bestvs" hidden></div>`;
   cardStatsView(s.cards, $("#ctable", el), fm);
+  // this deck's cards against each opponent (results/runs/<id>/cards/<deck>.json, written by the test)
+  getJSON(`results/runs/${run.id}/cards/${name}.json`).catch(() => null).then(pc => {
+    if (!pc || !pc.vs || !el.isConnected) return;
+    const base = new Map(s.cards.map(c => [c.code, c])), gamesVs = opp => (ms.find(m => m.opp === opp) || {}).games || 0;
+    const vsCards = opp => (pc.vs[opp] || []).map(([code, g, imp, wu, wn]) => ({ ...(base.get(code) || { code, name: card(code).name, zone: "main" }),
+      games_used: g, impact: imp, win_rate_used: wu, win_rate_not_used: wn, used_pct: g / Math.max(1, gamesVs(opp) || g), times_used: undefined, drawn_pct: undefined, win_rate_drawn: undefined, win_rate_not_drawn: undefined }));
+    $(".cvs", el).hidden = false;
+    $("#cvs", el).onchange = e => cardStatsView(e.target.value ? vsCards(e.target.value) : s.cards, $("#ctable", el), fm);
+    const rows = ms.filter(m => pc.vs[m.opp]).map(m => ({ m, top: vsCards(m.opp).filter(c => c.games_used >= MIN_GAMES / 2 && c.impact > 0.02).sort((a, b) => b.impact - a.impact).slice(0, 4) }));
+    const box = $("#bestvs", el); box.hidden = false;
+    box.innerHTML = `<h3>Best cards against each deck</h3><p class="small muted" style="margin-top:0">The cards with the most impact in each matchup: how much more often the deck wins when it plays them.</p>
+      <div class="bestvs">${rows.map(({ m, top }) => `<div class="bvrow"><a class="dname" href="#/deck/${encodeURIComponent(m.opp)}?tab=stats">${deckThumb(m.opp)}<span class="dn"><b>${esc(m.opp)}</b><small>${pct(m.rate, 0)}</small></span></a>
+        <div class="bvcards">${top.length ? top.map(c => tile(c.code, { limit: limitIn(fm, c.code), badge: sign(c.impact), badgeCls: "pos" })).join("") : '<span class="small muted">no card stands out</span>'}</div></div>`).join("")}</div>`;
+    $$(".bvcards .tile", box).forEach(t => t.onclick = () => { const sel = $("#cvs", el), opp = t.closest(".bvrow").querySelector("b").textContent; sel.value = opp; sel.onchange({ target: sel }); $("#ctable", el).scrollIntoView({ behavior: "smooth", block: "start" }); });
+  });
 }
 
 pages.test = async (app, _, params) => {

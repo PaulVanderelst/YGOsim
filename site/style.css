@@ -1129,3 +1129,11 @@ td.num:has(> .rpill) { padding-top: 4px; padding-bottom: 4px; }
 .pitem .pmu b { padding: 0 5px; border-radius: 999px; }
 .logo { border-radius: 8px; object-fit: cover; }  /* Core Reinforcement artwork */
 .banzone.allow { background: #2e8b57; }  /* specially allowed newer cards */
+/* deck stats: best cards against each deck */
+.bestvs { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px 18px; }
+.bvrow { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); min-width: 0; }
+.bvrow .dn small { color: var(--muted); }
+.bvcards { display: flex; gap: 5px; min-width: 0; }
+.bvcards .tile { width: 46px; flex: none; }
+.cvs select { min-width: 200px; }
+@media (max-width: 700px) { .bestvs { grid-template-columns: minmax(0, 1fr); } .bvrow { grid-template-columns: minmax(0, 120px) minmax(0, 1fr); } .bvcards .tile { width: 42px; } }
