@@ -1,5 +1,5 @@
 # format personal
-# cover 5186893 Red-Eyes Zombie Dragon
+# cover 17259470 Zombie Master
 # main
 1 Uni-Zombie
 3 Mezuki
