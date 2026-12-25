@@ -1,0 +1,41 @@
+# format personal
+# family Wind-Up
+# variant 2015 tournament
+# main
+2 Wind-Up Magician
+3 Wind-Up Shark
+3 Wind-Up Warrior
+3 Wind-Up Rabbit
+3 Wind-Up Rat
+2 Tour Guide From the Underworld
+1 Edge Imp Sabres
+1 Monster Reborn
+1 Raigeki
+1 Foolish Burial
+1 Night Beam
+1 Dark Hole
+3 Mystical Space Typhoon
+3 Wind-Up Factory
+2 Dimensional Prison
+1 Compulsory Evacuation Device
+1 Torrential Tribute
+1 Bottomless Trap Hole
+1 Breakthrough Skill
+2 Zenmaiday
+3 Call of the Haunted
+1 Solemn Warning
+# extra
+1 Gaia Dragon, the Thunder Charger
+1 Tiras, Keeper of Genesis
+1 Number 61: Volcasaurus
+1 Shark Fortress
+1 Wind-Up Arsenal Zenmaioh
+2 Wind-Up Zenmaister
+1 Number 101: Silent Honor ARK
+1 Abyss Dweller
+1 Number 103: Ragnazero
+1 Castel, the Skyblaster Musketeer
+1 Dark Rebellion Xyz Dragon
+1 Wind-Up Zenmaines
+1 M-X-Saber Invoker
+1 Ghostrick Alucard

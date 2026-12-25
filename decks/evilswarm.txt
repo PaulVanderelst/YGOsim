@@ -1,0 +1,37 @@
+# format personal
+# main
+1 Rescue Rabbit
+3 Evilswarm Kerykeion
+3 Evilswarm Castor
+2 Evilswarm Thunderbird
+3 Evilswarm Mandragora
+3 Evilswarm Heliotrope
+1 Summoner Monk
+1 Allure of Darkness
+1 Monster Reborn
+1 Raigeki
+3 Mystical Space Typhoon
+3 Infestation Pandemic
+2 Forbidden Dress
+1 Reinforcement of the Army
+1 Solemn Warning
+1 Wiretap
+1 Dimensional Prison
+3 Fiendish Chain
+3 Breakthrough Skill
+1 Torrential Tribute
+1 Bottomless Trap Hole
+1 Compulsory Evacuation Device
+# extra
+1 Evigishki Merrowgeist
+1 Evilswarm Ouroboros
+2 Evilswarm Bahamut
+3 Evilswarm Ophion
+1 Number 103: Ragnazero
+1 Castel, the Skyblaster Musketeer
+1 Lavalval Chain
+1 Number 66: Master Key Beetle
+1 Gagaga Cowboy
+1 Abyss Dweller
+1 Number 101: Silent Honor ARK
+1 Dark Rebellion Xyz Dragon
