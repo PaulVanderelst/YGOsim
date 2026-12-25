@@ -1,6 +1,7 @@
 # format personal
 # family Koa'ki Meiru
 # variant Rank-Up
+# cover 33252803 Rank-Up-Magic Quick Chaos
 # main
 1 Koa'ki Meiru Maximus
 1 Redox, Dragon Ruler of Boulders
