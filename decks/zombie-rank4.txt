@@ -1,0 +1,46 @@
+# format personal
+# cover 17259470 Zombie Master
+# main
+3 Zombie Master
+3 Mezuki
+2 Goblin Zombie
+2 Tristan, Knight of the Underworld
+3 Gogogo Ghost
+3 Gogogo Giant
+2 Dododo Buster
+3 Onomatopaira
+1 Foolish Burial
+2 Book of Life
+1 Monster Reborn
+1 Raigeki
+1 Heavy Storm
+3 Dimensional Prison
+2 Bottomless Trap Hole
+2 Solemn Warning
+1 Solemn Judgment
+1 Breakthrough Skill
+1 Fiendish Chain
+2 Kagetokage
+1 Compulsory Evacuation Device
+# extra
+2 Dark Rebellion Xyz Dragon
+2 Number 101: Silent Honor ARK
+2 Castel, the Skyblaster Musketeer
+1 Number 103: Ragnazero
+1 Abyss Dweller
+1 Diamond Dire Wolf
+1 Lavalval Chain
+1 Number 39: Utopia
+1 Daigusto Emeral
+1 Gem-Knight Pearl
+1 Maestroke the Symphony Djinn
+1 Evilswarm Nightmare
+# side
+2 Fiendish Chain
+1 Torrential Tribute
+2 D.D. Crow
+2 System Down
+2 Trap Stun
+2 Dust Tornado
+2 Light-Imprisoning Mirror
+2 Mystical Space Typhoon
