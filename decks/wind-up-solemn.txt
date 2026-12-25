@@ -1,7 +1,7 @@
 # format personal
-# cover 25484449 Wind-Up Shark
 # family Wind-Up
 # variant Solemn
+# cover 84749824 Solemn Warning
 # main
 1 Sangan
 2 Tour Guide From the Underworld
