@@ -19,18 +19,29 @@ def busy(wf):
     for st in ("queued", "in_progress", "waiting", "pending"):
         if json.loads(gh("run", "list", "-w", wf, "-s", st, "-L", "5", "--json", "databaseId") or "[]"): return True
     return False
-def start_loop(n):
+def start_loop(n, shared=0):
     c = cfg()
+    workers, roles = (shared, "expert:%d" % shared) if shared else (int(c.get("workers", 12)), c.get("roles", ""))
     gh("workflow", "run", "self-play.yml", "--ref", "main", "-f", "generations=%d" % n, "-f", "minutes=%d" % int(c.get("minutes", 30)),
-       "-f", "workers=%d" % int(c.get("workers", 12)), "-f", "roles=" + c.get("roles", ""))
-    print("Learning loop: started %d generation(s)." % n)
+       "-f", "workers=%d" % workers, "-f", "roles=" + roles)
+    print("Learning loop: started %d generation(s)%s." % (n, " on %d machines next to a heavy job (shared mode)" % shared if shared else ""))
 def start_wait():
     if busy("loop-wait.yml"): print("A waiting job is already there."); return
     gh("workflow", "run", "loop-wait.yml", "--ref", "main"); print("The loop waits (waiting job started).")
 def may_run():
-    r = subprocess.run([sys.executable, "scripts/window.py", "loop-may-run"], capture_output=True, text=True)
-    if r.stdout.strip(): print(r.stdout.strip())
-    return r.returncode == 0
+    """0: wait; -1: all machines; N > 0: shared mode with N machines next to a heavy job (scripts/window.py)."""
+    r = subprocess.run([sys.executable, "scripts/window.py", "loop-workers"], capture_output=True, text=True)
+    out = (r.stdout or "").strip()
+    if out == "full": return -1
+    if out.startswith("shared"): print("A heavy job runs; the loop goes on beside it."); return int(out.split()[1])
+    print("A heavy job needs every machine: the loop waits."); return 0
+def go(n):
+    """Start the loop if it may run: n generations with all machines, or one shared generation (so that it is back to full
+    strength as soon as the heavy job ends). True if started."""
+    m = may_run()
+    if m < 0: start_loop(n)
+    elif m > 0: start_loop(1, m)
+    return m != 0
 
 what = sys.argv[1] if len(sys.argv) > 1 else "start"
 c = cfg(); per_run = int(c.get("generations_per_run", 12))
@@ -38,13 +49,11 @@ if what == "next":
     left = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 1
     n = left - 1 if left > 1 else (per_run if c.get("always") else 0)
     if n <= 0: print("End of this run (learning.json: not always)."); sys.exit()
-    if may_run(): start_loop(n)
-    else: start_wait()
+    if not go(n): start_wait()
 elif what == "start":
     if busy("self-play.yml") or busy("loop-wait.yml"): print("The loop is running or waiting."); sys.exit()
     if not c.get("always"): sys.exit(1)   # night mode: night.py decides
-    if may_run(): start_loop(per_run)
-    else: start_wait()
+    if not go(per_run): start_wait()
 elif what == "wait":
     t0, meta_done = time.time(), False
     while time.time() - t0 < 330 * 60:
@@ -53,6 +62,6 @@ elif what == "wait":
             if not window.heavy_running():
                 print("Weekly window: bringing the meta up to date."); subprocess.run([sys.executable, "scripts/night_meta.py"])
             meta_done = True
-        if may_run(): start_loop(per_run); sys.exit()
+        if go(per_run): sys.exit()
         time.sleep(300)
     gh("workflow", "run", "loop-wait.yml", "--ref", "main"); print("Still waiting: handed over to a new waiting job.")
