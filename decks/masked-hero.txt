@@ -1,4 +1,5 @@
 # format personal
+# cover 50720316 Elemental HERO Shadow Mist
 # main
 2 Summoner Monk
 2 Elemental HERO Shadow Mist
