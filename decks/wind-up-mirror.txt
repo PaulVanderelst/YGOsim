@@ -1,0 +1,47 @@
+# format personal
+# cover 81122844 Wind-Up Carrier Zenmaity
+# family Wind-Up
+# variant Mirror Force
+# main
+3 Wind-Up Juggler
+3 Wind-Up Knight
+2 Wind-Up Magician
+3 Wind-Up Rabbit
+3 Wind-Up Rat
+3 Wind-Up Shark
+3 Wind-Up Soldier
+1 Book of Moon
+1 Dark Hole
+1 Monster Reborn
+1 Mystical Space Typhoon
+2 Pot of Duality
+1 Raigeki
+1 Twin Twisters
+3 Wind-Up Factory
+3 Dimensional Prison
+3 Mirror Force
+3 Storming Mirror Force
+# extra
+1 Abyss Dweller
+1 Castel, the Skyblaster Musketeer
+1 Dark Rebellion Xyz Dragon
+1 Gagaga Cowboy
+1 Ghostrick Alucard
+1 Leviair the Sea Dragon
+1 Number 101: Silent Honor ARK
+1 Number 39: Utopia
+1 Number 61: Volcasaurus
+1 Tiras, Keeper of Genesis
+1 Wind-Up Arsenal Zenmaioh
+1 Wind-Up Carrier Zenmaity
+2 Wind-Up Zenmaines
+1 Wind-Up Zenmaister
+# side
+2 Cyber Dragon
+2 System Down
+2 Mystical Space Typhoon
+2 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+2 Light-Imprisoning Mirror
+1 D.D. Crow
