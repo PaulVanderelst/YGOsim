@@ -1,4 +1,5 @@
 # format personal
+# cover 68319538 Cosmic Fortress Gol'gar
 # main
 3 Alien Shocktrooper
 1 Cosmic Horror Gangi'el
