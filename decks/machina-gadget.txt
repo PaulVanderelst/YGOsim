@@ -13,7 +13,7 @@
 1 Raigeki
 1 Monster Reborn
 1 Heavy Storm
-3 Mystical Space Typhoon
+3 Twin Twisters
 2 Bottomless Trap Hole
 2 Compulsory Evacuation Device
 2 Dimensional Prison
@@ -42,4 +42,4 @@
 2 Banisher of the Radiance
 2 Shadow-Imprisoning Mirror
 2 Light-Imprisoning Mirror
-1 Torrential Tribute
+1 Solemn Strike
