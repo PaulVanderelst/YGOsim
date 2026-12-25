@@ -3,8 +3,9 @@
 # family Wind-Up
 # variant Mirror Force
 # main
-3 Wind-Up Juggler
-3 Wind-Up Knight
+1 Sangan
+2 Tour Guide From the Underworld
+2 Wind-Up Knight
 2 Wind-Up Magician
 3 Wind-Up Rabbit
 3 Wind-Up Rat
@@ -12,11 +13,11 @@
 3 Wind-Up Soldier
 1 Book of Moon
 1 Dark Hole
+1 Heavy Storm
 1 Monster Reborn
-1 Mystical Space Typhoon
+2 Mystical Space Typhoon
 2 Pot of Duality
 1 Raigeki
-1 Twin Twisters
 3 Wind-Up Factory
 3 Dimensional Prison
 3 Mirror Force
