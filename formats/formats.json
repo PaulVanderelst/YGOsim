@@ -8,7 +8,6 @@
    "notes": "Negotiable house list: the official 2015-11 TCG list plus the changes from Banlist.xlsx. First player draws on turn 1. Cards from 2016 or later are not allowed, except the specially allowed ones. Specific decks (Shaddoll, Mermail, ...) to be discussed.",
    "base": "2015-11-tcg",
    "allow": [
-    "Spiritual Beast Tamer Winda",
     "Shiranui Solitaire",
     "Tuner's High",
     "Brohunder",
@@ -17,10 +16,6 @@
     "Scrap Raptor",
     "Number 106: Giant Hand",
     "Minerva, the Exalted Lightsworn",
-    "Fiendish Rhino Warrior",
-    "The Phantom Knights of Break Sword",
-    "Fire Formation - Domei",
-    "Sacred Arch-Airknight Parshath",
     "Stardust Charge Warrior"
    ],
    "comments": {
