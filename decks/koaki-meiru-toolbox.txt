@@ -1,6 +1,7 @@
 # format personal
 # family Koa'ki Meiru
 # variant Toolbox
+# cover 39037517 Koa'ki Meiru Beetle
 # main
 1 Koa'ki Meiru Maximus
 1 Redox, Dragon Ruler of Boulders
