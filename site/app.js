@@ -1,7 +1,7 @@
 // YGOsim web interface. Everything is stored in the GitHub repository:
-//   decks/<name>.ydk (+ .txt, .brain.json), formats/*, results/runs/<id>/run.json (tests), results/duels.json (your duels)
-// Three areas: Play (you against the computer), Training (makes the computer good), Meta (tests how good decks are).
-// Tests and training run as GitHub Actions workflows started from here.
+//   decks/<name>.ydk (+ .txt, .brain.json: frozen per-deck card data the network reads), formats/*, results/runs/<id>/run.json
+//   (tests), results/duels.json (your duels). The computer player learns by itself in the learning loop (branch learned-player);
+//   the Computer page follows it. Tests run as GitHub Actions workflows started from here.
 "use strict";
 
 // ------------------------------------------------------------------ settings
@@ -236,7 +236,7 @@ async function canWrite() {
   } catch (e) { return !(e.status === 403 || e.status === 404 || e.status === 401); }
 }
 async function dispatch(workflow, inputs) {
-  if (isOffline()) throw offlineError("starting fights and training on GitHub");
+  if (isOffline()) throw offlineError("starting tests on GitHub");
   await gh(repoPath(`/actions/workflows/${workflow}/dispatches`), { method: "POST", body: JSON.stringify({ ref: await getBranch(), inputs }) });
 }
 
@@ -443,7 +443,7 @@ async function saveCover(d, id) {
   d.cover = id;
 }
 const Store = { decks: null, formats: null, runs: null, runCache: new Map(), brains: new Map(), books: new Map() };
-// decks/crate.json lists the decks the user owns ("my crate"); all others are training opponents.
+// decks/crate.json lists the decks the user owns ("my crate"); all others are the other decks of the meta.
 async function loadCrate() { const c = await getJSON("decks/crate.json").catch(() => null); return new Set((c && c.decks) || []); }
 // change(set) edits the newest saved list of deck names
 async function saveDeckNames(path, change, message) {
@@ -458,7 +458,7 @@ async function saveCrate(change, message) {
   const set = await saveDeckNames("decks/crate.json", change, message);
   for (const d of allDecks()) d.mine = set.has(d.name);
 }
-// decks/archive.json lists the decks put away: Store.decks (lists, pickers, meta, training) leaves them out,
+// decks/archive.json lists the decks put away: Store.decks (lists, pickers, meta) leaves them out,
 // allDecks() and deckByName() still know them, for old duels and tests.
 const allDecks = () => Store.all || Store.decks || [];
 async function setArchived(d, on) {
@@ -761,22 +761,14 @@ const bar = (x, text) => `<div class="prog"><div class="bar"><i style="width:${M
 // Calls draw() now and again every 30 s while it returns true and the page is still open.
 function poll(draw) { const at = location.hash; const run = async () => { if (location.hash !== at) return; const again = await draw(); clearTimeout(poll.t); if (again && location.hash === at) poll.t = setTimeout(run, 30000); }; return run(); }
 
-// ------------------------------------------------------------------ training state
+// ------------------------------------------------------------------ deck fingerprint and rules
 // Fingerprint of main + extra deck; the same as scripts/decksig.py (FNV-1a, 32 bits).
 function deckSig(d) {
   const z = a => [...a].sort((x, y) => x - y).join(","), text = z(d.main) + "|" + z(d.extra);
   let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
   return h.toString(16).padStart(8, "0");
 }
-function trainState(d, brain) {
-  if (!brain) return "new";
-  const t = brain.training || {};
-  return t.list && t.list !== deckSig(d) ? "changed" : (t.player || 2) !== PLAYER ? "rules" : "ok";
-}
-const PLAYER = 3; // version of the computer's rules, as in scripts/decksig.py
-const TRAIN_WHY = { rules: "The computer's rules improved since its training", new: "Not trained yet", changed: "List changed since its training", ok: "Up to date" };
 const rulesOf = d => ((d && formatOf(d)) || (Store.formats || [])[0] || {}).rules || "mr3";
-const startTraining = d => dispatch("train.yml", { deck: d.name, opponents: "all", minutes: "165", games: "20", rules: rulesOf(d), fresh: "false" });
 
 // ------------------------------------------------------------------ the meta: newest result of every matchup, over all tests
 async function loadMeta() {
@@ -828,7 +820,7 @@ const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.max(1, pa
 // ------------------------------------------------------------------ choosing decks
 // One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
 const deckByName = n => allDecks().find(d => d.name === n);
-const DECK_FILTERS = [["all", "All", () => true], ["mine", "My crate", d => d.mine], ["others", "Training decks", d => !d.mine],
+const DECK_FILTERS = [["all", "All", () => true], ["mine", "My crate", d => d.mine], ["others", "Other decks", d => !d.mine],
   ["legal", "Legal", d => !validate(d).length], ["illegal", "⚠ Not legal", d => validate(d).length > 0]];
 const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 // null: no match; "": the deck itself matches; else the name of a card in the deck that matches
@@ -860,7 +852,7 @@ const deckThumb = name => { const d = deckByName(name); return d ? `<span class=
 const deckSub = d => (versionsOf(d).length > 1 ? versionLabel(d) : "") || formatOf(d)?.name || d.format || `${d.main.length} cards`;
 // The format most decks use: the deck list only names a deck's format when it is a different one.
 const usualFormat = () => { const n = {}; for (const d of Store.decks || []) n[d.format] = (n[d.format] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
-const deckFlags = d => `${d.mine ? '<span title="In my crate">📦</span>' : ""}${d.hasBrain ? '<span title="Has a trained player">🧠</span>' : ""}${validate(d).length ? '<span class="neg" title="Not legal in its format">⚠</span>' : ""}`;
+const deckFlags = d => `${d.mine ? '<span title="In my crate">📦</span>' : ""}${validate(d).length ? '<span class="neg" title="Not legal in its format">⚠</span>' : ""}`;
 // Button showing the chosen deck; tapping it should open pickDecks
 // sub: what to show under the name instead of the format and marks (the Play page shows the deck's tier there)
 const deckButton = (id, d, label, sub) => `<button type="button" class="deckbtn" id="${id}">${deckArt(d)}<span class="info"><small>${esc(label)}</small><b>${esc(d ? deckTitle(d) : "Choose a deck")}</b>${verBadge(d)}<small>${sub !== undefined ? sub : d ? `${esc(deckSub(d))} ${deckFlags(d)}` : ""}</small></span><span class="chg">Change</span></button>`;
@@ -1010,7 +1002,7 @@ pages.decks = async (app) => {
     const own = tiles(d => d.mine), rest = tiles(d => !d.mine);
     if (!own.length) return (decks.some(d => d.mine) || query ? "" : '<button class="btn cratehint" id="crate">📦 Choose which decks are yours</button>') + html(rest);
     // your decks in one block (no mark on each deck), then the others
-    return `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${own.length}</span> <button class="link" id="crate">change</button></h3>${html(own)}</section>${rest.length ? `<h3 class="group">Training decks</h3>${html(rest)}` : ""}`;
+    return `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${own.length}</span> <button class="link" id="crate">change</button></h3>${html(own)}</section>${rest.length ? `<h3 class="group">Other decks</h3>${html(rest)}` : ""}`;
   }
   const myScore = d => mine.has(d.name) ? ` <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : "";
   function deckCardHtml(d) {
@@ -1162,7 +1154,7 @@ pages.edit = async (app, name) => {
   };
   if (existing) {
     $("#del").onclick = async () => {
-      if (needToken() || !confirm(`Delete deck “${d.name}” and its trained player? Results of past tests stay.`)) return;
+      if (needToken() || !confirm(`Delete deck “${d.name}”? Results of past tests stay.`)) return;
       try {
         for (const ext of [".ydk", ".txt", ".brain.json"]) await deleteFile(`decks/${d.name}${ext}`, `Delete deck ${d.name}`);
         if (existing.archived) await setArchived(existing, false);
@@ -1189,13 +1181,13 @@ pages.edit = async (app, name) => {
 async function versionsTab(el, d) {
   const vs = versionsOf(d), others = vs.filter(x => x !== d);
   const eras = [...new Set(vs.map(eraOf))];
-  const chip = x => `<a class="vchip ${x === d ? "on" : ""}" href="#/deck/${encodeURIComponent(x.name)}?tab=versions" title="${esc(x.name)}">${esc(x.tweak || "base")}${x.hasBrain ? "<small>🧠</small>" : ""}</a>`;
+  const chip = x => `<a class="vchip ${x === d ? "on" : ""}" href="#/deck/${encodeURIComponent(x.name)}?tab=versions" title="${esc(x.name)}">${esc(x.tweak || "base")}</a>`;
   const tree = eras.map(e => { const inEra = vs.filter(x => eraOf(x) === e);
     return `<div class="vera"><b>${esc(e || "no era")}</b>${[...new Set(inEra.map(variantOf))].map(v => `<div class="vvar"><span>${esc(v)}</span><div class="vlist">${inEra.filter(x => variantOf(x) === v).map(chip).join("")}</div></div>`).join("")}</div>`; }).join("");
   const def = others.find(x => x.name === d.parent) || vs.find(x => x.name === d.parent) || others[0];
   el.innerHTML = `<div class="grid2">
     <div class="panel"><h3>${esc(famOf(d))}: versions</h3><div class="vtree">${tree}</div>
-      <p class="small muted">Three levels: <b>era</b> (e.g. 2011 vs 2015), <b>variant</b> – a twist like Hero Volcanic vs pure Volcanic – and <b>tweak</b>, a slight change like more traps. Each version is its own deck with its own trained player.</p>
+      <p class="small muted">Three levels: <b>era</b> (e.g. 2011 vs 2015), <b>variant</b> – a twist like Hero Volcanic vs pure Volcanic – and <b>tweak</b>, a slight change like more traps. Each version is its own deck.</p>
       ${vs.length > 1 ? `<a class="btn primary" href="#/test?decks=${encodeURIComponent(vs.map(x => x.name).join(","))}">${ico("test")} Compare all ${vs.length} versions</a>` : ""}</div>
     <div class="panel"><h3>New version of ${esc(d.name)}</h3>
       <div class="vform">
@@ -1204,7 +1196,7 @@ async function versionsTab(el, d) {
         <label class="field" id="vfmtw" hidden>Format<select id="vfmt"><option value="">(none)</option>${Store.formats.map(f => `<option value="${esc(f.id)}" ${f.id === d.format ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
         <label class="field">Deck name<input id="vname" type="text"></label>
         <button class="btn primary" id="vcreate">Create and edit</button>
-      </div><p class="small muted">The new version starts as a copy of this one${d.hasBrain ? ", with its trained player" : ""}, then opens in the editor.</p></div></div>
+      </div><p class="small muted">The new version starts as a copy of this one, then opens in the editor.</p></div></div>
     ${others.length ? `<div class="panel" style="margin-top:12px"><div class="row spread"><h3 style="margin:0">Card differences</h3>
       <div class="vcmp">${others.map(x => `<button type="button" class="vpick" data-cmp="${esc(x.name)}" title="${esc(x.name)}">${deckThumb(x.name)}${esc(versionLabel(x))}</button>`).join("")}</div></div><div id="vdiff"></div></div>
     <div class="panel" style="margin-top:12px"><h3>Results side by side</h3><div id="vres"><p class="muted">Loading results…</p></div></div>` : ""}`;
@@ -1231,9 +1223,9 @@ async function versionsTab(el, d) {
     try {
       await putFile(`decks/${nm}.ydk`, toYdk(v), `Add deck ${nm} (new version of ${d.name})`);
       await putFile(`decks/${nm}.txt`, toTxt(v), `Add decklist ${nm}`);
-      // start from the parent's trained player, so versions are compared on equal terms
+      // copy the parent's per-deck card data (the old rule-based player's, frozen): the network reads it, so versions are compared on equal terms
       const brain = d.hasBrain ? await loadBrain(d.name) : null;
-      if (brain) await putFile(`decks/${nm}.brain.json`, JSON.stringify({ ...brain, deck: nm, from: d.name }, null, 1) + "\n", `Trained player for ${nm} (from ${d.name})`);
+      if (brain) await putFile(`decks/${nm}.brain.json`, JSON.stringify({ ...brain, deck: nm, from: d.name }, null, 1) + "\n", `Card data for ${nm} (from ${d.name})`);
       Store.decks = null; toast("Created " + nm + " – now edit the cards"); location.hash = "#/edit/" + encodeURIComponent(nm);
     } catch (e) { toast("Could not create: " + e.message, true); $("#vcreate").disabled = false; }
   };
@@ -1264,51 +1256,21 @@ async function versionsTab(el, d) {
       return `<tr><td>${esc(v ? versionLabel(v) : x.deck)}</td><td><a href="#/deck/${encodeURIComponent(x.deck)}?tab=versions">${esc(x.deck)}</a></td><td class="wr" style="${heat(x.win_rate)}">${pct(x.win_rate)}</td><td>${x.win_rate === top ? "best" : sign(x.win_rate - top)}</td><td>#${x.rank} of ${best.ranking.length}</td></tr>`; }).join("")}</table>`;
 }
 
-// Combo book and weakness report of a deck, with the two dedicated trainings (workflow combos.yml)
-const ACTION_WORDS = { 0: "Normal Summon", 1: "Special Summon", 2: "Change position", 3: "Set", 4: "Set", 5: "Activate" };
-async function drawBookBox(box, d) {
-  const book = await loadBook(d.name);
-  const rules = (formatOf(d) && formatOf(d).rules) || "mr3-draw";
-  const t = book && book.test, w = book && book.weakness;
-  const step = s => `<span class="bstep" title="${esc(ACTION_WORDS[s[0]] || "")} ${esc(card(s[1]).name)}">${tile(s[1])}<small>${esc(ACTION_WORDS[s[0]] || "?")}</small></span>`;
-  box.innerHTML = `<h3>Combos and weaknesses</h3>
-    <p class="small muted">Two special trainings on GitHub (about 1–1.5 hours each). <b>Learn combos</b>: the look-ahead player plays this deck;
-    its best turns become a combo book the computer follows, kept only if it wins more. <b>Find weaknesses</b>: the computer plays while the
-    look-ahead player judges each decision; the clearly worse ones are listed here, and the next normal training focuses on those cards.</p>
-    <div class="row"><button class="btn" data-mode="combos">🧩 Learn combos</button><button class="btn" data-mode="weaknesses">🔎 Find weaknesses</button><button class="btn" data-mode="both">Both</button></div>
-    ${!book ? '<p class="muted small" style="margin-top:8px">Nothing learned yet.</p>' : `
-    <div class="grid2 section"><div><h4>Combo book ${t ? `<span class="small muted">· tested: ${t.wins_with}–${t.wins_without} vs. without (${t.games} games), ${t.kept ? "kept" : "not kept"}</span>` : ""}</h4>
-      ${(book.lines || []).length ? (book.lines || []).slice(0, 10).map(l => `<div class="bline">${l.steps.map(step).join('<span class="barrow">→</span>')}<span class="small muted">+${(l.gain ?? 0).toFixed(2)}${l.seen > 1 ? ` · seen ${l.seen}×` : ""}</span></div>`).join("") : '<p class="muted small">No line kept yet.</p>'}
-      ${(book.order || []).length ? `<h4 style="margin-top:10px">Play first</h4>${book.order.slice(0, 8).map(o => `<div class="bline">${tile(o[0])}<span class="barrow">before</span>${tile(o[1])}<span class="small muted">+${o[2].toFixed(2)} · ${o[3]} turns</span></div>`).join("")}` : ""}</div>
-    <div><h4>Weaknesses</h4>${w && w.decisions ? `<div class="stats"><div class="stat"><b>${pct(w.rate)}</b><span>of ${w.decisions} judged decisions clearly worse than the best</span></div></div>
-      <table class="compact">${(w.top || []).slice(0, 10).map(m => `<tr><td>${m.cards.map(c => tile(c)).join("")}</td><td class="small"><b>${esc(m.did)}</b> → better: ${esc(m.better)}<br><span class="muted">${m.times}× · ${esc(m.when)} · −${m.gap.toFixed(2)}</span></td></tr>`).join("")}</table>`
-      : '<p class="muted small">No weakness check yet.</p>'}</div></div>`}`;
-  $$(".tile", box).forEach(x => x.onclick = () => showCard(+x.dataset.id));
-  $$("[data-mode]", box).forEach(b => b.onclick = async () => {
-    if (needToken()) return;
-    b.disabled = true;
-    try {
-      await dispatch("combos.yml", { deck: d.name, mode: b.dataset.mode, minutes: "45", rules, test_games: "300" });
-      toast("Started on GitHub – results appear here when it's done");
-    } catch (e) { toast("Could not start: " + e.message, true); b.disabled = false; }
-  });
-}
-
 pages.deck = async (app, name, params) => {
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const d = deckByName(name);
   if (!d) { app.innerHTML = `<div class="panel empty">Deck “${esc(name)}” not found.</div>`; return; }
   useVersion(d);
-  const tab = params.get("tab") || "deck";
+  const tab = ["deck", "duels", "stats", "versions"].includes(params.get("tab")) ? params.get("tab") : "deck";
   const link = t => `#/deck/${encodeURIComponent(name)}${t === "deck" ? "" : "?tab=" + t}`;
   const issues = validate(d);
   app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}</h1>
       <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div><div class="small" id="dtier">&nbsp;</div></div></div>
     <div class="row deckbtns"><button class="btn" id="crate"></button><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">✎ Edit</a><button class="btn" id="archive"></button><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">▶ Play</a></div></div>
     ${versionTabs(d, x => `#/deck/${encodeURIComponent(x.name)}${tab === "deck" ? "" : "?tab=" + tab}`)}
-    <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My duels</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("brain")}" class="${tab === "brain" ? "on" : ""}">Training</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
+    <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My duels</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
     <div id="tab"></div>`;
-  if (d.archived) $(".head", app).insertAdjacentHTML("afterend", '<div class="notice" id="archnote">🗄 This deck is archived: it is left out of the deck lists, the meta and the training.</div>');
+  if (d.archived) $(".head", app).insertAdjacentHTML("afterend", '<div class="notice" id="archnote">🗄 This deck is archived: it is left out of the deck lists and the meta.</div>');
   else loadMeta().then(meta => {
     const m = meta.byDeck.get(d.name), box = $("#dtier", app); if (!box || !m) return;
     box.innerHTML = m.ranked ? `${tierBadge(m)} <b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank} of ${meta.ranked}${m.changed ? " · list changed since" : ""}</span>` : '<span class="muted">Not ranked in the meta yet</span>';
@@ -1375,9 +1337,6 @@ pages.deck = async (app, name, params) => {
     };
     $("#runsel").onchange = e => show(+e.target.value);
     await show(0);
-  } else {
-    el.innerHTML = '<div class="panel" id="brain"></div>';
-    brainPanel($("#brain"), d);
   }
 };
 
@@ -1404,64 +1363,6 @@ function deckStats(el, run, name) {
   cardStatsView(s.cards, $("#ctable", el), fm);
 }
 
-async function brainPanel(el, d) {
-  const brain = d.hasBrain ? await loadBrain(d.name) : null;
-  let topp = null; // chosen opponents; null = all other decks
-  const st = trainState(d, brain), jobs = await loadJobs().catch(() => []), now = jobs.find(j => j.train && j.busy && j.name === d.name);
-  const form = `<div class="notice ${st === "ok" ? "good" : ""} section row spread"><span>${now ? `Training now, started ${ago(now.started)}. <a href="#/training">Follow it</a>` : TRAIN_WHY[st]}</span>${now ? "" : `<button class="btn ${st === "ok" ? "" : "primary"}" id="tquick">${ico("brain")} Train ${st === "ok" ? "again" : "now"} <small>~3 h</small></button>`}</div>
-    <details class="section"><summary>Training with other settings</summary>
-    <p class="small muted">The deck plays many games against the chosen opponents. Small changes to how it plays each card are kept only when they win more often. ${brain ? "Training continues from the current brain unless you start fresh." : ""}</p>
-    <h4 class="sub">Opponents</h4><div id="topp" style="margin-bottom:12px"></div>
-    <div class="form"><label class="field">Minutes (max 210)<input id="tmin" type="number" value="60" min="5" max="210"></label>
-      <label class="field">Games per test<input id="tgames" type="number" value="80" min="20" max="500"></label>
-      <label class="field">Rules<select id="trules">${["mr2", "mr3", "mr3-draw", "mr4", "mr5"].map(r => `<option ${r === (formatOf(d)?.rules || "mr3") ? "selected" : ""}>${r}</option>`).join("")}</select></label>
-      <label class="check" style="align-self:end">${brain ? '<input id="tfresh" type="checkbox"> start fresh' : ""}</label></div>
-    <div class="row" style="margin-top:10px"><button class="btn primary" id="train">${ico("brain")} Start training</button></div></details>`;
-  if (!brain) { el.innerHTML = `<h2>The computer with this deck</h2><p class="muted">Not trained yet, so it plays this deck with general rules only and is an easier opponent.</p>${form}`; }
-  else {
-    const t = brain.training || {}, v = t.validation || {};
-    const DEF = { play: 1, chain: 1, pick: 0, keep: 0 };
-    const words = (k, x) => k === "aim" ? (x > 0 ? "targets the opponent's cards" : x < 0 ? "targets its own cards (on purpose)" : "no targeting rule: either side") : k === "play" ? `plays it ${x > 1 ? "more" : "less"} eagerly (×${x.toFixed(2)})` : k === "chain" ? `${x > 1 ? "more" : "less"} keen to chain it (×${x.toFixed(2)})` : k === "pick" ? `${x > 0 ? "prefers" : "avoids"} fetching it (${x > 0 ? "+" : ""}${Math.round(x)})` : `${x > 0 ? "protects it" : "happy to spend it"} as cost/tribute (${x > 0 ? "+" : ""}${Math.round(x)})`;
-    const learned = [];
-    for (const [code, c] of Object.entries(brain.cards || {})) for (const k of Object.keys(DEF)) if (c[k] !== undefined && Math.abs(c[k] - DEF[k]) > (k === "play" || k === "chain" ? 0.05 : 50)) learned.push({ code: +code, name: c.name || card(code).name, k, x: c[k], size: k === "play" || k === "chain" ? Math.abs(Math.log(Math.max(c[k], 0.01))) : Math.abs(c[k]) / 1500 });
-    for (const [code, c] of Object.entries(brain.cards || {})) if (c.aim !== undefined && c.aim !== 9)
-      learned.push({ code: +code, k: "aim", x: c.aim, size: 3 }); // a learned targeting side is worth showing first
-    learned.sort((a, b) => b.size - a.size);
-    const G = { attack_margin: 0, battle_eagerness: 1, chain_vs_opponent: 0.65, chain_on_own: 0.15, chain_vs_attack: 0.6, chain_opp_turn: 0.15, chain_own_turn: 0.25, chain_vs_summon: 0.75, set_below_atk: 1500 };
-    const gl = Object.entries(brain.global || {}).filter(([k, x]) => G[k] !== undefined && Math.abs(x - G[k]) > 1e-6);
-    el.innerHTML = `<h2>The computer with this deck 🧠</h2>
-      <div class="stats"><div class="stat"><b>${pct(v.win_rate_before)} → ${pct(v.win_rate_after)}</b><span>win rate before and after the last training (±${pct(v.margin95)})</span></div>
-      <div class="stat"><b>${t.sessions || 1}</b><span>training${(t.sessions || 1) > 1 ? "s" : ""}${t.finished ? `, last ${ago(t.finished)}` : ""}</span></div><div class="stat"><b>${t.kept_changes ?? "–"} / ${t.iterations ?? "–"}</b><span>changes kept / tried</span></div>
-      <div class="stat"><b title="${esc((t.opponents || []).join(", "))}">${(t.opponents || []).length} decks</b><span>trained against</span></div></div>
-      ${form}
-      <div class="grid2 section"><div><h3>What it learned about cards</h3>${learned.length ? `<table class="compact"><tbody>${learned.slice(0, 25).map(l => `<tr><td class="thumb">${tile(l.code)}</td><td class="small">${esc(words(l.k, l.x))}</td></tr>`).join("")}</tbody></table>` : '<p class="muted">Nothing yet.</p>'}</div>
-      <div><h3>Play style</h3>${gl.length ? `<dl class="kv">${gl.map(([k, x]) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd>${G[k]} → <b>${+x.toFixed(2)}</b></dd>`).join("")}</dl>` : '<p class="muted">Default.</p>'}</div></div>`;
-  }
-  const drawOpp = () => {
-    const box = $("#topp", el), all = Store.decks.filter(x => x.name !== d.name).map(x => x.name);
-    box.innerHTML = topp ? deckTiles(topp, { add: "Change" }) + '<a class="small" href="#" data-every>Use all other decks</a>'
-      : `<button type="button" class="deckbtn" data-open><span class="stack">${all.slice(0, 4).map(n => deckThumb(n)).join("")}</span><span class="info"><b>All ${all.length} other decks</b><small>Recommended</small></span><span class="chg">Change</span></button>`;
-    $$("[data-open]", box).forEach(b => b.onclick = () => pickDecks({ title: `Opponents for ${d.name}`, multi: true, selected: topp || [], exclude: [d.name], onPick: v => { topp = v.length && v.length < all.length ? v : null; drawOpp(); } }));
-    $$("[data-rm]", box).forEach(b => b.onclick = () => { topp = topp.filter(n => n !== b.dataset.rm); if (!topp.length) topp = null; drawOpp(); });
-    const every = $("[data-every]", box); if (every) every.onclick = e => { e.preventDefault(); topp = null; drawOpp(); };
-  };
-  el.insertAdjacentHTML("beforeend", '<div class="section" id="bookbox"></div>');
-  drawBookBox($("#bookbox", el), d);
-  drawOpp();
-  if ($("#tquick", el)) $("#tquick", el).onclick = async e => {
-    if (needToken()) return;
-    e.target.disabled = true;
-    try { await startTraining(d); toast("Training started"); location.hash = "#/training"; } catch (x) { toast("Could not start: " + x.message, true); e.target.disabled = false; }
-  };
-  $("#train", el).onclick = async () => {
-    if (needToken()) return;
-    try {
-      await dispatch("train.yml", { deck: d.name, opponents: topp ? topp.join(",") : "all", minutes: $("#tmin", el).value, games: $("#tgames", el).value, rules: $("#trules", el).value, fresh: String(!!($("#tfresh", el) && $("#tfresh", el).checked)) });
-      toast("Training started"); location.hash = "#/training";
-    } catch (e) { toast("Could not start: " + e.message, true); }
-  };
-}
-
 pages.test = async (app, _, params) => {
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const decks = Store.decks;
@@ -1482,7 +1383,6 @@ pages.test = async (app, _, params) => {
       </div><details class="section"><summary>More settings</summary><div class="form section">
         <label class="field">Rules<select id="rules">${["mr2", "mr3", "mr3-draw", "mr4", "mr5"].map(r => `<option ${r === ((firstFmt && firstFmt.rules) || "mr3") ? "selected" : ""}>${r}</option>`).join("")}</select></label>
         <label class="field">Seed<input id="seed" type="number" value="${Math.floor(Math.random() * 100000)}"></label>
-        <label class="check" style="align-self:end"><input id="brains" type="checkbox" checked> use trained players</label>
       </div></details>
       <div id="warn" class="section"></div>
       <div class="row spread"><span id="summary" class="muted"></span><button class="btn primary" id="go">⚔ Start test</button></div>
@@ -1523,7 +1423,7 @@ pages.test = async (app, _, params) => {
     try {
       $("#go").disabled = true;
       await dispatch("fight.yml", { name: name.slice(0, 80), mode: state.mode, decks: [...state.tested].join(","), opponents: rr ? "" : (allOpps ? "all" : [...state.opps].join(",")),
-        games: String(+$("#games").value), agent: "search", brains: String($("#brains").checked), rules: $("#rules").value, seed: String(+$("#seed").value) });
+        games: String(+$("#games").value), agent: "search", brains: "true", rules: $("#rules").value, seed: String(+$("#seed").value) });
       toast("Test started"); location.hash = "#/meta";
     } catch (e) { toast("Could not start: " + e.message, true); $("#go").disabled = false; }
   };
@@ -1695,37 +1595,6 @@ pages.players = async (app) => {
     <p class="small muted">Everybody's duels against the computer. Tap a player for the details.</p></div>`;
   $$("tr.link", app).forEach(tr => tr.onclick = () => location.hash = "#/record?player=" + encodeURIComponent(tr.dataset.n));
 };
-// ------------------------------------------------------------------ Training: are the computer players good?
-// The learning loop of the computer player (workflow Self-play learning): history of the generations, from the state branch
-async function drawLoop(sel = "#tloop") {
-  const box = $(sel); if (!box) return;
-  let h;
-  try { const r = await fetch(`${cfg.raw}/${cfg.owner}/${cfg.repo}/learned-player/history.json`, { cache: "no-store" }); if (!r.ok) return; h = await r.json(); } catch { return; }
-  if (!Array.isArray(h) || !h.length || !$(sel)) return;
-  const last = h[h.length - 1], recent = h.slice(-40);
-  const ago = t => { const m = Math.round((Date.now() - new Date(t.replace(" ", "T") + "Z")) / 60000); return m < 90 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
-  // small line chart: rating when known, else win rate against the rule-based player
-  const pts = recent.map(e => e.rating ?? null), useR = pts.filter(x => x !== null).length >= 2, ys = useR ? pts : recent.map(e => e.vs_rules * 100);
-  const vals = ys.filter(x => x !== null && x !== undefined), lo = Math.min(...vals), hi = Math.max(...vals), W = 320, H = 70;
-  const xy = ys.map((y, i) => y === null || y === undefined ? null : [recent.length > 1 ? i * W / (recent.length - 1) : W / 2, H - 6 - (hi > lo ? (y - lo) / (hi - lo) : 0.5) * (H - 12)]).filter(Boolean);
-  const chart = `<svg viewBox="0 0 ${W} ${H}" class="loopchart" preserveAspectRatio="none"><polyline points="${xy.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2"/>${recent.map((e, i) => e.published && xy[i] ? `<circle cx="${xy[i][0].toFixed(1)}" cy="${xy[i][1].toFixed(1)}" r="3.5" fill="var(--good)"><title>Generation ${e.generation}: published</title></circle>` : "").join("")}</svg>`;
-  const pc = x => x === null || x === undefined ? "–" : pct(x, 0);
-  const b = last.belief, guess = b && b.equal_chances_error ? 1 - b.guess_error / b.equal_chances_error : null;
-  const ex = last.exploiters ? Object.values(last.exploiters) : [];
-  const pubs = h.filter(e => e.published).length;
-  box.hidden = false;
-  box.innerHTML = `<div class="row spread"><h2 style="margin:0">${ico("loop")} Learning loop</h2><span class="muted small">generation ${last.generation} · ${ago(last.time)}</span></div>
-    <p class="muted small">The computer player teaches itself: it learns from its own thinking, plays a league of its earlier versions and of weakness hunters, and learns to guess hidden cards. A new version is used only when it clearly beats the best one (${pubs} so far).</p>
-    <div class="loopgrid">
-      <div class="stat"><b>${last.rating ? Math.round(last.rating) : "–"}</b><span>rating of this generation${useR ? "" : " (first measurements)"}</span></div>
-      <div class="stat"><b>${pc(last.vs_published)}</b><span>against the best version</span></div>
-      <div class="stat"><b>${pc(last.vs_rules)}</b><span>against the old rule-based player</span></div>
-      <div class="stat"><b>${pc(last.expert_vs_league)}</b><span>learning from thinking vs plain self-play</span></div>
-      <div class="stat"><b>${guess === null ? "–" : pct(guess, 0)}</b><span>hidden cards: better than blind guessing</span></div>
-      <div class="stat"><b>${ex.length ? ex.map(pc).join(" · ") : "–"}</b><span>weakness hunters vs the best</span></div>
-    </div>
-    <div class="small muted" style="margin-top:8px">${useR ? "Rating" : "Win rate against the rule-based player"}, last ${recent.length} generations (green: a new best version)</div>${chart}`;
-}
 // ------------------------------------------------------------------ jobs: what runs on GitHub, what is planned
 const wfOf = x => (x.path || "").split("/").pop();
 // a page's status block: what matters now on this page (title, one sentence), its actions, and a few numbers on the side
@@ -1755,8 +1624,7 @@ const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " +
 
 pages.jobs = async (app) => {
   app.innerHTML = `<div id="jhero" class="jhero"><p class="muted">Loading…</p></div>
-    <div id="jprog"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>
-    <p class="small"><a href="#/training">${ico("brain")} Deck training (old player, frozen)</a></p>`;
+    <div id="jprog"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
   let lcfg = {};
   try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
   const GEN = +lcfg.minutes || 30, MERGE = 15;
@@ -1809,15 +1677,15 @@ pages.jobs = async (app) => {
       const lo = Math.floor(Math.max(Math.min(...ys), med - 12) - 1), hi = Math.ceil(Math.max(...ys) + 1), W = 600, HH = 120;
       const X = i => R.length > 1 ? 8 + i * (W - 16) / (R.length - 1) : W / 2, Y = v => HH - 10 - (Math.max(lo, v) - lo) / Math.max(1, hi - lo) * (HH - 20);
       const line = R.map((e, i) => `${X(i).toFixed(1)},${Y(100 * e.vs_rules).toFixed(1)}`).join(" ");
-      const b = last.belief, guess = b && b.equal_chances_error ? 1 - b.guess_error / b.equal_chances_error : null;
+      const hunt = last.exploiters ? Math.max(...Object.values(last.exploiters)) : null, les = last.lessons;
       const card = (big, label, hint, tone = "") => `<div class="jstat ${tone}"><b>${big}</b><span>${label}</span></div>`;
-      const vp = last.vs_published, ve = last.expert_vs_league;
+      const vp = last.vs_published;
       $("#jprog").innerHTML = `<div class="panel section"><div class="row spread"><h2 style="margin:0">How strong is it?</h2><span class="small muted">last generation: ${last.generation} · ${ago(last.time.replace(" ", "T") + "Z")}</span></div>
         <div class="jstats">
           ${card(pct(last.vs_rules, 0), "wins against the old player", "")}
-          ${card(vp == null ? "–" : pct(vp, 0), "vs its best version (55% to replace it)", "", vp > 0.55 ? "good" : "")}
-          ${card(ve == null ? "–" : pct(ve, 0), "learning by thinking vs self-play", "", ve > 0.52 ? "good" : "")}
-          ${card(guess == null ? "–" : pct(guess, 0), "better at guessing hidden cards", "")}
+          ${card(vp == null ? "–" : pct(vp, 0), "vs the best version (53% replaces it)", "", vp > 0.53 ? "good" : "")}
+          ${card(les ? (les >= 1000 ? Math.round(les / 1000) + "k" : les) : "–", "lessons learned from", "")}
+          ${card(hunt == null ? "–" : pct(hunt, 0), "weakness hunter vs the best", "", hunt > 0.55 ? "bad" : "")}
         </div>
         <div class="small muted" style="margin:14px 0 4px">Wins against the old player, last ${R.length} generations · <span class="gdot"></span> a better version was found</div>
         <svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none">
@@ -1854,63 +1722,11 @@ pages.jobs = async (app) => {
   };
   poll(draw);
 };
-const ROLE_WORDS = { expert: ["learning from its thinking", "learning from their thinking"], league: ["playing the league", "playing the league"], exploit: ["weakness hunter", "weakness hunters"], belief: ["hidden-card guesser", "hidden-card guessers"] };
-const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ").replace(/^(\d+) learning/, "$1 machines learning") || "the usual machines";
+// what each machine of a generation does (learning.json roles)
+const ROLE_WORDS = { expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing earlier versions", "machines playing earlier versions"], exploit: ["weakness hunter", "weakness hunters"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
+const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ") || "the usual machines";
 pages.computer = (app, arg, params) => pages.jobs(app, arg, params);
-pages.training = async (app) => {
-  let first = loadJobs(); first.catch(() => {});
-  const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
-  const brains = new Map(await Promise.all(decks.map(async d => [d.name, d.hasBrain ? await loadBrain(d.name) : null])));
-  app.innerHTML = `<div class="head"><div><a class="small" href="#/computer">${ico("back")} Computer</a><h1>Deck training</h1><div class="muted">Makes the computer good at each deck. It plays thousands of games and keeps what wins more often. These are the opponents you meet in Play.</div></div></div>
-    <div class="panel" id="tsum"></div><div class="panel section" id="tloop" hidden></div><div id="tbusy"></div><div id="tneed"></div><div id="tdone"></div>`;
-  drawLoop();
-  let auto = null, busySeen = null;
-  const drawPage = async () => {
-    let jobs = [], err = "";
-    try { jobs = (await (first || loadJobs())).filter(j => j.train); } catch (e) { err = e.message; }
-    first = null;
-    if (!$("#tsum")) return false;
-    const busy = new Map(), last = new Map();
-    for (const j of jobs) { if (j.busy && !busy.has(j.name)) busy.set(j.name, j); if (!j.busy && !last.has(j.name)) last.set(j.name, j); }
-    if (busySeen && [...busySeen].some(n => !busy.has(n))) { // a training just finished: read its new player
-      Store.tree = null; Store.decks = null; Store.brains.clear(); if (location.hash.startsWith("#/training")) pages.training(app); return false;
-    }
-    busySeen = new Set(busy.keys());
-    const state = d => trainState(d, brains.get(d.name)), need = decks.filter(d => state(d) !== "ok" && !busy.has(d.name)), good = decks.filter(d => state(d) === "ok");
-    const running = decks.filter(d => busy.has(d.name));
-    $("#tsum").innerHTML = `<div class="row spread"><div class="tcount"><b>${good.length} of ${decks.length}</b> decks have an up-to-date player${bar(good.length / decks.length, running.length ? `${running.length} training now` : need.length ? `${need.length} still to train` : "all done")}</div>
-      ${need.length ? `<button class="btn primary" id="tgo">${ico("brain")} Train the ${need.length} deck${need.length > 1 ? "s" : ""} that need${need.length > 1 ? "" : "s"} it</button>` : `<span class="tag good">${running.length ? "Everything else is up to date" : "✓ Nothing to do"}</span>`}</div>
-      <p class="small muted section">No automatic nightly training any more: the learned player (learning loop below) is what gets better now. A training started here goes first; the learning loop pauses until it ends.</p>${err ? `<p class="neg small">${esc(err)}</p>` : ""}`;
-    const line = (d, info, act = "") => `<div class="trow"><a class="dname" href="#/deck/${encodeURIComponent(d.name)}?tab=brain">${deckThumb(d.name)}<b>${esc(d.name)}</b></a><div class="tinfo">${info}</div>${act}</div>`;
-    $("#tbusy").innerHTML = running.length ? `<div class="panel section"><h2>Training now</h2>${running.map(d => { const j = busy.get(d.name), min = Math.round((Date.now() - new Date(j.started)) / 60000), total = j.minutes + 25;
-      return line(d, j.waiting ? '<span class="muted small">Waiting for a free machine</span>' : bar(Math.min(0.97, min / total), min < total ? `about ${dur(Math.max(1, total - min))} left` : "finishing…")); }).join("")}</div>` : "";
-    $("#tneed").innerHTML = need.length ? `<div class="panel section"><h2>Needs training</h2>${need.map(d => { const j = last.get(d.name), failed = j && !j.ok && j.result !== "cancelled";
-      return line(d, `<span class="small ${failed ? "neg" : "muted"}">${failed ? `The last training failed (<a href="${esc(j.url)}" target="_blank" rel="noopener">technical details</a>)` : TRAIN_WHY[state(d)]}</span>`, `<button class="btn sm" data-train="${esc(d.name)}">Train</button>`); }).join("")}</div>` : "";
-    const row = d => { const t = brains.get(d.name).training || {}, v = t.validation || {}, up = v.win_rate_after - v.win_rate_before;
-      return { v: v.win_rate_after ?? -1, h: `<tr class="link" data-deck="${esc(d.name)}"><td><span class="dname">${deckThumb(d.name)}<b>${esc(d.name)}</b></span></td><td class="num wr" style="${heat(v.win_rate_after)}">${pct(v.win_rate_after, 0)}</td><td class="num ${Math.abs(up) <= (v.margin95 || 0) * 1.4 ? "muted" : up > 0 ? "pos" : "neg"}">${Number.isFinite(up) ? sign(up) : "–"}</td><td class="num">${t.sessions || 1}</td><td class="small muted hidem">${t.finished ? ago(t.finished) : ""}</td></tr>` }; };
-    $("#tdone").innerHTML = good.length ? `<div class="panel section"><h2>Trained players</h2><p class="small muted">Win rate against the other decks in the final check, and how many points the last training added (grey: too small to be sure).</p>
-      <table><thead><tr><th>Deck</th><th class="num">Wins</th><th class="num">Last gain</th><th class="num">Trainings</th><th class="hidem">When</th></tr></thead><tbody>${good.map(row).sort((a, b) => b.v - a.v).map(x => x.h).join("")}</tbody></table></div>` : "";
-    $$("tr.link", app).forEach(tr => tr.onclick = () => location.hash = `#/deck/${encodeURIComponent(tr.dataset.deck)}?tab=brain`);
-    const start = async (list, btn) => {
-      if (needToken()) return;
-      btn.disabled = true; let ok = 0;
-      for (const d of list) try { await startTraining(d); ok++; } catch (e) { toast(`Could not start ${d.name}: ${e.message}`, true); break; }
-      if (ok) toast(`Training started for ${ok} deck${ok > 1 ? "s" : ""}, about 3 hours each`);
-      setTimeout(() => { if (location.hash.startsWith("#/training")) pages.training(app); }, 4000);
-    };
-    if ($("#tgo")) $("#tgo").onclick = e => start(need, e.target);
-    $$("[data-train]", app).forEach(b => b.onclick = () => start([deckByName(b.dataset.train)], b));
-    if ($("#tauto")) $("#tauto").onchange = async e => {
-      if (needToken()) { e.target.checked = auto; return; }
-      const on = e.target.checked;
-      try { await gh(repoPath(`/actions/workflows/auto-train.yml/${on ? "enable" : "disable"}`), { method: "PUT" }); auto = on; toast(on ? "Decks are now trained every night when needed" : "Automatic training is off"); }
-      catch (x) { e.target.checked = auto; toast(x.message, true); }
-    };
-    return running.length > 0;
-  };
-  gh(repoPath("/actions/workflows/auto-train.yml")).then(w => { auto = !!w && w.state === "active"; const c = $("#tauto"); if (c && w) { c.checked = auto; c.disabled = false; } }).catch(() => {});
-  await poll(drawPage);
-};
+pages.training = (app, arg, params) => pages.jobs(app, arg, params);  // old links: deck training is gone, the learning loop is on the Computer page
 
 // ------------------------------------------------------------------ Meta: how good is each deck?
 // Does the simulated meta look like real tournaments? Rank agreement (Spearman) with formats/real-tiers.json, and the decks the
@@ -2120,8 +1936,8 @@ function drawSettings(app) {
     </div>
     <div class="row section"><button class="btn primary" id="ssave">Save and test</button><button class="btn" id="sclear">Remove token</button><span id="smsg"></span></div></div>
     <div class="panel"><h2>Offline (phone app)</h2>
-      <p class="small muted">The app keeps decks, trained players, card scripts and pictures on this device, so you can play without internet.
-      Duels you play offline are sent to GitHub when you're back online. Fights, training and saving decks need the internet.</p>
+      <p class="small muted">The app keeps decks, the computer player, card scripts and pictures on this device, so you can play without internet.
+      Duels you play offline are sent to GitHub when you're back online. Tests and saving decks need the internet.</p>
       <div id="offstatus" class="small"></div>
       <div class="row section"><button class="btn" id="offnow">⬇ Update offline copy now</button><span id="offprog" class="small muted"></span></div></div>
     <div class="panel"><h2>Set up your phone or another computer</h2>
@@ -2153,7 +1969,7 @@ function drawSettings(app) {
         let actions = true;
         try { await gh(repoPath("/actions/workflows?per_page=1")); } catch { actions = false; }
         $("#smsg").innerHTML = write
-          ? `<span class="pos">Connected to ${esc(cfg.repoInfo.full_name)}: can save decks and formats${actions ? " and start tests and trainings" : ""}.</span>`
+          ? `<span class="pos">Connected to ${esc(cfg.repoInfo.full_name)}: can save decks and formats${actions ? " and start tests" : ""}.</span>`
           : `<span class="neg">Connected, but this token cannot save files: give it <b>Contents: Read and write</b> for ${esc(cfg.repo)} on GitHub (Settings → Developer settings → Fine-grained tokens → edit), then test again.</span>`;
       }
       updateConn();
@@ -2187,12 +2003,12 @@ async function updateConn() {
   const el = $("#conn");
   const waiting = lsJSON("duelsPending", []).length + await outboxCount();
   const wait = waiting ? ` · ${waiting} to send` : "";
-  if (isOffline()) { el.className = "conn off"; el.textContent = "📴 Offline" + wait; el.title = "Playing and browsing work. Saving, fights and training wait for the internet."; return; }
+  if (isOffline()) { el.className = "conn off"; el.textContent = "📴 Offline" + wait; el.title = "Playing and browsing work. Saving and tests wait for the internet."; return; }
   el.className = "conn " + (cfg.token ? "ok" : "ro");
   el.textContent = `${player() || "Register"}${cfg.token ? wait : ""}`;
   el.title = `${cfg.token ? waiting ? "Saved on this device, will be sent to GitHub. " : "Connected. " : "This device can't save to GitHub. "}Tap to change player`;
 }
-window.addEventListener("offline", () => { updateConn(); toast("You're offline. You can still play and browse; saving, fights and training wait for the internet."); });
+window.addEventListener("offline", () => { updateConn(); toast("You're offline. You can still play and browse; saving and tests wait for the internet."); });
 window.addEventListener("online", async () => {
   updateConn();
   toast("Back online");
@@ -2224,7 +2040,7 @@ async function flushOutbox() {
   return all;
 }
 
-// ---- offline copy: everything a duel needs (decks, trained players, combo books, card scripts and pictures)
+// ---- offline copy: everything a duel needs (decks with their per-deck card data and combo books, card scripts and pictures)
 const CARD_SCRIPTS = "https://raw.githubusercontent.com/ProjectIgnis/CardScripts/master/";
 const ROOT_SCRIPTS = ["constant.lua", "utility.lua", "archetype_setcode_constants.lua", "card_counter_constants.lua",
   "cards_specific_functions.lua", "chain.lua", "debug_utility.lua", "deprecated_functions.lua", "proc_equip.lua",
@@ -2268,7 +2084,7 @@ async function prepareOffline(manual = false) {
 function drawOfflineStatus() {
   const el = $("#offstatus"); if (!el) return;
   const at = LS.get("offline.at", ""), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  el.innerHTML = `${at ? `✓ Ready offline: ${esc(LS.get("offline.decks", "?"))} decks with their trained players, ${esc(LS.get("offline.cards", "?"))} cards (scripts and pictures). Updated ${ago(at)}.` : "Not downloaded yet."}
+  el.innerHTML = `${at ? `✓ Ready offline: ${esc(LS.get("offline.decks", "?"))} decks, ${esc(LS.get("offline.cards", "?"))} cards (scripts and pictures). Updated ${ago(at)}.` : "Not downloaded yet."}
     ${standalone ? "" : `<br><b>Install it:</b> on iPhone, Safari → Share → <i>Add to Home Screen</i>; on Android, Chrome menu → <i>Install app</i>${installPrompt ? ' or <button class="btn sm" id="install">Install</button>' : ""}. On iPhone the offline copy is only kept for the installed app.`}`;
   const b = $("#install", el); if (b) b.onclick = async () => { installPrompt.prompt(); installPrompt = null; drawOfflineStatus(); };
 }

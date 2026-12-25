@@ -23,11 +23,14 @@ print(learn("average", "--out", P("new.bin"), *files))
 # the lessons of all thinking machines together (expert iteration's learner): the averaged network learns from all of them
 # plus those of the last generations (folder "old", restored by the workflow): a replay buffer, as AlphaZero and KataGo keep,
 # so that one generation's games don't pull the network away from what it learned just before
+n_lessons = None
 lessons = sorted(glob.glob(parts + "/lessons-*.les"))
 older = sorted(glob.glob("old/*/lessons-*.les"))
 if lessons or older:
     print("lessons: %d files of this generation, %d of the 3 before" % (len(lessons), len(older)))
-    try: print(learn("fit", "--in", P("new.bin"), "--out", P("new.bin"), "--lessons", ",".join(lessons + older), "--epochs", "2"))
+    try:
+        out = learn("fit", "--in", P("new.bin"), "--out", P("new.bin"), "--lessons", ",".join(lessons + older), "--epochs", "2"); print(out)
+        m = re.search(r"learned from (\d+) lessons", out); n_lessons = int(m.group(1)) if m else None
     except Exception as e: print("lessons not used:", e)
 hist = json.load(open(P("history.json"))) if os.path.exists(P("history.json")) else []
 gen = len(hist) + 1
@@ -49,6 +52,7 @@ if len(roles) >= 2 and "expert" in roles and "league" in roles:
     except Exception as e: print("no comparison:", e)
 entry = {"generation": gen, "time": time.strftime("%Y-%m-%d %H:%M"), "machines": len(files), "roles": {k: len(v) for k, v in roles.items()},
          "vs_rules": round(w / n, 4), "games": n, "expert_vs_league": compare, "decks": decks}
+if n_lessons: entry["lessons"] = n_lessons
 better = not os.path.exists(P("published.bin")) and w / n > 0.53
 if os.path.exists(P("published.bin")):
     w2, n2, _ = measure(P("published.bin"))

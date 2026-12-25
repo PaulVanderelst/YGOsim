@@ -1,4 +1,4 @@
-// Play page: you against the computer (the deck's trained player, thinking ahead), in the browser.
+// Play page: you against the computer (the best network of the learning loop, thinking ahead with play-outs), in the browser.
 // The duel engine runs in a Web Worker (engine/worker.js + ygosim.wasm). Each time the engine needs a
 // decision from you it sends a question (engine message type + raw bytes); this file turns it into
 // buttons / card choices and sends back the engine's response bytes.
@@ -84,7 +84,7 @@ window.playPage = async (app, _arg, params) => {
   const decks = Store.decks;
   const last = { me: LS.get("play.me", ""), ai: LS.get("play.ai", "") };
   const pickMe = (deckByName(params.get("deck")) || activeVersion(decks.find(d => d.name === last.me) || decks[0])).name; // the version showing on the Decks page
-  const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.hasBrain && d.name !== pickMe) || decks[0]).name);
+  const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.name !== pickMe) || decks[0]).name);
   const sel = { me: pickMe, ai: pickAi };
   // segmented choice: buttons with data-v; the chosen value is kept in the group's data-v
   const seg = (id, opts, v) => `<div class="seg" id="${id}" role="group" data-v="${v}">${opts.map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${k === v}">${t}</button>`).join("")}</div>`;
