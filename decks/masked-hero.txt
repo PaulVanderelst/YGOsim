@@ -1,0 +1,57 @@
+# format personal
+# main
+2 Summoner Monk
+2 Elemental HERO Shadow Mist
+3 Elemental HERO Neos Alius
+2 Elemental HERO Bubbleman
+1 Elemental HERO Voltic
+1 Elemental HERO Wildheart
+2 Honest
+1 Black Luster Soldier - Envoy of the Beginning
+1 Vylon Prism
+2 A Hero Lives
+2 Mask Charge
+3 Mask Change
+3 Form Change
+3 Miracle Fusion
+1 E - Emergency Call
+1 Reinforcement of the Army
+1 Fusion Substitute
+2 Call of the Haunted
+1 Pot of Duality
+1 Mask Change II
+1 Polymerization
+2 Gemini Spark
+1 Foolish Burial
+1 Parallel World Fusion
+1 Trap Stun
+1 Compulsory Evacuation Device
+1 Mirror Force
+1 Bottomless Trap Hole
+# extra
+1 Colossal Fighter
+1 Blade Armor Ninja
+1 Divine Dragon Knight Felgrand
+1 Elemental HERO Great Tornado
+1 Elemental HERO Absolute Zero
+2 Elemental HERO The Shining
+2 Masked HERO Dark Law
+2 Masked HERO Divine Wind
+1 Masked HERO Dian
+3 Masked HERO Koga
+# side
+1 Elemental HERO Escuridao
+1 Crimson Blader
+1 Stardust Dragon
+1 Starlight Road
+1 Neo-Spacian Grand Mole
+1 Vain Betrayer
+1 Chain Dispel
+1 Mirror Force
+1 Parallel World Fusion
+1 Breakthrough Skill
+1 Grisaille Prison
+1 Corridor of Agony
+1 Dimensional Fissure
+1 Needle Ceiling
+1 Number 107: Galaxy-Eyes Tachyon Dragon
