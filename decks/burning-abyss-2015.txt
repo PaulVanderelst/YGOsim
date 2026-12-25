@@ -1,0 +1,46 @@
+# format personal
+# family Burning Abyss
+# variant 2015 tournament
+# main
+2 Alich, Malebranche of the Burning Abyss
+1 Cagna, Malebranche of the Burning Abyss
+3 Calcab, Malebranche of the Burning Abyss
+2 Cir, Malebranche of the Burning Abyss
+3 Rubic, Malebranche of the Burning Abyss
+1 Graff, Malebranche of the Burning Abyss
+1 Draghig, Malebranche of the Burning Abyss
+1 Barbar, Malebranche of the Burning Abyss
+3 Libic, Malebranche of the Burning Abyss
+3 Scarm, Malebranche of the Burning Abyss
+3 Farfa, Malebranche of the Burning Abyss
+2 Tour Guide From the Underworld
+1 Allure of Darkness
+3 Enemy Controller
+1 Foolish Burial
+3 Mystical Space Typhoon
+2 Night Beam
+1 The Beginning of the End
+2 Dimensional Prison
+2 Fire Lake of the Burning Abyss
+# extra
+3 Dante, Traveler of the Burning Abyss
+2 Downerd Magician
+1 Gaia Dragon, the Thunder Charger
+1 Mechquipped Angineer
+1 Ghostrick Alucard
+1 Number 20: Giga-Brilliant
+1 Number 30: Acid Golem of Destruction
+1 Number 47: Nightmare Shark
+2 Wind-Up Zenmaines
+2 Virgil, Rock Star of the Burning Abyss
+# side
+1 Dark Hole
+1 Book of Moon
+2 Flying "C"
+2 D.D. Crow
+2 Fiendish Chain
+1 Raigeki
+2 Twister
+2 Typhoon
+1 Xyz Universe
+1 Stellarknight Constellar Diamond
