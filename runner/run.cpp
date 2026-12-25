@@ -55,6 +55,9 @@ struct GameResult {
 };
 
 static int g_turn_limit = 100;
+// Time limits (0 = none): a game longer than g_game_seconds ends as a limit draw (some card loops make a game endless with
+// look-ahead players); after g_max_seconds no new game starts and the games played so far are reported.
+static double g_game_seconds = 0, g_max_seconds = 0;
 
 // ---------------------------------------------------------------- diagnostics (YGOSIM_DIAG=1, YGOSIM_TRACE=file)
 // Counted per agent kind ("heuristic"/"random") so two player versions can be compared.
@@ -145,6 +148,7 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 	GameResult res;
 	res.game = game;
 	res.a_first = (game % 2 == 0);
+	const auto game_t0 = std::chrono::steady_clock::now();
 	// player index in the engine -> deck side
 	int side_of[2] = {res.a_first ? 0 : 1, res.a_first ? 1 : 0};
 	const Deck* decks[2] = {res.a_first ? &A : &B, res.a_first ? &B : &A};
@@ -427,6 +431,7 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 		}
 		if (won || st == OCG_DUEL_STATUS_END) break;
 		if (res.turns > g_turn_limit) { res.winner_side = -3; break; }
+		if (g_game_seconds > 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - game_t0).count() > g_game_seconds) { res.winner_side = -3; break; }
 		if (st == OCG_DUEL_STATUS_AWAITING) {
 			if (lt == MSG_RETRY) {
 				attempts++;
@@ -734,6 +739,8 @@ int main(int argc, char** argv) {
 	uint64_t seed = std::strtoull(a["--seed"].c_str(), nullptr, 10);
 	int threads = std::max(1, std::atoi(a["--threads"].c_str()));
 	g_turn_limit = std::atoi(a["--turn-limit"].c_str());
+	if (a.count("--game-minutes")) g_game_seconds = 60 * std::atof(a["--game-minutes"].c_str());
+	if (a.count("--max-minutes")) g_max_seconds = 60 * std::atof(a["--max-minutes"].c_str());
 	g_diag = std::getenv("YGOSIM_DIAG") != nullptr;
 	if (const char* tp = std::getenv("YGOSIM_TRACE")) { g_trace_path = tp; g_diag = true; }
 	if (const char* tg = std::getenv("YGOSIM_TRACE_GAME")) g_trace_game = std::atoi(tg);
@@ -762,6 +769,7 @@ int main(int argc, char** argv) {
 	auto t0 = std::chrono::steady_clock::now();
 	auto worker = [&]() {
 		for (;;) {
+			if (g_max_seconds > 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() > g_max_seconds) break;
 			int g = next++;
 			if (g >= games) break;
 			results[g] = play_game(A, B, a["--agent-a"], a["--agent-b"], g, seed * 1000003ULL + (uint64_t)g);
@@ -772,6 +780,7 @@ int main(int argc, char** argv) {
 	std::vector<std::thread> pool;
 	for (int t = 0; t < threads; t++) pool.emplace_back(worker);
 	for (auto& t : pool) t.join();
+	if (next < games) { printf("time budget reached: %d of %d games played\n", (int)next, games); results.resize((size_t)std::max(0, (int)next)); games = (int)results.size(); }
 	double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 
 	int shown = 0, wa = 0, wb = 0, dr = 0, er = 0;

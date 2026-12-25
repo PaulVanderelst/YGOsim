@@ -94,9 +94,12 @@ jobs:
             # 10 play-outs per option are as strong as 20 (docs/agents.md, Speed)
             think=(--search-rollouts 10 --search-procs "$(( ($(nproc) + at_once - 1) / at_once ))")
           fi
+          # Time limits, so that one endless matchup can't hit GitHub's limit (timeout-minutes 350) and lose its games:
+          # a game longer than 15 minutes ends as a limit draw, and a matchup stops starting games 320 minutes after the part began.
+          deadline=$(( $(date +%s) + 320 * 60 ))
           play() {
             local I=$1 A=$2 B=$3 extra
-            extra=()
+            extra=(--game-minutes 15 --max-minutes "$(( (deadline - $(date +%s)) / 60 > 5 ? (deadline - $(date +%s)) / 60 : 5 ))")
             case "$AGENT" in net|search) extra+=(--net site/engine/net.bin);; esac   # the best network published so far
             if [ "$BRAINS" = "true" ] && [ "$AGENT" != "random" ]; then
               [ -f "decks/$A.brain.json" ] && extra+=(--brain-a "decks/$A.brain.json")
