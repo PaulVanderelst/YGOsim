@@ -5,8 +5,16 @@
    "name": "Personal",
    "rules": "mr3-draw",
    "banlist": "formats/personal.lflist.conf",
-   "notes": "Negotiable house list: the official 2015-11 TCG list plus the changes from Banlist.xlsx. First player draws on turn 1. Cards from 2016 or later are not allowed, except: Spiritual Beast Tamer Winda, Shiranui Solitaire, Tuner's High, Brohunder, Twin Twisters, Solemn Strike. Specific decks (Shaddoll, Mermail, ...) to be discussed.",
+   "notes": "Negotiable house list: the official 2015-11 TCG list plus the changes from Banlist.xlsx. First player draws on turn 1. Cards from 2016 or later are not allowed, except the specially allowed ones. Specific decks (Shaddoll, Mermail, ...) to be discussed.",
    "base": "2015-11-tcg",
+   "allow": [
+    "Spiritual Beast Tamer Winda",
+    "Shiranui Solitaire",
+    "Tuner's High",
+    "Brohunder",
+    "Twin Twisters",
+    "Solemn Strike"
+   ],
    "comments": {
     "691925": "(name read from \"Echange Solaire\", please check)",
     "10802915": "Ou 3 sans Sangan",
@@ -17,15 +25,7 @@
     "80604091": "? (name read from \"Offrande suprême\", please check)",
     "82301904": "errata",
     "95503687": "?"
-   },
-   "allow": [
-    "Spiritual Beast Tamer Winda",
-    "Shiranui Solitaire",
-    "Tuner's High",
-    "Brohunder",
-    "Twin Twisters",
-    "Solemn Strike"
-   ]
+   }
   },
   {
    "id": "2015-11-tcg",

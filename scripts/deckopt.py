@@ -27,7 +27,7 @@ ap.add_argument("--min-arch", type=int, default=12, help="least archetype cards 
 ap.add_argument("--pool", default="", help="file with more card names the search may try")
 ap.add_argument("--format", default="personal")
 ap.add_argument("--cutoff", default="2016-01-01", help="cards first released in the TCG on or after this date are not legal")
-ap.add_argument("--allow", default="Spiritual Beast Tamer Winda,Shiranui Solitaire,Tuner's High,Brohunder,Twin Twisters,Solemn Strike", help="newer cards allowed anyway")
+ap.add_argument("--allow", default="", help="newer cards allowed anyway (default: the format's specially allowed cards in formats/formats.json)")
 ap.add_argument("--opponents", default="top12", help="comma separated deck names, 'all', or topN (best N of the last all-decks round robin)")
 ap.add_argument("--games", type=int, default=24, help="games per opponent per evaluation")
 ap.add_argument("--rules", default="mr3-draw")
@@ -53,6 +53,8 @@ for cid, name, alias, typ, level, attr, race in con.execute(
                      extra=bool(typ & (0x40 | 0x2000 | 0x800000 | 0x4000000)))
     BYNAME.setdefault(norm(name), cid)
 dates = json.load(open("formats/card-dates.json"))["tcg"]
+if not a.allow:  # the format's own list (Settings > Formats > Specially allowed)
+    a.allow = ",".join(next((f.get("allow", []) for f in json.load(open("formats/formats.json"))["formats"] if f["id"] == a.format), []))
 allow = {BYNAME.get(norm(n)) for n in a.allow.split(",") if n.strip()}
 limits = {}
 for fmt in json.load(open("formats/formats.json"))["formats"]:

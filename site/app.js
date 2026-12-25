@@ -1827,12 +1827,17 @@ async function drawFormats(app, params) {
   const LIMN = ["Forbidden", "Limited", "Semi-limited", "Unlimited"];
   const RULES = [["mr2", "MR2 (before 2014)"], ["mr3", "MR3 (2014–2017)"], ["mr3-draw", "MR3, first player draws"], ["mr4", "MR4 (2017–2020)"], ["mr5", "MR5 (2020+)"]];
   const byName = (a, b) => card(a).name.localeCompare(card(b).name);
+  // Specially allowed: cards newer than the format, allowed anyway (formats.json "allow", by name)
+  const isAllowed = id => (cur.allow || []).some(n => n.toLowerCase() === card(id).name.toLowerCase());
+  const allowIds = () => (cur.allow || []).map(n => (DB.list.find(c => c.lname === n.toLowerCase()) || {}).id).filter(Boolean).sort(byName);
+  const toggleAllow = id => { const n = card(id).name; cur.allow = isAllowed(id) ? cur.allow.filter(x => x.toLowerCase() !== n.toLowerCase()) : [...(cur.allow || []), n]; cur.dirty = true; draw(); };
   const editCard = id => {
     const now = limitIn(cur, id), note = cur.comments && cur.comments[id];
     showCard(id, { limit: now,
-      stats: `<p class="small" style="margin-top:10px">${esc(cur.name)}: <b>${LIMN[now]}</b>${note ? ` · <i>${esc(note)}</i>` : ""}</p>`,
-      actions: [0, 1, 2, 3].map(v => `<button class="btn ${v === now ? "primary" : ""}" data-act="${v}">${LIMN[v]}</button>`).join(""),
-      onAction: a => { const v = +a; v === 3 ? cur.limits.delete(id) : cur.limits.set(id, v); cur.dirty = true; draw(); } });
+      stats: `<p class="small" style="margin-top:10px">${esc(cur.name)}: <b>${LIMN[now]}</b>${isAllowed(id) ? " · specially allowed" : ""}${note ? ` · <i>${esc(note)}</i>` : ""}</p>`,
+      actions: [0, 1, 2, 3].map(v => `<button class="btn ${v === now ? "primary" : ""}" data-act="${v}">${LIMN[v]}</button>`).join("") +
+        `<button class="btn ${isAllowed(id) ? "primary" : ""}" data-act="allow">${isAllowed(id) ? "✓ Specially allowed" : "Allow anyway"}</button>`,
+      onAction: a => { if (a === "allow") return toggleAllow(id); const v = +a; v === 3 ? cur.limits.delete(id) : cur.limits.set(id, v); cur.dirty = true; draw(); } });
   };
   const draw = () => {
     const other = formats.find(f => f.id === cmp);
@@ -1853,6 +1858,9 @@ async function drawFormats(app, params) {
           <div class="stat"><b>${[...cur.limits.values()].filter(v => v === 2).length}</b><span>semi-limited</span></div></div></div></div>
       <div id="importbox" class="panel" hidden><p class="small muted" style="margin-top:0">Paste an EDOPro <code>.lflist.conf</code> (lines like <code>12345678 1 --Card name</code>) or lines like <code>Pot of Greed 0</code> / <code>Card name: limited</code>. This replaces the list.</p>
         <textarea id="paste"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="dopaste">Replace list</button><button class="btn" id="cancelpaste">Cancel</button></div></div>
+      <div class="panel section" id="allowbox"><div class="row spread"><h2 style="margin:0">Specially allowed</h2><span class="small muted">newer cards allowed anyway</span></div>
+        <div class="banzone allow">${allowIds().length ? `<div class="dgrid x12">${allowIds().map(id => tile(id, { limit: limitIn(cur, id) })).join("")}</div>` : '<div class="empty">None</div>'}</div>
+        <div style="margin-top:10px"><input id="aq" type="text" placeholder="Allow another card…" style="min-width:240px"></div><div id="ares"></div></div>
       <div class="panel section"><div class="row spread"><h2 style="margin:0">Changes compared with
         <select id="csel">${formats.filter(f => f !== cur).map(f => `<option value="${esc(f.id)}" ${f.id === cmp ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></h2>
         <span class="small muted">${changes} change${changes === 1 ? "" : "s"}</span></div>
@@ -1870,7 +1878,12 @@ async function drawFormats(app, params) {
     $("#csel").onchange = e => { cmp = e.target.value; draw(); };
     $("#fn").oninput = e => { cur.name = e.target.value; cur.dirty = true; };
     $("#fr").onchange = e => { cur.rules = e.target.value; cur.dirty = true; };
-    $$(".bangroups .tile", app).forEach(t => t.onclick = () => editCard(+t.dataset.id));
+    $$(".bangroups .tile, #allowbox .banzone .tile", app).forEach(t => t.onclick = () => editCard(+t.dataset.id));
+    $("#aq").oninput = e => {
+      const q = e.target.value.toLowerCase().trim();
+      $("#ares").innerHTML = q.length < 2 ? "" : `<div class="searchgrid" style="grid-template-columns:repeat(8,minmax(0,1fr));padding:10px 0">${DB.list.filter(c => c.lname.includes(q)).slice(0, 16).map(c => `<div>${tile(c.id, { limit: limitIn(cur, c.id) })}<div class="cap">${esc(c.name)}</div></div>`).join("")}</div>`;
+      $$("#ares .tile").forEach(t => t.onclick = () => toggleAllow(+t.dataset.id));
+    };
     $("#newf").onclick = () => {
       const n = prompt("Name of the new list (it starts as a copy of " + cur.name + "):"); if (!n) return;
       const f = { id: slug(n), name: n, rules: cur.rules, banlist: `formats/${slug(n)}.lflist.conf`, base: cur.id, limits: new Map(cur.limits), comments: {}, dirty: true };
@@ -1906,7 +1919,7 @@ async function drawFormats(app, params) {
       try {
         $("#fsave").disabled = true;
         await putFile(cur.banlist, text, `Update banlist ${cur.name}`);
-        const out = { formats: formats.map(({ id, name, rules, banlist, notes, base, comments }) => ({ id, name, rules, banlist, ...(notes ? { notes } : {}), ...(base ? { base } : {}), ...(comments && Object.keys(comments).length ? { comments } : {}) })) };
+        const out = { formats: formats.map(({ id, name, rules, banlist, notes, base, comments, allow }) => ({ id, name, rules, banlist, ...(notes ? { notes } : {}), ...(base ? { base } : {}), ...(allow && allow.length ? { allow } : {}), ...(comments && Object.keys(comments).length ? { comments } : {}) })) };
         await putFile("formats/formats.json", JSON.stringify(out, null, 1) + "\n", `Update format ${cur.name}`);
         cur.dirty = false; toast("Format saved"); draw();
       } catch (e) { toast("Save failed: " + e.message, true); $("#fsave").disabled = false; }

@@ -1128,3 +1128,4 @@ td.num:has(> .rpill) { padding-top: 4px; padding-bottom: 4px; }
 .pitem .pstat { white-space: nowrap; margin-bottom: 0; }
 .pitem .pmu b { padding: 0 5px; border-radius: 999px; }
 .logo { border-radius: 8px; object-fit: cover; }  /* Core Reinforcement artwork */
+.banzone.allow { background: #2e8b57; }  /* specially allowed newer cards */
