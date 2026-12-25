@@ -1,0 +1,56 @@
+# format personal
+# family Infernity
+# variant 2015 tournament
+# main
+2 Infernity Archfiend
+2 Infernity Mirage
+2 Dark Grepher
+2 Stygian Street Patrol
+1 Infernity Guardian
+1 Dark Resonator
+3 Infernity Necromancer
+3 Infernity Beetle
+2 Infernity Avenger
+1 Dark Eruption
+1 Raigeki
+2 ZERO-MAX
+3 Mystical Space Typhoon
+2 Rank-Up-Magic Quick Chaos
+1 Burial from a Different Dimension
+2 Wave-Motion Inferno
+1 Infernity Launcher
+1 Veil of Darkness
+1 Infernity Inferno
+1 Infernity Force
+2 Infernity Break
+1 Starlight Road
+2 Trap Stun
+1 Infernity Barrier
+# extra
+1 Red Nova Dragon
+1 Shooting Star Dragon
+1 Red Dragon Archfiend
+1 Stardust Dragon
+1 Clear Wing Synchro Dragon
+1 Ally of Justice Catastor
+1 Phonon Pulse Dragon
+1 CXyz Barian Hope
+1 Number C101: Silent Honor DARK
+1 Number 101: Silent Honor ARK
+1 Dark Rebellion Xyz Dragon
+1 Number C96: Dark Storm
+1 Number 96: Dark Mist
+# side
+1 Trap Eater
+1 Armageddon Knight
+1 Return Zombie
+1 Barrier Statue of the Abyss
+1 Beelze of the Diabolic Dragons
+1 Void Ogre Dragon
+1 Hot Red Dragon Archfiend
+1 Multiplication of Ants
+1 Guarded Treasure
+2 D.D.R. - Different Dimension Reincarnation
+1 Sargasso the D.D. Battlefield
+1 Hidden Soldiers
+1 Level Retuner
