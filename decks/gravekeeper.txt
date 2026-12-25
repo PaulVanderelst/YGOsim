@@ -37,3 +37,12 @@
 1 Number 103: Ragnazero
 1 Mechquipped Angineer
 1 Ghostrick Alucard
+# side
+2 Twin Twisters
+2 Dust Tornado
+2 Light-Imprisoning Mirror
+2 System Down
+2 Trap Stun
+1 Kaiser Colosseum
+2 Debunk
+2 Chain Disappearance

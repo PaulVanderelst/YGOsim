@@ -38,3 +38,12 @@
 1 Black Rose Dragon
 1 Junk Gardna
 2 Junk Warrior
+# side
+2 Twin Twisters
+1 Dust Tornado
+2 D.D. Crow
+2 Light-Imprisoning Mirror
+2 Thunder King Rai-Oh
+2 Fiendish Chain
+2 Trap Stun
+2 Mind Crush

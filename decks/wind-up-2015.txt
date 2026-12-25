@@ -39,3 +39,12 @@
 1 Wind-Up Zenmaines
 1 M-X-Saber Invoker
 1 Ghostrick Alucard
+# side
+2 Thunder King Rai-Oh
+2 D.D. Crow
+2 Twin Twisters
+1 Dust Tornado
+2 Shadow-Imprisoning Mirror
+2 Light-Imprisoning Mirror
+2 Mind Crush
+2 Fiendish Chain
