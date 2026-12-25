@@ -550,3 +550,9 @@ Ideas weighed (no web search was available, so from the published work):
 The flywheel: the play-outs are played by the network itself, so a better network makes a better search, which writes
 better lessons. The Play page uses the same search, so Paul's opponent gets stronger with every published generation.
 Watch on the Training page: "vs best" should climb above 53% again and the rating should rise.
+
+## Endless chain activations (25 December)
+
+T.G. Wonder Magician's quick effect can be activated again and again when its Synchro Summon isn't possible; nothing changes and the duel never
+ends (found with Wind-Up against Madolche T.G., 1 game of 60 with one list). `GameView::uses_this_turn` counts activations and the network
+player no longer offers itself a card in a chain after 8 activations in a turn, the same limit as for effects in the Main and Battle Phase.

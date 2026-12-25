@@ -29,7 +29,10 @@ struct GameView {
 	int lp[2] = {8000, 8000};   // life points, by engine player
 	std::vector<uint32_t> chain_codes; // card of each open chain link
 	// Keep acting_code up to date from the engine messages (shared by the native runner, search and the browser build).
-	void on_chaining(uint32_t code, uint8_t player) { chain_codes.push_back(code); acting_code = code; acting_player = player; }
+	// How often each player activated a card this turn: an effect that can be used again and again without doing anything
+	// (T.G. Wonder Magician when its Synchro Summon isn't possible) would otherwise never let the duel go on.
+	std::map<uint32_t, int> uses_this_turn[2]; int uses_turn = -1;
+	void on_chaining(uint32_t code, uint8_t player) { if (uses_turn != (int)turn) { uses_this_turn[0].clear(); uses_this_turn[1].clear(); uses_turn = (int)turn; } if (player <= 1) uses_this_turn[player][code]++; chain_codes.push_back(code); acting_code = code; acting_player = player; }
 	void on_chain_solving(uint8_t link) {
 		if (link >= 1 && link <= chain_codes.size()) { acting_code = chain_codes[link - 1]; acting_player = link <= chain.size() ? chain[link - 1] : 2; }
 	}

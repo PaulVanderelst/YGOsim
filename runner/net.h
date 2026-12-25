@@ -620,6 +620,14 @@ struct NetAgent : HeuristicAgent {
 				if (used >= MAX_REPEAT && left > 1) { out[i] = 1; left--; }
 			}
 		}
+		if (type == MSG_SELECT_CHAIN && v.uses_turn == (int)v.turn) {      // same limit for answers in a chain
+			Rd r(p, n); uint8_t me = r.get<uint8_t>() & 1; r.skip(1); bool forced = r.get<uint8_t>(); r.skip(8); uint32_t c = r.get<uint32_t>();
+			if (!forced) for (uint32_t i = 0; i < c && r.ok && i + 1 < q.opts.size(); i++) {
+				uint32_t code = r.get<uint32_t>(); read_loc(r); r.skip(9);
+				auto it = v.uses_this_turn[me].find(code);
+				if (it != v.uses_this_turn[me].end() && it->second >= MAX_REPEAT) out[i + 1] = 1;
+			}
+		}
 		net->forward(q.s, q.opts, cache);
 		if (keep_last) { last_q = q; last_logit = cache.logit; last_out = out; last_value = cache.v; last_ok = true; }
 		size_t k = 1;
