@@ -3,21 +3,21 @@
 # variant Mirror Force
 # cover 44095762 Mirror Force
 # main
+3 Cyber Dragon
 1 Sangan
+2 Thunder King Rai-Oh
 2 Tour Guide From the Underworld
-2 Wind-Up Knight
 2 Wind-Up Magician
 3 Wind-Up Rabbit
 3 Wind-Up Rat
 3 Wind-Up Shark
-3 Wind-Up Soldier
 1 Book of Moon
 1 Dark Hole
 1 Heavy Storm
 1 Monster Reborn
-2 Mystical Space Typhoon
 2 Pot of Duality
 1 Raigeki
+2 Twin Twisters
 3 Wind-Up Factory
 3 Dimensional Prison
 3 Mirror Force
@@ -38,11 +38,11 @@
 2 Wind-Up Zenmaines
 1 Wind-Up Zenmaister
 # side
-2 Cyber Dragon
-2 System Down
-2 Mystical Space Typhoon
-2 Twin Twisters
+2 D.D. Crow
 2 Dust Tornado
-2 Trap Stun
 2 Light-Imprisoning Mirror
-1 D.D. Crow
+3 Mystical Space Typhoon
+2 System Down
+2 Trap Stun
+1 Twin Twisters
+1 Dimensional Fissure
