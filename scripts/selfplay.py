@@ -107,6 +107,11 @@ if not entry["discarded"] and (gen % 3 == 0 or gen == 1):
     while len(old) > 8: os.remove(old.pop(1 + (gen // 3) % (len(old) - 2)))   # keep the first, the newest and a spread in between
 xs = sorted(glob.glob(P("pool/x*.bin")))
 while len(xs) > 4: os.remove(xs.pop(0))   # the 4 newest weakness hunters stay in the league
+try:     # what the machines played, for the statistics page
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import played
+    entry["played"] = played.of_parts(parts)
+except Exception as e: print("played games not counted:", e)
 hist.append(entry)
 json.dump(hist, open(P("history.json"), "w"), indent=0)
 print("## Generation %d\n\nAgainst the rule-based player (same deck, %d games): **%.1f%%**" % (gen, n, 100 * w / n))

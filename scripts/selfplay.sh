@@ -18,6 +18,7 @@ save)  # one commit without history, so the repository doesn't grow
   git push -q -f origin "$c:refs/heads/$BRANCH" ;;
 role)  # one machine of a generation: role ($2) worker number ($3) minutes ($4) state folder ($5); results go to out/
   ROLE=$2; W=$3; MIN=$4; ST=$5; mkdir -p out
+  LOG="out/log-$ROLE-$W.txt"   # counts for the statistics page (scripts/played.py)
   end=$(( $(date +%s) + MIN * 60 )); k=0
   seed() { echo $(( (GITHUB_RUN_ID % 1000000 * 20 + W) * 10 + k )); }
   left() { echo $(( (end - $(date +%s)) / 60 )); }
@@ -27,24 +28,24 @@ role)  # one machine of a generation: role ($2) worker number ($3) minutes ($4) 
   expert)   # learn from the thinking player: it searches as the Play page does (all plausible options, 20 play-outs each), measured strongest
     from="$ST/latest.bin"
     while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
-      ./learn expert --in "$from" --out "out/net-expert-$W.bin" --minutes "$(left)" "${belief[@]}" --per-option 20 --seed "$(seed)" --save-lessons "out/lessons-$W-$k.les" || true
+      ./learn expert --in "$from" --out "out/net-expert-$W.bin" --minutes "$(left)" "${belief[@]}" --per-option 20 --seed "$(seed)" --save-lessons "out/lessons-$W-$k.les" | tee -a "$LOG" || true
       [ -f "out/net-expert-$W.bin" ] && from="out/net-expert-$W.bin"; k=$((k + 1))
     done ;;
   league)   # self-play against itself and the league; the rule-based player only now and then
     from="$ST/latest.bin"; LR=0.0005
     while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
-      ./learn train --in "$from" --pool "$pool" --out "out/net-league-$W.bin" --minutes "$(left)" --lr "$LR" --rules-share 0.05 --pool-share 0.4 --seed "$(seed)" || true
+      ./learn train --in "$from" --pool "$pool" --out "out/net-league-$W.bin" --minutes "$(left)" --lr "$LR" --rules-share 0.05 --pool-share 0.4 --seed "$(seed)" | tee -a "$LOG" || true
       [ -f "out/net-league-$W.bin" ] && from="out/net-league-$W.bin"; k=$((k + 1))
     done ;;
   exploit)  # weakness hunter: only against the best network
     from="$ST/exploiter-$((W % 2)).bin"; [ -f "$from" ] || from="$ST/latest.bin"
     best="$ST/published.bin"; [ -f "$best" ] || best="$ST/latest.bin"
     while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
-      ./learn train --in "$from" --pool "$best" --pool-share 1 --rules-share 0 --out "out/exploit-$((W % 2)).bin" --minutes "$(left)" --lr 0.0008 --seed "$(seed)" || true
+      ./learn train --in "$from" --pool "$best" --pool-share 1 --rules-share 0 --out "out/exploit-$((W % 2)).bin" --minutes "$(left)" --lr 0.0008 --seed "$(seed)" | tee -a "$LOG" || true
       [ -f "out/exploit-$((W % 2)).bin" ] && from="out/exploit-$((W % 2)).bin"; k=$((k + 1))
     done ;;
   belief)   # learn to guess the opponent's hidden cards
-    ./learn belief --in "$ST/latest.bin" "${belief[@]}" --out-belief out/belief.bin --minutes "$MIN" --json out/belief.json --seed "$(seed)" || true ;;
+    ./learn belief --in "$ST/latest.bin" "${belief[@]}" --out-belief out/belief.bin --minutes "$MIN" --json out/belief.json --seed "$(seed)" | tee -a "$LOG" || true ;;
   *) echo "unknown role $ROLE"; exit 1 ;;
   esac
   ls -la out ;;

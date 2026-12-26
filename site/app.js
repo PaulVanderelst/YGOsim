@@ -1656,7 +1656,7 @@ const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " +
 
 pages.jobs = async (app) => {
   app.innerHTML = `<div id="jhero" class="jhero"><p class="muted">Loading…</p></div>
-    <div id="jprog"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
+    <div id="jprog"></div><p class="lstats-link"><a class="btn" href="#/stats">All training statistics</a></p><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
   let lcfg = {};
   try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
   const GEN = +lcfg.minutes || 30, MERGE = 15;
@@ -1757,6 +1757,70 @@ pages.jobs = async (app) => {
 // what each machine of a generation does (learning.json roles)
 const ROLE_WORDS = { expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing earlier versions", "machines playing earlier versions"], exploit: ["weakness hunter", "weakness hunters"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
 const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ") || "the usual machines";
+// ------------------------------------------------------------------ training statistics (#/stats)
+// history.json (branch learned-player) has one entry per generation; "played" says what the machines played. Generations from before
+// that was recorded are in learning-played.json (recounted from GitHub's logs).
+const STAT_ROLES = [["league", "Plays itself and earlier versions"], ["exploit", "Hunts for weaknesses of the best version"], ["belief", "Learns to guess hidden cards"], ["expert", "Thinks ahead and writes lessons"]];
+const big = n => n >= 1e9 ? (n / 1e9).toFixed(2) + " billion" : n >= 1e6 ? (n / 1e6).toFixed(1) + " million" : Math.round(n).toLocaleString("en-GB");
+const short = n => n >= 1e9 ? (n / 1e9).toFixed(1) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(Math.round(n));
+pages.stats = async (app) => {
+  const [H, old] = await Promise.all([
+    fetch(`${cfg.raw}/${cfg.owner}/${cfg.repo}/learned-player/history.json`, { cache: "no-store" }).then(x => { if (!x.ok) throw new Error("The training history could not be read (" + x.status + ")"); return x.json(); }),
+    getFile("learning-played.json").then(f => f ? JSON.parse(f.text).generations : {}).catch(() => ({})), loadDecks().catch(() => null)]);
+  if (!H.length) { app.innerHTML = '<div class="notice">No training yet.</div>'; return; }
+  const KEYS = ["games", "decisions", "lessons", "playouts", "minutes", "machines"], zero = () => Object.fromEntries(KEYS.map(k => [k, 0]));
+  const add = (a, b) => { for (const k of KEYS) a[k] += b[k] || 0; return a; };
+  const when = e => new Date(e.time.replace(" ", "T") + "Z"), day = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }), hm = d => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const byRole = {}, G = H.map(e => { const p = e.played || old[e.generation] || null, sum = zero();
+    for (const [r, v] of Object.entries(p || {})) { add(sum, v); add(byRole[r] = byRole[r] || zero(), v); }
+    return { e, p, sum }; });
+  const T = G.reduce((a, g) => add(a, g.sum), zero()), unknown = G.filter(g => !g.p).length, pubs = H.filter(e => e.published), thrown = H.filter(e => e.discarded).length;
+  const d24 = G.filter(g => Date.now() - when(g.e) < 864e5).reduce((a, g) => add(a, g.sum), zero()), n24 = G.filter(g => Date.now() - when(g.e) < 864e5).length;
+  const stat = (b, l, h = "") => `<div class="jstat"><b>${b}</b><span>${l}</span>${h ? `<small>${h}</small>` : ""}</div>`;
+  // ---- charts
+  const W = 600, HH = 120, N = G.length, x = i => N > 1 ? 6 + i * (W - 12) / (N - 1) : W / 2;
+  let run = 0; const cum = G.map(g => run += g.sum.games), Y = v => HH - 8 - v / Math.max(1, run) * (HH - 18);
+  const line = cum.map((v, i) => `${x(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  // rating of the version in use: rises only when a better one is found
+  let best = null; const rate = H.map(e => { if (e.published && e.rating) best = e.rating; return best; }), RI = rate.map((v, i) => [v, i]).filter(q => q[0] != null);
+  const r0 = RI.length ? Math.min(1000, ...RI.map(q => q[0])) : 0, r1 = RI.length ? Math.max(...RI.map(q => q[0])) : 1, RY = v => HH - 10 - (v - r0) / Math.max(1, r1 - r0) * (HH - 22);
+  const xr = i => RI.length > 1 ? 6 + (i - RI[0][1]) * (W - 12) / Math.max(1, N - 1 - RI[0][1]) : W / 2;
+  const steps = RI.map(([v, i], k) => (k ? `${xr(i).toFixed(1)},${RY(RI[k - 1][0]).toFixed(1)} ` : "") + `${xr(i).toFixed(1)},${RY(v).toFixed(1)}`).join(" ");
+  // ---- decks: last generations against the first ones that had the deck (skipping thrown-away ones)
+  const good = H.filter(e => !e.discarded), LAST = 5, names = [...new Set(H.slice(-LAST).flatMap(e => Object.keys(e.decks || {})))].filter(n => !allDecks().length || deckByName(n));
+  const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const decks = names.map(n => { const v = good.map(e => (e.decks || {})[n]).filter(q => q != null); return { n, now: v.length ? avg(v.slice(-LAST)) : null, gain: v.length >= 2 * LAST ? avg(v.slice(-LAST)) - avg(v.slice(0, LAST)) : null, k: v.length }; }).filter(q => q.now != null).sort((a, b) => b.now - a.now);
+  const outcome = e => e.published ? '<span class="tag good">better version</span>' : e.discarded ? '<span class="tag bad">thrown away</span>' : '<span class="tag grey">kept learning</span>';
+  const last = H[H.length - 1], years = T.games * 20 / 60 / 24 / 365;
+  app.innerHTML = `<p class="small"><a href="#/computer">‹ Computer</a></p>
+    <div class="jhero on lhero"><div class="grow"><h2>${big(T.games)} training duels</h2>
+      <p>Since ${day(when(H[0]))}, the computer has played as much as one person would in about ${Math.round(years).toLocaleString("en-GB")} years without a break, at 20 minutes a duel.</p>
+      <div class="small muted">Up to generation ${last.generation}, ${ago(when(last))}${unknown ? ` · ${unknown} generation${unknown === 1 ? " is" : "s are"} not counted yet` : ""}</div></div></div>
+    <div class="panel section"><h2>Totals</h2><div class="jstats lstats">
+      ${stat(short(T.decisions), "decisions made")}
+      ${stat(short(T.playouts), "trial games while thinking", "to see where a move leads")}
+      ${stat(short(T.lessons), "lessons written", "positions thought through")}
+      ${stat(Math.round(T.minutes / 60).toLocaleString("en-GB") + " h", "of computing", "all machines added up")}
+      ${stat(N, "generations", "rounds of training")}
+      ${stat(pubs.length, "better versions found", thrown ? `${thrown} round${thrown === 1 ? "" : "s"} thrown away` : "")}
+      ${stat(short(d24.games), "duels in the last 24 h", `${n24} generation${n24 === 1 ? "" : "s"}`)}
+      ${stat(Object.keys(last.decks || {}).length, "decks in training")}
+    </div></div>
+    <div class="panel section"><h2>Duels played so far</h2><svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Total duels by generation">
+      <polygon points="${x(0)},${HH} ${line} ${x(N - 1)},${HH}" fill="var(--accent)" opacity=".18"/><polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+      <div class="row spread small muted"><span>generation 1</span><span>${big(run)}</span><span>generation ${last.generation}</span></div></div>
+    ${RI.length ? `<div class="panel section"><h2>Rating of the version in use</h2><svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Rating by generation">
+      <polyline points="${steps}" fill="none" stroke="var(--good)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+      <div class="row spread small muted"><span>generation ${H[RI[0][1]].generation}: ${Math.round(RI[0][0])}</span><span>now: ${Math.round(best)}</span></div>
+      <p class="small muted">Started at 1000. 100 points more means winning about 64% against the older version. It adds up small measured steps, so it is an estimate.</p></div>` : ""}
+    <div class="panel section"><h2>What the machines do</h2><div class="lroles">${STAT_ROLES.filter(([k]) => byRole[k]).map(([k, t]) => { const v = byRole[k];
+      return `<div class="lrole"><b>${t}</b><div class="lnums"><span><b>${short(v.games)}</b> duels</span><span><b>${Math.round(v.minutes / 60)} h</b> computing</span>${v.lessons ? `<span><b>${short(v.lessons)}</b> lessons</span>` : ""}</div><div class="jbar thin"><i style="width:${(100 * v.minutes / Math.max(1, T.minutes)).toFixed(1)}%"></i></div><small class="muted">${pct(v.minutes / Math.max(1, T.minutes), 0)} of the computing time</small></div>`; }).join("")}</div>
+      <p class="small muted">Thinking ahead gives few duels because every move is tried out many times first.</p></div>
+    <div class="panel section"><h2>Better versions</h2><p class="small muted">Its wins against the best version before it, and against the old rule-based player.</p><div class="lscroll"><table><thead><tr><th>Generation</th><th>Found</th><th class="num">vs before</th><th class="num">vs old</th></tr></thead><tbody>${[...pubs].reverse().map(e => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${pct(e.vs_published, 1)}</td><td class="num">${pct(e.vs_rules, 0)}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="panel section"><h2>How well it plays each deck</h2><p class="small muted">Wins against the old rule-based player with the same deck, average of the last ${LAST} generations (about 120 duels, so ±9 points). Change: compared with the deck's first ${LAST}.</p>
+      <div class="lscroll"><table><thead><tr><th>Deck</th><th class="num">Wins</th><th class="num">Change</th></tr></thead><tbody>${decks.map(q => `<tr><td>${allDecks().length ? deckName(q.n) : esc(q.n)}</td><td class="num"><b>${pct(q.now, 0)}</b></td><td class="num ${q.gain == null ? "muted" : q.gain >= .09 ? "pos" : q.gain <= -.09 ? "neg" : ""}">${q.gain == null ? "new" : (q.gain >= 0 ? "+" : "−") + Math.abs(100 * q.gain).toFixed(0)}</td></tr>`).join("")}</tbody></table></div></div>
+    <details class="panel section"><summary><b>All ${N} generations</b></summary><div class="lscroll"><table><thead><tr><th>#</th><th>Finished</th><th class="num">Duels</th><th class="num">Lessons</th><th class="num">vs best</th><th>Result</th></tr></thead><tbody>${[...G].reverse().map(({ e, p, sum }) => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${p ? short(sum.games) : "–"}</td><td class="num">${sum.lessons ? short(sum.lessons) : "–"}</td><td class="num">${pct(e.vs_published, 1)}</td><td>${outcome(e)}</td></tr>`).join("")}</tbody></table></div></details>`;
+};
 pages.computer = (app, arg, params) => pages.jobs(app, arg, params);
 pages.training = (app, arg, params) => pages.jobs(app, arg, params);  // old links: deck training is gone, the learning loop is on the Computer page
 
@@ -2143,7 +2207,7 @@ async function route() {
   const [path, query] = location.hash.slice(1).split("?");
   const parts = (path || "/decks").split("/").filter(Boolean);
   const page = parts[0] || "decks", arg = parts[1] ? decodeURIComponent(parts[1]) : "";
-  const navKey = { deck: "decks", edit: "decks", run: "meta", test: "meta", record: "play", players: "play", player: "play", import: "play", formats: "settings", jobs: "computer", training: "computer" }[page] || page;
+  const navKey = { deck: "decks", edit: "decks", run: "meta", test: "meta", record: "play", players: "play", player: "play", import: "play", formats: "settings", jobs: "computer", training: "computer", stats: "computer" }[page] || page;
   $$("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === navKey));
   if (!pages[page]) { location.hash = "#/decks"; return; }
   if (!player() && !["player", "settings", "connect", "import"].includes(page)) { location.replace("#/player?next=" + encodeURIComponent(location.hash || "#/decks")); return; }

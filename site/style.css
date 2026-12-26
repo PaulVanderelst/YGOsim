@@ -1161,3 +1161,13 @@ td.num:has(> .rpill) { padding-top: 4px; padding-bottom: 4px; }
   .rsum { grid-template-columns: 1fr; gap: 16px; }
   .rbig b { font-size: 44px; }
 }
+
+/* training statistics (#/stats) */
+.lstats-link { margin: 14px 0 0; }
+.lhero h2 { line-height: 1.15; }
+.lroles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.lrole { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.lrole .lnums { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 8px; font-size: 14px; }
+.lscroll { overflow-x: auto; }
+.lscroll td, .lscroll th { white-space: nowrap; }
+@media (max-width: 640px) { .lstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
