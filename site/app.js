@@ -1691,8 +1691,9 @@ const mins = (a, b = Date.now()) => Math.max(0, Math.round((new Date(b) - new Da
 const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
 
 pages.jobs = async (app) => {
-  app.innerHTML = `<div id="jhero" class="jhero"><p class="muted">Loading…</p></div>
-    <div id="jprog"></div><p class="lstats-link"><a class="btn" href="#/stats">All training statistics</a></p><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
+  app.innerHTML = `<div id="jhero" class="chero"><p class="muted">Loading…</p></div>
+    <div id="jcontest"></div><div id="jprog"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>
+    <p class="lstats-link"><a class="btn" href="#/stats">${ico("chart")} All training statistics</a></p>`;
   let lcfg = {};
   try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
   const GEN = +lcfg.minutes || 30, MERGE = 15;
@@ -1734,33 +1735,45 @@ pages.jobs = async (app) => {
     else if (heavy.length) { cls = "pause"; title = "Paused for your job"; text = `${heavy.map(x => `<b>${esc(jobOf(x).name(x))}</b>`).join(", ")} first; learning resumes after.`; }
     else if (waits) { cls = "pause"; title = "About to start again"; text = ""; }
     else { cls = "off"; title = "Not running"; text = "It restarts by itself."; }
-    const pubs = H.filter(e => e.published).length;
-    $("#jhero").className = "jhero " + cls;
-    $("#jhero").innerHTML = `<div class="grow"><h2><span class="jdot"></span>${title}</h2>${text ? `<p>${text}</p>` : ""}${prog}</div>
-      ${H.length ? `<div class="jside"><b>${pubs}</b><span>better version${pubs === 1 ? "" : "s"} found</span></div>` : ""}`;
-    // ---- progress of the computer player
+    // ---- the computer you face (the best version, on the site) and the training beside it
+    const pubs = H.filter(e => e.published), best = pubs[pubs.length - 1], when = e => new Date(e.time.replace(" ", "T") + "Z");
+    let rating = null; for (const e of H) if (e.published && e.rating) rating = e.rating;
+    $("#jhero").className = "chero";
+    $("#jhero").innerHTML = `${best ? `<div class="cbest"><span class="clabel">The computer you play against</span><h2>Generation ${best.generation}</h2>
+        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}<span><b>${pct(best.vs_rules, 0)}</b> against the old player</span><span>found ${ago(when(best))}</span></div></div>` : ""}
+      <div class="ctrain jhero ${cls}"><h3><span class="jdot"></span>${title}</h3>${text ? `<p>${text}</p>` : ""}${prog}</div>`;
+    // ---- this generation's contest: the approaches against the best version
+    const NAMES = { "self-play": ["Self-play", "machines playing themselves"], together: ["All together", "every machine averaged"], lessons: ["With lessons", "all, plus the lessons"] };
+    const C = H.filter(e => e.candidates), lc = [...C].reverse()[0];
+    if (lc) {
+      const tally = {}; for (const e of C) tally[e.chosen] = (tally[e.chosen] || 0) + 1;
+      const vals = Object.values(lc.candidates), lo = Math.min(.44, ...vals) - .01, hi = Math.max(.56, ...vals) + .01, X = v => (100 * (v - lo) / (hi - lo)).toFixed(1);
+      const res = lc.published ? ["good", "It beat the best version: players use it now."] : lc.discarded ? ["bad", "Weaker than the best version, so the next generation starts again from the best one."] : ["", "As good as the best version, not clearly better: learning goes on from it."];
+      $("#jcontest").innerHTML = `<div class="panel section ccontest"><div class="row spread"><h2 style="margin:0">Generation ${lc.generation}'s contest</h2><span class="small muted">${ago(when(lc))}</span></div>
+        <p class="small muted">Three ways of learning each play a short series against the best version; the strongest goes on.</p>
+        <div class="cbars" style="--mid:${X(.5)}%">${Object.entries(lc.candidates).map(([k, v]) => `<div class="cbar ${k === lc.chosen ? "on" : ""}"><span class="cname"><b>${(NAMES[k] || [k])[0]}</b><small>${(NAMES[k] || ["", ""])[1]}</small></span><span class="ctrack"><i style="width:${X(v)}%"></i></span><b class="cval">${pct(v, 0)}</b></div>`).join("")}</div>
+        <div class="cres ${res[0]}">${lc.vs_published != null ? `<b>${(NAMES[lc.chosen] || [lc.chosen])[0]}</b> went on, measured on more games: <b>${pct(lc.vs_published, 1)}</b>. ` : ""}${res[1]}</div>
+        <div class="ctally small muted">Chosen in the last ${C.length} generations: ${Object.keys(NAMES).map(k => `<span>${NAMES[k][0]} <b>${tally[k] || 0}×</b></span>`).join("")}</div></div>`;
+    }
+    // ---- strength over time: rating of the version in use (rises only when a better one is found)
     if (H.length) {
-      // scale on the usual range: one broken generation must not flatten the rest (it is drawn at the bottom)
-      const R = H.slice(-30), ys = R.map(e => 100 * e.vs_rules), med = [...ys].sort((a, b) => a - b)[Math.floor(ys.length / 2)];
-      const lo = Math.floor(Math.max(Math.min(...ys), med - 12) - 1), hi = Math.ceil(Math.max(...ys) + 1), W = 600, HH = 120;
-      const X = i => R.length > 1 ? 8 + i * (W - 16) / (R.length - 1) : W / 2, Y = v => HH - 10 - (Math.max(lo, v) - lo) / Math.max(1, hi - lo) * (HH - 20);
-      const line = R.map((e, i) => `${X(i).toFixed(1)},${Y(100 * e.vs_rules).toFixed(1)}`).join(" ");
-      const hunt = last.exploiters ? Math.max(...Object.values(last.exploiters)) : null, les = last.lessons;
-      const card = (big, label, hint, tone = "") => `<div class="jstat ${tone}"><b>${big}</b><span>${label}</span></div>`;
-      const vp = last.vs_published;
-      $("#jprog").innerHTML = `<div class="panel section"><div class="row spread"><h2 style="margin:0">How strong is it?</h2><span class="small muted">last generation: ${last.generation} · ${ago(last.time.replace(" ", "T") + "Z")}</span></div>
+      const R = H.slice(-40); let cur = null; for (const e of H.slice(0, H.length - R.length)) if (e.published && e.rating) cur = e.rating;
+      const pts = R.map(e => { if (e.published && e.rating) cur = e.rating; return cur; }), have = pts.filter(v => v != null);
+      const W = 600, HH = 120, lo = Math.min(...have) - 8, hi = Math.max(...have) + 8, X = i => R.length > 1 ? 8 + i * (W - 16) / (R.length - 1) : W / 2, Y = v => HH - 12 - (v - lo) / Math.max(1, hi - lo) * (HH - 24);
+      let path = ""; pts.forEach((v, i) => { if (v == null) return; path += path ? ` L${X(i).toFixed(1)},${Y(pts[i - 1] ?? v).toFixed(1)} L${X(i).toFixed(1)},${Y(v).toFixed(1)}` : `M${X(i).toFixed(1)},${Y(v).toFixed(1)}`; });
+      const hunt = last.exploiters ? Math.max(...Object.values(last.exploiters)) : null, vp = last.vs_published;
+      const card = (big, label, tone = "") => `<div class="jstat ${tone}"><b>${big}</b><span>${label}</span></div>`;
+      $("#jprog").innerHTML = `<div class="panel section"><div class="row spread"><h2 style="margin:0">Getting stronger</h2><span class="small muted">rating of the version in use</span></div>
+        <svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Rating of the version in use">
+          <path d="${path}" fill="none" stroke="var(--good)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+          ${R.map((e, i) => e.published && pts[i] != null ? `<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Y(pts[i]).toFixed(1)}" y2="${Y(pts[i]).toFixed(1)}" stroke="var(--good)" stroke-width="10" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>Generation ${e.generation}: rating ${Math.round(pts[i])}</title></line>` : "").join("")}
+        </svg><div class="row spread small muted"><span>generation ${R[0].generation}</span><span><span class="gdot"></span> better version found · 100 points ≈ winning 64%</span><span>generation ${last.generation}</span></div>
         <div class="jstats">
-          ${card(pct(last.vs_rules, 0), "wins against the old player", "")}
-          ${card(vp == null ? "–" : pct(vp, 0), "vs the best version (53% replaces it)", "", vp > 0.53 ? "good" : "")}
-          ${last.chosen ? card(esc({ "self-play": "Self-play", together: "All together", lessons: "With lessons" }[last.chosen] || last.chosen), "best approach this time", "") : card(les ? (les >= 1000 ? Math.round(les / 1000) + "k" : les) : "–", "lessons learned from", "")}
-          ${card(hunt == null ? "–" : pct(hunt, 0), "weakness hunter vs the best", "", hunt > 0.55 ? "bad" : "")}
-        </div>
-        <div class="small muted" style="margin:14px 0 4px">Wins against the old player, last ${R.length} generations · <span class="gdot"></span> a better version was found</div>
-        <svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none">
-          <line x1="0" x2="${W}" y1="${Y(hi - 1)}" y2="${Y(hi - 1)}" class="grid"/><line x1="0" x2="${W}" y1="${Y(lo + 1)}" y2="${Y(lo + 1)}" class="grid"/>
-          <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-          ${R.map((e, i) => e.published ? `<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Y(100 * e.vs_rules).toFixed(1)}" y2="${Y(100 * e.vs_rules).toFixed(1)}" stroke="var(--good)" stroke-width="10" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>Generation ${e.generation}: a better version</title></line>` : "").join("")}
-        </svg><div class="row spread small muted"><span>generation ${R[0].generation}</span><span>between ${lo + 1}% and ${hi - 1}%</span><span>generation ${last.generation}</span></div></div>`;
+          ${card(pubs.length, "better versions found")}
+          ${card(pct(last.vs_rules, 0), "newest against the old player")}
+          ${card(vp == null ? "–" : pct(vp, 0), "newest against the best", vp > 0.53 ? "good" : "")}
+          ${card(hunt == null ? "–" : pct(hunt, 0), "weakness hunter against the best", hunt > 0.55 ? "bad" : "")}
+        </div></div>`;
     }
     // ---- other jobs running now
     const others = active.filter(x => x !== loop && x !== waits);
@@ -1825,37 +1838,34 @@ pages.stats = async (app) => {
   // ---- decks: last generations against the first ones that had the deck (skipping thrown-away ones)
   const good = H.filter(e => !e.discarded), LAST = 5, names = [...new Set(H.slice(-LAST).flatMap(e => Object.keys(e.decks || {})))].filter(n => !allDecks().length || deckByName(n));
   const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
-  const decks = names.map(n => { const v = good.map(e => (e.decks || {})[n]).filter(q => q != null); return { n, now: v.length ? avg(v.slice(-LAST)) : null, gain: v.length >= 2 * LAST ? avg(v.slice(-LAST)) - avg(v.slice(0, LAST)) : null, k: v.length }; }).filter(q => q.now != null).sort((a, b) => b.now - a.now);
+  const decks = names.map(n => { const v = good.map(e => (e.decks || {})[n]).filter(q => q != null); return { n, now: v.length ? avg(v.slice(-LAST)) : null, gain: v.length >= 2 * LAST ? avg(v.slice(-LAST)) - avg(v.slice(0, LAST)) : null, k: v.length }; }).filter(q => q.now != null).sort((a, b) => a.now - b.now);
   const outcome = e => e.published ? '<span class="tag good">better version</span>' : e.discarded ? '<span class="tag bad">not kept</span>' : '<span class="tag grey">kept learning</span>';
-  const last = H[H.length - 1], years = T.games * 20 / 60 / 24 / 365;
+  const last = H[H.length - 1], years = T.games * 20 / 60 / 24 / 365, CH = { "self-play": "Self-play", together: "All together", lessons: "With lessons" };
+  const deckRow = q => { const d = allDecks().length && deckByName(q.n);
+    return `<div class="sdeck">${d ? `<span class="tdk">${deckArt(d)}</span>` : ""}<span class="sdn">${d ? esc(d.family || q.n) : esc(q.n)}${d && d.variant ? `<small>${esc(d.variant)}</small>` : ""}</span><span class="sdbar"><i style="width:${Math.round(100 * q.now)}%"></i></span><b>${pct(q.now, 0)}</b><span class="sdg ${q.gain == null ? "muted" : q.gain >= .09 ? "pos" : q.gain <= -.09 ? "neg" : "muted"}">${q.gain == null ? "new" : (q.gain >= 0 ? "+" : "−") + Math.abs(100 * q.gain).toFixed(0)}</span></div>`; };
+  const pubRow = e => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${pct(e.vs_published, 1)}</td><td class="num">${pct(e.vs_rules, 0)}</td></tr>`;
+  const P = [...pubs].reverse();
   app.innerHTML = `<p class="small"><a href="#/computer">‹ Computer</a></p>
     <div class="jhero on lhero"><div class="grow"><h2>${big(T.games)} training duels</h2>
-      <p>Since ${day(when(H[0]))}, the computer has played as much as one person would in about ${Math.round(years).toLocaleString("en-GB")} years without a break, at 20 minutes a duel.</p>
-      <div class="small muted">Up to generation ${last.generation}, ${ago(when(last))}${unknown ? ` · ${unknown} generation${unknown === 1 ? " is" : "s are"} not counted yet` : ""}</div></div></div>
-    <div class="panel section"><h2>Totals</h2><div class="jstats lstats">
-      ${stat(short(T.decisions), "decisions made")}
-      ${stat(short(T.playouts), "trial games while thinking", "to see where a move leads")}
-      ${stat(short(T.lessons), "lessons written", "positions thought through")}
+      <p>About ${Math.round(years).toLocaleString("en-GB")} years of non-stop play for one person, at 20 minutes a duel, since ${day(when(H[0]))}.</p>
+      <div class="small muted">Up to generation ${last.generation}, ${ago(when(last))}${unknown ? ` · ${unknown} early generation${unknown === 1 ? " is" : "s are"} not counted` : ""}</div></div></div>
+    <div class="panel section"><div class="jstats lstats">
       ${stat(Math.round(T.minutes / 60).toLocaleString("en-GB") + " h", "of computing", "all machines added up")}
-      ${stat(N, "generations", "rounds of training")}
-      ${stat(pubs.length, "better versions found", thrown ? `${thrown} not kept` : "")}
-      ${stat(short(d24.games), "duels in the last 24 h", `${n24} generation${n24 === 1 ? "" : "s"}`)}
-      ${stat(Object.keys(last.decks || {}).length, "decks in training")}
+      ${stat(N, "generations", `${short(d24.games)} duels in the last 24 h`)}
+      ${stat(pubs.length, "better versions found", thrown ? `${thrown} generations not kept` : "")}
+      ${stat(Object.keys(last.decks || {}).length, "decks it learns")}
     </div></div>
-    <div class="panel section"><h2>Duels played so far</h2><svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Total duels by generation">
-      <polygon points="${x(0)},${HH} ${line} ${x(N - 1)},${HH}" fill="var(--accent)" opacity=".18"/><polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
-      <div class="row spread small muted"><span>generation 1</span><span>${big(run)}</span><span>generation ${last.generation}</span></div></div>
     ${RI.length ? `<div class="panel section"><h2>Rating of the version in use</h2><svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Rating by generation">
       <polyline points="${steps}" fill="none" stroke="var(--good)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
       <div class="row spread small muted"><span>generation ${H[RI[0][1]].generation}: ${Math.round(RI[0][0])}</span><span>now: ${Math.round(best)}</span></div>
-      <p class="small muted">Started at 1000. 100 points more means winning about 64% against the older version. It adds up small measured steps, so it is an estimate.</p></div>` : ""}
+      <p class="small muted">Started at 1000. 100 points more means winning about 64% against the older version; it adds up measured steps, so it is an estimate.</p></div>` : ""}
+    <div class="panel section"><h2>How well it plays each deck</h2><p class="small muted">Wins against the old rule-based player with the same deck, last ${LAST} generations (±9 points). Weakest first; the change is against the deck's first ${LAST} generations.</p>
+      <div class="sdecks" style="--rows:${Math.ceil(decks.length / 2)}">${decks.map(deckRow).join("")}</div></div>
     <div class="panel section"><h2>What the machines do</h2><div class="lroles">${STAT_ROLES.filter(([k]) => byRole[k]).map(([k, t]) => { const v = byRole[k];
-      return `<div class="lrole"><b>${t}</b><div class="lnums"><span><b>${short(v.games)}</b> duels</span><span><b>${Math.round(v.minutes / 60)} h</b> computing</span>${v.lessons ? `<span><b>${short(v.lessons)}</b> lessons</span>` : ""}</div><div class="jbar thin"><i style="width:${(100 * v.minutes / Math.max(1, T.minutes)).toFixed(1)}%"></i></div><small class="muted">${pct(v.minutes / Math.max(1, T.minutes), 0)} of the computing time</small></div>`; }).join("")}</div>
-      <p class="small muted">Thinking ahead gives few duels because every move is tried out many times first.</p></div>
-    <div class="panel section"><h2>Better versions</h2><p class="small muted">Its wins against the best version before it, and against the old rule-based player.</p><div class="lscroll"><table><thead><tr><th>Generation</th><th>Found</th><th class="num">vs before</th><th class="num">vs old</th></tr></thead><tbody>${[...pubs].reverse().map(e => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${pct(e.vs_published, 1)}</td><td class="num">${pct(e.vs_rules, 0)}</td></tr>`).join("")}</tbody></table></div></div>
-    <div class="panel section"><h2>How well it plays each deck</h2><p class="small muted">Wins against the old rule-based player with the same deck, average of the last ${LAST} generations (about 120 duels, so ±9 points). Change: compared with the deck's first ${LAST}.</p>
-      <div class="lscroll"><table><thead><tr><th>Deck</th><th class="num">Wins</th><th class="num">Change</th></tr></thead><tbody>${decks.map(q => `<tr><td>${allDecks().length ? deckName(q.n) : esc(q.n)}</td><td class="num"><b>${pct(q.now, 0)}</b></td><td class="num ${q.gain == null ? "muted" : q.gain >= .09 ? "pos" : q.gain <= -.09 ? "neg" : ""}">${q.gain == null ? "new" : (q.gain >= 0 ? "+" : "−") + Math.abs(100 * q.gain).toFixed(0)}</td></tr>`).join("")}</tbody></table></div></div>
-    <details class="panel section"><summary><b>All ${N} generations</b></summary><div class="lscroll"><table><thead><tr><th>#</th><th>Finished</th><th class="num">Duels</th><th class="num">Lessons</th><th class="num">vs best</th><th>Result</th></tr></thead><tbody>${[...G].reverse().map(({ e, p, sum }) => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${p ? short(sum.games) : "–"}</td><td class="num">${sum.lessons ? short(sum.lessons) : "–"}</td><td class="num">${pct(e.vs_published, 1)}</td><td>${outcome(e)}</td></tr>`).join("")}</tbody></table></div></details>`;
+      return `<div class="lrole"><b>${t}</b><div class="lnums"><span><b>${short(v.games)}</b> duels</span><span><b>${Math.round(v.minutes / 60)} h</b> computing</span>${v.lessons ? `<span><b>${short(v.lessons)}</b> lessons</span>` : ""}</div><div class="jbar thin"><i style="width:${(100 * v.minutes / Math.max(1, T.minutes)).toFixed(1)}%"></i></div><small class="muted">${pct(v.minutes / Math.max(1, T.minutes), 0)} of the computing time</small></div>`; }).join("")}</div></div>
+    <div class="panel section"><h2>Better versions</h2><p class="small muted">Each one's wins against the best version before it, and against the old rule-based player.</p><div class="lscroll"><table><thead><tr><th>Generation</th><th>Found</th><th class="num">vs before</th><th class="num">vs old</th></tr></thead><tbody>${P.slice(0, 6).map(pubRow).join("")}</tbody></table></div>
+      ${P.length > 6 ? `<details class="smore"><summary class="small">${P.length - 6} older ones</summary><table><tbody>${P.slice(6).map(pubRow).join("")}</tbody></table></details>` : ""}</div>
+    <details class="panel section"><summary><b>All ${N} generations</b></summary><div class="lscroll"><table><thead><tr><th>#</th><th>Finished</th><th class="num">Duels</th><th>Approach</th><th class="num">vs best</th><th>Result</th></tr></thead><tbody>${[...G].reverse().map(({ e, p, sum }) => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${p ? short(sum.games) : "–"}</td><td>${e.chosen ? CH[e.chosen] || esc(e.chosen) : '<span class="muted">–</span>'}</td><td class="num">${pct(e.vs_published, 1)}</td><td>${outcome(e)}</td></tr>`).join("")}</tbody></table></div></details>`;
 };
 pages.computer = (app, arg, params) => pages.jobs(app, arg, params);
 pages.training = (app, arg, params) => pages.jobs(app, arg, params);  // old links: deck training is gone, the learning loop is on the Computer page
