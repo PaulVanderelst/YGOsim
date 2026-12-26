@@ -19,48 +19,67 @@ os.makedirs(P("pool"), exist_ok=True)
 files = sorted(glob.glob(parts + "/net-*.bin"))
 if not files: sys.exit("no networks to merge")
 def learn(*a): return subprocess.run(["./learn", *a], capture_output=True, text=True, check=True).stdout
-print(learn("average", "--out", P("new.bin"), *files))
-# the lessons of all thinking machines together (expert iteration's learner): the averaged network learns from all of them
-# plus those of the last generations (folder "old", restored by the workflow): a replay buffer, as AlphaZero and KataGo keep,
-# so that one generation's games don't pull the network away from what it learned just before
-n_lessons = None
-lessons = sorted(glob.glob(parts + "/lessons-*.les"))
-older = sorted(glob.glob("old/*/lessons-*.les"))
-if lessons or older:
-    print("lessons: %d files of this generation, %d of the 3 before" % (len(lessons), len(older)))
-    try:
-        out = learn("fit", "--in", P("new.bin"), "--out", P("new.bin"), "--lessons", ",".join(lessons + older), "--epochs", "2"); print(out)
-        m = re.search(r"learned from (\d+) lessons", out); n_lessons = int(m.group(1)) if m else None
-    except Exception as e: print("lessons not used:", e)
 hist = json.load(open(P("history.json"))) if os.path.exists(P("history.json")) else []
 gen = len(hist) + 1
+roles = {}     # networks of each role
+for f in files:
+    m = re.search(r"net-([a-z]+)-\d+\.bin$", f)
+    roles.setdefault(m.group(1) if m else "league", []).append(f)
+best_net = P("published.bin") if os.path.exists(P("published.bin")) else None
+
+# The approaches compete: every generation builds one candidate per way of learning and keeps the strongest.
+#   self-play : average of the machines that played against themselves and the league
+#   together  : average of every machine (self-play and lesson machines)
+#   lessons   : "together", then trained on the lessons the thinking machines wrote (this generation and the 3 before)
+# Each is tried against the best network on a short series; the winner is then measured properly on other games.
+cands = {}
+if roles.get("league"): learn("average", "--out", "/tmp/c-self-play.bin", *roles["league"]); cands["self-play"] = "/tmp/c-self-play.bin"
+if len(roles) > 1 or not cands: learn("average", "--out", "/tmp/c-together.bin", *files); cands["together"] = "/tmp/c-together.bin"
+n_lessons = None
+lessons = sorted(glob.glob(parts + "/lessons-*.les")); older = sorted(glob.glob("old/*/lessons-*.les"))
+if lessons:
+    print("lessons: %d files of this generation, %d of the 3 before" % (len(lessons), len(older)))
+    try:
+        out = learn("fit", "--in", "/tmp/c-together.bin", "--out", "/tmp/c-lessons.bin", "--lessons", ",".join(lessons + older), "--epochs", "2"); print(out)
+        m = re.search(r"learned from (\d+) lessons", out); n_lessons = int(m.group(1)) if m else None
+        cands["lessons"] = "/tmp/c-lessons.bin"
+    except Exception as e: print("lessons not used:", e)
+screen = {}
+if best_net and len(cands) > 1:
+    short = str(max(4, int(games) // 4))
+    for k, f in cands.items():
+        learn("eval", "--in", f, "--against", best_net, "--games", short, "--mirror", "1", "--seed", str(gen + 500), "--json", "/tmp/c.json")
+        j = json.load(open("/tmp/c.json")); screen[k] = round(j["wins"] / j["games"], 4)
+        print("candidate %-9s against the best network: %.1f%% of %d games" % (k, 100 * screen[k], j["games"]))
+chosen = max(screen, key=screen.get) if screen else next(iter(cands))
+shutil.copy(cands[chosen], P("new.bin"))
+print("chosen: %s" % chosen)
+
 def measure(against, mirror="1"):
     learn("eval", "--in", P("new.bin"), "--against", against, "--games", games, "--mirror", mirror, "--seed", str(gen), "--json", "/tmp/e.json")
     j = json.load(open("/tmp/e.json"))
     return j["wins"], j["games"], {k: round(w / n, 3) for k, (w, n) in j["decks"].items() if n}
 w, n, decks = measure("heuristic")
-roles = {}     # which way of learning works better: networks of each role, averaged, against each other
-for f in files:
-    m = re.search(r"net-([a-z]+)-\d+\.bin$", f)
-    roles.setdefault(m.group(1) if m else "league", []).append(f)
-compare = None
-if len(roles) >= 2 and "expert" in roles and "league" in roles:
+compare = None   # kept for the history: lesson machines against self-play machines (averaged networks of each role)
+if "expert" in roles and "league" in roles:
     try:
-        learn("average", "--out", "/tmp/expert.bin", *roles["expert"]); learn("average", "--out", "/tmp/league.bin", *roles["league"])
-        learn("eval", "--in", "/tmp/expert.bin", "--against", "/tmp/league.bin", "--games", "40", "--seed", str(gen), "--json", "/tmp/s.json")
+        learn("average", "--out", "/tmp/expert.bin", *roles["expert"])
+        learn("eval", "--in", "/tmp/expert.bin", "--against", "/tmp/c-self-play.bin", "--games", "40", "--seed", str(gen), "--json", "/tmp/s.json")
         j = json.load(open("/tmp/s.json")); compare = round(j["wins"] / j["games"], 4)
     except Exception as e: print("no comparison:", e)
 entry = {"generation": gen, "time": time.strftime("%Y-%m-%d %H:%M"), "machines": len(files), "roles": {k: len(v) for k, v in roles.items()},
-         "vs_rules": round(w / n, 4), "games": n, "expert_vs_league": compare, "decks": decks}
+         "vs_rules": round(w / n, 4), "games": n, "expert_vs_league": compare, "decks": decks, "chosen": chosen}
+if screen: entry["candidates"] = screen
 if n_lessons: entry["lessons"] = n_lessons
-better = not os.path.exists(P("published.bin")) and w / n > 0.53
-if os.path.exists(P("published.bin")):
-    w2, n2, _ = measure(P("published.bin"))
+better = not best_net and w / n > 0.53
+if best_net:
+    w2, n2, _ = measure(best_net)
     entry["vs_published"] = round(w2 / n2, 4)
-    better = w2 / n2 > 0.5 + 0.8 / n2 ** 0.5   # clearly more than half
-# A generation that is clearly worse than the best network is thrown away: the next one starts again from the best.
-entry["discarded"] = "vs_published" in entry and entry["vs_published"] < 0.45
-if entry["discarded"]: shutil.copy(P("published.bin"), P("latest.bin")); os.remove(P("new.bin"))
+    better = w2 / n2 > 0.5 + 0.8 / n2 ** 0.5   # clearly more than half: only then does it replace the best
+# Only a network at least as good as the best one is learned on; otherwise the next generation starts again from the best,
+# so that learning cannot drift downhill (generations 34-73 did: each started from a slightly worse one).
+entry["discarded"] = "vs_published" in entry and entry["vs_published"] < 0.5
+if entry["discarded"]: shutil.copy(best_net, P("latest.bin")); os.remove(P("new.bin"))
 else: os.replace(P("new.bin"), P("latest.bin"))
 if os.path.exists(P("publish.bin")): os.remove(P("publish.bin"))
 if better:
@@ -116,9 +135,9 @@ hist.append(entry)
 json.dump(hist, open(P("history.json"), "w"), indent=0)
 print("## Generation %d\n\nAgainst the rule-based player (same deck, %d games): **%.1f%%**" % (gen, n, 100 * w / n))
 if "vs_published" in entry: print("\nAgainst the best network so far: %.1f%%" % (100 * entry["vs_published"]))
-if compare is not None: print("\nLearning from the thinking player against self-play (averaged networks of each role): %.1f%%" % (100 * compare))
 if entry.get("rating"): print("\nRating: %.0f (best so far %.0f)" % (entry["rating"], rating["published"]))
 if entry.get("belief"): b = entry["belief"]; print("\nHidden-card guesser: error %.3f, equal chances %.3f" % (b.get("guess_error", 0), b.get("equal_chances_error", 0)))
 if entry["exploiters"]: print("\nWeakness hunters against the best network: " + ", ".join("%.0f%%" % (100 * v) for v in entry["exploiters"].values()))
-print("\n" + ("Published: players use it now." if better else "Discarded: clearly worse than the best network. The next generation starts from the best one." if entry["discarded"] else "Not published (not clearly better), but learning goes on from here."))
+if screen: print("\nCandidates against the best network (short series): " + ", ".join("%s %.0f%%" % (k, 100 * v) for k, v in screen.items()) + " · chosen: " + chosen)
+print("\n" + ("Published: players use it now." if better else "Not kept: weaker than the best network. The next generation starts again from the best one." if entry["discarded"] else "Not published (not clearly better), but as good as the best: learning goes on from here."))
 print("\n| Deck | Win rate |\n|---|---|\n" + "\n".join("| %s | %.0f%% |" % (k, 100 * v) for k, v in sorted(decks.items(), key=lambda x: -x[1])))

@@ -21,7 +21,7 @@ def busy(wf):
     return False
 def start_loop(n, shared=0):
     c = cfg()
-    workers, roles = (shared, "expert:%d" % shared) if shared else (int(c.get("workers", 12)), c.get("roles", ""))
+    workers, roles = (shared, "league:%d" % shared) if shared else (int(c.get("workers", 12)), c.get("roles", ""))
     gh("workflow", "run", "self-play.yml", "--ref", "main", "-f", "generations=%d" % n, "-f", "minutes=%d" % int(c.get("minutes", 30)),
        "-f", "workers=%d" % workers, "-f", "roles=" + roles)
     print("Learning loop: started %d generation(s)%s." % (n, " on %d machines next to a heavy job (shared mode)" % shared if shared else ""))

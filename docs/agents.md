@@ -556,3 +556,22 @@ Watch on the Training page: "vs best" should climb above 53% again and the ratin
 T.G. Wonder Magician's quick effect can be activated again and again when its Synchro Summon isn't possible; nothing changes and the duel never
 ends (found with Wind-Up against Madolche T.G., 1 game of 60 with one list). `GameView::uses_this_turn` counts activations and the network
 player no longer offers itself a card in a chain after 8 activations in a turn, the same limit as for effects in the Main and Battle Phase.
+
+## Learning loop, 26 Dec 2026: the approaches compete
+
+What went wrong: gens 34-73 never beat gen 33. The history shows why: from gen 37 on, the averaged network of the lesson machines
+lost more and more to the self-play machine (50% -> 44%), and after 25 Dec (10 of 11 machines on lessons) the network also lost
+strength against the rule-based player (82-85% -> 76-78%). The search that writes the lessons (one turn ahead, ~20 play-outs per
+option, scored by the network's own value) changes the network's move in 69% of decisions: once the network had caught up, most of
+those changes were noise, and learning them pulled the network down. Each generation also started from the previous one, so the
+loss built up (drift).
+
+Now (scripts/selfplay.py, learning.json):
+- roles league:9, expert:2, exploit:1; shared mode runs self-play machines.
+- Every generation builds one candidate per approach: self-play (average of the league machines), together (all machines averaged),
+  lessons (together + fit on the lessons). Each plays a short series against the best network; the winner is measured on other games
+  ("candidates", "chosen" in history.json).
+- Gating: only a candidate at least as good as the best (>= 50%) is learned on; otherwise the next generation starts again from the
+  best. It replaces the best only when clearly better (> 50% + 0.8/sqrt(games)).
+- lesson_per_option in learning.json: play-outs per plausible option of the lesson machines (versus.yml with opponent=net measures
+  whether the search beats the network alone at a given budget).

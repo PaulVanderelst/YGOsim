@@ -2,13 +2,14 @@
   "always": true,
   "workers": 12,
   "minutes": 30,
-  "roles": "expert:10,league:1,exploit:1",
+  "roles": "league:9,expert:2,exploit:1",
   "generations_per_run": 12,
-  "note": "Learning loop of the computer player (workflow Self-play learning). Night training checks every 30 minutes and starts it when nothing runs. always=false: only at night (18:00-05:00 UTC). roles: machines per role, see .github/workflows/self-play.yml. Machines (GitHub runs about 20 at a time): a heavy job started by hand (meta test, deck search, deck training, combos, benchmark, exam) goes first and the loop waits for it; automatic heavy work (meta update) runs only in heavy_window (weekday 6 = Sunday, hours UTC), when the loop pauses. See scripts/window.py. Since 25 Dec 2026: the thinking machines search as the Play page does (measured strongest); lessons of the last 3 generations are kept (replay buffer); the guesser machine is paused (no measured gain), see docs/agents.md. Shared mode (25 Dec): next to a meta test or deck search (capped at 15 machines) the loop goes on with shared_workers lesson machines instead of waiting.",
+  "note": "Learning loop of the computer player (workflow Self-play learning). Night training checks every 30 minutes and starts it when nothing runs. always=false: only at night (18:00-05:00 UTC). roles: machines per role, see .github/workflows/self-play.yml. Machines (GitHub runs about 20 at a time): a heavy job started by hand (meta test, deck search, deck training, combos, benchmark, exam) goes first and the loop waits for it; automatic heavy work (meta update) runs only in heavy_window (weekday 6 = Sunday, hours UTC), when the loop pauses. See scripts/window.py. Since 25 Dec 2026: the thinking machines search as the Play page does (measured strongest); lessons of the last 3 generations are kept (replay buffer); the guesser machine is paused (no measured gain), see docs/agents.md. Shared mode (25 Dec): next to a meta test or deck search (capped at 15 machines) the loop goes on with shared_workers lesson machines instead of waiting. Since 26 Dec: the lesson machines made the network worse (from generation 37 on they lost more and more to the self-play machine), so most machines play again (self-play against the league). Each generation builds one candidate per approach (self-play, all machines averaged, all machines + lessons), keeps the strongest, and only a network at least as good as the best is learned on; otherwise the next generation starts again from the best. lesson_per_option: play-outs per plausible option of the lesson machines.",
   "heavy_window": {
     "weekday": 6,
     "start_utc": 7,
     "end_utc": 19
   },
-  "shared_workers": 4
+  "shared_workers": 4,
+  "lesson_per_option": 20
 }

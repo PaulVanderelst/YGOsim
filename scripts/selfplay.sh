@@ -25,10 +25,10 @@ role)  # one machine of a generation: role ($2) worker number ($3) minutes ($4) 
   pool=$(find "$ST" -path "*/pool/*.bin" | sort | paste -sd, -)
   belief=(); [ -f "$ST/belief.bin" ] && belief=(--belief "$ST/belief.bin")
   case "$ROLE" in
-  expert)   # learn from the thinking player: it searches as the Play page does (all plausible options, 20 play-outs each), measured strongest
+  expert)   # learn from the thinking player: it searches as the Play page does (all plausible options, learning.json lesson_per_option play-outs each)
     from="$ST/latest.bin"
     while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
-      ./learn expert --in "$from" --out "out/net-expert-$W.bin" --minutes "$(left)" "${belief[@]}" --per-option 20 --seed "$(seed)" --save-lessons "out/lessons-$W-$k.les" | tee -a "$LOG" || true
+      ./learn expert --in "$from" --out "out/net-expert-$W.bin" --minutes "$(left)" "${belief[@]}" --per-option "$(python3 -c 'import json; print(json.load(open("learning.json")).get("lesson_per_option", 20))' 2>/dev/null || echo 20)" --seed "$(seed)" --save-lessons "out/lessons-$W-$k.les" | tee -a "$LOG" || true
       [ -f "out/net-expert-$W.bin" ] && from="out/net-expert-$W.bin"; k=$((k + 1))
     done ;;
   league)   # self-play against itself and the league; the rule-based player only now and then

@@ -1716,7 +1716,7 @@ pages.jobs = async (app) => {
         <div class="jstats">
           ${card(pct(last.vs_rules, 0), "wins against the old player", "")}
           ${card(vp == null ? "–" : pct(vp, 0), "vs the best version (53% replaces it)", "", vp > 0.53 ? "good" : "")}
-          ${card(les ? (les >= 1000 ? Math.round(les / 1000) + "k" : les) : "–", "lessons learned from", "")}
+          ${last.chosen ? card(esc({ "self-play": "Self-play", together: "All together", lessons: "With lessons" }[last.chosen] || last.chosen), "best approach this time", "") : card(les ? (les >= 1000 ? Math.round(les / 1000) + "k" : les) : "–", "lessons learned from", "")}
           ${card(hunt == null ? "–" : pct(hunt, 0), "weakness hunter vs the best", "", hunt > 0.55 ? "bad" : "")}
         </div>
         <div class="small muted" style="margin:14px 0 4px">Wins against the old player, last ${R.length} generations · <span class="gdot"></span> a better version was found</div>
@@ -1755,7 +1755,7 @@ pages.jobs = async (app) => {
   poll(draw);
 };
 // what each machine of a generation does (learning.json roles)
-const ROLE_WORDS = { expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing earlier versions", "machines playing earlier versions"], exploit: ["weakness hunter", "weakness hunters"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
+const ROLE_WORDS = { expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing itself and earlier versions", "machines playing themselves and earlier versions"], exploit: ["weakness hunter", "weakness hunters"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
 const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ") || "the usual machines";
 // ------------------------------------------------------------------ training statistics (#/stats)
 // history.json (branch learned-player) has one entry per generation; "played" says what the machines played. Generations from before
@@ -1790,7 +1790,7 @@ pages.stats = async (app) => {
   const good = H.filter(e => !e.discarded), LAST = 5, names = [...new Set(H.slice(-LAST).flatMap(e => Object.keys(e.decks || {})))].filter(n => !allDecks().length || deckByName(n));
   const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
   const decks = names.map(n => { const v = good.map(e => (e.decks || {})[n]).filter(q => q != null); return { n, now: v.length ? avg(v.slice(-LAST)) : null, gain: v.length >= 2 * LAST ? avg(v.slice(-LAST)) - avg(v.slice(0, LAST)) : null, k: v.length }; }).filter(q => q.now != null).sort((a, b) => b.now - a.now);
-  const outcome = e => e.published ? '<span class="tag good">better version</span>' : e.discarded ? '<span class="tag bad">thrown away</span>' : '<span class="tag grey">kept learning</span>';
+  const outcome = e => e.published ? '<span class="tag good">better version</span>' : e.discarded ? '<span class="tag bad">not kept</span>' : '<span class="tag grey">kept learning</span>';
   const last = H[H.length - 1], years = T.games * 20 / 60 / 24 / 365;
   app.innerHTML = `<p class="small"><a href="#/computer">‹ Computer</a></p>
     <div class="jhero on lhero"><div class="grow"><h2>${big(T.games)} training duels</h2>
@@ -1802,7 +1802,7 @@ pages.stats = async (app) => {
       ${stat(short(T.lessons), "lessons written", "positions thought through")}
       ${stat(Math.round(T.minutes / 60).toLocaleString("en-GB") + " h", "of computing", "all machines added up")}
       ${stat(N, "generations", "rounds of training")}
-      ${stat(pubs.length, "better versions found", thrown ? `${thrown} round${thrown === 1 ? "" : "s"} thrown away` : "")}
+      ${stat(pubs.length, "better versions found", thrown ? `${thrown} not kept` : "")}
       ${stat(short(d24.games), "duels in the last 24 h", `${n24} generation${n24 === 1 ? "" : "s"}`)}
       ${stat(Object.keys(last.decks || {}).length, "decks in training")}
     </div></div>
