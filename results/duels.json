@@ -1,4 +1,5 @@
 [
+{"id":"my4hv0r1dwb4","full":true,"at":"2026-12-26T14:07:55.023Z","me":"madolche-speedroid","ai":"lightsworn-performage","r":"w","first":true,"turns":3,"why":"LP reached 0","rules":"mr3-draw","list":"b9b84da7","agent":"think"},
 {"id":"my4hlpbhup9l","full":true,"at":"2026-12-26T14:00:40.304Z","me":"geargia","ai":"lightsworn-rulers","r":"l","first":true,"turns":10,"why":"LP reached 0","rules":"mr3-draw","list":"2f271e1d","agent":"think","match":"my4gsa2x4p3p","game":2},
 {"id":"my4gsa2x4p3p","full":true,"at":"2026-12-26T13:37:47.560Z","me":"geargia","ai":"lightsworn-rulers","r":"l","first":false,"turns":7,"why":"LP reached 0","rules":"mr3-draw","list":"2f271e1d","agent":"think"},
 {"id":"my3amy4tcc48","full":true,"at":"2026-12-25T17:57:54.895Z","me":"koaki-meiru-toolbox","ai":"alien","r":"w","first":false,"turns":10,"why":"LP reached 0","rules":"mr3-draw","list":"0f6001ec","agent":"think"},
