@@ -1369,7 +1369,11 @@ struct HeuristicAgent : Agent {
 			while (best < opts.size() && opts[best].w <= 0) best++;
 			if (best >= opts.size()) return i32(ep ? 7 : 6);
 		}
-		if (book_pick >= 0) best = (size_t)book_pick;  // a remembered line is followed, not explored around
+		if (book_pick >= 0) {   // a remembered line is followed, not explored around
+			best = (size_t)book_pick;
+			static const bool force = std::getenv("YGOSIM_BOOK_FORCE") != nullptr;   // test: the network follows the line too
+			if (force) sure = true;
+		}
 		if (best < s6) actions_this_turn++;
 		if (rules & R_DISCARD) {  // discard engine with something to discard; a body that brings Grapha back
 			if (best >= s5 && best < s6 && opts[best].w > 10 && g_discarders.count(opts[best].code) && brain.card(opts[best].code).play > 0.3) sure = true;

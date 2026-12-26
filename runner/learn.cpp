@@ -22,6 +22,7 @@ using nn::Net; using nn::Decision;
 static std::vector<Deck> g_decks;
 static std::vector<Brain> g_brains;
 static std::vector<Book> g_books;
+static const nn::Net* g_book_only = nullptr;   // eval --book-side a: only this network uses the combo books (to measure them)
 static uint64_t g_flags = DUEL_MODE_MR3;
 
 // A few card combinations make the engine loop forever inside one step; nothing can interrupt it. The watchdog notices that no
@@ -102,7 +103,7 @@ static double play(Seat seat[2], uint64_t seed) {
 		if (seat[p].make) ag[p] = seat[p].make(s);
 		else if (seat[p].net) { auto a = std::make_unique<NetAgent>(s, seat[p].net, g_brains[seat[p].deck]); a->temperature = seat[p].temp; a->explore_any = g_explore_any; a->explore_extra = g_explore_extra; a->record = seat[p].rec; a->observe = seat[p].observe; na[p] = a.get(); ag[p] = std::move(a); }
 		else ag[p] = std::make_unique<HeuristicAgent>(s, g_brains[seat[p].deck]);
-		if (!g_books[seat[p].deck].empty()) ag[p]->book = &g_books[seat[p].deck];
+		if (!g_books[seat[p].deck].empty() && (!g_book_only || seat[p].net == g_book_only)) ag[p]->book = &g_books[seat[p].deck];
 	}
 	OCG_Duel duel = create_duel(dk, seed, g_flags);
 	if (!duel) return -1;
@@ -637,6 +638,7 @@ int main(int argc, char** argv) {
 		if (ag != "heuristic") { if (!other.load_file(ag)) { fprintf(stderr, "cannot read %s\n", ag.c_str()); return 1; } other.add_cards(codes); b = &other; }
 		std::string js = "{\"decks\":{";
 		bool same = num("mirror", 1) > 0;
+		if (a.count("book-side") && a["book-side"] == "a") { g_book_only = &net; printf("only player A uses the combo books\n"); }
 		auto report = [&](const Eval& e) {
 			double w = 0; int n = 0;
 			for (int d : all) { w += e.win[(size_t)d]; n += e.n[(size_t)d]; printf("%-26s %5.1f%% of %d\n", names[(size_t)d].c_str(), 100 * e.win[(size_t)d] / std::max(1, e.n[(size_t)d]), e.n[(size_t)d]);

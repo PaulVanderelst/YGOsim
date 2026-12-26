@@ -575,3 +575,12 @@ Now (scripts/selfplay.py, learning.json):
   best. It replaces the best only when clearly better (> 50% + 0.8/sqrt(games)).
 - lesson_per_option in learning.json: play-outs per plausible option of the lesson machines (versus.yml with opponent=net measures
   whether the search beats the network alone at a given budget).
+
+## Do combo books help the network player? (26 Dec 2026)
+
+Measured with `learn eval --in NET --against NET --book-side a` (same network both sides, only A has the deck's book, mirror games),
+gen 83, 300 games per deck. Only qliphort still has lines (the 6 other book files kept only their weakness report: their lines failed
+the test of 22 Dec). Result: the 6 decks 50.0% exactly (the book never changes a move), qliphort 48.7%; with the network forced to
+follow a fitting line (`YGOSIM_BOOK_FORCE=1`) 47.2%. So the books add nothing today. Meanwhile self-play keeps fixing the decks the
+network played worst (net vs the rule-based player with the same deck, gens 59-73 -> 79-88): wind-up 62-66% -> 95%, karakuri 56% -> 75%,
+yang-zing 55% -> 80%; weakest now: qliphort 67%, hyperion-agents 71%, alien 72%, dark-world 75%.
