@@ -1273,3 +1273,22 @@ h2.pwho { display: flex; }
 .smore summary { cursor: pointer; color: var(--muted); margin-top: 8px; } .smore table { margin-top: 6px; }
 @media (max-width: 760px) { .sdecks { grid-template-columns: 1fr; } .sdeck { grid-template-columns: 26px minmax(0, 1fr) 70px 36px 28px; } }
 @media (min-width: 761px) { .sdecks { grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; } }
+/* Computer page, compact (26 Dec evening) */
+.gdot.bad { background: var(--bad); width: 7px; height: 7px; }
+.cbest { position: relative; }
+.cstats { position: absolute; top: 18px; right: 20px; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+.cstats:hover { color: var(--gold); }
+.ggrid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.gcap { margin-bottom: 8px; }
+.gchart .jchart { height: 150px; }
+.gcontest .cbars { gap: 8px; }
+.gcontest .cbar { grid-template-columns: 96px minmax(0, 1fr) 40px; gap: 10px; }
+.gcontest .cval { font-size: 16px; }
+.gcontest .cres { margin-top: 12px; padding: 8px 10px; font-size: 13px; }
+.gfacts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; }
+.gfacts b, .ctally b { color: var(--ink); }
+.ctally { margin-top: 6px; }
+.jtabs { margin-top: 16px; }
+.jtabs .jbody { max-height: 260px; }
+@media (max-width: 860px) { .ggrid { grid-template-columns: 1fr; gap: 18px; } }
+@media (max-width: 760px) { .cstats { position: static; margin-top: 10px; } .gchart .jchart { height: 120px; } }

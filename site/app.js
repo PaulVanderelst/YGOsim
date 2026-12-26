@@ -1692,8 +1692,7 @@ const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " +
 
 pages.jobs = async (app) => {
   app.innerHTML = `<div id="jhero" class="chero"><p class="muted">Loading…</p></div>
-    <div id="jcontest"></div><div id="jprog"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>
-    <p class="lstats-link"><a class="btn" href="#/stats">${ico("chart")} All training statistics</a></p>`;
+    <div id="jprog"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
   let lcfg = {};
   try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
   const GEN = +lcfg.minutes || 30, MERGE = 15;
@@ -1740,40 +1739,36 @@ pages.jobs = async (app) => {
     let rating = null; for (const e of H) if (e.published && e.rating) rating = e.rating;
     $("#jhero").className = "chero";
     $("#jhero").innerHTML = `${best ? `<div class="cbest"><span class="clabel">The computer you play against</span><h2>Generation ${best.generation}</h2>
-        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}<span><b>${pct(best.vs_rules, 0)}</b> against the old player</span><span>found ${ago(when(best))}</span></div></div>` : ""}
+        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}<span><b>${pubs.length}</b> better versions so far</span><span>found ${ago(when(best))}</span></div><a class="cstats small" href="#/stats">${ico("chart")} All statistics</a></div>` : ""}
       <div class="ctrain jhero ${cls}"><h3><span class="jdot"></span>${title}</h3>${text ? `<p>${text}</p>` : ""}${prog}</div>`;
-    // ---- this generation's contest: the approaches against the best version
+    // ---- generations: wins against the old player per generation (left) and the latest contest of approaches (right)
     const NAMES = { "self-play": ["Self-play", "machines playing themselves"], together: ["All together", "every machine averaged"], lessons: ["With lessons", "all, plus the lessons"] };
-    const C = H.filter(e => e.candidates), lc = [...C].reverse()[0];
-    if (lc) {
-      const tally = {}; for (const e of C) tally[e.chosen] = (tally[e.chosen] || 0) + 1;
-      const vals = Object.values(lc.candidates), lo = Math.min(.44, ...vals) - .01, hi = Math.max(.56, ...vals) + .01, X = v => (100 * (v - lo) / (hi - lo)).toFixed(1);
-      const res = lc.published ? ["good", "It beat the best version: players use it now."] : lc.discarded ? ["bad", "Weaker than the best version, so the next generation starts again from the best one."] : ["", "As good as the best version, not clearly better: learning goes on from it."];
-      $("#jcontest").innerHTML = `<div class="panel section ccontest"><div class="row spread"><h2 style="margin:0">Generation ${lc.generation}'s contest</h2><span class="small muted">${ago(when(lc))}</span></div>
-        <p class="small muted">Three ways of learning each play a short series against the best version; the strongest goes on.</p>
-        <div class="cbars" style="--mid:${X(.5)}%">${Object.entries(lc.candidates).map(([k, v]) => `<div class="cbar ${k === lc.chosen ? "on" : ""}"><span class="cname"><b>${(NAMES[k] || [k])[0]}</b><small>${(NAMES[k] || ["", ""])[1]}</small></span><span class="ctrack"><i style="width:${X(v)}%"></i></span><b class="cval">${pct(v, 0)}</b></div>`).join("")}</div>
-        <div class="cres ${res[0]}">${lc.vs_published != null ? `<b>${(NAMES[lc.chosen] || [lc.chosen])[0]}</b> went on, measured on more games: <b>${pct(lc.vs_published, 1)}</b>. ` : ""}${res[1]}</div>
-        <div class="ctally small muted">Chosen in the last ${C.length} generations: ${Object.keys(NAMES).map(k => `<span>${NAMES[k][0]} <b>${tally[k] || 0}×</b></span>`).join("")}</div></div>`;
-    }
-    // ---- strength over time: rating of the version in use (rises only when a better one is found)
     if (H.length) {
-      const R = H.slice(-40); let cur = null; for (const e of H.slice(0, H.length - R.length)) if (e.published && e.rating) cur = e.rating;
-      const pts = R.map(e => { if (e.published && e.rating) cur = e.rating; return cur; }), have = pts.filter(v => v != null);
-      const W = 600, HH = 120, lo = Math.min(...have) - 8, hi = Math.max(...have) + 8, X = i => R.length > 1 ? 8 + i * (W - 16) / (R.length - 1) : W / 2, Y = v => HH - 12 - (v - lo) / Math.max(1, hi - lo) * (HH - 24);
-      let path = ""; pts.forEach((v, i) => { if (v == null) return; path += path ? ` L${X(i).toFixed(1)},${Y(pts[i - 1] ?? v).toFixed(1)} L${X(i).toFixed(1)},${Y(v).toFixed(1)}` : `M${X(i).toFixed(1)},${Y(v).toFixed(1)}`; });
-      const hunt = last.exploiters ? Math.max(...Object.values(last.exploiters)) : null, vp = last.vs_published;
-      const card = (big, label, tone = "") => `<div class="jstat ${tone}"><b>${big}</b><span>${label}</span></div>`;
-      $("#jprog").innerHTML = `<div class="panel section"><div class="row spread"><h2 style="margin:0">Getting stronger</h2><span class="small muted">rating of the version in use</span></div>
-        <svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Rating of the version in use">
-          <path d="${path}" fill="none" stroke="var(--good)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-          ${R.map((e, i) => e.published && pts[i] != null ? `<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Y(pts[i]).toFixed(1)}" y2="${Y(pts[i]).toFixed(1)}" stroke="var(--good)" stroke-width="10" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>Generation ${e.generation}: rating ${Math.round(pts[i])}</title></line>` : "").join("")}
-        </svg><div class="row spread small muted"><span>generation ${R[0].generation}</span><span><span class="gdot"></span> better version found · 100 points ≈ winning 64%</span><span>generation ${last.generation}</span></div>
-        <div class="jstats">
-          ${card(pubs.length, "better versions found")}
-          ${card(pct(last.vs_rules, 0), "newest against the old player")}
-          ${card(vp == null ? "–" : pct(vp, 0), "newest against the best", vp > 0.53 ? "good" : "")}
-          ${card(hunt == null ? "–" : pct(hunt, 0), "weakness hunter against the best", hunt > 0.55 ? "bad" : "")}
-        </div></div>`;
+      const R = H.slice(-30), ys = R.map(e => 100 * e.vs_rules), med = [...ys].sort((a, b) => a - b)[Math.floor(ys.length / 2)];
+      const lo = Math.floor(Math.max(Math.min(...ys), med - 12) - 1), hi = Math.ceil(Math.max(...ys) + 1), W = 600, HH = 150;
+      const X = i => R.length > 1 ? 10 + i * (W - 20) / (R.length - 1) : W / 2, Y = v => HH - 12 - (Math.max(lo, v) - lo) / Math.max(1, hi - lo) * (HH - 24);
+      const line = R.map((e, i) => `${X(i).toFixed(1)},${Y(100 * e.vs_rules).toFixed(1)}`).join(" ");
+      const dot = (e, i, c, w) => `<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Y(100 * e.vs_rules).toFixed(1)}" y2="${Y(100 * e.vs_rules).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>Generation ${e.generation}: ${pct(e.vs_rules, 0)} against the old player${e.published ? " · better version" : e.discarded ? " · not kept" : ""}</title></line>`;
+      const chart = `<div class="gchart"><div class="small muted gcap">Wins against the old player, per generation · <span class="gdot"></span> better version · <span class="gdot bad"></span> not kept</div>
+        <svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Wins against the old player per generation">
+          <line x1="0" x2="${W}" y1="${Y(hi - 1)}" y2="${Y(hi - 1)}" class="grid"/><line x1="0" x2="${W}" y1="${Y(lo + 1)}" y2="${Y(lo + 1)}" class="grid"/>
+          <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          ${R.map((e, i) => e.published ? dot(e, i, "var(--good)", 11) : e.discarded ? dot(e, i, "var(--bad)", 7) : "").join("")}
+        </svg><div class="row spread small muted"><span>gen ${R[0].generation}</span><span>${lo + 1}% – ${hi - 1}%</span><span>gen ${last.generation}</span></div></div>`;
+      const C = H.filter(e => e.candidates), lc = C[C.length - 1];
+      let contest = "";
+      if (lc) {
+        const tally = {}; for (const e of C) tally[e.chosen] = (tally[e.chosen] || 0) + 1;
+        const vals = Object.values(lc.candidates), clo = Math.min(.44, ...vals) - .01, chi = Math.max(.56, ...vals) + .01, CX = v => (100 * (v - clo) / (chi - clo)).toFixed(1);
+        const res = lc.published ? ["good", "better: players use it now"] : lc.discarded ? ["bad", "weaker: the next one starts again from the best"] : ["", "as good, not clearly better: learning goes on from it"];
+        const hunt = lc.exploiters ? Math.max(...Object.values(lc.exploiters)) : null;
+        contest = `<div class="gcontest"><div class="small muted gcap">Generation ${lc.generation} · ${ago(when(lc))} · three ways of learning against the best</div>
+          <div class="cbars" style="--mid:${CX(.5)}%">${Object.entries(lc.candidates).map(([k, v]) => `<div class="cbar ${k === lc.chosen ? "on" : ""}" title="${(NAMES[k] || ["", ""])[1]}"><span class="cname"><b>${(NAMES[k] || [k])[0]}</b></span><span class="ctrack"><i style="width:${CX(v)}%"></i></span><b class="cval">${pct(v, 0)}</b></div>`).join("")}</div>
+          <div class="cres ${res[0]}"><b>${pct(lc.vs_published, 1)}</b> against the best on more games: ${res[1]}.</div>
+          <div class="gfacts small muted"><span><b>${pct(lc.vs_rules, 0)}</b> against the old player</span>${hunt != null ? `<span><b>${pct(hunt, 0)}</b> weakness hunter</span>` : ""}</div>
+          <div class="ctally small muted">Chosen so far: ${Object.keys(NAMES).map(k => `<span>${NAMES[k][0]} <b>${tally[k] || 0}</b></span>`).join("")}</div></div>`;
+      }
+      $("#jprog").innerHTML = `<div class="panel section"><h2>Generations</h2><div class="ggrid">${chart}${contest}</div></div>`;
     }
     // ---- other jobs running now
     const others = active.filter(x => x !== loop && x !== waits);
