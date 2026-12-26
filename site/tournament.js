@@ -167,7 +167,7 @@ async function history(who) {
 }
 
 // ------------------------------------------------------------------ the page
-let view = null, wake = null; // round shown in the bracket; screen kept on while you wait
+let view = null, wake = null; // how far the bracket is scrolled (kept while it redraws); screen kept on while you wait
 const onPage = () => /^#\/play\/tournament/.test(location.hash) && !!$(".tour");
 function changed() { if (onPage()) draw(); }
 async function keepAwake(on) {
@@ -211,13 +211,18 @@ async function setup(app) {
     <div class="tlist">${H.map(s => { const y = s.players.find(p => p[2]), d = new Date(s.at); return `<a class="jrow" href="#/play/tournament?t=${encodeURIComponent(s.id)}">${cup(s.reached, s.rounds)}<div class="grow"><b>${placeText(s)}</b><div class="small muted">${esc(y ? y[1] : "")} · ${s.players.length} players · ${d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div></div></a>`; }).join("")}</div></div>`;
 }
 
-// One round of the bracket. P: [{ n, deck: name, you }], ms: [{ a, b, win, wa, wb, k, lot }]; decks only when `open`
+// The whole bracket as a tree: one column per round, lines from each match to the next. P: [{ n, deck: name, you }],
+// ms: [{ a, b, win, wa, wb, k, lot }]; decks only when `open`; r: the round to scroll to.
 function bracket(P, rounds, ms, r, open) {
-  const side = (m, s) => { const p = m[s] === null ? null : P[m[s]], d = open && p && deckByName(p.deck);
-    return `<div class="tp ${p && p.you ? "you" : ""} ${m.win ? (m.win === s ? "won" : "lost") : ""}">${open && p ? `<span class="dthumb">${deckArt(d)}</span>` : ""}<span class="tn"><b>${p ? (p.you ? "You" : esc(p.n)) : "?"}</b>${open && p ? `<small>${esc(p.deck)}</small>` : ""}</span><b class="ts">${p && m.b !== null && m.a !== null ? m[s === "a" ? "wa" : "wb"] : ""}</b></div>`; };
-  return `<div class="seg trs" role="group">${Array.from({ length: rounds }, (_, i) => `<button type="button" data-r="${i}" aria-pressed="${i === r}">${roundName(2 ** (rounds - 1 - i), true)}</button>`).join("")}</div>
-    <div class="tms">${ms[r].map(m => `<div class="tm ${m.you ? "mine" : ""}" data-k="${m.k}">${side(m, "a")}${side(m, "b")}<div class="tstate small muted">${m.state || ""}</div></div>`).join("")}</div>`;
+  const side = (m, s) => { const i = m[s], p = i === null ? null : P[i], d = open && p && deckByName(p.deck);
+    return `<div class="tp ${p && p.you ? "you" : ""} ${m.win ? (m.win === s ? "won" : "lost") : ""}">${p ? emblem(p.n, p.you ? null : i, p.you ? "you" : "") : '<span class="emb none"></span>'}<span class="tn"><b>${p ? (p.you ? "You" : esc(p.n)) : "?"}</b>${open && p ? `<small>${d ? `<span class="tdk">${deckArt(d)}</span>` : ""}${esc(p.deck)}</small>` : ""}</span><b class="ts">${p && m.b !== null && m.a !== null && (m.wa || m.wb) ? m[s === "a" ? "wa" : "wb"] : ""}</b></div>`; };
+  const match = m => `<div class="tslot"><div class="tm ${m.you ? "mine" : ""} ${m.win ? "over" : ""}" data-k="${m.k}">${side(m, "a")}${side(m, "b")}<div class="tstate small muted">${m.state || ""}</div></div></div>`;
+  const cols = ms.map((rd, ri) => `<div class="tcol ${ri === r ? "now" : ""}" data-r="${ri}"><div class="tcolh">${roundName(2 ** (rounds - 1 - ri), true)}</div><div class="tcolb">${
+    ri === rounds - 1 ? match(rd[0]) : Array.from({ length: rd.length / 2 }, (_, j) => `<div class="tpair">${match(rd[2 * j])}${match(rd[2 * j + 1])}</div>`).join("")}</div></div>`).join("");
+  return `<div class="ttree" style="--rounds:${rounds}">${cols}</div>`;
 }
+// scroll the tree so that round r is in view (phones show about two rounds)
+function scrollTree(root, r) { const t = $(".ttree", root), c = t && $(`.tcol[data-r="${r}"]`, t); if (t && c && t.scrollWidth > t.clientWidth) t.scrollLeft = Math.max(0, c.offsetLeft - t.offsetLeft - 12); }
 function stateText(m, k) {
   if (m.win) return m.lot ? "decided by lot" : "";
   if (m.a === null || m.b === null) return "waiting for the round before";
@@ -229,7 +234,7 @@ function liveDraw(k) { const el = onPage() && $(`.tm[data-k="${k}"] .tstate`); i
 function draw() {
   const el = $(".tour"); if (!el || !T) return;
   const app = $("#app"), you = T.players.find(p => p.you), next = T.done ? null : myMatch(), still = youIn(), left = all().filter(({ m }) => !m.win && !mine(m)).length, doneN = all().filter(({ m }) => m.win).length;
-  const now = next ? next.ri : T.done ? T.rounds - 1 : T.m.findIndex(r => r.some(m => !m.win)), r = view === null ? now : view;
+  const now = next ? next.ri : T.done ? T.rounds - 1 : T.m.findIndex(r => r.some(m => !m.win)), r = now;
   let head;
   if (T.done) { const c = T.players[T.champion]; head = `<div class="jhero ${c.you ? "on" : ""} thero">${cup(reached(), T.rounds)}<div class="grow"><h2>${c.you ? "You won the tournament!" : `${esc(c.n)} wins the tournament`}</h2><p>${c.you ? `${T.rounds} matches won in a row with ${esc(you.deck.name)}.` : `With ${esc(c.deck.name)}. You: ${placeText({ reached: reached(), rounds: T.rounds }).toLowerCase()}.`}</p><button class="btn primary" id="tnew">New tournament</button></div></div>`; }
   else if (next) { const o = T.players[T.players[next.m.a].you ? next.m.b : next.m.a], s = next.m.g.length, me = T.players[next.m.a].you ? "a" : "b", op = me === "a" ? "b" : "a";
@@ -240,7 +245,7 @@ function draw() {
   el.innerHTML = `${head}<div class="panel section"><div class="row spread"><h2>Bracket</h2><span class="small muted">${doneN} of ${2 ** T.rounds - 1} matches played</span></div>${bracket(P, T.rounds, ms, r, !!T.done)}</div>
     ${T.done ? "" : `<div class="row section tctl">${left || T.paused ? `<button class="btn" id="tpause">${T.paused ? ico("run") + " Continue" : ico("pause") + " Pause"}</button>` : ""}<button class="btn" id="tquit">${ico("flag")} Give up the tournament</button></div>
       <p class="small muted">Saved after every game. You can close the app and go on another day, on this device.</p>`}`;
-  $$(".trs button", el).forEach(b => b.onclick = () => { view = +b.dataset.r; draw(); });
+  const tt = $(".ttree", el); if (tt) { if (view !== null) tt.scrollLeft = view; else scrollTree(el, r); tt.onscroll = () => { view = tt.scrollLeft; }; }
   const on = (id, f) => { const b = $("#" + id); if (b) b.onclick = f; };
   on("tplay", async e => { e.target.disabled = true; if (T.paused) { T.paused = false; save(); } keepAwake(false); try { await playMine(app); } catch (x) { toast(x.message, true); draw(); } });
   on("tpause", () => { T.paused = !T.paused; save(); if (T.paused) haltAll(); else startTicking(); draw(); });
@@ -256,7 +261,7 @@ async function showPast(app, id) {
   const show = () => {
     app.innerHTML = `${playTabs("tournament")}<p class="small"><a href="#/play/tournament">‹ Tournaments</a></p><div class="jhero ${c.you ? "on" : ""} thero">${cup(s.reached, s.rounds)}<div class="grow"><h2>${c.you ? "You won" : esc(c.n) + " won"}</h2><p>With ${esc(c.deck)}, ${new Date(s.at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.${c.you ? "" : ` You: ${placeText(s).toLowerCase()}.`}</p></div></div>
       <div class="panel section">${bracket(P, s.rounds, ms, r, true)}</div>`;
-    $$(".trs button", app).forEach(b => b.onclick = () => { r = +b.dataset.r; show(); });
+    scrollTree(app, r);
   };
   show();
 }

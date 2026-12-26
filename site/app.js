@@ -1520,7 +1520,7 @@ pages.record = async (app, _arg, params) => {
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const show = async () => {
     const duels = await loadDuels(who);
-    app.innerHTML = `${playTabs(mine ? "record" : "players")}${mine ? "" : `<h2 class="section">${esc(who)} <a class="small" href="#/players">← all players</a></h2>`}<div id="rec"></div>`;
+    app.innerHTML = `${playTabs(mine ? "record" : "players")}${mine ? "" : `<h2 class="section pwho">${emblem(who, null, "big")}${esc(who)} <a class="small" href="#/players">← all players</a></h2>`}<div id="rec"></div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
     if (!mine) { // someone else's results: "their"
@@ -1623,7 +1623,7 @@ pages.players = async (app) => {
     .sort((a, b) => (b.t.n > 0) - (a.t.n > 0) || (b.t.rate ?? 0) - (a.t.rate ?? 0) || b.t.n - a.t.n);
   app.innerHTML = `${playTabs("players")}
     <div class="panel"><table class="compact"><thead><tr><th>Player</th><th class="num">Duels</th><th class="num" title="Wins – the computer's wins">Won–lost</th><th class="num">Win rate</th><th class="hidem">Most played</th><th class="hidem">Last duels</th></tr></thead><tbody>
-    ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</td><td class="num">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num">${r.t.n ? ratePill(r.t.rate) : "–"}</td><td class="hidem">${r.deck ? deckName(r.deck) : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
+    ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><span class="pwho">${emblem(r.n)}<b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</span></td><td class="num">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num">${r.t.n ? ratePill(r.t.rate) : "–"}</td><td class="hidem">${r.deck ? deckName(r.deck) : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
     <p class="small muted">Everybody's duels against the computer. Tap a player for the details.</p></div>`;
   $$("tr.link", app).forEach(tr => tr.onclick = () => location.hash = "#/record?player=" + encodeURIComponent(tr.dataset.n));
 };
@@ -1631,6 +1631,30 @@ pages.players = async (app) => {
 const wfOf = x => (x.path || "").split("/").pop();
 // a page's status block: what matters now on this page (title, one sentence), its actions, and a few numbers on the side
 const heroHtml = ({ cls = "", title, text = "", acts = "", side = [], art = "" }) => `<div class="hero ${cls}">${art}<div class="grow"><h2>${title}</h2>${text ? `<p>${text}</p>` : ""}${acts ? `<div class="acts">${acts}</div>` : ""}</div>${side.length ? `<div class="side">${side.map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`).join("")}</div>` : ""}</div>`;
+// A player's emblem: an original little badge (a shape on a colour), always the same for a name. n: index in a list (a tournament's
+// players) gives everyone a different one; without it the name decides.
+const EMBLEM_SHAPES = [
+  '<path d="M12 3l7 9-7 9-7-9z"/>',                                                       // diamond
+  '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/>', // star
+  '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/>',                                         // hexagon
+  '<path d="M15.5 3.5A9 9 0 1 0 20.5 15 7 7 0 0 1 15.5 3.5z"/>',                             // crescent
+  '<path d="M13.5 2 5 13.5h6L9.5 22 19 10h-6z"/>',                                          // bolt
+  '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4.5 2.5-7 1 1.5 1.5 2.5 1.5 4 2-2 2.5-5 2-9z"/>', // flame
+  '<path d="M12 2.5 19.5 5v6.5c0 4.6-3.2 8.3-7.5 10-4.3-1.7-7.5-5.4-7.5-10V5z"/>',           // shield
+  '<path d="M3.5 8 8 11.5 12 5l4 6.5L20.5 8 19 18H5z"/>',                                   // crown
+  '<path d="M12 2.5c3 4.5 7 7.6 7 12a7 7 0 0 1-14 0c0-4.4 4-7.5 7-12z"/>',                  // drop
+  '<path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/>',                  // spark
+  '<path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z"/>',                                       // leaf
+  '<path d="M12 3.5 21 19.5H3z"/>',                                                         // triangle
+  '<circle cx="12" cy="12" r="4.2"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4M4.6 4.6l2.8 2.8M16.6 16.6l2.8 2.8M4.6 19.4l2.8-2.8M16.6 7.4l2.8-2.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>', // sun
+  '<path d="M3 12a9 9 0 0 1 18 0zM3 14h18a9 9 0 0 1-18 0z" opacity=".9"/>',                 // split orb
+];
+const EMBLEM_COLORS = ["#3b6fd8", "#2e9a6a", "#c2563a", "#8a4fc9", "#c99318", "#1f8fa6", "#c74b7f", "#5a6b85", "#6f8f2a", "#3a4cb0"];
+const emblem = (name, n = null, cls = "") => {
+  let h = 2166136261; for (const ch of String(name || "").toLowerCase()) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+  const k = n === null ? h : n * 3, sh = EMBLEM_SHAPES[k % EMBLEM_SHAPES.length], c = EMBLEM_COLORS[(n === null ? h >>> 8 : n * 7) % EMBLEM_COLORS.length];
+  return `<span class="emb ${cls}" style="--ec:${c}" title="${esc(name || "")}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${sh}</svg></span>`;
+};
 const ico = (n, cls = "") => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const HEAVY_JOBS = ["fight.yml", "deck-search.yml", "train.yml", "combos.yml", "bench.yml", "exam.yml"];
 const strip = (t, re) => (t || "").replace(re, "").replace(/ · \d+ min$/, "").replace(/ · \d+ × \d+ min$/, "");
