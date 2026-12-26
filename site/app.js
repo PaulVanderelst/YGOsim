@@ -1514,7 +1514,7 @@ pages.run = async (app, id) => {
 };
 
 // ------------------------------------------------------------------ Play: your results
-const playTabs = on => `<nav class="tabs"><a href="#/play" class="${on === "play" ? "on" : ""}">New duel</a><a href="#/record" class="${on === "record" ? "on" : ""}">My results</a><a href="#/players" class="${on === "players" ? "on" : ""}">Players</a></nav>`;
+const playTabs = on => `<nav class="tabs"><a href="#/play" class="${on === "play" ? "on" : ""}">New duel</a><a href="#/play/tournament" class="${on === "tournament" ? "on" : ""}">Tournament</a><a href="#/record" class="${on === "record" ? "on" : ""}">My results</a><a href="#/players" class="${on === "players" ? "on" : ""}">Players</a></nav>`;
 pages.record = async (app, _arg, params) => {
   const who = params.get("player") || player(), mine = who === player(), at = location.hash;
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
@@ -2101,9 +2101,11 @@ function drawSettings(app) {
   $("#sclear").onclick = () => { cfg.token = ""; LS.set("token", ""); $("#token").value = ""; updateConn(); toast("Token removed"); };
 }
 
-// The play page lives in play.js, loaded on first visit.
+// The play page lives in play.js, tournaments (#/play/tournament) in tournament.js; both are loaded on first visit.
+const loadScript = name => new Promise((ok, fail) => { const s = document.createElement("script"); s.src = name + (BUILD === "dev" ? "" : "?v=" + BUILD); s.onload = ok; s.onerror = () => fail(new Error(name + " failed to load")); document.head.appendChild(s); });
 pages.play = async (app, arg, params) => {
-  if (!window.playPage) await new Promise((ok, fail) => { const s = document.createElement("script"); s.src = "play.js" + (BUILD === "dev" ? "" : "?v=" + BUILD); s.onload = ok; s.onerror = () => fail(new Error("play.js failed to load")); document.head.appendChild(s); });
+  if (!window.playPage) await loadScript("play.js");
+  if (arg === "tournament") { if (!window.tournamentPage) await loadScript("tournament.js"); return window.tournamentPage(app, params); }
   return window.playPage(app, arg, params);
 };
 

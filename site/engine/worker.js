@@ -88,6 +88,27 @@ async function step() {
 }
 
 // ------------------------------------------------------------------ thinking ahead
+// ------------------------------------------------------------------ computer against computer (tournaments): cfg.auto
+// Messages in:  {type:"hold", on}  waits after the current decision, or goes on
+// Messages out: {type:"auto", turn, lp}  each turn   {type:"done", winner, turn, lp, reason}  winner: engine player 0/1, 2 = draw
+// 10 play-outs per option are as strong as 20 (docs/agents.md, Speed) and take half the time.
+const AUTO_PLAYOUTS = 10, AUTO_MS = 3000, AUTO_TURNS = 60, AUTO_DECISIONS = 1500;
+let hold = false;
+const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function autoPlay() {
+  for (let turn = -1, n = 0; ; n++) {
+    heap32();
+    const st = JSON.parse(M.UTF8ToString(M._ygs_step())), lp = st.board ? st.board.map((b) => b.lp) : [0, 0];
+    if (st.turn !== turn) { turn = st.turn; post("auto", { turn, lp }); }
+    // a duel that doesn't end is decided by life points
+    if (!st.think || st.turn > AUTO_TURNS || n > AUTO_DECISIONS)
+      return post("done", { winner: st.winner >= 0 ? st.winner : lp[0] > lp[1] ? 0 : lp[1] > lp[0] ? 1 : 2, turn: st.turn, lp, reason: st.winner >= 0 ? st.reason : -1 });
+    do await pause(hold ? 200 : 0); while (hold);
+    const best = await think(st.think, AUTO_PLAYOUTS, AUTO_MS);
+    M._ygs_choose(best);
+  }
+}
+
 const PLAYOUTS = 20;    // per option, on average
 const MAX_MS = 6000;    // longest think about one decision; the best option so far is played
 let helpers = [];
@@ -124,8 +145,8 @@ function startHelpers(codes) {
   }
 }
 
-async function think({ n, base }) {
-  const until = performance.now() + MAX_MS, late = () => performance.now() > until;
+async function think({ n, base }, playouts = PLAYOUTS, ms = MAX_MS) {
+  const until = performance.now() + ms, late = () => performance.now() > until;
   memory = saveMemory();
   const team = helpers.filter((h) => h.ready);
   for (const h of team) h.w.postMessage({ type: "load", memory });
@@ -148,7 +169,7 @@ async function think({ n, base }) {
     await Promise.all(others);
   };
   // successive halving, as in runner/search.h: a few play-outs for all, more for the better half, and so on
-  let budget = PLAYOUTS * n, alive = Array.from({ length: n }, (_, i) => i), per = 2, k0 = 0;
+  let budget = playouts * n, alive = Array.from({ length: n }, (_, i) => i), per = 2, k0 = 0;
   while (budget > 0 && !late()) {
     const jobs = [];
     for (let k = 0; k < per; k++) for (const o of alive) jobs.push([o, k0 + k]);
@@ -201,7 +222,7 @@ self.onmessage = async (ev) => {
       })));
       const c = m.cfg;
       const text = [c.seed, c.flags, c.human, c.main0.join(","), c.extra0.join(","), c.main1.join(","), c.extra1.join(","),
-        c.think ? "THINK 1" : "THINK 0", "BRAIN", c.brain || "", "YOUR BRAIN", c.yourBrain || ""].join("\n");
+        c.think ? "THINK 1" : "THINK 0", c.auto ? "AUTO 1" : "AUTO 0", "BRAIN", c.brain || "", "YOUR BRAIN", c.yourBrain || ""].join("\n");
       if (net === null && M._ygs_net) {
         try { const r = await fetch("net.bin" + VERSION); net = r.ok ? new Uint8Array(await r.arrayBuffer()) : false; } catch (e) { net = false; }
       }
@@ -211,7 +232,7 @@ self.onmessage = async (ev) => {
         M._ygs_net(at, use.length);
         M._free(at);
       }
-      if (c.think) startHelpers(codes);
+      if (c.think && !c.auto) startHelpers(codes);
       heap32();
       const n = M.lengthBytesUTF8(text) + 1, ptr = M._malloc(n);
       M.stringToUTF8(text, ptr, n);
@@ -219,7 +240,8 @@ self.onmessage = async (ev) => {
       const rc = M._ygs_start(ptr);
       M._free(ptr);
       if (rc) throw new Error("The duel could not start (code " + rc + ")");
-      await step();
+      await (c.auto ? autoPlay() : step());
+    } else if (m.type === "hold") { hold = m.on;
     } else if (m.type === "respond") {
       heap32();
       const b = new Uint8Array(m.bytes), ptr = M._malloc(b.length || 1);

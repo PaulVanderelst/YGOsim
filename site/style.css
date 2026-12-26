@@ -1171,3 +1171,29 @@ td.num:has(> .rpill) { padding-top: 4px; padding-bottom: 4px; }
 .lscroll { overflow-x: auto; }
 .lscroll td, .lscroll th { white-space: nowrap; }
 @media (max-width: 640px) { .lstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* tournaments (#/play/tournament) */
+.tour .jhero { max-width: none; }
+.thero { align-items: center; }
+.thero p { margin: 0 0 10px; } .thero .btn { margin-top: 2px; }
+.tinfo { margin: 0; }
+.tcup { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--panel2); color: var(--muted); }
+.tcup .ico { width: 22px; height: 22px; }
+.tcup.gold { background: var(--gold-soft); color: var(--gold); } .tcup.silver { color: #9fb0c3; } .tcup.bronze { color: #b87a4b; }
+.tstats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tstats .tg { color: var(--gold); }
+.tlist { margin-top: 10px; }
+.trs { display: flex; overflow-x: auto; margin: 4px 0 12px; }
+.trs button { flex: 1 0 auto; }
+.tms { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.tm { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; min-width: 0; }
+.tm.mine { border-color: var(--gold); }
+.tp { display: flex; align-items: center; gap: 10px; min-height: 36px; min-width: 0; }
+.tp + .tp { border-top: 1px solid var(--line); }
+.tp .tn { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; padding: 4px 0; }
+.tp .tn > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp .tn small { color: var(--muted); }
+.tp.lost { color: var(--muted); } .tp.lost .dthumb { opacity: .55; }
+.tp.won .ts { color: var(--good); }
+.tp.you .tn b { color: var(--gold); }
+.tstate:empty { display: none; } .tstate { padding: 2px 0 4px; font-variant-numeric: tabular-nums; }
+.tctl { justify-content: space-between; }

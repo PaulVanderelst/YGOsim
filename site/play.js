@@ -183,7 +183,7 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, match = null) {
   const human = meFirst ? 0 : 1;
   const decks = meFirst ? [me, ai] : [ai, me];
   const brain = brainKV(await loadBrain(ai.name)) + "\n" + bookKV(await loadBook(ai.name)), yourBrain = brainKV(await loadBrain(me.name));
-  const duel = S = { who: player() || OWNER, human, me, ai, rules, askAll, meFirst, match, queue: Promise.resolve(), sent: 0, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false,
+  const duel = S = { who: player() || OWNER, human, me, ai, rules, askAll, meFirst, match, queue: Promise.resolve(), sent: 0, board: null, log: [], q: null, sel: [], turn: 0, tp: 0, phase: 0, busy: true, lastEvents: [], ended: false, seen: new Set(),
     ack: LS.get("play.ack", "1") === "1", paneOpen: LS.get("play.pane", "closed") === "open", skip: false, helped: 0 };
   app.innerHTML = `<div class="duel">
     <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
@@ -230,7 +230,7 @@ function send(kind, bytes) {
   S.busy = true; S.q = null;
   const sent = ++S.sent;
   $("#dq").innerHTML = '<p class="muted">…</p>';
-  setTimeout(() => { if (S.busy && $("#dq") && !S.q && S.sent === sent) $("#dq").innerHTML = '<p class="muted"><span class="spin"></span> The opponent is playing…</p>'; }, 250);
+  setTimeout(() => { if (S && S.busy && $("#dq") && !S.q && S.sent === sent) $("#dq").innerHTML = '<p class="muted"><span class="spin"></span> The opponent is playing…</p>'; }, 250);
   worker.postMessage(kind === "auto" ? { type: "auto" } : { type: "respond", bytes: [...bytes] });
 }
 
@@ -262,7 +262,7 @@ async function onState(st) {
   S.board = st.board; S.turn = st.turn; S.tp = st.tp; S.phase = st.phase;
   S.lastEvents = st.events;
   drawBoard();
-  if (st.partial) { $("#dq").innerHTML = '<p class="muted"><span class="spin"></span> ${computerName()} is thinking…</p>'; return; }
+  if (st.partial) { $("#dq").innerHTML = `<p class="muted"><span class="spin"></span> ${computerName()} is thinking…</p>`; return; }
   if (st.winner >= 0) { finish(st.winner, st.reason); return; }
   if (!st.q) { $("#dq").innerHTML = '<div class="notice err">The engine stopped without a question.</div>'; return; }
   ask(st.q);
@@ -281,20 +281,23 @@ function finish(winner, reason, gaveUp = false) {
   const over = m && matchWinner(m);
   const btn = (id, text, main) => `<button class="btn ${main ? "primary" : ""}" id="${id}">${text}</button>`;
   const buttons = !m ? btn("tomatch", "Make it a match", true) + btn("again", "Rematch") + btn("swap", "Other player first") + btn("change", "Change decks")
+    : m.t ? (over ? btn("tback", "Back to the tournament", true) : btn("cont", `Continue to game ${m.games.length + 1}`, true) + btn("tback", "Pause: play on later"))
     : over ? btn("newmatch", "New match", true) + btn("change", "Change decks")
     : btn("cont", `Continue to game ${m.games.length + 1}`, true) + btn("change", "Stop here");
   $("#dq").innerHTML = `<div class="result ${won ? "won" : draw ? "" : "lost"}"><h2>${draw ? "Draw" : won ? "You win!" : "You lose"}</h2><div class="muted">Turn ${S.turn}${esc(why)}</div>
     ${m ? `<div class="mscore">${over ? `<b>${over === "w" ? "You win the match" : "The computer wins the match"}</b> · ` : "Match: "}${matchScore(m)}</div>` : ""}
     <div class="row" style="margin-top:10px">${buttons}</div><div id="drec" class="small section"></div></div>`;
   fitPane();
-  $("#change").onclick = () => { if (location.hash === "#/play") route(); else location.hash = "#/play"; };
-  saveDuelLog(id, won, draw);
-  saveDuel({ id, full: true, at: new Date().toISOString(), ...(S.who !== OWNER ? { p: S.who } : {}), me: S.me.name, ai: S.ai.name, r: draw ? "d" : won ? "w" : "l", first: S.meFirst, turns: S.turn,
-    why: gaveUp ? "surrendered" : (STR && STR.victory[reason]) || "", rules: S.rules, list: deckSig(m ? m.me : S.me), agent: "think", ...(m ? { match: m.games[0].id, game: m.games.length } : {}), ...(S.helped ? { helped: S.helped } : {}) });
+  if ($("#change")) $("#change").onclick = () => { if (location.hash === "#/play") route(); else location.hash = "#/play"; };
+  const rec = { id, full: true, at: new Date().toISOString(), ...(S.who !== OWNER ? { p: S.who } : {}), me: S.me.name, ai: S.ai.name, r: draw ? "d" : won ? "w" : "l", first: S.meFirst, turns: S.turn,
+    why: gaveUp ? "surrendered" : (STR && STR.victory[reason]) || "", rules: S.rules, list: deckSig(m ? m.me : S.me), agent: "think", ...(m ? { match: m.games[0].id, game: m.games.length } : {}), ...(m && m.t ? { tournament: m.t.id } : {}), ...(S.helped ? { helped: S.helped } : {}) };
+  if (m && m.t) m.t.played(rec, duelLog(id, won, draw), { won, draw, over, cur: S.me, seen: [...S.seen] }); // saved with your results when the tournament is over: until then the decks stay secret
+  else { saveDuelLog(id, won, draw); saveDuel(rec); }
   const on = (id, f) => { const b = $("#" + id); if (b) b.onclick = f; }, { me, ai, meFirst, rules, askAll } = S;
   on("again", () => startDuel($("#app"), me, ai, meFirst, rules, askAll));
   on("swap", () => startDuel($("#app"), me, ai, !meFirst, rules, askAll));
   on("tomatch", () => { const x = newMatch(me, ai); x.games.push({ id, r: res, first: meFirst }); sideScreen($("#app"), x, me, rules, askAll); }); // the game just played is game 1
+  on("tback", () => m.t.back());
   on("cont", () => sideScreen($("#app"), m, me, rules, askAll));
   on("newmatch", () => startDuel($("#app"), m.me, m.ai, Math.random() < 0.5, rules, askAll, newMatch(m.me, m.ai)));
 }
@@ -343,6 +346,7 @@ async function sideScreen(app, match, cur, rules, askAll) {
   app.innerHTML = '<p class="muted"><span class="spin"></span> Opening your side deck…</p>';
   await loadTexts();
   const d = { ...cur, main: [...cur.main], extra: [...cur.extra], side: [...cur.side] }, last = match.games[match.games.length - 1], start = match.me;
+  const hidden = match.t, known = hidden ? seenDeck(match.t.seen()) : match.ai; // in a tournament you only know the cards you saw
   const ai = autoSide(match.ai, match.me); // the computer changes its deck too, against the deck it saw
   const choose = last.r === "l"; // the loser chooses who begins
   let note = "", first = last.r === "l" ? true : last.r === "w" ? false : !last.first;
@@ -352,39 +356,45 @@ async function sideScreen(app, match, cur, rules, askAll) {
     const need = (x, what) => x > 0 ? `Take ${x} card${x > 1 ? "s" : ""} out of the ${what} deck` : x < 0 ? `Put ${-x} card${x < -1 ? "s" : ""} into the ${what} deck` : "";
     const todo = [need(dm, "main"), need(dx, "extra")].filter(Boolean).join(" · ");
     const zone = (name, title, ids, goal) => `<div class="zone ${name}"><h4>${title} (${ids.length}${goal !== undefined && goal !== ids.length ? " of " + goal : ""})</h4>${ids.length ? `<div class="dgrid x15">${sortCards(ids).map(id => tile(id, { zone: name })).join("")}</div>` : '<div class="empty">Empty</div>'}</div>`;
-    app.innerHTML = `<div class="sidescreen"><div class="head"><div><h1>Game ${match.games.length + 1}</h1><div class="muted">${matchScore(match)} · against ${esc(match.ai.name)}</div></div></div>
+    app.innerHTML = `<div class="sidescreen"><div class="head"><div><h1>Game ${match.games.length + 1}</h1><div class="muted">${matchScore(match)} · against ${esc(hidden ? hidden.opp : match.ai.name)}</div></div></div>
       <div class="panel"><p style="margin-top:0">${start.side.length ? "Tap a card to move it between your deck and your side deck. Hold it to read it." : `This deck has no side deck. Add one on its <a href="#/edit/${encodeURIComponent(start.name)}">edit page</a> for the next match.`}
         <span class="muted">${ai.swaps.length ? `The computer changed ${ai.swaps.length} card${ai.swaps.length > 1 ? "s" : ""}.` : "The computer keeps its deck."}</span></p>
         ${start.side.length ? `<div class="row"><button class="btn small" id="sauto">${ico("bulb")} Suggest changes</button><button class="btn small" id="sreset" ${n ? "" : "disabled"}>Original deck</button></div>${note ? `<p class="small" style="margin-bottom:0">${note}</p>` : ""}` : ""}</div>
       <div class="deckview flat section"><div>${zone("side", "Side", d.side)}${zone("main", "Main", d.main, start.main.length)}${zone("extra", "Extra", d.extra, start.extra.length)}</div></div>
       <div class="sidebar2"><div class="small">${todo ? `<b class="neg">${todo}</b>` : `<b>${n ? `${n} card${n > 1 ? "s" : ""} changed` : "No cards changed"}</b>`}
         ${choose ? `<label class="check">You lost, so you choose: <select id="sfirst"><option value="1">I go first</option><option value="0" ${first ? "" : "selected"}>computer first</option></select></label>` : `<div class="muted">${first ? "You go" : "The computer goes"} first${last.r === "w" ? ": it lost the last game" : ""}</div>`}</div>
-        <div class="row"><button class="btn" id="sstop">Stop here</button><button class="btn primary" id="sgo" ${todo ? "disabled" : ""}>${ico("run")} Start game ${match.games.length + 1}</button></div></div></div>`;
+        <div class="row"><button class="btn" id="sstop">${hidden ? "Pause" : "Stop here"}</button><button class="btn primary" id="sgo" ${todo ? "disabled" : ""}>${ico("run")} Start game ${match.games.length + 1}</button></div></div></div>`;
     scrollTo(0, y);
     $$(".sidescreen .tile").forEach(el => el.onclick = () => {
       const id = +el.dataset.id, z = el.dataset.z, to = z !== "side" ? "side" : isExtra(card(id)) ? "extra" : "main";
       d[z].splice(d[z].indexOf(id), 1); d[to].push(id); draw();
     });
     const set = (x, text = "") => { note = text; for (const z of ["main", "extra", "side"]) d[z] = [...x[z]]; draw(); };
-    if ($("#sauto")) $("#sauto").onclick = () => { const x = autoSide(start, match.ai);
-      set(x.deck, x.swaps.length ? `<b>In:</b> ${esc(countNames(x.swaps.map(s => s[1])))}<br><b>Out:</b> ${esc(countNames(x.swaps.map(s => s[0])))}` : "Nothing in your side deck is clearly better against this deck."); };
+    if ($("#sauto")) $("#sauto").onclick = () => { const x = autoSide(start, known);
+      set(x.deck, x.swaps.length ? `<b>In:</b> ${esc(countNames(x.swaps.map(s => s[1])))}<br><b>Out:</b> ${esc(countNames(x.swaps.map(s => s[0])))}` : hidden ? "Nothing in your side deck is clearly better against the cards you saw." : "Nothing in your side deck is clearly better against this deck."); };
     if ($("#sreset")) $("#sreset").onclick = () => set(start);
     if ($("#sfirst")) $("#sfirst").onchange = e => { first = e.target.value === "1"; };
-    $("#sstop").onclick = () => { if (location.hash === "#/play") route(); else location.hash = "#/play"; };
+    $("#sstop").onclick = () => { if (hidden) return hidden.back(); if (location.hash === "#/play") route(); else location.hash = "#/play"; };
     $("#sgo").onclick = async e => { e.target.disabled = true; try { await startDuel(app, d, ai.deck, first, rules, askAll, match); } catch (x) { toast(x.message, true); e.target.disabled = false; } };
   };
   scrollTo(0, 0); draw();
 }
+// A deck guessed from the cards seen so far, repeated up to 40 cards so that it can be judged like a real one
+const seenDeck = ids => { const l = ids.filter(id => DB.byId.has(id) && !isExtra(card(id))); return { main: l.length ? Array.from({ length: 40 }, (_, i) => l[i % l.length]) : [], extra: [], side: [] }; };
 const countNames = ids => [...groupBy(ids, id => card(id).name)].map(([n, l]) => `${l.length} ${n}`).join(", ");
 
 // The whole duel (seed, every answer, the log you saw) in results/duels/<id>.json, to look into a game afterwards.
 async function saveDuelLog(id, won, draw) {
-  if (!S.cfg) return;
+  const x = duelLog(id, won, draw);
+  // kept on the device until it's sent (offline, or if GitHub is unreachable): see outboxAdd in app.js
+  if (x) await outboxAdd(x.path, x.text, x.message);
+}
+function duelLog(id, won, draw) {
+  if (!S.cfg) return null;
   const text = h => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
   const rec = { id, at: new Date().toISOString(), player: S.who, ...(S.match ? { match: S.match.games[0].id, game: S.match.games.length } : {}), me: S.me.name, ai: S.ai.name, result: draw ? "draw" : won ? "won" : "lost", agent: "think",
     rules: S.rules, turns: S.turn, cfg: S.cfg, resps: S.resps, log: S.log.map(text) };
-  // kept on the device until it's sent (offline, or if GitHub is unreachable): see outboxAdd in app.js
-  await outboxAdd(`results/duels/${id}.json`, JSON.stringify(rec) + "\n", `Duel log: ${S.me.name} vs ${S.ai.name}`);
+  return { path: `results/duels/${id}.json`, text: JSON.stringify(rec) + "\n", message: `Duel log: ${S.me.name} vs ${S.ai.name}` };
 }
 
 // Adds the duel to your results and shows how you stand with this deck.
@@ -425,6 +435,7 @@ function acknowledge(events) {
 
 // ------------------------------------------------------------------ log
 function logEvent(e) {
+  if (e.c > 0 && e.p === 1 - S.human) S.seen.add(shown(e.c)); // the opponent's cards you have seen
   const t = eventText(e);
   if (!t) return;
   S.log.push(t);
@@ -915,4 +926,6 @@ function ask(q) {
       return send("auto");
   }
 }
+// for tournament.js
+window.YGSPlay = { RULES, SCRIPT_BASE, brainKV, autoSide, newMatch, startDuel, sideScreen, stop, state: () => S && !S.ended && $(".duel") ? { on: true, busy: S.busy } : { on: false } };
 })();

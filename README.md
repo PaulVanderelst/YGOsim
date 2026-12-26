@@ -37,6 +37,10 @@ Everything you do there is saved in this repository, and tests and training run 
   and saving decks need the internet and say so.
   A duel can be a single game or a match (best of 3); a single game can still become a match afterwards. Between games you
   change cards with the side deck (`sideScreen` in `site/play.js`); the computer does too, with simple rules (`TECH`, `autoSide`).
+- **Tournaments** (Play > Tournament, `site/tournament.js`): direct elimination for 4 to 32 players, best of three with side decks. The other players are
+  computers with random decks of the same format; their duels are played on the device (`cfg.auto` in `site/engine/worker.js`, `AUTO 1` in `web/web.cpp`)
+  while you play yours. Saved after every game, so it can go on another day on the same device. Decks stay hidden and your duels are held back until the
+  end; finished tournaments are kept in `results/tournaments/<id>.json`.
   The whole duel (seed, every answer, the log) also goes to `results/duels/<id>.json`; `web/replay.cpp` replays it
   natively move by move: `replay <cdb dir> <scripts dir> results/duels/<id>.json`.
   Surrendering counts as a loss; a duel you leave halfway is not counted.
