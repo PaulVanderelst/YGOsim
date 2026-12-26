@@ -1,6 +1,6 @@
 name: Versus
 
-run-name: "Versus: ${{ inputs.player }} vs Play-page search"
+run-name: "Versus: ${{ inputs.player }} vs ${{ inputs.opponent == 'net' && 'the network alone' || 'Play-page search' }}"
 
 # Which thinking player is stronger: the one of training (runner/expert.h: the network picks the options to try, the better half
 # gets more play-outs, hidden cards dealt from the guesser) or the look-ahead player the Play page used (runner/search.h)?
@@ -21,6 +21,15 @@ on:
       player:
         description: 'Player A: expert (the thinking player of training) or search-guess (the Play-page search with the hidden-card guesser)'
         default: 'expert'
+      opponent:
+        description: 'Player B: search (the Play-page look-ahead) or net (the network alone, no thinking)'
+        default: 'search'
+      per_option:
+        description: 'yes: the two budgets are play-outs per plausible option (the search style that writes the lessons)'
+        default: 'no'
+      network:
+        description: 'site (the published best) or latest (the loop newest, from the learned-player branch)'
+        default: 'site'
 
 permissions:
   contents: read
@@ -56,7 +65,10 @@ jobs:
         run: |
           bash scripts/selfplay.sh build
           mkdir -p out
-          ./learn versus --in site/engine/net.bin --belief site/engine/belief.bin --procs 4 --minutes ${{ inputs.minutes }} \
+          net=site/engine/net.bin
+          if [ "${{ inputs.network }}" = latest ]; then git fetch -q origin learned-player && git show origin/learned-player:latest.bin > /tmp/latest.bin && net=/tmp/latest.bin; fi
+          po=(); [ "${{ inputs.per_option }}" = yes ] && po=(--per-option ${{ matrix.w.sims }})
+          ./learn versus --in "$net" --b ${{ inputs.opponent }} "${po[@]}" --belief site/engine/belief.bin --procs 4 --minutes ${{ inputs.minutes }} \
             --a ${{ inputs.player }} --sims ${{ matrix.w.sims }} --consider 8 --seed ${{ matrix.w.id }} --json out/v-${{ matrix.w.sims }}-${{ matrix.w.id }}.json | tail -3
       - uses: actions/upload-artifact@v4
         with:

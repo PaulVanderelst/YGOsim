@@ -477,6 +477,8 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
 	double won = 0; int n = 0, errors = 0;
 	if (!a.count("a")) a["a"] = "expert";
+	if (!a.count("b")) a["b"] = "search";   // player B: "search" (Play-page look-ahead) or "net" (the network alone)
+	if (a["b"] == "net") printf("player B: the network alone, without thinking\n");
 	if (a["a"] == "search-guess") printf("search with the guesser (%s) vs search (%d play-outs per option)\n", g_belief ? "on" : "MISSING", g_search.rollouts);
 	else if (g_expert.per_option > 0) printf("expert, search style (%d play-outs per option, guesser %s) vs search (%d play-outs per option)\n", g_expert.per_option, g_belief ? "on" : "off", g_search.rollouts);
 	else printf("expert (%d play-outs, %d options, guesser %s) vs search (%d play-outs per option)\n", g_expert.sims, g_expert.consider, g_belief ? "on" : "off", g_search.rollouts);
@@ -487,6 +489,7 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 		st[0].deck = all[(size_t)(splitmix(x) % all.size())]; st[1].deck = all[(size_t)(splitmix(x) % all.size())];
 		for (int pl = 0; pl < 2; pl++) {
 			st[pl].net = &net; st[pl].temp = 0; st[pl].rec = nullptr;
+			if (pl != ex && a["b"] == "net") continue;   // player B: the network alone, no thinking (its best option every time)
 			st[pl].make = [&, pl, ex](uint64_t sd) -> std::unique_ptr<HeuristicAgent> {
 				const Brain* br[2] = {&g_brains[(size_t)st[0].deck], &g_brains[(size_t)st[1].deck]};
 				std::unique_ptr<HeuristicAgent> r;
@@ -502,7 +505,7 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 		won += ex == 0 ? r : 1 - r; n++;
 		printf("game %d: A %s (%.1f%% of %d, %.1f min)\n", gi, (ex == 0 ? r : 1 - r) > 0.5 ? "won" : "lost", 100 * won / n, n, secs() / 60); fflush(stdout);
 	}
-	printf("TOTAL %s vs search:", a["a"].c_str()); printf(" %.1f%% of %d games (+/- %.1f)%s\n", 100 * won / std::max(1, n), n, 98 / std::sqrt((double)std::max(1, n)), errors ? " (engine errors)" : "");
+	printf("TOTAL %s vs %s:", a["a"].c_str(), a["b"] == "net" ? "the network alone" : "search"); printf(" %.1f%% of %d games (+/- %.1f)%s\n", 100 * won / std::max(1, n), n, 98 / std::sqrt((double)std::max(1, n)), errors ? " (engine errors)" : "");
 	if (a.count("json")) std::ofstream(a["json"]) << "{\"wins\":" << won << ",\"games\":" << n << "}\n";
 	return 0;
 }
