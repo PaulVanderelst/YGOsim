@@ -4739,5 +4739,115 @@
 "machines": 1
 }
 }
+},
+{
+"generation": 77,
+"time": "2026-12-26 09:59",
+"machines": 11,
+"roles": {
+"expert": 2,
+"league": 9
+},
+"vs_rules": 0.8274,
+"games": 1344,
+"expert_vs_league": 0.4654,
+"decks": {
+"alien": 0.708,
+"blackwing": 0.75,
+"blue-eyes": 0.75,
+"bujin": 0.833,
+"burning-abyss": 0.917,
+"burning-abyss-2015": 0.917,
+"dark-world": 0.708,
+"dragon-rulers": 1.0,
+"dragon-rulers-mythic": 0.708,
+"evilswarm": 0.917,
+"fire-fist": 0.708,
+"gadget": 0.917,
+"geargia": 0.958,
+"gravekeeper": 0.917,
+"hand-worm": 0.958,
+"hat": 0.875,
+"hero-volcanic": 0.792,
+"hyperion-agents": 0.667,
+"infernity": 0.708,
+"infernity-2015": 0.792,
+"infernoid": 0.917,
+"karakuri": 0.667,
+"koaki-meiru-drago": 0.75,
+"koaki-meiru-fire-fist": 0.875,
+"koaki-meiru-rank-up": 0.792,
+"koaki-meiru-toolbox": 0.875,
+"lightsworn-performage": 0.917,
+"lightsworn-rulers": 0.792,
+"machina-gadget": 0.917,
+"madolche-ghostrick": 0.875,
+"madolche-speedroid": 0.833,
+"madolche-tg": 0.833,
+"masked-hero": 0.75,
+"mermail": 0.667,
+"naturia": 0.75,
+"nekroz": 0.833,
+"qliphort": 0.708,
+"quickdraw": 0.917,
+"quickdraw-mathematician": 0.917,
+"quickdraw-synchron-2015": 0.917,
+"satellarknight": 0.833,
+"scrap": 0.875,
+"scrap-raptor": 0.917,
+"shaddoll": 0.792,
+"six-samurai": 0.667,
+"sylvan": 0.875,
+"volcanic-control": 0.75,
+"wind-up-2015": 0.917,
+"wind-up-mirror": 0.875,
+"wind-up-solemn": 0.958,
+"yang-zing": 0.583,
+"yang-zing-scrap": 0.75,
+"zombie": 0.875,
+"zombie-gogogo": 0.958,
+"zombie-rank4": 0.833,
+"zombie-solitaire": 0.875
+},
+"chosen": "self-play",
+"candidates": {
+"self-play": 0.5179,
+"together": 0.5015,
+"lessons": 0.4539
+},
+"lessons": 255276,
+"vs_published": 0.5458,
+"discarded": false,
+"published": true,
+"rating": 1102.5,
+"exploiters": {
+"0": 0.4226
+},
+"played": {
+"expert": {
+"games": 584,
+"decisions": 59494,
+"lessons": 21781,
+"playouts": 1037700,
+"minutes": 60,
+"machines": 2
+},
+"exploit": {
+"games": 121856,
+"decisions": 7977767,
+"lessons": 0,
+"playouts": 0,
+"minutes": 29,
+"machines": 1
+},
+"league": {
+"games": 844288,
+"decisions": 85457031,
+"lessons": 0,
+"playouts": 0,
+"minutes": 260,
+"machines": 9
+}
+}
 }
 ]
