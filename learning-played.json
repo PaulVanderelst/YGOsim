@@ -178,4 +178,7 @@
 "exploit":{"games":69632,"decisions":4687643,"lessons":0,"playouts":0,"machines":1,"minutes":29}},
 "74":{"expert":{"games":1035,"decisions":167066,"lessons":74862,"playouts":4323420,"machines":10,"minutes":300},
 "league":{"games":128512,"decisions":13012328,"lessons":0,"playouts":0,"machines":1,"minutes":29},
-"exploit":{"games":125952,"decisions":8575711,"lessons":0,"playouts":0,"machines":1,"minutes":29}}}}
+"exploit":{"games":125952,"decisions":8575711,"lessons":0,"playouts":0,"machines":1,"minutes":29}},
+"75":{"expert":{"games":1105,"decisions":170635,"lessons":77601,"playouts":4456960,"machines":10,"minutes":293},
+"exploit":{"games":74752,"decisions":5200303,"lessons":0,"playouts":0,"machines":1,"minutes":29},
+"league":{"games":76288,"decisions":7582146,"lessons":0,"playouts":0,"machines":1,"minutes":30}}}}
