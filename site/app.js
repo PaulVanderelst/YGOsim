@@ -174,6 +174,7 @@ async function applyTree(old, t) {
   await routing.catch(() => {}); // a page that is still being drawn from the old data finishes first
   for (const p of changed) if (p.endsWith(".brain.json")) Store.brains.delete(p.slice(6, -11));
   if (any(/^decks\//)) await loadDecks(true);
+  else if (any(/^results\/crates\//)) await applyCrate();
   if (any(/^formats\//)) await loadFormats(true);
   if (any(/^results\/runs/)) Store.runs = null;
   if (any(/^results\/duels/)) Store.duels = null;
@@ -453,8 +454,17 @@ async function saveCover(d, id) {
   d.cover = id;
 }
 const Store = { decks: null, formats: null, runs: null, runCache: new Map(), brains: new Map(), books: new Map() };
-// decks/crate.json lists the decks the user owns ("my crate"); all others are the other decks of the meta.
-async function loadCrate() { const c = await getJSON("decks/crate.json").catch(() => null); return new Set((c && c.decks) || []); }
+// The crate: the decks a player owns ("my crate"); all others are the other decks of the meta. Every player has one and sees only that one:
+// decks/crate.json for the owner, results/crates/<name>.json for the others. A device without the GitHub token keeps its changes itself.
+const crateFile = who => sameName(who, OWNER) ? "decks/crate.json" : `results/crates/${encodeURIComponent(who.toLowerCase()).replace(/%/g, "_")}.json`;
+async function loadCrate(who = player() || OWNER) {
+  const c = await getJSON(crateFile(who)).catch(() => null), here = lsJSON("crate." + who, null);
+  return new Set(here && (!cfg.token || !c) ? here : (c && c.decks) || []);
+}
+async function applyCrate() { // after another player took over
+  const who = player(), set = await loadCrate();
+  if (who === player()) for (const d of allDecks()) d.mine = set.has(d.name);
+}
 // change(set) edits the newest saved list of deck names
 async function saveDeckNames(path, change, message) {
   await repoTree(true);
@@ -465,8 +475,12 @@ async function saveDeckNames(path, change, message) {
   return set;
 }
 async function saveCrate(change, message) {
-  const set = await saveDeckNames("decks/crate.json", change, message);
-  for (const d of allDecks()) d.mine = set.has(d.name);
+  const who = player() || OWNER; let set;
+  if (cfg.token) {
+    const here = lsJSON("crate." + who, null), path = crateFile(who), first = here && !(await getFile(path)); // chosen before this device was connected
+    set = await saveDeckNames(path, s => { if (first) here.forEach(n => s.add(n)); change(s); }, sameName(who, OWNER) ? message : `${message} (${who})`);
+  } else { set = await loadCrate(who); change(set); LS.set("crate." + who, JSON.stringify([...set].sort())); }
+  if (who === (player() || OWNER)) for (const d of allDecks()) d.mine = set.has(d.name);
 }
 // decks/archive.json lists the decks put away: Store.decks (lists, pickers, meta) leaves them out,
 // allDecks() and deckByName() still know them, for old duels and tests.
@@ -975,13 +989,12 @@ pages.decks = async (app) => {
     fillLatest();
   };
   const chooseCrate = () => {
-    if (needToken()) return;
     pickDecks({ title: "Which decks are in your crate?", multi: true, selected: decks.filter(d => d.mine).map(d => d.name), onPick: async names => {
       const btn = $("#crate"), before = new Set(decks.filter(d => d.mine).map(d => d.name)); if (btn) btn.disabled = true;
       try {
         await saveCrate(set => { before.forEach(n => set.delete(n)); names.forEach(n => set.add(n)); }, "Update my crate");
         for (const d of decks) d.mine = names.includes(d.name);
-        toast(`${names.length} deck${names.length === 1 ? "" : "s"} in your crate`); drawList();
+        toast(`${names.length} deck${names.length === 1 ? "" : "s"} in your crate${cfg.token ? "" : ", on this device"}`); drawList();
       } catch (e) { toast("Could not save your crate: " + e.message, true); }
       if (btn) btn.disabled = false;
     } });
@@ -1303,9 +1316,8 @@ pages.deck = async (app, name, params) => {
   const drawCrate = () => { crateBtn.innerHTML = ico("crate") + (d.mine ? " In my crate" : " Add to crate"); crateBtn.title = d.mine ? "Tap to take it out" : ""; crateBtn.classList.toggle("mine", d.mine); };
   drawCrate();
   crateBtn.onclick = async () => {
-    if (needToken()) return;
     const mine = !d.mine; crateBtn.disabled = true;
-    try { await saveCrate(set => mine ? set.add(d.name) : set.delete(d.name), mine ? `Add ${d.name} to my crate` : `Take ${d.name} out of my crate`); d.mine = mine; drawCrate(); toast(mine ? "Added to your crate" : "Taken out of your crate"); }
+    try { await saveCrate(set => mine ? set.add(d.name) : set.delete(d.name), mine ? `Add ${d.name} to my crate` : `Take ${d.name} out of my crate`); d.mine = mine; drawCrate(); toast((mine ? "Added to your crate" : "Taken out of your crate") + (cfg.token ? "" : ", on this device")); }
     catch (e) { toast("Could not save: " + e.message, true); }
     crateBtn.disabled = false;
   };
@@ -1552,7 +1564,7 @@ pages.player = async (app, _arg, params) => {
       <p class="small muted">Your results are kept under this name. They are public, so a nickname is fine.</p>
       <p class="small neg" id="perr" role="alert"></p><button class="btn primary">Register</button></form>
     ${cfg.token ? "" : `<p class="small muted">Duels played here stay on this device until you send them from My results. ${OWNER} can <a href="#/settings">connect this device</a> to save them automatically, with the QR code from a connected device.</p>`}</div>`;
-  const go = n => { setPlayer(n); toast(`Playing as ${n}`); location.hash = next; };
+  const go = async n => { setPlayer(n); await applyCrate().catch(() => {}); toast(`Playing as ${n}`); location.hash = next; };
   $$("[data-p]", app).forEach(b => b.onclick = () => go(b.dataset.p));
   $("#reg").onsubmit = async e => {
     e.preventDefault();
