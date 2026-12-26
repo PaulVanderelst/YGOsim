@@ -12,6 +12,8 @@
 // "think":{"n":options,"base":the rule-based choice}. The worker then tries the options: it copies the
 // engine's memory (0..ygs_heap_end()), calls ygs_rollout(option, k), puts the memory back, and so on -
 // also in helper workers, which get the same memory. ygs_choose(option) plays the best one.
+//
+// Computer against computer (config line "AUTO 1", tournaments): both sides are played by the computer; ygs_step() never asks.
 #define YGOSIM_WEB
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -145,6 +147,9 @@ struct Game {
 	GameView view;
 	std::unique_ptr<NetAgent> ai;           // the opponent (the learned network when the page has loaded one, else the rules)
 	std::unique_ptr<HeuristicAgent> helper; // answers for you on request
+	std::unique_ptr<NetAgent> ai2;          // AUTO: plays the other side
+	bool both = false;                      // AUTO
+	uint8_t thinker = 0;                    // whose decision is waiting for ygs_choose()
 	uint8_t human = 0;
 	int lp[2] = {8000, 8000};
 	std::vector<uint8_t> req;
@@ -269,6 +274,7 @@ static void handle_message(uint8_t t, const uint8_t* pl, size_t pln) {
 		v.attack_declared = false;
 		G.ai->on_new_turn();
 		G.helper->on_new_turn();
+		if (G.ai2) G.ai2->on_new_turn();
 		event("{\"t\":\"turn\",\"n\":" + std::to_string(v.turn) + ",\"p\":" + std::to_string(v.turn_player) + "}");
 		break;
 	case MSG_NEW_PHASE:
@@ -416,21 +422,22 @@ static void run() {
 				uint32_t cnt; std::memcpy(&cnt, G.req.data() + 11, 4);
 				if (cnt == 0) trivial = true;
 			}
-			if (who == G.human && !trivial && G.attempts < 20) { G.waiting = true; G.retry = retry; return; }
-			HeuristicAgent* a = who == G.human ? G.helper.get() : G.ai.get();
+			if (who == G.human && !G.both && !trivial && G.attempts < 20) { G.waiting = true; G.retry = retry; return; }
+			NetAgent* player = who != G.human ? G.ai.get() : G.ai2.get();   // null: your side
+			HeuristicAgent* a = player ? player : G.helper.get();
 			bool search = false;
-			if (G.think && who != G.human && !trivial && G.attempts == 0) {
+			if (G.think && player && !trivial && G.attempts == 0) {
 				G.opts = search_options(G.req_type, G.req.data(), G.req.size());
 				drop_idle_end(G.duel, G.req_type, G.req.data(), G.req.size(), G.opts);
 				search = G.opts.size() >= 2;
 			}
 			G.view.lp[0] = G.lp[0]; G.view.lp[1] = G.lp[1];
 			std::vector<uint8_t> resp = a->respond(G.req_type, G.req.data(), G.req.size(), G.attempts, G.view);
-			if (search) { drop_implausible(G.opts, resp, G.ai->plausible); search = G.opts.size() >= 2; }
+			if (search) { drop_implausible(G.opts, resp, player->plausible); search = G.opts.size() >= 2; }
 			if (search) {
 				G.base = resp;
 				splitmix(G.think_seed);
-				G.thinking = true;
+				G.thinking = true; G.thinker = who;
 				return;
 			}
 			engine_answer(resp.data(), resp.size());
@@ -463,6 +470,7 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 		if (rest == "BRAIN") to = &brain_text;
 		else if (rest == "YOUR BRAIN") to = &your_brain; // how the play-outs expect you to play your deck
 		else if (rest == "THINK 1") G.think = true;
+		else if (rest == "AUTO 1") G.both = true;
 		else if (to) *to += rest + "\n";
 	}
 	Brain brain = Brain::parse_kv(brain_text);
@@ -475,6 +483,7 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 	g_search.net = g_net_ready ? &g_net : nullptr;
 	G.ai = std::make_unique<NetAgent>(seed * 31 + 7, g_search.net, brain);
 	G.ai->book = book.empty() ? nullptr : &book;
+	if (G.both) G.ai2 = std::make_unique<NetAgent>(seed * 31 + 13, g_search.net, G.brains[G.human]);
 	G.helper = std::make_unique<HeuristicAgent>(seed * 31 + 11);
 	for (int p = 0; p < 2; p++) {
 		G.deck_cards[p] = lists[2 * p];
@@ -563,12 +572,12 @@ EMSCRIPTEN_KEEPALIVE void ygs_auto() {
 // End of the memory in use: everything the duel consists of lies below it.
 EMSCRIPTEN_KEEPALIVE uint32_t ygs_heap_end() { return (uint32_t)(uintptr_t)sbrk(0); }
 
-// Plays option `opt` and the next turns; returns the score for the opponent (0..1). Destroys the duel:
+// Plays option `opt` and the next turns; returns the score for the player who decides (0..1). Destroys the duel:
 // the caller puts the memory back afterwards.
 EMSCRIPTEN_KEEPALIVE double ygs_rollout(int opt, int k) {
 	if (!G.duel || !G.thinking || opt < 0 || opt >= (int)G.opts.size()) return -1;
 	const Brain* brains[2] = {&G.brains[0], &G.brains[1]};
-	return rollout(G.duel, G.view, (uint8_t)(1 - G.human), G.opts[(size_t)opt], G.think_seed ^ (uint64_t)(k * 7919 + opt), brains, G.lp[0], G.lp[1], k);
+	return rollout(G.duel, G.view, G.thinker, G.opts[(size_t)opt], G.think_seed ^ (uint64_t)(k * 7919 + opt), brains, G.lp[0], G.lp[1], k);
 }
 
 EMSCRIPTEN_KEEPALIVE void ygs_choose(int opt) { // -1: the rule-based choice
@@ -576,8 +585,9 @@ EMSCRIPTEN_KEEPALIVE void ygs_choose(int opt) { // -1: the rule-based choice
 	const std::vector<uint8_t>& resp = opt < 0 || opt >= (int)G.opts.size() ? G.base : G.opts[(size_t)opt];
 	if (resp != G.base && G.req_type == MSG_SELECT_BATTLECMD) {
 		int32_t v; std::memcpy(&v, resp.data(), 4);
-		G.ai->choosing_attack_target = (v & 0xffff) == 1;
-		G.ai->played(G.req_type, resp);
+		NetAgent* a = G.thinker != G.human ? G.ai.get() : G.ai2.get();
+		a->choosing_attack_target = (v & 0xffff) == 1;
+		a->played(G.req_type, resp);
 	}
 	engine_answer(resp.data(), resp.size());
 	G.thinking = false;
