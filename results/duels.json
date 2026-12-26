@@ -1,4 +1,5 @@
 [
+{"id":"my4hlpbhup9l","full":true,"at":"2026-12-26T14:00:40.304Z","me":"geargia","ai":"lightsworn-rulers","r":"l","first":true,"turns":10,"why":"LP reached 0","rules":"mr3-draw","list":"2f271e1d","agent":"think","match":"my4gsa2x4p3p","game":2},
 {"id":"my4gsa2x4p3p","full":true,"at":"2026-12-26T13:37:47.560Z","me":"geargia","ai":"lightsworn-rulers","r":"l","first":false,"turns":7,"why":"LP reached 0","rules":"mr3-draw","list":"2f271e1d","agent":"think"},
 {"id":"my3amy4tcc48","full":true,"at":"2026-12-25T17:57:54.895Z","me":"koaki-meiru-toolbox","ai":"alien","r":"w","first":false,"turns":10,"why":"LP reached 0","rules":"mr3-draw","list":"0f6001ec","agent":"think"},
 {"id":"my2yfvxfkh9a","full":true,"at":"2026-12-25T12:16:30.052Z","me":"gadget","ai":"satellarknight","r":"w","first":true,"turns":7,"why":"LP reached 0","rules":"mr3-draw","list":"a278054a","agent":"think"},
