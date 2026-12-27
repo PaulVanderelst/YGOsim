@@ -10096,5 +10096,126 @@
 "machines": 14
 }
 }
+},
+{
+"generation": 128,
+"time": "2026-12-27 17:40",
+"machines": 17,
+"roles": {
+"expert": 3,
+"league": 14
+},
+"vs_rules": 0.8824,
+"games": 1344,
+"expert_vs_league": 0.4908,
+"decks": {
+"alien": 0.833,
+"blackwing": 0.833,
+"blue-eyes": 0.917,
+"bujin": 0.958,
+"burning-abyss": 0.958,
+"burning-abyss-2015": 1.0,
+"dark-world": 0.708,
+"dragon-rulers": 0.917,
+"dragon-rulers-mythic": 0.875,
+"evilswarm": 0.792,
+"fire-fist": 0.875,
+"gadget": 0.875,
+"geargia": 0.917,
+"gravekeeper": 0.875,
+"hand-worm": 0.875,
+"hat": 1.0,
+"hero-volcanic": 0.875,
+"hyperion-agents": 0.875,
+"infernity": 0.875,
+"infernity-2015": 0.917,
+"infernoid": 1.0,
+"karakuri": 0.792,
+"koaki-meiru-drago": 0.75,
+"koaki-meiru-fire-fist": 0.75,
+"koaki-meiru-rank-up": 0.917,
+"koaki-meiru-toolbox": 0.875,
+"lightsworn-performage": 0.875,
+"lightsworn-rulers": 0.75,
+"machina-gadget": 1.0,
+"madolche-ghostrick": 0.958,
+"madolche-speedroid": 0.875,
+"madolche-tg": 0.833,
+"masked-hero": 0.875,
+"mermail": 0.875,
+"naturia": 0.917,
+"nekroz": 0.875,
+"qliphort": 0.667,
+"quickdraw": 0.958,
+"quickdraw-mathematician": 0.917,
+"quickdraw-synchron-2015": 0.833,
+"satellarknight": 0.917,
+"scrap": 0.875,
+"scrap-raptor": 0.833,
+"shaddoll": 0.833,
+"six-samurai": 0.833,
+"sylvan": 0.792,
+"volcanic-control": 0.917,
+"wind-up-2015": 0.917,
+"wind-up-mirror": 0.958,
+"wind-up-solemn": 1.0,
+"yang-zing": 0.833,
+"yang-zing-scrap": 0.875,
+"zombie": 0.917,
+"zombie-gogogo": 0.917,
+"zombie-rank4": 1.0,
+"zombie-solitaire": 0.958
+},
+"chosen": "way patient",
+"candidates": {
+"way steady": 0.4721,
+"way curious": 0.4699,
+"way patient": 0.5022,
+"self-play": 0.4892,
+"together": 0.4985,
+"lessons": 0.494,
+"way plain": 0.4613
+},
+"ways": {
+"plain": 0.4609,
+"steady": 0.4721,
+"curious": 0.4699,
+"patient": 0.5022
+},
+"lessons": 124407,
+"vs_published": 0.5124,
+"vs_published_games": 4480,
+"discarded": false,
+"published": true,
+"rating": 1225.1,
+"exploiters": {
+"0": 0.4048
+},
+"played": {
+"expert": {
+"games": 1175,
+"decisions": 137982,
+"lessons": 39490,
+"playouts": 1882160,
+"minutes": 90,
+"machines": 3
+},
+"exploit": {
+"games": 77312,
+"decisions": 5221749,
+"lessons": 0,
+"playouts": 0,
+"minutes": 30,
+"machines": 1
+},
+"league": {
+"games": 1336832,
+"decisions": 141523223,
+"lessons": 0,
+"playouts": 0,
+"minutes": 406,
+"machines": 14
+}
+}
 }
 ]
