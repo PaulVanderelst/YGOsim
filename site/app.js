@@ -1531,8 +1531,8 @@ pages.record = async (app, _arg, params) => {
   const who = params.get("player") || player(), mine = who === player(), at = location.hash;
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const show = async () => {
-    const duels = await loadDuels(who);
-    app.innerHTML = `${playTabs(mine ? "record" : "players")}${mine ? "" : `<h2 class="section pwho">${emblem(who, null, "big")}${esc(who)} <a class="small" href="#/players">← all players</a></h2>`}<div id="rec"></div>`;
+    const duels = await loadDuels(who); await loadFaces().catch(() => {});
+    app.innerHTML = `${playTabs(mine ? "record" : "players")}${mine ? "" : `<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} <a class="small" href="#/players">← all players</a></h2>`}<div id="rec"></div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
     if (!mine) { // someone else's results: "their"
@@ -1557,8 +1557,9 @@ pages.record = async (app, _arg, params) => {
 // "Who is playing?": shown before anything else on a device without a player, and from the name at the top.
 pages.player = async (app, _arg, params) => {
   const now = player(), next = params && params.get("next") || "#/play", list = await loadPlayers();
+  await loadFaces().catch(() => {}); // pictures are extra
   app.innerHTML = `<div class="who1"><h1>Who is playing?</h1>
-    ${`<div class="plist">${list.map(n => `<button type="button" class="btn pbtn ${n === now ? "on" : ""}" data-p="${esc(n)}"><span class="ava">${esc(n[0].toUpperCase())}</span><b>${esc(n)}</b>${n === now ? "<small>playing now</small>" : ""}</button>`).join("")}</div>`}
+    ${`<div class="plist">${list.map(n => `<button type="button" class="btn pbtn ${n === now ? "on" : ""}" data-p="${esc(n)}">${playerPic(n, "big")}<b>${esc(n)}</b>${n === now ? "<small>playing now</small>" : ""}</button>`).join("")}</div>`}
     <form class="panel" id="reg"><h2>New player</h2>
       <label class="field">Your name<input type="text" id="pname" maxlength="20" autocomplete="nickname" placeholder="First name or nickname"></label>
       <p class="small muted">Your results are kept under this name. They are public, so a nickname is fine.</p>
@@ -1630,12 +1631,13 @@ async function sendResults(name) {
 // The players side by side
 pages.players = async (app) => {
   await Promise.all([loadCards(), loadDecks()]);
+  await loadFaces().catch(() => {});
   const all = groupBy(await loadAllDuels(), playerOf), now = player();
   const rows = (await loadPlayers()).map(n => { const v = all.get(n) || [], decks = [...groupBy(v, x => x.me)].sort((a, b) => b[1].length - a[1].length); return { n, v, t: tally(v), deck: decks[0] && decks[0][0] }; })
     .sort((a, b) => (b.t.n > 0) - (a.t.n > 0) || (b.t.rate ?? 0) - (a.t.rate ?? 0) || b.t.n - a.t.n);
   app.innerHTML = `${playTabs("players")}
     <div class="panel"><table class="compact"><thead><tr><th>Player</th><th class="num">Duels</th><th class="num" title="Wins – the computer's wins">Won–lost</th><th class="num">Win rate</th><th class="hidem">Most played</th><th class="hidem">Last duels</th></tr></thead><tbody>
-    ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><span class="pwho">${emblem(r.n)}<b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</span></td><td class="num">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num">${r.t.n ? ratePill(r.t.rate) : "–"}</td><td class="hidem">${r.deck ? deckName(r.deck) : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
+    ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><span class="pwho">${playerPic(r.n)}<b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</span></td><td class="num">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num">${r.t.n ? ratePill(r.t.rate) : "–"}</td><td class="hidem">${r.deck ? deckName(r.deck) : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
     <p class="small muted">Everybody's duels against the computer. Tap a player for the details.</p></div>`;
   $$("tr.link", app).forEach(tr => tr.onclick = () => location.hash = "#/record?player=" + encodeURIComponent(tr.dataset.n));
 };
@@ -1667,6 +1669,22 @@ const emblem = (name, n = null, cls = "") => {
   const k = n === null ? h : n * 3, sh = EMBLEM_SHAPES[k % EMBLEM_SHAPES.length], c = EMBLEM_COLORS[(n === null ? h >>> 8 : n * 7) % EMBLEM_COLORS.length];
   return `<span class="emb ${cls}" style="--ec:${c}" title="${esc(name || "")}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${sh}</svg></span>`;
 };
+// A player's picture: the image of the deck they played most (the latest one when equal); the emblem until they have played.
+// The card is remembered on the device, so the picture is there at once and offline.
+const playerPic = (name, cls = "") => {
+  const id = +(lsJSON("faces", {})[String(name || "").toLowerCase()] || 0), e = emblem(name, null, "face " + cls);
+  return id ? e.replace("</span>", `<img src="${artImg(id)}" alt="" onerror="this.remove()"></span>`) : e;
+};
+async function loadFaces() {
+  await Promise.all([loadCards(), loadDecks()]);
+  const faces = {};
+  for (const [who, duels] of groupBy(await loadAllDuels(), playerOf)) {
+    const last = v => v.reduce((m, x) => x.at > m ? x.at : m, "");
+    const best = [...groupBy(duels.filter(x => deckByName(x.me)), x => x.me)].sort((a, b) => b[1].length - a[1].length || last(b[1]).localeCompare(last(a[1])))[0];
+    if (best) faces[who.toLowerCase()] = coverOf(deckByName(best[0]));
+  }
+  const text = JSON.stringify(faces); if (text !== LS.get("faces", "")) { LS.set("faces", text); updateConn(); }
+}
 const ico = (n, cls = "") => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const HEAVY_JOBS = ["fight.yml", "deck-search.yml", "train.yml", "combos.yml", "bench.yml", "exam.yml"];
 const strip = (t, re) => (t || "").replace(re, "").replace(/ · \d+ min$/, "").replace(/ · \d+ × \d+ min$/, "");
@@ -2157,7 +2175,7 @@ async function updateConn() {
   const wait = waiting ? ` · ${waiting} to send` : "";
   if (isOffline()) { el.className = "conn off"; el.innerHTML = ico("offline") + " Offline" + esc(wait); el.title = "Playing and browsing work. Saving and tests wait for the internet."; return; }
   el.className = "conn " + (cfg.token ? "ok" : "ro");
-  el.textContent = `${player() || "Register"}${cfg.token ? wait : ""}`;
+  el.innerHTML = `${player() ? playerPic(player()) : ""}${esc(`${player() || "Register"}${cfg.token ? wait : ""}`)}`;
   el.title = `${cfg.token ? waiting ? "Saved on this device, will be sent to GitHub. " : "Connected. " : "This device can't save to GitHub. "}Tap to change player`;
 }
 window.addEventListener("offline", () => { updateConn(); toast("You're offline. You can still play and browse; saving and tests wait for the internet."); });
@@ -2295,5 +2313,6 @@ drawTheme();
   checkBuild();
   await routing;
   await syncDuels(); await flushOutbox(); updateConn();
+  loadFaces().catch(() => {});
   setTimeout(() => prepareOffline().catch(() => {}), 8000); // keep the offline copy up to date, quietly
 })();
