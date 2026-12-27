@@ -13,16 +13,17 @@
 namespace ygosim {
 
 struct ClaudeConfig {
+	int horizon = 0;          // look-ahead to the end of its own turn (the rules play the opponent badly; as strong as 1, twice as fast)
 	double lp = 1.0;          // life points (square-root scale: the last 2000 matter most)
 	double cards = 0.55;      // card advantage, per card of quality 1
 	double board = 0.35;      // who rules the field: strongest attacker against the opponent's monsters
 	double lethal = 2.5;      // the player whose turn starts can win right away
 	double tempo = 0.15;      // having the turn
 	double scale = 1.0;       // overall sharpness of the score
-	// second version (26-27 Dec): 0 = off
-	double damage = 0.0;      // damage the player whose turn starts can deal next (per 8000)
-	double grave = 0.0;       // cards in the graveyard: a resource for many decks (per card)
-	double hand_turn = 0.0;   // cards in hand of the player whose turn starts are worth this much more
+	// second version (27 Dec; measured: with horizon 0, 22.1% against the network alone, vs 19.9% for the first version)
+	double damage = 1.0;      // damage the player whose turn starts can deal next (per 8000)
+	double grave = 0.05;       // cards in the graveyard: a resource for many decks (per card)
+	double hand_turn = 0.2;   // cards in hand of the player whose turn starts are worth this much more
 	// "lp=1,cards=0.5,..." (learn --claude-w): set weights for measuring
 	void set(const std::string& spec) {
 		size_t i = 0;

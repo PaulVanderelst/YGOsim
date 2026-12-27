@@ -485,6 +485,7 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 	if (g_net_ready) for (auto& l : lists) g_net.add_cards(l);  // cards newer than the network
 	g_search.net = g_net_ready && !G.claude ? &g_net : nullptr;
 	g_judge_hook = G.claude ? claude_value : nullptr;
+	g_search.horizon = G.claude ? g_claude.horizon : SearchConfig().horizon;
 	G.ai = std::make_unique<NetAgent>(seed * 31 + 7, g_search.net, brain);
 	G.ai->book = book.empty() ? nullptr : &book;
 	if (G.both) G.ai2 = std::make_unique<NetAgent>(seed * 31 + 13, g_search.net, G.brains[G.human]);

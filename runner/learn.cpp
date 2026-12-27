@@ -394,7 +394,7 @@ static int fit_mode(Net& net, Args& a, const Num& num, int threads, uint64_t see
 static int expert_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, int threads, uint64_t seed) {
 	double minutes = num("minutes", 10);
 	g_expert.sims = (int)num("sims", 32); g_expert.consider = (int)num("consider", 8); g_expert.c_scale = num("cscale", 0.1); g_expert.noise = num("noise", 1) > 0; g_expert.per_option = (int)num("per-option", 0);
-	g_search.procs = (int)num("procs", threads); g_search.horizon = (int)num("horizon", 1); g_search.net = &net; g_search.fair = true;
+	g_search.procs = (int)num("procs", threads); g_search.horizon = (int)num("horizon", g_claude.horizon); g_search.net = &net; g_search.fair = true;
 	g_game_seconds = num("game-seconds", 1200);
 	bl::Belief belief;
 	if (a.count("belief") && belief.load_file(a["belief"])) { belief.add_cards(codes); g_belief = &belief; printf("hidden cards dealt from the guesser %s\n", a["belief"].c_str()); }
@@ -482,7 +482,7 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	if (!a.count("a")) a["a"] = "expert";
 	if (!a.count("b")) a["b"] = "search";   // player B: "search" (Play-page look-ahead) or "net" (the network alone)
 	if (a["a"] == "claude" || a["a"] == "claude-plain") {  // Claude's computer: look-ahead with the rules, no network; its own judge of positions
-		g_search.net = nullptr; g_search.min_prob = 0; g_search.horizon = (int)num("horizon", 1);
+		g_search.net = nullptr; g_search.min_prob = 0; g_search.horizon = (int)num("horizon", g_claude.horizon);
 		if (a["a"] == "claude") g_judge_hook = claude_value;
 		if (a.count("claude-w")) { g_claude.set(a["claude-w"]); printf("Claude's judge weights: %s\n", a["claude-w"].c_str()); }
 		printf("player A: Claude's computer (%s judge, %d play-outs per option, horizon %d)\n", a["a"] == "claude" ? "Claude's" : "plain", g_search.rollouts, g_search.horizon);
