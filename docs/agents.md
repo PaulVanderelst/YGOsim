@@ -625,8 +625,10 @@ sure mistakes either: it only tries options the network gives at least 3%. The i
 | as the loop did (step 5e-4, no curiosity) | 47.3% +/- 1.9 |
 | curiosity (entropy) 0.02 | 47.0% +/- 1.9 |
 | step shrinking to 5e-5, average of the last half ("steady") | 47.8% +/- 1.9 |
+| small steps (1e-4), average of the last 70% | 49.9% +/- 1.9 |
+| small steps (2e-4 to 3e-5), 2,048 games per step, lambda 0.95 ("patient") | 50.0% +/- 1.9 |
 
-So none of the three improved it, and they don't differ measurably. Averaging 14 machines hid the loss (generations 106-122: 48-51%).
+Large steps (the first three, 47.4% together, +/- 1.1) make it weaker; small steps keep its level. None improved it in 22 minutes. Averaging 14 machines hid the loss (generations 106-122: 48-51%).
 The candidates were also chosen on 336 games (+/- 5.5 points), while a generation gains a point at most: mostly luck.
 
 **Changed:**
