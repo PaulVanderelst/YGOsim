@@ -1669,7 +1669,7 @@ const emblem = (name, n = null, cls = "") => {
   const k = n === null ? h : n * 3, sh = EMBLEM_SHAPES[k % EMBLEM_SHAPES.length], c = EMBLEM_COLORS[(n === null ? h >>> 8 : n * 7) % EMBLEM_COLORS.length];
   return `<span class="emb ${cls}" style="--ec:${c}" title="${esc(name || "")}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${sh}</svg></span>`;
 };
-// A player's picture: the image of the deck they played most (the latest one when equal); the emblem until they have played.
+// A player's picture: the image of the deck they played most, all its versions together (the latest one when equal); the emblem until they have played.
 // The card is remembered on the device, so the picture is there at once and offline.
 const playerPic = (name, cls = "") => {
   const id = +(lsJSON("faces", {})[String(name || "").toLowerCase()] || 0), e = emblem(name, null, "face " + cls);
@@ -1680,8 +1680,8 @@ async function loadFaces() {
   const faces = {};
   for (const [who, duels] of groupBy(await loadAllDuels(), playerOf)) {
     const last = v => v.reduce((m, x) => x.at > m ? x.at : m, "");
-    const best = [...groupBy(duels.filter(x => deckByName(x.me)), x => x.me)].sort((a, b) => b[1].length - a[1].length || last(b[1]).localeCompare(last(a[1])))[0];
-    if (best) faces[who.toLowerCase()] = coverOf(deckByName(best[0]));
+    const best = [...groupBy(duels.filter(x => deckByName(x.me)), x => famOf(deckByName(x.me)))].sort((a, b) => b[1].length - a[1].length || last(b[1]).localeCompare(last(a[1])))[0];
+    if (best) faces[who.toLowerCase()] = famCover(deckByName(best[1][0].me));
   }
   const text = JSON.stringify(faces); if (text !== LS.get("faces", "")) { LS.set("faces", text); updateConn(); }
 }
