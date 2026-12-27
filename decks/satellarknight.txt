@@ -3,26 +3,24 @@
 # main
 3 Satellarknight Deneb
 3 Satellarknight Altair
-2 Satellarknight Vega
-2 Satellarknight Unukalhai
-1 Satellarknight Sirius
+3 Satellarknight Vega
+3 Satellarknight Unukalhai
+2 Satellarknight Sirius
 1 Satellarknight Betelgeuse
 1 Satellarknight Alsahm
 1 Dark Hole
 1 Monster Reborn
 3 Mystical Space Typhoon
 1 Forbidden Lance
-1 Book of Moon
 2 Stellarnova Alpha
 2 Call of the Haunted
-1 Bottomless Trap Hole
+2 Bottomless Trap Hole
 2 Torrential Tribute
 1 Solemn Warning
 3 Fiendish Chain
 3 Dimensional Prison
 1 Compulsory Evacuation Device
-3 Breakthrough Skill
-2 Wiretap
+2 Reinforcement of the Army
 # extra
 2 Stellarknight Delteros
 1 Stellarknight Triverr

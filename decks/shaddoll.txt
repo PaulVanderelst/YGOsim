@@ -1,12 +1,12 @@
 # format personal
 # creator Claude
 # main
-2 Shaddoll Dragon
+3 Shaddoll Dragon
 3 Shaddoll Falco
 2 Shaddoll Hedgehog
-2 Shaddoll Beast
-2 Shaddoll Squamata
-1 Shaddoll Hound
+3 Shaddoll Beast
+3 Shaddoll Squamata
+2 Shaddoll Hound
 1 Sinister Shadow Games
 1 Sangan
 1 Rescue Rabbit
@@ -14,7 +14,6 @@
 1 Card Trooper
 3 Shaddoll Fusion
 1 El Shaddoll Fusion
-1 Dark Hole
 1 Monster Reborn
 3 Mystical Space Typhoon
 1 Foolish Burial
@@ -22,9 +21,9 @@
 1 Torrential Tribute
 1 Solemn Warning
 3 Dimensional Prison
-3 Fiendish Chain
-3 Breakthrough Skill
+2 Fiendish Chain
 1 Compulsory Evacuation Device
+1 Mathematician
 # extra
 1 El Shaddoll Construct
 2 El Shaddoll Winda

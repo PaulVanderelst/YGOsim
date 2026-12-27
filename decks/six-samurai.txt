@@ -2,8 +2,8 @@
 # cover 29981921 Legendary Six Samurai - Shi En
 # creator Claude
 # main
-2 Elder of the Six Samurai
-2 Grandmaster of the Six Samurai
+3 Elder of the Six Samurai
+3 Grandmaster of the Six Samurai
 3 Kagemusha of the Six Samurai
 2 Legendary Six Samurai - Enishi
 3 Legendary Six Samurai - Kageki
@@ -11,7 +11,6 @@
 2 Legendary Six Samurai - Mizuho
 1 The Six Samurai - Zanji
 2 Asceticism of the Six Samurai
-1 Book of Moon
 1 Gateway of the Six
 1 Monster Reborn
 3 Mystical Space Typhoon
@@ -20,8 +19,7 @@
 3 Shien's Smoke Signal
 3 Six Samurai United
 2 Compulsory Evacuation Device
-1 Solemn Judgment
-2 Solemn Warning
+2 Bottomless Trap Hole
 # extra
 1 Black Rose Dragon
 1 Blade Armor Ninja

@@ -8,23 +8,22 @@
 3 Scarm, Malebranche of the Burning Abyss
 3 Calcab, Malebranche of the Burning Abyss
 3 Farfa, Malebranche of the Burning Abyss
-1 Rubic, Malebranche of the Burning Abyss
-1 Alich, Malebranche of the Burning Abyss
+2 Rubic, Malebranche of the Burning Abyss
+2 Alich, Malebranche of the Burning Abyss
 2 Tour Guide From the Underworld
-1 Libic, Malebranche of the Burning Abyss
+2 Libic, Malebranche of the Burning Abyss
 3 Mystical Space Typhoon
 1 Dark Hole
 1 Foolish Burial
 1 Pot of Duality
-1 Forbidden Lance
 3 Fiendish Chain
-3 Breakthrough Skill
 1 Torrential Tribute
 1 Solemn Warning
 1 Bottomless Trap Hole
 2 Karma Cut
 3 Dimensional Prison
 2 Compulsory Evacuation Device
+1 Draghig, Malebranche of the Burning Abyss
 # extra
 3 Dante, Traveler of the Burning Abyss
 2 Virgil, Rock Star of the Burning Abyss

@@ -6,12 +6,11 @@
 1 Artifact Lancea
 3 Fire Hand
 3 Ice Hand
-2 Traptrix Myrmeleo
-2 Traptrix Dionaea
+3 Traptrix Myrmeleo
+3 Traptrix Dionaea
 3 Artifact Sanctum
-1 Dark Hole
 3 Mystical Space Typhoon
-1 Pot of Duality
+2 Pot of Duality
 2 Traptrix Trap Hole Nightmare
 2 Bottomless Trap Hole
 2 Torrential Tribute
@@ -19,8 +18,7 @@
 2 Compulsory Evacuation Device
 3 Dimensional Prison
 2 Fiendish Chain
-1 Wiretap
-3 Breakthrough Skill
+2 Thunder King Rai-Oh
 # extra
 1 Number 101: Silent Honor ARK
 1 Abyss Dweller
@@ -41,7 +39,7 @@
 3 Twin Twisters
 2 Dust Tornado
 2 Malevolent Catastrophe
-2 Thunder King Rai-Oh
+2 Light-Imprisoning Mirror
 2 D.D. Crow
 2 Shadow-Imprisoning Mirror
 2 System Down

@@ -1,28 +1,28 @@
 # format personal
 # creator Claude
 # main
-1 Mermail Abyssteus
-2 Mermail Abysspike
+2 Mermail Abyssteus
+3 Mermail Abysspike
 3 Mermail Abyssgunde
 2 Mermail Abyssturge
-1 Mermail Abyssmegalo
+2 Mermail Abyssmegalo
 1 Atlantean Dragoons
 3 Atlantean Marksman
 2 Atlantean Heavy Infantry
 2 Deep Sea Diva
-2 Moulinglacia the Elemental Lord
 1 Tidal, Dragon Ruler of Waterfalls
 1 Stream, Dragon Ruler of Droplets
 2 Salvage
 1 Dark Hole
 1 Monster Reborn
-3 Mystical Space Typhoon
+2 Mystical Space Typhoon
 2 Abyss-sphere
-1 Bottomless Trap Hole
+2 Bottomless Trap Hole
 2 Torrential Tribute
 1 Solemn Warning
 3 Dimensional Prison
-3 Breakthrough Skill
+1 Mermail Abysslinde
+1 Pot of Duality
 # extra
 2 Mermail Abyssgaios
 1 Evigishki Merrowgeist

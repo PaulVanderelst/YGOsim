@@ -585,3 +585,14 @@ the test of 22 Dec). Result: the 6 decks 50.0% exactly (the book never changes a
 follow a fitting line (`YGOSIM_BOOK_FORCE=1`) 47.2%. So the books add nothing today. Meanwhile self-play keeps fixing the decks the
 network played worst (net vs the rule-based player with the same deck, gens 59-73 -> 79-88): wind-up 62-66% -> 95%, karakuri 56% -> 75%,
 yang-zing 55% -> 80%; weakest now: qliphort 67%, hyperion-agents 71%, alien 72%, dark-world 75%.
+
+## Claude's decks reviewed (27 Dec 2026)
+
+Old vs new lists, each against the 55 decks, 40 games per matchup, network player gen 105 (fight.yml on the deck-trials branch,
+runs 20261227-131451 and 20261227-132437; the round-1 lists were measured twice). Kept only clear gains (more than the 95% margin, ~2.7):
+dragon-rulers 37->52% (no Breakthrough Skill/Fiendish Chain/Mind Crush/Wiretap/Sylvan Hermitree; 3 Dragon Shrine, 2 Dragon Ravine,
+2 Solemn Strike), hat 55->68%, qliphort 46->59% (more Qliphorts and Pot of Duality instead of Breakthrough Skill/Wiretap/Fiendish
+Chain), mermail 28->39% (no Moulinglacia/Breakthrough Skill; Abyssteus, Abyssmegalo, Abysslinde, Abysspike), satellarknight 56->67%,
+bujin 50->58%, shaddoll 49->56%, zombie-solitaire 50->55%, burning-abyss 56->61%, six-samurai 52->55%. Unchanged (no clear gain in
+two tries): infernity, zombie, quickdraw, fire-fist, zombie-rank4. The cards the network plays worst are reactive traps
+(Breakthrough Skill, Fiendish Chain, Wiretap, Mind Crush): cutting them for the deck's own engine helped every deck that had them.

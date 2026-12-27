@@ -11,22 +11,21 @@
 3 Mezuki
 3 Zombie Master
 3 Goblin Zombie
-2 Tristan, Knight of the Underworld
+3 Tristan, Knight of the Underworld
 1 Plaguespreader Zombie
 1 Foolish Burial
 2 Allure of Darkness
-2 Book of Life
+3 Book of Life
 1 Monster Reborn
-1 Dark Hole
 1 Raigeki
 1 Heavy Storm
 2 Mystical Space Typhoon
 2 Call of the Haunted
 2 Solemn Warning
 2 Bottomless Trap Hole
-2 Breakthrough Skill
 2 Compulsory Evacuation Device
 1 Solemn Judgment
+1 Torrential Tribute
 # extra
 1 Scrap Dragon
 1 Crimson Blader

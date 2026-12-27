@@ -3,24 +3,23 @@
 # main
 3 Bujin Yamato
 3 Bujingi Crane
-2 Bujingi Turtle
-2 Bujingi Hare
+3 Bujingi Turtle
+3 Bujingi Hare
 2 Bujingi Quilin
 1 Bujingi Sinyou
 2 Bujingi Wolf
-1 Honest
+2 Honest
 2 Fire Formation - Tenki
 3 Bujincarnation
-1 Dark Hole
 1 Monster Reborn
 3 Mystical Space Typhoon
-1 Forbidden Lance
 1 Bottomless Trap Hole
 2 Torrential Tribute
 1 Solemn Warning
 3 Dimensional Prison
 3 Fiendish Chain
-3 Breakthrough Skill
+1 Bujin Hirume
+1 Bujin Mikazuchi
 # extra
 2 Bujintei Kagutsuchi
 1 Bujintei Tsukuyomi
