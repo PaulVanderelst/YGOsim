@@ -5,7 +5,9 @@
 // played on by the rule-based player, and the position reached is scored. What differs is the score: instead of the
 // network's guess, claude_value() weighs what a strong player looks at.
 #pragma once
+#include <algorithm>
 #include <cmath>
+#include <string>
 #include "agent.h"
 
 namespace ygosim {
@@ -17,6 +19,25 @@ struct ClaudeConfig {
 	double lethal = 2.5;      // the player whose turn starts can win right away
 	double tempo = 0.15;      // having the turn
 	double scale = 1.0;       // overall sharpness of the score
+	// second version (26-27 Dec): 0 = off
+	double damage = 0.0;      // damage the player whose turn starts can deal next (per 8000)
+	double grave = 0.0;       // cards in the graveyard: a resource for many decks (per card)
+	double hand_turn = 0.0;   // cards in hand of the player whose turn starts are worth this much more
+	// "lp=1,cards=0.5,..." (learn --claude-w): set weights for measuring
+	void set(const std::string& spec) {
+		size_t i = 0;
+		while (i < spec.size()) {
+			size_t e = spec.find(',', i); if (e == std::string::npos) e = spec.size();
+			std::string kv = spec.substr(i, e - i); size_t q = kv.find('=');
+			if (q != std::string::npos) {
+				std::string k = kv.substr(0, q); double v = std::atof(kv.c_str() + q + 1);
+				if (k == "lp") lp = v; else if (k == "cards") cards = v; else if (k == "board") board = v; else if (k == "lethal") lethal = v;
+				else if (k == "tempo") tempo = v; else if (k == "scale") scale = v; else if (k == "damage") damage = v; else if (k == "grave") grave = v;
+				else if (k == "hand_turn") hand_turn = v;
+			}
+			i = e + 1;
+		}
+	}
 };
 inline ClaudeConfig g_claude;
 
@@ -52,7 +73,8 @@ inline double claude_value(OCG_Duel duel, const GameView& view, uint8_t me, cons
 	for (int side = 0; side < 2; side++) {
 		uint8_t p = side == 0 ? me : (uint8_t)(1 - me);
 		for (auto& m : mon[side]) worth[side] += claude_monster_worth(m);
-		worth[side] += 1.0 * count_cards(duel, p, LOCATION_HAND);
+		worth[side] += (1.0 + ((view.turn_player == p) ? k.hand_turn : 0.0)) * count_cards(duel, p, LOCATION_HAND);
+		worth[side] += k.grave * count_cards(duel, p, LOCATION_GRAVE);
 		worth[side] += 0.8 * count_cards(duel, p, LOCATION_SZONE);   // set traps, continuous cards, field spells
 		int deck = count_cards(duel, p, LOCATION_DECK);
 		if (deck < 6) worth[side] -= (6 - deck) * 0.6;                // running out of cards
@@ -78,6 +100,20 @@ inline double claude_value(OCG_Duel duel, const GameView& view, uint8_t me, cons
 	int sw[2] = {count_cards(duel, me, LOCATION_SZONE), count_cards(duel, (uint8_t)(1 - me), LOCATION_SZONE)};
 	if (mine && empty(mon[1]) && attack_total(mon[0]) >= lp[1 - me]) s += k.lethal * (sw[1] == 0 ? 1.0 : 0.5);
 	if (!mine && empty(mon[0]) && attack_total(mon[1]) >= lp[me]) s -= k.lethal * (sw[0] == 0 ? 1.0 : 0.5);
+	// threat: what the player whose turn starts can push through (attackers above the other side's monsters, or everything into an empty field)
+	if (k.damage > 0) {
+		auto through = [&](const std::vector<FieldCard>& att, const std::vector<FieldCard>& def) {
+			std::vector<int> a, d;
+			for (auto& m : att) if (m.present && (m.pos & POS_FACEUP)) a.push_back(std::max(0, m.atk));
+			for (auto& m : def) if (m.present) d.push_back(!(m.pos & POS_FACEUP) ? 1500 : (m.pos & POS_DEFENSE) ? m.def : m.atk);
+			std::sort(a.rbegin(), a.rend()); std::sort(d.begin(), d.end());
+			int dmg = 0; size_t j = 0;
+			for (int x : a) { if (j < d.size()) { if (x > d[j]) j++; } else dmg += x; }   // the weakest blockers go first; the rest hits directly
+			return dmg;
+		};
+		double dm = mine ? std::min(1.0, through(mon[0], mon[1]) / (double)std::max(1, lp[1 - me])) : -std::min(1.0, through(mon[1], mon[0]) / (double)std::max(1, lp[me]));
+		s += k.damage * dm;
+	}
 	s += mine ? k.tempo : -k.tempo;
 	return 1.0 / (1.0 + std::exp(-k.scale * s));
 }

@@ -27,6 +27,9 @@ on:
       per_option:
         description: 'yes: the two budgets are play-outs per plausible option (the search style that writes the lessons)'
         default: 'no'
+      claude:
+        description: 'Claude''s computer only: extra arguments, e.g. --horizon 0 --claude-w damage=1,grave=0.05'
+        default: ''
       network:
         description: 'site (the published best) or latest (the loop newest, from the learned-player branch)'
         default: 'site'
@@ -68,7 +71,7 @@ jobs:
           net=site/engine/net.bin
           if [ "${{ inputs.network }}" = latest ]; then git fetch -q origin learned-player && git show origin/learned-player:latest.bin > /tmp/latest.bin && net=/tmp/latest.bin; fi
           po=(); [ "${{ inputs.per_option }}" = yes ] && po=(--per-option ${{ matrix.w.sims }})
-          case "${{ inputs.player }}" in claude*) po+=(--rollouts ${{ matrix.w.sims }});; esac   # Claude's computer: the budgets are play-outs per option
+          case "${{ inputs.player }}" in claude*) po+=(--rollouts ${{ matrix.w.sims }} ${{ inputs.claude }});; esac   # Claude's computer: the budgets are play-outs per option
           ./learn versus --in "$net" --b ${{ inputs.opponent }} "${po[@]}" --belief site/engine/belief.bin --procs 4 --minutes ${{ inputs.minutes }} \
             --a ${{ inputs.player }} --sims ${{ matrix.w.sims }} --consider 8 --seed ${{ matrix.w.id }} --json out/v-${{ matrix.w.sims }}-${{ matrix.w.id }}.json | tail -3
       - uses: actions/upload-artifact@v4

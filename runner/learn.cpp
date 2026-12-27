@@ -483,6 +483,7 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	if (a["a"] == "claude" || a["a"] == "claude-plain") {  // Claude's computer: look-ahead with the rules, no network; its own judge of positions
 		g_search.net = nullptr; g_search.min_prob = 0; g_search.horizon = (int)num("horizon", 1);
 		if (a["a"] == "claude") g_judge_hook = claude_value;
+		if (a.count("claude-w")) { g_claude.set(a["claude-w"]); printf("Claude's judge weights: %s\n", a["claude-w"].c_str()); }
 		printf("player A: Claude's computer (%s judge, %d play-outs per option, horizon %d)\n", a["a"] == "claude" ? "Claude's" : "plain", g_search.rollouts, g_search.horizon);
 		if (a["b"] != "net") { printf("Claude's computer is measured against the network alone (--b net)\n"); a["b"] = "net"; }
 	}
