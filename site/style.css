@@ -1304,3 +1304,15 @@ h2.pwho { display: flex; }
 .mleg { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; } .mleg b { color: var(--ink); } .mleg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; background: var(--line); }
 .mbar i.learn, .mleg i.learn { background: var(--good); } .mbar i.test, .mleg i.test { background: var(--gold); } .mbar i.site, .mleg i.site { background: var(--accent); }
 .jwork .btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; } .jwork .btnrow .btn { padding: 4px 8px; font-size: 12px; min-height: 0; } .jwork .btnrow .ico { width: 14px; height: 14px; }
+/* phones: the New duel screen fits on one screen, short phones included (art shrinks with the screen height) */
+@media (max-width: 700px) {
+  .fart { width: min(100%, clamp(70px, calc(100dvh - 560px), 150px)); margin: 6px auto 4px; }
+  .fpick { padding: 0 8px 2px; }
+  .fside { padding-bottom: 6px; }
+  .popt, .ptoggle { min-height: 38px; font-size: 13px; }
+  .popts { padding-top: 2px; padding-bottom: 2px; }
+  .popt .seg button { padding: 5px 9px; font-size: 12.5px; }
+  .pgo { padding: 10px; font-size: 16px; }
+  .duelset { gap: 8px; }
+}
+@media (max-width: 700px) { main:has(.duelset) { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); padding-top: 6px; } }
