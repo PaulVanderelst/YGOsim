@@ -77,8 +77,11 @@ inline double position_value(OCG_Duel duel, uint8_t me, const int lp[2]) {
 	return 0.5 + 0.5 * std::tanh(lpd + 0.6 * cd + 0.4 * atk);
 }
 
+// Another judge of positions, for a separate player (Claude's computer, runner/claude.h). Empty for the learned players.
+inline double (*g_judge_hook)(OCG_Duel, const GameView&, uint8_t, const int*) = nullptr;
 // Same, judged by the learned network when there is one: its estimate of the chance to win, mixed with a little of the hand-written score.
 inline double judge_position(OCG_Duel duel, GameView& view, uint8_t me, const int lp[2]) {
+	if (g_judge_hook) return g_judge_hook(duel, view, me, lp);
 	double rough = position_value(duel, me, lp);
 	if (!g_search.net) return rough;
 	view.lp[0] = lp[0]; view.lp[1] = lp[1];
