@@ -7,7 +7,6 @@
 (() => {
 const NAMES = ["Amara", "Bruno", "Chloé", "Dario", "Elif", "Felix", "Greta", "Hugo", "Ines", "Jonas", "Kaya", "Lucas", "Mila", "Noah", "Oona", "Pablo", "Quinn", "Rosa", "Sami", "Tess", "Umar", "Vera", "Wout", "Xenia", "Yara", "Zeno", "Alba", "Boris", "Celia", "Dries", "Esra", "Finn", "Gita", "Hannes", "Iris", "Jules"];
 const ROUNDS = [[2, "4 players"], [3, "8 players"], [4, "16 players"], [5, "32 players"]];
-const roundName = (left, short) => left === 1 ? "Final" : left === 2 ? (short ? "Semis" : "Semi-finals") : left === 4 ? (short ? "Quarters" : "Quarter-finals") : short ? "Last " + 2 * left : "Round of " + 2 * left;
 const LOGS = "ygosim-tournament"; // your duel logs, held back until the end
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -156,15 +155,7 @@ function finishUp() {
   toast(`The tournament is over: ${T.players[T.champion].you ? "you won it" : T.players[T.champion].n + " won it"}`);
   changed();
 }
-const placeText = s => s.reached >= s.rounds ? "Winner" : s.reached === s.rounds - 1 ? "Finalist" : "Out in the " + roundName(2 ** (s.rounds - 1 - s.reached)).toLowerCase().replace(/s$/, "");
-async function history(who) {
-  const here = lsJSON(histKey(who), []), have = new Map(here.map(x => [x.id, x]));
-  try {
-    const files = (await listDir("results/tournaments")).filter(f => f.name.endsWith(".json") && !have.has(f.name.slice(0, -5))).slice(-60);
-    for (const s of await Promise.all(files.map(f => getJSON(f.path).catch(() => null)))) if (s && s.who === who) have.set(s.id, s);
-  } catch {}
-  return [...have.values()].sort((a, b) => b.at.localeCompare(a.at));
-}
+const history = who => loadTournaments().then(l => l.filter(s => s.who === who));
 
 // ------------------------------------------------------------------ the page
 let view = null, wake = null; // how far the bracket is scrolled (kept while it redraws); screen kept on while you wait
@@ -189,7 +180,6 @@ window.tournamentPage = async (app, params) => {
   draw(); startTicking();
 };
 
-const cup = (place, rounds) => `<span class="tcup ${place >= rounds ? "gold" : place === rounds - 1 ? "silver" : place === rounds - 2 && rounds > 2 ? "bronze" : "none"}">${ico("meta")}</span>`;
 async function setup(app) {
   keepAwake(false);
   const mineFirst = deckByName(LS.get("play.me", "")) || Store.decks[0]; let deck = activeVersion(mineFirst), rounds = +LS.get("tournament.rounds", "3") || 3;
@@ -205,18 +195,15 @@ async function setup(app) {
   $("#tgo").onclick = () => { try { LS.set("tournament.rounds", String(rounds)); LS.set("play.me", deck.name); create(deck, rounds); window.tournamentPage(app); } catch (e) { toast(e.message, true); } };
   const who = player() || OWNER, H = await history(who), el = $("#thist");
   if (!el || !H.length) return;
-  const won = H.filter(s => s.reached >= s.rounds).length, fin = H.filter(s => s.reached === s.rounds - 1).length;
-  el.innerHTML = `<div class="panel section"><div class="row spread"><h2>Your tournaments</h2><span class="small muted">${H.length} played</span></div>
-    <div class="jstats tstats"><div class="jstat"><b class="tg">${won}</b><span>won</span></div><div class="jstat"><b>${fin}</b><span>lost in the final</span></div><div class="jstat"><b>${H.reduce((s, x) => s + x.reached, 0)}</b><span>matches won</span></div></div>
-    <div class="tlist">${H.map(s => { const y = s.players.find(p => p[2]), d = new Date(s.at); return `<a class="jrow" href="#/play/tournament?t=${encodeURIComponent(s.id)}">${cup(s.reached, s.rounds)}<div class="grow"><b>${placeText(s)}</b><div class="small muted">${esc(y ? y[1] : "")} · ${s.players.length} players · ${d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div></div></a>`; }).join("")}</div></div>`;
+  el.innerHTML = tourPanel(H, "Your tournaments");
 }
 
 // The whole bracket as a tree: one column per round, lines from each match to the next. P: [{ n, deck: name, you }],
 // ms: [{ a, b, win, wa, wb, k, lot }]; decks only when `open`; r: the round to scroll to.
 function bracket(P, rounds, ms, r, open) {
   // a player's picture: their deck once it is known (yours always, everyone's when the tournament is over), else their emblem
-  // knocked-out players can't be met any more, so their deck is shown (the ones you beat included)
-  const out = new Set(); for (const rd of ms) for (const m of rd) if (m.win && m.a !== null && m.b !== null) out.add(m.win === "a" ? m.b : m.a);
+  // the decks you beat yourself are shown; the other players' decks stay hidden until the tournament is over
+  const out = new Set(); for (const rd of ms) for (const m of rd) if (m.win && m.a !== null && m.b !== null && P[m[m.win]].you) out.add(m.win === "a" ? m.b : m.a);
   const side = (m, s) => { const i = m[s], p = i === null ? null : P[i], shown = p && (open || p.you || out.has(i)), d = shown && deckByName(p.deck);
     return `<div class="tp ${p && p.you ? "you" : ""} ${m.win ? (m.win === s ? "won" : "lost") : ""}">${!p ? '<span class="emb none"></span>' : d ? `<span class="tdk ${p.you ? "you" : ""}" title="${esc(p.deck)}">${deckArt(d)}</span>` : emblem(p.n, i)}<span class="tn"><b>${p ? (p.you ? "You" : esc(p.n)) : "?"}</b>${shown && !p.you ? `<small>${esc(p.deck)}</small>` : ""}</span><b class="ts">${p && m.b !== null && m.a !== null && (m.wa || m.wb) ? m[s === "a" ? "wa" : "wb"] : ""}</b></div>`; };
   const match = m => `<div class="tslot"><div class="tm ${m.you ? "mine" : ""} ${m.win ? "over" : ""}" data-k="${m.k}">${side(m, "a")}${side(m, "b")}<div class="tstate small muted">${m.state || ""}</div></div></div>`;
@@ -257,12 +244,12 @@ function draw() {
   keepAwake(!T.done && !T.paused && left > 0);
 }
 async function showPast(app, id) {
-  const s = (await history(player() || OWNER)).find(x => x.id === id);
+  const s = (await loadTournaments()).find(x => x.id === id), own = s && s.who === (player() || OWNER); // anybody's: the players pages link here
   if (!s) { location.replace("#/play/tournament"); return; }
-  const P = s.players.map(([n, deck, you]) => ({ n, deck, you: !!you })), ms = s.m.map((rd, ri) => rd.map(([a, b, win, wa, wb], mi) => ({ a, b, win, wa, wb, k: ri + "." + mi, you: P[a].you || P[b].you })));
+  const P = s.players.map(([n, deck, you]) => ({ n, deck, you: !!you && own })), ms = s.m.map((rd, ri) => rd.map(([a, b, win, wa, wb], mi) => ({ a, b, win, wa, wb, k: ri + "." + mi, you: P[a].you || P[b].you })));
   let r = s.rounds - 1; const c = P[s.champion];
   const show = () => {
-    app.innerHTML = `${playTabs("tournament")}<p class="small"><a href="#/play/tournament">‹ Tournaments</a></p><div class="jhero ${c.you ? "on" : ""} thero">${cup(s.reached, s.rounds)}<div class="grow"><h2>${c.you ? "You won" : esc(c.n) + " won"}</h2><p>With ${esc(c.deck)}, ${new Date(s.at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.${c.you ? "" : ` You: ${placeText(s).toLowerCase()}.`}</p></div></div>
+    app.innerHTML = `${playTabs("tournament")}<p class="small"><a href="${own ? "#/play/tournament" : "#/record?player=" + encodeURIComponent(s.who)}">‹ ${own ? "Tournaments" : esc(s.who)}</a></p><div class="jhero ${c.you ? "on" : ""} thero">${cup(s.reached, s.rounds)}<div class="grow"><h2>${c.you ? "You won" : esc(c.n) + " won"}</h2><p>With ${esc(c.deck)}, ${new Date(s.at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.${c.you || (!own && c.n === s.who) ? "" : ` ${own ? "You" : esc(s.who)}: ${placeText(s).toLowerCase()}.`}</p></div></div>
       <div class="panel section">${bracket(P, s.rounds, ms, r, true)}</div>`;
     scrollTree(app, r);
   };

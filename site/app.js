@@ -1539,9 +1539,11 @@ pages.record = async (app, _arg, params) => {
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const show = async () => {
     const duels = await loadDuels(who); await loadFaces().catch(() => {});
-    app.innerHTML = `${playTabs(mine ? "record" : "players")}${mine ? "" : `<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} <a class="small" href="#/players">← all players</a></h2>`}<div id="rec"></div>`;
+    const tours = (await loadTournaments().catch(() => [])).filter(s => s.who === who);
+    app.innerHTML = `${playTabs(mine ? "record" : "players")}<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} ${mine ? '<a class="btn small pswitch" href="#/player">Change player</a>' : '<a class="small" href="#/players">← all players</a>'}</h2><div id="rec"></div><div id="ptour">${tours.length ? tourPanel(tours, "Tournaments") : ""}</div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
+    if (duels.length && tours.length) $("#rec").firstElementChild.after($("#ptour")); // right under the win rate
     const made = allDecks().filter(d => d.creator === who && !d.archived);
     if (made.length) $("#rec").insertAdjacentHTML(duels.length ? "beforeend" : "afterend", `<div class="panel section"><h2>Decks ${mine ? "you" : esc(who)} made <span class="muted small">${made.length}</span></h2>${madeDecks(made)}</div>`);
     if (!mine) { // someone else's results: "their"
@@ -1565,7 +1567,7 @@ pages.record = async (app, _arg, params) => {
 // ------------------------------------------------------------------ Play: players
 // "Who is playing?": shown before anything else on a device without a player, and from the name at the top.
 pages.player = async (app, _arg, params) => {
-  const now = player(), next = params && params.get("next") || "#/play", list = await loadPlayers();
+  const now = player(), next = params && params.get("next") || "#/record", list = await loadPlayers();
   await loadFaces().catch(() => {}); // pictures are extra
   app.innerHTML = `<div class="who1"><h1>Who is playing?</h1>
     ${`<div class="plist">${list.map(n => `<button type="button" class="btn pbtn ${n === now ? "on" : ""}" data-p="${esc(n)}">${playerPic(n, "big")}<b>${esc(n)}</b>${n === now ? "<small>playing now</small>" : ""}</button>`).join("")}</div>`}
@@ -1637,18 +1639,50 @@ async function sendResults(name) {
   if (navigator.share) { try { await navigator.share({ title: text, text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(url); toast(`Link copied: paste it in a message to ${OWNER}`); } catch { prompt(`Send this link to ${OWNER}:`, url); }
 }
+const roundName = (left, short) => left === 1 ? "Final" : left === 2 ? (short ? "Semis" : "Semi-finals") : left === 4 ? (short ? "Quarters" : "Quarter-finals") : short ? "Last " + 2 * left : "Round of " + 2 * left;
+const placeText = s => s.reached >= s.rounds ? "Winner" : s.reached === s.rounds - 1 ? "Finalist" : "Out in the " + roundName(2 ** (s.rounds - 1 - s.reached)).toLowerCase().replace(/s$/, "");
+const cup = (place, rounds) => `<span class="tcup ${place >= rounds ? "gold" : place === rounds - 1 ? "silver" : place === rounds - 2 && rounds > 2 ? "bronze" : "none"}">${ico("meta")}</span>`;
+// Every finished tournament: { id, at, who, rounds, players: [[name, deck, you]], m: rounds of [a, b, "a"|"b", winsA, winsB], champion, reached }.
+// The files in results/tournaments and the ones still waiting on this device, latest first.
+async function loadTournaments() {
+  const all = new Map();
+  try {
+    const files = (await listDir("results/tournaments")).filter(f => f.name.endsWith(".json")).slice(-300);
+    for (const s of await Promise.all(files.map(f => getJSON(f.path).catch(() => null)))) if (s && s.id) all.set(s.id, s);
+  } catch {}
+  const names = new Set([player() || OWNER, OWNER, ...lsJSON("playersHere", [])]);
+  for (const n of names) for (const s of lsJSON("tournaments." + n, [])) all.set(s.id, s);
+  return [...all.values()].sort((a, b) => b.at.localeCompare(a.at));
+}
+// what a player did in their tournaments
+function tourStats(list) {
+  const r = { n: list.length, won: 0, final: 0, mw: 0, ml: 0, gw: 0, gl: 0 };
+  for (const s of list) {
+    if (s.reached >= s.rounds) r.won++; if (s.reached >= s.rounds - 1) r.final++;
+    const me = s.players.findIndex(p => p[2]);
+    for (const [a, b, win, wa, wb] of s.m.flat()) { if (a !== me && b !== me) continue; const x = a === me ? "a" : "b"; win === x ? r.mw++ : r.ml++; r.gw += x === "a" ? wa : wb; r.gl += x === "a" ? wb : wa; }
+  }
+  return r;
+}
+function tourPanel(list, title) {
+  const r = tourStats(list), box = (b, l, c = "") => `<div class="jstat"><b class="${c}">${b}</b><span>${l}</span></div>`;
+  const row = s => { const y = s.players.find(p => p[2]); return `<a class="jrow" href="#/play/tournament?t=${encodeURIComponent(s.id)}">${cup(s.reached, s.rounds)}<div class="grow"><b>${placeText(s)}</b><div class="small muted">${esc(y ? y[1] : "")} · ${s.players.length} players · ${new Date(s.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div></div></a>`; };
+  return `<div class="panel section"><div class="row spread"><h2>${title}</h2><span class="small muted">${r.n} played</span></div>
+    <div class="jstats tstats four">${box(r.won, "won", "tg")}${box(r.final, r.final === 1 ? "final" : "finals")}${box(`${r.mw}–${r.ml}`, "matches")}${box(`${r.gw}–${r.gl}`, "games")}</div>
+    <div class="tlist">${list.slice(0, 5).map(row).join("")}${list.length > 5 ? `<details><summary class="small">${list.length - 5} older</summary>${list.slice(5).map(row).join("")}</details>` : ""}</div></div>`;
+}
 // The players side by side
 pages.players = async (app) => {
   await Promise.all([loadCards(), loadDecks()]);
   await loadFaces().catch(() => {});
-  const all = groupBy(await loadAllDuels(), playerOf), now = player(), made = groupBy(allDecks().filter(d => d.creator && !d.archived), d => d.creator);
+  const all = groupBy(await loadAllDuels(), playerOf), now = player(), made = groupBy(allDecks().filter(d => d.creator && !d.archived), d => d.creator), tours = groupBy(await loadTournaments().catch(() => []), s => s.who);
   const names = [...new Set([...(await loadPlayers()), ...made.keys()])];   // players, and whoever made decks (Claude too)
-  const rows = names.map(n => { const v = all.get(n) || [], decks = [...groupBy(v, x => x.me)].sort((a, b) => b[1].length - a[1].length); return { n, v, t: tally(v), deck: decks[0] && decks[0][0], made: (made.get(n) || []).length }; })
+  const rows = names.map(n => { const v = all.get(n) || [], decks = [...groupBy(v, x => x.me)].sort((a, b) => b[1].length - a[1].length); return { n, v, t: tally(v), deck: decks[0] && decks[0][0], made: (made.get(n) || []).length, tour: tourStats(tours.get(n) || []) }; })
     .sort((a, b) => (b.t.n > 0) - (a.t.n > 0) || (b.t.rate ?? 0) - (a.t.rate ?? 0) || b.t.n - a.t.n || b.made - a.made);
   app.innerHTML = `${playTabs("players")}
-    <div class="panel"><table class="compact"><thead><tr><th>Player</th><th class="num">Duels</th><th class="num" title="Wins – the computer's wins">Won–lost</th><th class="num">Win rate</th><th class="num" title="Decks they made">Decks made</th><th class="hidem">Most played</th><th class="hidem">Last duels</th></tr></thead><tbody>
-    ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><span class="pwho">${playerPic(r.n)}<b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</span></td><td class="num">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num">${r.t.n ? ratePill(r.t.rate) : "–"}</td><td class="num">${r.made || "–"}</td><td class="hidem">${r.deck ? deckName(r.deck) : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
-    <p class="small muted">Everybody's duels against the computer, and the decks each one made. Tap a player for the details.</p></div>`;
+    <div class="panel"><table class="compact"><thead><tr><th>Player</th><th class="num hidem">Duels</th><th class="num" title="Wins – the computer's wins">Won–lost</th><th class="num">Win rate</th><th class="num" title="Tournaments won / played">${ico("meta")}<span class="hidem"> Tournaments</span></th><th class="num" title="Decks they made">Decks<span class="hidem"> made</span></th><th class="hidem">Most played</th><th class="hidem">Last duels</th></tr></thead><tbody>
+    ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><span class="pwho">${playerPic(r.n)}<b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</span></td><td class="num hidem">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num">${r.t.n ? ratePill(r.t.rate) : "–"}</td><td class="num">${r.tour.n ? `${r.tour.won ? `<b class="tg">${r.tour.won}</b>` : 0} of ${r.tour.n}` : "–"}</td><td class="num">${r.made || "–"}</td><td class="hidem">${r.deck ? deckName(r.deck) : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
+    <p class="small muted">Everybody's duels against the computer, tournaments won, and the decks each one made. Tap a player for the details.</p></div>`;
   $$("tr.link", app).forEach(tr => tr.onclick = () => location.hash = "#/record?player=" + encodeURIComponent(tr.dataset.n));
 };
 // ------------------------------------------------------------------ jobs: what runs on GitHub, what is planned
@@ -1720,7 +1754,7 @@ const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " +
 
 pages.jobs = async (app) => {
   app.innerHTML = `<div id="jhero" class="chero"><p class="muted">Loading…</p></div>
-    <div id="jprog"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
+    <div id="jwork"></div><div id="jprog"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
   let lcfg = {};
   try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
   const GEN = +lcfg.minutes || 30, MERGE = 15;
@@ -1733,6 +1767,40 @@ pages.jobs = async (app) => {
     $$("[data-jt]", app).forEach(x => x.classList.toggle("on", x === a));
     $("#jnext").hidden = a.dataset.jt !== "next"; $("#jrecent").hidden = a.dataset.jt !== "recent";
   });
+  // ---- the machines: how many work, and what you can give them to do
+  let stale = null, saving = false;
+  loadDecks().then(getMeta).then(m => { stale = m ? m.rows.filter(r => !r.ranked || r.changed).map(r => r.deck) : []; if (work.again) work.again(); }).catch(() => {});
+  const work = (active, jobsOf, loop, heavy, waits) => {
+    const el = $("#jwork"); if (!el || saving) return;
+    work.again = () => work(active, jobsOf, loop, heavy, waits);
+    const busy = [...jobsOf.values()].flat().filter(j => j.status === "in_progress").length, now = roleCount(lcfg.roles) || +lcfg.workers || 12, N = (Store.decks || []).length, all = N * (N - 1) / 2;
+    const some = stale ? stale.length * (N - stale.length) + stale.length * (stale.length - 1) / 2 : 0, partial = stale && stale.length > 0 && stale.length < N * 0.7, test = heavy.length > 0;
+    const b = (id, icon, text, time, off) => `<button class="btn" id="${id}" ${off ? "disabled" : ""}>${ico(icon)} ${text}${time ? ` <small>~${time}</small>` : ""}</button>`;
+    el.innerHTML = `<div class="panel section jwork"><div class="row spread"><h2>Machines</h2><span class="small muted"><b>${busy}</b> of about ${MACHINES} busy</span></div>
+      <div class="jbar"><i style="width:${Math.min(100, Math.round(100 * busy / MACHINES))}%"></i></div>
+      <div class="popt"><span>Learning uses</span><div class="seg" id="jw" role="group" aria-label="Machines for learning">${[6, 12, 18].map(n => `<button type="button" data-w="${n}" aria-pressed="${n === now}">${n}</button>`).join("")}</div></div>
+      <div class="btnrow">${!loop && !waits && !heavy.length ? b("jstart", "run", "Start learning", "") : ""}${partial ? b("jsome", "test", `Test ${stale.length} new deck${stale.length > 1 ? "s" : ""}`, timeText(testMinutes(some, 100, true)), test) : ""}${b("jall", "test", "Test all decks", N ? timeText(testMinutes(all, 100, true)) : "", test || !N)}${b("jexam", "exam", "Strength exam", "90 min", test)}</div>
+      <p class="small muted">${test ? "One test at a time: the buttons come back when it's done." : "A deck test takes 15 machines and learning goes on with 4. The exam pauses learning."} A new number of learning machines counts from the next generation.</p></div>`;
+    $$("#jw button").forEach(x => x.onclick = async () => {
+      const n = +x.dataset.w; if (n === now || needToken()) return;
+      saving = true; $$("#jw button").forEach(y => { y.disabled = true; y.setAttribute("aria-pressed", y === x); });
+      try {
+        await repoTree(true); const f = await getFile("learning.json"), c = JSON.parse(f.text); c.workers = n; c.roles = rolesFor(n);
+        await putFile("learning.json", JSON.stringify(c, null, 2) + "\n", `Learning on ${n} machines`, f.sha); lcfg = c; toast(`Learning uses ${n} machines from the next generation`);
+      } catch (e) { toast("Not saved: " + e.message, true); }
+      saving = false; work.again();
+    });
+    const start = (id, question, go) => { const x = $("#" + id); if (x) x.onclick = async () => {
+      if (needToken() || (question && !confirm(question))) return;
+      saving = true; $$("#jwork .btnrow .btn").forEach(y => { y.disabled = true; });
+      try { await go(); toast("Started. The machines need a minute to appear here."); } catch (e) { toast("Could not start: " + e.message, true); }
+      setTimeout(() => { saving = false; if (location.hash.startsWith("#/jobs")) poll(draw); }, 6000); }; };
+    const meta = inputs => startTest({ games: "100", agent: "search", brains: "true", rules: rulesOf(null), seed: String(Math.floor(Math.random() * 100000)), ...inputs });
+    start("jstart", "", () => dispatch("self-play.yml", { generations: String(lcfg.generations_per_run || 12), minutes: String(GEN), workers: String(now), roles: lcfg.roles || "" }));
+    start("jsome", `Test ${stale ? stale.length : 0} new or changed decks against all others? Learning goes on with 4 machines.`, () => meta({ name: `${stale.length} new or changed deck${stale.length > 1 ? "s" : ""}`, mode: "gauntlet", decks: stale.join(","), opponents: "all" }));
+    start("jall", `Test all ${N} decks against each other? Learning goes on with 4 machines.`, () => meta({ name: `All ${N} decks`, mode: "round-robin", decks: "all", opponents: "" }));
+    start("jexam", "Start the strength exam? Learning waits until it's done.", () => dispatch("exam.yml", { games: "8" }));
+  };
   const draw = async () => {
     if (!$("#jhero")) return false;
     const [r, hist] = await Promise.all([
@@ -1762,6 +1830,7 @@ pages.jobs = async (app) => {
     else if (heavy.length) { cls = "pause"; title = "Paused for your job"; text = `${heavy.map(x => `<b>${esc(jobOf(x).name(x))}</b>`).join(", ")} first; learning resumes after.`; }
     else if (waits) { cls = "pause"; title = "About to start again"; text = ""; }
     else { cls = "off"; title = "Not running"; text = "It restarts by itself."; }
+    work(active, jobsOf, loop, heavy, waits);
     // ---- the computer you face (the best version, on the site) and the training beside it
     const pubs = H.filter(e => e.published), best = pubs[pubs.length - 1], when = e => new Date(e.time.replace(" ", "T") + "Z");
     let rating = null; for (const e of H) if (e.published && e.rating) rating = e.rating;
@@ -1828,6 +1897,9 @@ pages.jobs = async (app) => {
 };
 // what each machine of a generation does (learning.json roles)
 const ROLE_WORDS = { expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing itself and earlier versions", "machines playing themselves and earlier versions"], exploit: ["weakness hunter", "weakness hunters"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
+const MACHINES = 20; // GitHub runs about this many jobs at a time
+const roleCount = r => (r || "").split(",").reduce((s, p) => s + (+p.split(":")[1] || 0), 0);
+const rolesFor = n => { const e = Math.round(n / 6); return `league:${n - e - 1},expert:${e},exploit:1`; };
 const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ") || "the usual machines";
 // ------------------------------------------------------------------ training statistics (#/stats)
 // history.json (branch learned-player) has one entry per generation; "played" says what the machines played. Generations from before
@@ -2186,7 +2258,7 @@ async function updateConn() {
   if (isOffline()) { el.className = "conn off"; el.innerHTML = ico("offline") + " Offline" + esc(wait); el.title = "Playing and browsing work. Saving and tests wait for the internet."; return; }
   el.className = "conn " + (cfg.token ? "ok" : "ro");
   el.innerHTML = `${player() ? playerPic(player()) : ""}${esc(`${player() || "Register"}${cfg.token ? wait : ""}`)}`;
-  el.title = `${cfg.token ? waiting ? "Saved on this device, will be sent to GitHub. " : "Connected. " : "This device can't save to GitHub. "}Tap to change player`;
+  el.title = `${cfg.token ? waiting ? "Saved on this device, will be sent to GitHub. " : "Connected. " : "This device can't save to GitHub. "}Tap for your results`;
 }
 window.addEventListener("offline", () => { updateConn(); toast("You're offline. You can still play and browse; saving and tests wait for the internet."); });
 window.addEventListener("online", async () => {

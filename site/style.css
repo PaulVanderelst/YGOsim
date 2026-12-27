@@ -1295,4 +1295,7 @@ h2.pwho { display: flex; }
 .jtabs { margin-top: 16px; }
 .jtabs .jbody { max-height: 260px; }
 @media (max-width: 860px) { .ggrid { grid-template-columns: 1fr; gap: 18px; } }
-@media (max-width: 760px) { .cstats { position: static; margin-top: 10px; } .gchart .jchart { height: 120px; } }
+@media (max-width: 760px) { .cstats { top: 44px; right: 14px; } .gchart .jchart { height: 120px; } }
+.pswitch { margin-left: auto; font-family: var(--body, inherit); }
+.tstats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } b.tg { color: var(--gold); }
+.jwork .popt { margin-top: 4px; } .jwork .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .jwork p { margin: 10px 0 0; }

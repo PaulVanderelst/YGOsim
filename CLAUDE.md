@@ -24,6 +24,7 @@ next one; when it must wait, the job "Learning loop waits" checks every 5 minute
 is only a backup, GitHub's timer skips hours). Follow everything on the site's Jobs page. A heavy job started by hand (meta test,
 deck search, deck training, combos, benchmark, exam) goes first: the loop finishes its generation and waits, then restarts
 within 30 minutes. There is no automatic heavy work: since 27 Dec 2026
-Paul starts meta tests by hand (learning.json `heavy_window`: false). Rules in scripts/window.py. Don't start long heavy jobs casually: each one pauses the learning.
+Paul starts meta tests by hand (learning.json `heavy_window`: false), with the buttons on the Jobs page; there he also sets how many
+machines learn (learning.json `workers` and `roles`). Rules in scripts/window.py. Don't start long heavy jobs casually: each one pauses the learning.
 
 Deck searches are worth it once the player is strong; a list tuned against a weak player may be wrong a month later.

@@ -44,7 +44,15 @@ def go(n):
     elif m > 0: start_loop(1, m)
     return m != 0
 
+def newest():
+    """learning.json as it is on main now: the job runs on the files from when it started."""
+    try:
+        text = gh("api", "repos/{owner}/{repo}/contents/learning.json?ref=main", "-H", "Accept: application/vnd.github.raw+json")
+        json.loads(text); open("learning.json", "w").write(text)
+    except Exception as e: print("learning.json not refreshed:", e)
+
 what = sys.argv[1] if len(sys.argv) > 1 else "start"
+newest()
 c = cfg(); per_run = int(c.get("generations_per_run", 12))
 if what == "next":
     left = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 1
@@ -60,5 +68,5 @@ elif what == "wait":
     while time.time() - t0 < 330 * 60:
         if busy("self-play.yml"): print("The loop runs again."); sys.exit()
         if go(per_run): sys.exit()
-        time.sleep(300)
+        time.sleep(300); newest()
     gh("workflow", "run", "loop-wait.yml", "--ref", "main"); print("Still waiting: handed over to a new waiting job.")
