@@ -6,7 +6,7 @@ Rules (learning.json):
   - A heavy job started by hand (meta test, deck search, deck training, combos, benchmark, exam) goes first: the loop ends its
     current generation and waits; "Night training" restarts it within 30 minutes of the heavy job ending.
   - Automatic heavy work (bringing the meta up to date with the best network) runs only in the weekly window
-    ("heavy_window", default Sunday 07:00-19:00 UTC = 08:00-20:00 in Belgium), when the loop pauses.
+    ("heavy_window", default Sunday 07:00-19:00 UTC = 08:00-20:00 in Belgium); "heavy_window": false switches it off (since 27 Dec 2026: Paul starts meta tests by hand).
 
   - Shared mode: a heavy job capped below GitHub's ~20 machines (meta test and deck search: max-parallel 15) leaves a few idle;
     the loop goes on there with learning.json "shared_workers" lesson machines (default 4) instead of waiting. Jobs that can take
@@ -24,7 +24,9 @@ def cfg():
     except Exception: return {}
 
 def in_window(c=None, now=None):
-    w = (c or cfg()).get("heavy_window") or {"weekday": 6, "start_utc": 7, "end_utc": 19}
+    w = (c if c is not None else cfg()).get("heavy_window")
+    if w is False: return False   # no weekly window: heavy work only when started by hand
+    w = w or {"weekday": 6, "start_utc": 7, "end_utc": 19}
     now = now or datetime.datetime.now(datetime.timezone.utc)
     return now.weekday() == int(w.get("weekday", 6)) and int(w.get("start_utc", 7)) <= now.hour < int(w.get("end_utc", 19))
 
@@ -43,7 +45,7 @@ if __name__ == "__main__":
     if what == "in-window": sys.exit(0 if in_window() else 1)
     if what == "loop-workers":
         busy = heavy_running()
-        if not busy and not in_window(): print("full"); sys.exit(0)
+        if not busy: print("full"); sys.exit(0)   # never leave machines idle: fewer only while a heavy job really runs
         blocking = heavy_running([w for w in HEAVY if w not in SHAREABLE])
         n = int(cfg().get("shared_workers", 4))
         print("wait" if blocking or n <= 0 else "shared %d" % n); sys.exit(0)

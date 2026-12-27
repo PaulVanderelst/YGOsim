@@ -475,7 +475,8 @@ nightly retraining of the rule-based player's card weights and new hand-written 
 told, for every option, whether the rule-based player would pick it); deck searches tuned lists for a player still learning; the
 meta still came from dummy games. Now: the rule-based player and its card weights are frozen (no nightly training, no new hand
 rules - see CLAUDE.md); a heavy job started by hand goes first and the loop waits for it; automatic heavy work (meta update) runs
-only on Sunday 08:00-20:00 in Belgium (learning.json `heavy_window`, scripts/window.py). GitHub's timer turned out to skip
+only on Sunday 08:00-20:00 in Belgium (learning.json `heavy_window`, scripts/window.py). **Off since 27 Dec 2026** (`heavy_window`: false): the window cut the loop to 4
+machines while the update never started, because the loop never stood still. Now fewer machines only while a heavy job runs. GitHub's timer turned out to skip
 scheduled runs for hours (the half-hourly starter ran twice in a day), so the loop keeps itself going: each generation starts the
 next, a new run follows the last one, and when it has to wait, the job "Learning loop waits" (loop-wait.yml, one machine)
 checks every 5 minutes, starts the weekly meta update in the window and restarts the loop (scripts/loop_next.py). The site's Jobs

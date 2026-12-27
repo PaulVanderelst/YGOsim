@@ -3,8 +3,7 @@
 
 loop_next.py next N   called after a generation: start the next one (N generations left), or a new run when N <= 1 and learning.json
                       says "always"; when the loop must wait (heavy job started by hand, weekly window), start the waiting job instead.
-loop_next.py wait     the waiting job (workflow loop-wait.yml): checks every 5 minutes; in the weekly window it starts the meta update
-                      once; as soon as the loop may run it starts it. Before its time limit it hands over to a new waiting job.
+loop_next.py wait     the waiting job (workflow loop-wait.yml): checks every 5 minutes; as soon as the loop may run it starts it. Before its time limit it hands over to a new waiting job.
 loop_next.py start    start the loop now if allowed (backup, called by Night training every half hour)
 """
 import json, subprocess, sys, time
@@ -38,6 +37,8 @@ def may_run():
 def go(n):
     """Start the loop if it may run: n generations with all machines, or one shared generation (so that it is back to full
     strength as soon as the heavy job ends). True if started."""
+    if window.in_window(cfg()) and not window.heavy_running():   # weekly window: start the meta update if one is due, then go on beside it
+        subprocess.run([sys.executable, "scripts/night_meta.py"]); time.sleep(20)
     m = may_run()
     if m < 0: start_loop(n)
     elif m > 0: start_loop(1, m)
@@ -55,13 +56,9 @@ elif what == "start":
     if not c.get("always"): sys.exit(1)   # night mode: night.py decides
     if not go(per_run): start_wait()
 elif what == "wait":
-    t0, meta_done = time.time(), False
+    t0 = time.time()
     while time.time() - t0 < 330 * 60:
         if busy("self-play.yml"): print("The loop runs again."); sys.exit()
-        if window.in_window(cfg()) and not meta_done:
-            if not window.heavy_running():
-                print("Weekly window: bringing the meta up to date."); subprocess.run([sys.executable, "scripts/night_meta.py"])
-            meta_done = True
         if go(per_run): sys.exit()
         time.sleep(300)
     gh("workflow", "run", "loop-wait.yml", "--ref", "main"); print("Still waiting: handed over to a new waiting job.")

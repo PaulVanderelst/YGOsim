@@ -1718,9 +1718,9 @@ pages.jobs = async (app) => {
   let lcfg = {};
   try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
   const GEN = +lcfg.minutes || 30, MERGE = 15;
-  const win = lcfg.heavy_window || { weekday: 6, start_utc: 7, end_utc: 19 };
-  const inWindow = (d = new Date()) => ((d.getUTCDay() + 6) % 7) === +win.weekday && d.getUTCHours() >= +win.start_utc && d.getUTCHours() < +win.end_utc;
-  const nextWindow = () => { const d = new Date(); for (let i = 0; i < 8; i++) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + i, +win.start_utc)); if (((x.getUTCDay() + 6) % 7) === +win.weekday && (i > 0 || d.getUTCHours() < +win.end_utc)) return x; } return null; };
+  const noWin = lcfg.heavy_window === false, win = lcfg.heavy_window || { weekday: 6, start_utc: 7, end_utc: 19 };
+  const inWindow = (d = new Date()) => !noWin && ((d.getUTCDay() + 6) % 7) === +win.weekday && d.getUTCHours() >= +win.start_utc && d.getUTCHours() < +win.end_utc;
+  const nextWindow = () => { if (noWin) return null; const d = new Date(); for (let i = 0; i < 8; i++) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + i, +win.start_utc)); if (((x.getUTCDay() + 6) % 7) === +win.weekday && (i > 0 || d.getUTCHours() < +win.end_utc)) return x; } return null; };
   const hm = d => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
   const day = d => d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   $$("[data-jt]", app).forEach(a => a.onclick = () => {
@@ -1749,7 +1749,7 @@ pages.jobs = async (app) => {
       const total = GEN + MERGE + 3, leftNow = merging ? Math.max(2, MERGE - mins(merge.started_at)) : (runningLeft.length ? Math.max(...runningLeft) : GEN) + MERGE, el = total - leftNow;
       cls = "on"; title = `Learning · generation ${gen ?? ""}`;
       text = merging ? "Measuring the new version against the best one."
-        : playing || queued ? `${playing} machine${playing === 1 ? "" : "s"} learning${queued ? `, ${queued} waiting for GitHub` : ""}.`
+        : playing || queued ? `${playing} machine${playing === 1 ? "" : "s"} learning${queued ? `, ${queued} waiting for GitHub` : ""}${heavy.length ? `, the others work on ${heavy.map(x => `<b>${esc(jobOf(x).name(x))}</b>`).join(", ")}` : ""}.`
         : "Getting the machines ready.";
       prog = `<div class="jbar"><i style="width:${Math.max(3, Math.min(100, Math.round(100 * el / total)))}%"></i></div><div class="small muted">${merging ? "measuring" : "playing"} · ${queued && !merging ? "the end depends on the machines still waiting" : `about ${span(Math.max(1, leftNow))} left in this generation`}</div>`;
     } else if (inWindow()) { cls = "pause"; title = "Sunday break"; text = "Updating the meta; learning resumes after."; }
