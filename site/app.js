@@ -1531,6 +1531,9 @@ pages.run = async (app, id) => {
 
 // ------------------------------------------------------------------ Play: your results
 const playTabs = on => `<nav class="tabs"><a href="#/play" class="${on === "play" ? "on" : ""}">New duel</a><a href="#/play/tournament" class="${on === "tournament" ? "on" : ""}">Tournament</a><a href="#/record" class="${on === "record" ? "on" : ""}">My results</a><a href="#/players" class="${on === "players" ? "on" : ""}">Players</a></nav>`;
+// the decks a player made, as the Decks page shows them (families together)
+const madeDecks = list => `<div class="decks">${[...list].sort((a, b) => famOf(a).localeCompare(famOf(b)) || versionOrder(a, b)).map(d =>
+  `<a class="deckcard" href="#/deck/${encodeURIComponent(d.name)}"><span class="artwrap">${deckArt(d)}</span><span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>${verBadge(d)}</span></a>`).join("")}</div>`;
 pages.record = async (app, _arg, params) => {
   const who = params.get("player") || player(), mine = who === player(), at = location.hash;
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
@@ -1539,10 +1542,12 @@ pages.record = async (app, _arg, params) => {
     app.innerHTML = `${playTabs(mine ? "record" : "players")}${mine ? "" : `<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} <a class="small" href="#/players">← all players</a></h2>`}<div id="rec"></div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
+    const made = allDecks().filter(d => d.creator === who && !d.archived);
+    if (made.length) $("#rec").insertAdjacentHTML(duels.length ? "beforeend" : "afterend", `<div class="panel section"><h2>Decks ${mine ? "you" : esc(who)} made <span class="muted small">${made.length}</span></h2>${madeDecks(made)}</div>`);
     if (!mine) { // someone else's results: "their"
       $$(".stat span", app).forEach(s => { s.textContent = s.textContent.replace("your win rate", "win rate").replace("you–computer", "won–lost"); });
       $$("#rec h2").forEach(h => { h.textContent = h.textContent.replace("Your decks", "Decks"); });
-      if (!duels.length) $("#rec").innerHTML = `<div class="panel empty">${esc(who)} has no duels yet.</div>`;
+      if (!duels.length) $("#rec").innerHTML = who === "Claude" ? '<p class="muted small">Claude doesn\'t play duels here: it builds decks.</p>' : `<div class="panel empty">${esc(who)} has no duels yet.</div>`;
     }
     const waiting = lsJSON("duelsPending", []), wait = waiting.length, unsent = duels.filter(x => waiting.some(o => o.id === x.id)).length;
     if (!cfg.token) {
@@ -1636,13 +1641,14 @@ async function sendResults(name) {
 pages.players = async (app) => {
   await Promise.all([loadCards(), loadDecks()]);
   await loadFaces().catch(() => {});
-  const all = groupBy(await loadAllDuels(), playerOf), now = player();
-  const rows = (await loadPlayers()).map(n => { const v = all.get(n) || [], decks = [...groupBy(v, x => x.me)].sort((a, b) => b[1].length - a[1].length); return { n, v, t: tally(v), deck: decks[0] && decks[0][0] }; })
-    .sort((a, b) => (b.t.n > 0) - (a.t.n > 0) || (b.t.rate ?? 0) - (a.t.rate ?? 0) || b.t.n - a.t.n);
+  const all = groupBy(await loadAllDuels(), playerOf), now = player(), made = groupBy(allDecks().filter(d => d.creator && !d.archived), d => d.creator);
+  const names = [...new Set([...(await loadPlayers()), ...made.keys()])];   // players, and whoever made decks (Claude too)
+  const rows = names.map(n => { const v = all.get(n) || [], decks = [...groupBy(v, x => x.me)].sort((a, b) => b[1].length - a[1].length); return { n, v, t: tally(v), deck: decks[0] && decks[0][0], made: (made.get(n) || []).length }; })
+    .sort((a, b) => (b.t.n > 0) - (a.t.n > 0) || (b.t.rate ?? 0) - (a.t.rate ?? 0) || b.t.n - a.t.n || b.made - a.made);
   app.innerHTML = `${playTabs("players")}
-    <div class="panel"><table class="compact"><thead><tr><th>Player</th><th class="num">Duels</th><th class="num" title="Wins – the computer's wins">Won–lost</th><th class="num">Win rate</th><th class="hidem">Most played</th><th class="hidem">Last duels</th></tr></thead><tbody>
-    ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><span class="pwho">${playerPic(r.n)}<b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</span></td><td class="num">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num">${r.t.n ? ratePill(r.t.rate) : "–"}</td><td class="hidem">${r.deck ? deckName(r.deck) : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
-    <p class="small muted">Everybody's duels against the computer. Tap a player for the details.</p></div>`;
+    <div class="panel"><table class="compact"><thead><tr><th>Player</th><th class="num">Duels</th><th class="num" title="Wins – the computer's wins">Won–lost</th><th class="num">Win rate</th><th class="num" title="Decks they made">Decks made</th><th class="hidem">Most played</th><th class="hidem">Last duels</th></tr></thead><tbody>
+    ${rows.map(r => `<tr class="link" data-n="${esc(r.n)}"><td><span class="pwho">${playerPic(r.n)}<b>${esc(r.n)}</b>${r.n === now ? ' <span class="tag">you</span>' : ""}</span></td><td class="num">${r.t.n}</td><td class="num">${r.t.n ? score(r.t) : "–"}</td><td class="num">${r.t.n ? ratePill(r.t.rate) : "–"}</td><td class="num">${r.made || "–"}</td><td class="hidem">${r.deck ? deckName(r.deck) : ""}</td><td class="hidem">${dots(r.v.slice(0, 5))}</td></tr>`).join("")}</tbody></table>
+    <p class="small muted">Everybody's duels against the computer, and the decks each one made. Tap a player for the details.</p></div>`;
   $$("tr.link", app).forEach(tr => tr.onclick = () => location.hash = "#/record?player=" + encodeURIComponent(tr.dataset.n));
 };
 // ------------------------------------------------------------------ jobs: what runs on GitHub, what is planned
