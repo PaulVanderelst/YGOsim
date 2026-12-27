@@ -215,8 +215,10 @@ async function setup(app) {
 // ms: [{ a, b, win, wa, wb, k, lot }]; decks only when `open`; r: the round to scroll to.
 function bracket(P, rounds, ms, r, open) {
   // a player's picture: their deck once it is known (yours always, everyone's when the tournament is over), else their emblem
-  const side = (m, s) => { const i = m[s], p = i === null ? null : P[i], d = p && (open || p.you) && deckByName(p.deck);
-    return `<div class="tp ${p && p.you ? "you" : ""} ${m.win ? (m.win === s ? "won" : "lost") : ""}">${!p ? '<span class="emb none"></span>' : d ? `<span class="tdk ${p.you ? "you" : ""}" title="${esc(p.deck)}">${deckArt(d)}</span>` : emblem(p.n, i)}<span class="tn"><b>${p ? (p.you ? "You" : esc(p.n)) : "?"}</b>${open && p ? `<small>${esc(p.deck)}</small>` : ""}</span><b class="ts">${p && m.b !== null && m.a !== null && (m.wa || m.wb) ? m[s === "a" ? "wa" : "wb"] : ""}</b></div>`; };
+  // knocked-out players can't be met any more, so their deck is shown (the ones you beat included)
+  const out = new Set(); for (const rd of ms) for (const m of rd) if (m.win && m.a !== null && m.b !== null) out.add(m.win === "a" ? m.b : m.a);
+  const side = (m, s) => { const i = m[s], p = i === null ? null : P[i], shown = p && (open || p.you || out.has(i)), d = shown && deckByName(p.deck);
+    return `<div class="tp ${p && p.you ? "you" : ""} ${m.win ? (m.win === s ? "won" : "lost") : ""}">${!p ? '<span class="emb none"></span>' : d ? `<span class="tdk ${p.you ? "you" : ""}" title="${esc(p.deck)}">${deckArt(d)}</span>` : emblem(p.n, i)}<span class="tn"><b>${p ? (p.you ? "You" : esc(p.n)) : "?"}</b>${shown && !p.you ? `<small>${esc(p.deck)}</small>` : ""}</span><b class="ts">${p && m.b !== null && m.a !== null && (m.wa || m.wb) ? m[s === "a" ? "wa" : "wb"] : ""}</b></div>`; };
   const match = m => `<div class="tslot"><div class="tm ${m.you ? "mine" : ""} ${m.win ? "over" : ""}" data-k="${m.k}">${side(m, "a")}${side(m, "b")}<div class="tstate small muted">${m.state || ""}</div></div></div>`;
   const cols = ms.map((rd, ri) => `<div class="tcol ${ri === r ? "now" : ""}" data-r="${ri}"><div class="tcolh">${roundName(2 ** (rounds - 1 - ri), true)}</div><div class="tcolb">${
     ri === rounds - 1 ? match(rd[0]) : Array.from({ length: rd.length / 2 }, (_, j) => `<div class="tpair">${match(rd[2 * j])}${match(rd[2 * j + 1])}</div>`).join("")}</div></div>`).join("");
