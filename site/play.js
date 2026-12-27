@@ -225,11 +225,13 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, match = null) {
     cfg: Object.assign({}, duel.cfg, { brain, think: true, yourBrain }) });
 }
 
-function send(kind, bytes) {
+// keep: the pane stays as it is until the next question (choosing materials one by one), so nothing flickers
+function send(kind, bytes, keep) {
   if (!worker) return;
+  if (S.q && S.q.t === M.IDLECMD) S.special = bytes && S.spOpts && S.spOpts.get([...bytes].join()) || 0; // the monster you Special Summon: its materials are asked next
   S.busy = true; S.q = null;
   const sent = ++S.sent;
-  $("#dq").innerHTML = '<p class="muted">…</p>';
+  if (keep) $("#dq").onclick = null; else $("#dq").innerHTML = '<p class="muted">…</p>';
   setTimeout(() => { if (S && S.busy && $("#dq") && !S.q && S.sent === sent) $("#dq").innerHTML = '<p class="muted"><span class="spin"></span> The opponent is playing…</p>'; }, 250);
   worker.postMessage(kind === "auto" ? { type: "auto" } : { type: "respond", bytes: [...bytes] });
 }
@@ -435,6 +437,7 @@ function acknowledge(events) {
 
 // ------------------------------------------------------------------ log
 function logEvent(e) {
+  if (e.t === "spsummon" || e.t === "chain") S.special = 0;
   if (e.c > 0 && e.p === 1 - S.human) S.seen.add(shown(e.c)); // the opponent's cards you have seen
   const t = eventText(e);
   if (!t) return;
@@ -760,6 +763,7 @@ function ask(q) {
     if (t !== M.POSITION) S.summoning = 0; // how many monsters you just chose to Special Summon
   }
   if (q.retry) S.posAll = 0;
+  if (t !== M.UNSELECT) S.pickRun = null;
   const retry = q.retry ? '<div class="notice err small">That choice was not valid, try again.</div>' : "";
   const loc10 = () => r.loc();
   switch (t) {
@@ -775,9 +779,11 @@ function ask(q) {
           const o = { code, con, loc, seq, label: lab, resp: i32((i << 16) | ty), where: loc === L.HAND ? "" : where({ con, loc }) };
           o.key = loc & (L.HAND | L.MZONE | L.SZONE) ? `${con}.${loc}.${seq}` : loc === L.GRAVE || loc === L.EXTRA || loc === L.DECK ? `${con}.${loc}.${seq}` : null;
           if (ty === 2) { const b = S.board[con].m[seq]; o.label = b && b.p & 0x1 ? "To Defense" : b && b.p & 0x8 ? "Flip to Attack" : "To Attack"; }
+          if (ty === 1) S.spOpts.set([...o.resp].join(), code);
           opts.push(o);
         }
       };
+      S.spOpts = new Map(); S.special = 0;
       list(0, "Normal Summon"); list(1, "Special Summon"); list(2, "Change position", true); list(3, "Set"); list(4, "Set"); list(5, "", false, true);
       const bp = r.u8(), ep = r.u8();
       const btn = [];
@@ -849,16 +855,33 @@ function ask(q) {
       for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(); a.push({ code, ...l, idx: i }); }
       const n2 = r.u32(), b = [];
       for (let i = 0; i < n2; i++) { const code = r.u32(), l = loc10(); b.push({ code, ...l, idx: n + i, sel: true }); }
-      const all = a.concat(b), summon = q.hint === SPSUMMON_HINT;
-      const take = c => { if (summon) S.summoning = b.length + (c.sel ? -1 : 1); send("respond", i32(1, c.idx)); };
+      const summon = q.hint === SPSUMMON_HINT;
+      // The engine asks again after every tap, with the chosen cards moved to the end and those that no longer fit left out.
+      // Here every card keeps its place for the whole choice: chosen ones get a number, the ones that don't fit are dimmed.
+      const id = c => `${c.con}.${c.loc}.${c.seq}.${c.loc & L.OVERLAY ? c.pos : ""}`, sig = l => l.map(id).sort().join(" ");
+      const run = S.pickRun && (q.retry || S.pickRun.expect === sig(b)) ? S.pickRun : S.pickRun = { list: [], chosen: [] };
+      const now = new Map([...a, ...b].map(c => [id(c), c]));
+      if (!b.length) run.list = run.list.filter(c => now.has(id(c)));
+      for (const c of [...b, ...a]) if (!run.list.some(x => id(x) === id(c))) run.list.push(c);
+      run.chosen = [...run.chosen.filter(k => now.has(k) && now.get(k).sel), ...b.map(id).filter(k => !run.chosen.includes(k))];
+      const all = run.list.map(c => now.get(id(c)) || { ...c, sel: false, off: true });
+      const take = c => {
+        if (c.off) return toast("This card doesn't fit with the ones you chose. Tap a chosen card to take it back.");
+        if (summon) S.summoning = b.length + (c.sel ? -1 : 1);
+        run.expect = sig(c.sel ? b.filter(x => x !== c) : [...b, c]);
+        send("respond", i32(1, c.idx), true);
+      };
       S.opts = null;
-      const keyOf = fieldKey;
-      setQ(`${retry}<div class="qt">${hintText(q, "Select card(s)")}</div><div class="muted small qsub">${b.length} chosen · need ${min}${max > min ? "–" + max : ""}. Tap a chosen card to remove it.</div>
-        <div class="cpick">${all.map((c, i) => `<div class="cp ${c.sel ? "on" : ""}" data-c="${i}" ${keyOf(c) ? "data-onfield" : ""}>${c.code && !secret(c) ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}</small></div>`).join("")}</div>
-        <div class="row qbtns">${fin ? '<button class="btn primary" id="qfin">Done</button>' : ""}${cancel && !fin ? '<button class="btn" id="qfin">Cancel</button>' : ""}</div>`, {
+      const keyOf = fieldKey, more = max > 1 && max <= all.length ? ` of ${min === max ? min : `${min}–${max}`}` : "", names = run.chosen.map(k => now.get(k)).map(c => c.code && !secret(c) ? cname(c.code) : "a card");
+      const was = $("#dq .cpick"), at = run.expect !== undefined && was ? [was.scrollLeft, was.scrollTop] : null;
+      setQ(`${retry}<div class="qt">${S.special ? `Materials for ${esc(cname(S.special))}` : hintText(q, "Select card(s)")}</div><div class="muted small qsub">${b.length ? `<b>${b.length}${more} chosen</b>: ${esc(names.join(" + "))}${fin ? "" : " · choose another"}` : "Tap the first card"}</div>
+        <div class="cpick fixed">${all.map((c, i) => `<div class="cp ${c.sel ? "on" : ""} ${c.off ? "off" : ""}" data-c="${i}" ${keyOf(c) ? "data-onfield" : ""}>${c.sel ? `<i class="cpn">${run.chosen.indexOf(id(c)) + 1}</i>` : ""}${c.code && !secret(c) ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}</small></div>`).join("")}</div>
+        <div class="row qbtns">${fin ? `<button class="btn primary" id="qfin">Done${b.length ? ` (${b.length})` : ""}</button>` : ""}${cancel && !fin ? '<button class="btn" id="qfin">Cancel</button>' : ""}</div>`, {
         pickKeys: new Set(a.map(keyOf).filter(Boolean)), picked: new Set(b.map(keyOf).filter(Boolean)),
         onCardClick: key => { const c = all.find(x => keyOf(x) === key); if (!c) return false; take(c); return true; },
       });
+      for (const [i, k] of run.chosen.entries()) { const f = keyOf(now.get(k)), el = f && $(`.fc[data-k="${f}"]`); if (el) el.insertAdjacentHTML("beforeend", `<i class="cpn">${i + 1}</i>`); }
+      const box = $("#dq .cpick"); if (box && at) [box.scrollLeft, box.scrollTop] = at;
       $("#dq").onclick = e => {
         const c = e.target.closest("[data-c]");
         if (c) return take(all[+c.dataset.c]);

@@ -415,6 +415,8 @@ code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size:
 .cp small { display: block; font-size: 10px; color: var(--muted); text-align: center; line-height: 1.2; margin-top: 2px; }
 .cp.on { border-color: #ff9d00; background: var(--pick-soft); }
 .cp .tile:hover { outline: none; }
+.cpick.fixed .cp { position: relative; } .cp.off { opacity: .35; }
+.cpn { position: absolute; z-index: 2; top: 2px; left: 2px; min-width: 18px; height: 18px; border-radius: 9px; background: #ff9d00; color: #221500; font: 700 11px/18px var(--display); text-align: center; pointer-events: none; }
 .dtools { display: flex; flex-wrap: wrap; gap: 6px; } .dctl { display: contents; } #dmore { display: none; }
 .duel [data-id], .duel img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* hold a card to read it */
 .step { display: flex; gap: 10px; align-items: flex-start; border-left: 4px solid var(--pc); padding-left: 8px; font-size: 14px; } .step img { width: 58px; border-radius: 3px; flex: none; cursor: pointer; }
