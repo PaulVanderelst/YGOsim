@@ -1,0 +1,49 @@
+# format personal
+# cover 64496451 Qliphort Disk
+# creator Claude
+# main
+1 Qliphort Scout
+3 Qliphort Helix
+3 Qliphort Carrier
+3 Qliphort Stealth
+3 Qliphort Monolith
+3 Qliphort Shell
+3 Qliphort Disk
+1 Saqlifice
+3 Mystical Space Typhoon
+1 Dark Hole
+3 Pot of Duality
+1 Forbidden Lance
+1 Skill Drain
+1 Torrential Tribute
+1 Solemn Warning
+2 Bottomless Trap Hole
+3 Dimensional Prison
+3 Solemn Strike
+1 Compulsory Evacuation Device
+# extra
+1 Number 101: Silent Honor ARK
+1 Abyss Dweller
+1 Castel, the Skyblaster Musketeer
+1 Diamond Dire Wolf
+1 Stardust Dragon
+1 Crimson Blader
+1 Scrap Dragon
+1 Black Rose Dragon
+1 Ancient Fairy Dragon
+1 Number 106: Giant Hand
+1 Constellar Ptolemy M7
+1 Number 11: Big Eye
+1 Number 103: Ragnazero
+1 Gagaga Cowboy
+1 Lightning Chidori
+# side
+3 Twin Twisters
+2 Dust Tornado
+2 Trap Stun
+1 Night Beam
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+1 Dimensional Fissure
+1 Macro Cosmos
+1 Soul Drain

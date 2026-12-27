@@ -1,0 +1,50 @@
+# format personal
+# cover 17259470 Zombie Master
+# creator Claude
+# main
+1 Uni-Zombie
+3 Mezuki
+3 Goblin Zombie
+3 Zombie Master
+3 Pyramid Turtle
+3 Ryu Kokki
+1 Plaguespreader Zombie
+1 Red-Eyes Zombie Dragon
+2 Blue-Blooded Oni
+3 Vampire Sorcerer
+3 Book of Life
+1 Burial from a Different Dimension
+1 Monster Reborn
+1 Raigeki
+1 Heavy Storm
+2 Mystical Space Typhoon
+2 Bottomless Trap Hole
+3 Dimensional Prison
+1 Fiendish Chain
+1 Call of the Haunted
+1 Torrential Tribute
+# extra
+1 Archfiend Zombie-Skull
+1 Doomkaiser Dragon
+1 Stardust Dragon
+1 Scrap Dragon
+1 Trishula, Dragon of the Ice Barrier
+1 Brionac, Dragon of the Ice Barrier
+1 Goyo Guardian
+1 Black Rose Dragon
+1 Crimson Blader
+1 Number 101: Silent Honor ARK
+1 Castel, the Skyblaster Musketeer
+1 Abyss Dweller
+1 Dark Rebellion Xyz Dragon
+1 Lavalval Chain
+1 Crimson Knight Vampire Bram
+# side
+3 Twin Twisters
+2 Dust Tornado
+1 Mystical Space Typhoon
+2 Trap Stun
+2 Light-Imprisoning Mirror
+2 D.D. Crow
+2 System Down
+1 Solemn Strike

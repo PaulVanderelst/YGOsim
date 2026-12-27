@@ -1,0 +1,2637 @@
+{
+ "deck": "qliphort",
+ "global": {
+  "attack_margin": 85.056,
+  "battle_eagerness": 1.851,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0,
+  "chain_vs_attack": 0.815,
+  "chain_opp_turn": 0,
+  "chain_own_turn": 0.182,
+  "chain_vs_summon": 1,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "82732705": {
+   "play": 1.016,
+   "chain": 0.277,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Skill Drain"
+  },
+  "95169481": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 469.381,
+   "name": "Diamond Dire Wolf"
+  },
+  "78474168": {
+   "play": 1.447,
+   "chain": 1.0,
+   "pick": -455.382,
+   "keep": 0.0,
+   "name": "Breakthrough Skill"
+  },
+  "82633039": {
+   "play": 1.0,
+   "chain": 1.234,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Castel, the Skyblaster Musketeer"
+  },
+  "27243130": {
+   "play": 1.947,
+   "chain": 0.472,
+   "pick": 0.0,
+   "keep": -702.451,
+   "name": "Forbidden Lance"
+  },
+  "76774528": {
+   "play": 1.0,
+   "chain": 1.688,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Scrap Dragon"
+  },
+  "5318639": {
+   "play": 0.452,
+   "chain": 2.281,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Mystical Space Typhoon"
+  },
+  "12014404": {
+   "play": 2.312,
+   "chain": 1.241,
+   "pick": 0.0,
+   "keep": 629.346,
+   "name": "Gagaga Cowboy"
+  },
+  "70342110": {
+   "play": 1.853,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1002.557,
+   "name": "Dimensional Prison"
+  },
+  "63746411": {
+   "play": 2.244,
+   "chain": 0.806,
+   "pick": 0.0,
+   "keep": 1156.098,
+   "name": "Number 106: Giant Hand"
+  },
+  "51194046": {
+   "play": 1.0,
+   "chain": 1.117,
+   "pick": 0.0,
+   "keep": 490.108,
+   "name": "Qliphort Monolith"
+  },
+  "73580471": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -1812.566,
+   "name": "Black Rose Dragon"
+  },
+  "17639150": {
+   "play": 0.591,
+   "chain": 1.476,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Saqlifice"
+  },
+  "29401950": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -505.609,
+   "keep": 0.0,
+   "name": "Bottomless Trap Hole"
+  },
+  "64496451": {
+   "play": 0.722,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Qliphort Disk"
+  },
+  "91907707": {
+   "play": 1.0,
+   "chain": 2.036,
+   "pick": 0.0,
+   "keep": -628.758,
+   "name": "Qliphort Carrier"
+  },
+  "21044178": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 535.514,
+   "name": "Abyss Dweller"
+  },
+  "84749824": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 978.602,
+   "name": "Solemn Warning"
+  },
+  "44508094": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 629.059,
+   "keep": 0.0,
+   "name": "Stardust Dragon"
+  },
+  "65518099": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 1300.772,
+   "keep": 945.397,
+   "name": "Qliphort Scout"
+  },
+  "53582587": {
+   "play": 2.944,
+   "chain": 3.573,
+   "pick": 1729.123,
+   "keep": 0.0,
+   "name": "Torrential Tribute"
+  },
+  "80117527": {
+   "play": 0.889,
+   "chain": 1.0,
+   "pick": -100.643,
+   "keep": 0.0,
+   "name": "Number 11: Big Eye"
+  },
+  "37991342": {
+   "play": 1.0,
+   "chain": 2.537,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Qliphort Helix"
+  },
+  "38495396": {
+   "play": 0.196,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Constellar Ptolemy M7"
+  },
+  "53129443": {
+   "play": 1.584,
+   "chain": 1.0,
+   "pick": 2291.217,
+   "keep": 306.788,
+   "name": "Dark Hole"
+  },
+  "94192409": {
+   "play": 1.0,
+   "chain": 0.511,
+   "pick": 0.0,
+   "keep": 12.462,
+   "name": "Compulsory Evacuation Device"
+  },
+  "98645731": {
+   "play": 3.989,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Pot of Duality"
+  },
+  "90885155": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 953.868,
+   "keep": 1403.427,
+   "name": "Qliphort Shell"
+  },
+  "13073850": {
+   "play": 2.261,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1755.432,
+   "name": "Qliphort Stealth"
+  },
+  "80321197": {
+   "play": 0.43,
+   "chain": 1.0,
+   "pick": -257.128,
+   "keep": 0.0,
+   "name": "Crimson Blader"
+  },
+  "22653490": {
+   "play": 1.0,
+   "chain": 1.056,
+   "pick": 0.0,
+   "keep": -815.814,
+   "name": "Lightning Chidori"
+  },
+  "94380860": {
+   "play": 1.817,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 103: Ragnazero"
+  },
+  "50078509": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -739.742,
+   "keep": 0.0,
+   "name": "Fiendish Chain"
+  },
+  "40605147": {
+   "play": 7.258,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -755.64,
+   "name": "Solemn Strike"
+  },
+  "25862681": {
+   "play": 1.0,
+   "chain": 0.955,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Ancient Fairy Dragon"
+  }
+ },
+ "training": {
+  "list": "13ada4a8",
+  "player": 3,
+  "finished": "2026-12-22T22:01:56+00:00",
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "infernity",
+   "infernoid",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "sylvan",
+   "volcanic-control",
+   "zombie",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 80,
+  "kept_changes": 8,
+  "minutes": 196.3,
+  "validation": {
+   "games": 11600,
+   "win_rate_before": 0.564,
+   "win_rate_after": 0.5732,
+   "margin95": 0.009
+  },
+  "sessions": 3,
+  "log": [
+   {
+    "at": "2026-12-22T12:47:23Z",
+    "before": 0.6061,
+    "after": 0.6157,
+    "minutes": 188,
+    "opponents": 26
+   },
+   {
+    "at": "2026-12-22T22:01:56+00:00",
+    "before": 0.564,
+    "after": 0.5732,
+    "minutes": 196,
+    "opponents": 29
+   }
+  ],
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Crimson Blader.keep 0.00 -> -1371.20",
+    "old": 0.64,
+    "new": 0.64,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "chain_vs_attack 0.60 -> 0.81; chain_opp_turn 0.15 -> 0.17",
+    "old": 0.62,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Qliphort Monolith.play 1.00 -> 1.58",
+    "old": 0.6511,
+    "new": 0.6444,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Qliphort Scout.play 1.00 -> 0.44; Torrential Tribute.play 1.00 -> 1.70",
+    "old": 0.6133,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Compulsory Evacuation Device.chain 1.00 -> 0.45; Number 11: Big Eye.keep 0.00 -> 248.72; Dark Hole.pick 0.00 -> -739.29",
+    "old": 0.62,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Skill Drain.chain 1.00 -> 0.43; battle_eagerness 1.00 -> 2.13; Diamond Dire Wolf.keep 0.00 -> 469.38",
+    "old": 0.6444,
+    "new": 0.6511,
+    "kept": true
+   },
+   {
+    "iteration": 7,
+    "change": "chain_opp_turn 0.15 -> 0.10",
+    "old": 0.58,
+    "new": 0.5889,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Qliphort Scout.chain 1.00 -> 1.83",
+    "old": 0.6422,
+    "new": 0.6422,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Qliphort Helix.keep 0.00 -> 47.25; chain_opp_turn 0.15 -> 0.33; Number 101: Silent Honor ARK.play 1.00 -> 0.42",
+    "old": 0.6111,
+    "new": 0.5956,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Compulsory Evacuation Device.pick 0.00 -> 335.46",
+    "old": 0.6378,
+    "new": 0.6378,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 0.72; Breakthrough Skill.play 1.00 -> 0.42; Forbidden Lance.pick 0.00 -> 1077.80",
+    "old": 0.6267,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Fiendish Chain.chain 1.00 -> 2.03; Qliphort Shell.chain 1.00 -> 0.47; Number 103: Ragnazero.keep 0.00 -> -1263.93",
+    "old": 0.64,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Compulsory Evacuation Device.pick 0.00 -> 1479.24; Skill Drain.play 1.00 -> 2.23",
+    "old": 0.6067,
+    "new": 0.5889,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Scrap Dragon.pick 0.00 -> 490.05; Pot of Duality.play 1.00 -> 1.10",
+    "old": 0.6222,
+    "new": 0.6111,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Pot of Duality.pick 0.00 -> -1069.10; chain_opp_turn 0.15 -> 0.08",
+    "old": 0.6022,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Black Rose Dragon.pick 0.00 -> 715.02",
+    "old": 0.6222,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Black Rose Dragon.pick 0.00 -> 710.61",
+    "old": 0.6133,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Wiretap.play 1.00 -> 0.54",
+    "old": 0.6133,
+    "new": 0.5978,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Scrap Dragon.pick 0.00 -> 2077.68; Constellar Ptolemy M7.play 1.00 -> 2.21",
+    "old": 0.6156,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Black Rose Dragon.keep 0.00 -> 1348.65",
+    "old": 0.6133,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Lightning Chidori.pick 0.00 -> 550.72; Gagaga Cowboy.keep 0.00 -> 949.69; Qliphort Scout.chain 1.00 -> 2.61",
+    "old": 0.6222,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Pot of Duality.keep 0.00 -> -1022.90; attack_margin 0.00 -> 558.34; Diamond Dire Wolf.keep 469.38 -> 1244.43",
+    "old": 0.6311,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Black Rose Dragon.play 1.00 -> 0.78; Abyss Dweller.chain 1.00 -> 1.41",
+    "old": 0.6156,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Scrap Dragon.chain 1.00 -> 0.79; Solemn Warning.chain 1.00 -> 2.65",
+    "old": 0.5867,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "chain_opp_turn 0.15 -> 0.12",
+    "old": 0.6289,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Stardust Dragon.play 1.00 -> 1.10",
+    "old": 0.62,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Qliphort Scout.chain 1.00 -> 0.89",
+    "old": 0.6444,
+    "new": 0.6444,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "set_below_atk 1500.00 -> 1533.94; Crimson Blader.chain 1.00 -> 1.07",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Number 103: Ragnazero.keep 0.00 -> -908.44",
+    "old": 0.6267,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Crimson Blader.chain 1.00 -> 0.73; Qliphort Monolith.pick 0.00 -> -2001.56",
+    "old": 0.6289,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "chain_vs_opponent 0.65 -> 0.81; Skill Drain.chain 0.43 -> 1.29; Crimson Blader.keep 0.00 -> 1370.62",
+    "old": 0.6133,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Stardust Dragon.pick 0.00 -> 1597.46; Number 106: Giant Hand.play 1.00 -> 1.99",
+    "old": 0.5889,
+    "new": 0.5889,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Qliphort Stealth.keep 0.00 -> -1209.56",
+    "old": 0.5933,
+    "new": 0.5956,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Constellar Ptolemy M7.chain 1.00 -> 1.25; Number 101: Silent Honor ARK.pick 0.00 -> -407.41",
+    "old": 0.6356,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "chain_opp_turn 0.15 -> 0.17",
+    "old": 0.6444,
+    "new": 0.6489,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Qliphort Disk.pick 0.00 -> -486.02",
+    "old": 0.6467,
+    "new": 0.6378,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "battle_eagerness 2.13 -> 2.93",
+    "old": 0.6178,
+    "new": 0.6311,
+    "kept": true
+   },
+   {
+    "iteration": 38,
+    "change": "Forbidden Lance.pick 0.00 -> 641.56",
+    "old": 0.6067,
+    "new": 0.6111,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Torrential Tribute.keep 0.00 -> -704.67",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Castel, the Skyblaster Musketeer.keep 0.00 -> 281.96; Crimson Blader.play 1.00 -> 0.68",
+    "old": 0.6156,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Breakthrough Skill.pick 0.00 -> -455.38",
+    "old": 0.6022,
+    "new": 0.6044,
+    "kept": true
+   },
+   {
+    "iteration": 42,
+    "change": "Fiendish Chain.keep 0.00 -> -354.00; chain_vs_summon 0.75 -> 0.48; Black Rose Dragon.keep 0.00 -> -2793.17",
+    "old": 0.6444,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "chain_on_own 0.15 -> 0.32",
+    "old": 0.6422,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 1.23; chain_opp_turn 0.15 -> 0.00; Forbidden Lance.play 1.00 -> 1.95",
+    "old": 0.6089,
+    "new": 0.6378,
+    "kept": true
+   },
+   {
+    "iteration": 45,
+    "change": "Scrap Dragon.chain 1.00 -> 1.69; Mystical Space Typhoon.play 1.00 -> 0.45",
+    "old": 0.6156,
+    "new": 0.62,
+    "kept": true
+   },
+   {
+    "iteration": 46,
+    "change": "Gagaga Cowboy.play 1.00 -> 0.71; Dimensional Prison.keep 0.00 -> 1002.56",
+    "old": 0.6022,
+    "new": 0.6044,
+    "kept": true
+   },
+   {
+    "iteration": 47,
+    "change": "Ancient Fairy Dragon.chain 1.00 -> 0.93",
+    "old": 0.5911,
+    "new": 0.5911,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Crimson Blader.chain 1.00 -> 0.84; chain_vs_opponent 0.65 -> 0.60; Scrap Dragon.chain 1.69 -> 0.45",
+    "old": 0.6333,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "battle_eagerness 2.93 -> 3.56",
+    "old": 0.62,
+    "new": 0.6111,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Skill Drain.keep 0.00 -> 1154.87",
+    "old": 0.58,
+    "new": 0.5778,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Number 106: Giant Hand.keep 0.00 -> 1156.10; Qliphort Monolith.keep 0.00 -> 490.11",
+    "old": 0.6489,
+    "new": 0.6511,
+    "kept": true
+   },
+   {
+    "iteration": 52,
+    "change": "Solemn Warning.pick 0.00 -> 343.37",
+    "old": 0.6156,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Solemn Warning.play 1.00 -> 1.25",
+    "old": 0.5889,
+    "new": 0.5889,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Constellar Ptolemy M7.pick 0.00 -> -1301.20",
+    "old": 0.6556,
+    "new": 0.6556,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Diamond Dire Wolf.keep 469.38 -> 3435.98",
+    "old": 0.6133,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Diamond Dire Wolf.chain 1.00 -> 1.77; Stardust Dragon.pick 0.00 -> 253.93; Qliphort Monolith.play 1.00 -> 0.32",
+    "old": 0.6578,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Black Rose Dragon.keep 0.00 -> -1812.57; Saqlifice.play 1.00 -> 0.59",
+    "old": 0.6111,
+    "new": 0.6156,
+    "kept": true
+   },
+   {
+    "iteration": 58,
+    "change": "Bottomless Trap Hole.pick 0.00 -> -505.61; Gagaga Cowboy.play 0.71 -> 1.51; Number 106: Giant Hand.chain 1.00 -> 0.81",
+    "old": 0.6311,
+    "new": 0.6422,
+    "kept": true
+   },
+   {
+    "iteration": 59,
+    "change": "Number 11: Big Eye.chain 1.00 -> 0.16; Solemn Strike.chain 1.00 -> 1.80",
+    "old": 0.58,
+    "new": 0.5956,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Qliphort Disk.pick 0.00 -> 253.96; Black Rose Dragon.chain 1.00 -> 2.39; Lightning Chidori.play 1.00 -> 0.64",
+    "old": 0.6244,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Number 106: Giant Hand.play 1.00 -> 2.24; Qliphort Disk.play 1.00 -> 0.72; Skill Drain.chain 0.43 -> 0.28",
+    "old": 0.6356,
+    "new": 0.6489,
+    "kept": true
+   },
+   {
+    "iteration": 62,
+    "change": "battle_eagerness 2.93 -> 7.06",
+    "old": 0.6378,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Mystical Space Typhoon.play 0.45 -> 0.46",
+    "old": 0.6356,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Diamond Dire Wolf.pick 0.00 -> 568.56; Ancient Fairy Dragon.play 1.00 -> 0.41; attack_margin 0.00 -> -261.35",
+    "old": 0.6622,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Number 103: Ragnazero.keep 0.00 -> -503.96; Abyss Dweller.chain 1.00 -> 0.55",
+    "old": 0.6022,
+    "new": 0.6022,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Scrap Dragon.pick 0.00 -> 894.62",
+    "old": 0.6133,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Crimson Blader.play 1.00 -> 2.57; chain_opp_turn 0.00 -> 0.03",
+    "old": 0.64,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Wiretap.keep 0.00 -> -622.09; Constellar Ptolemy M7.pick 0.00 -> 301.23; Torrential Tribute.keep 0.00 -> 644.76",
+    "old": 0.6422,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "chain_own_turn 0.25 -> 0.28; Constellar Ptolemy M7.play 1.00 -> 0.61",
+    "old": 0.6111,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Qliphort Carrier.keep 0.00 -> -1835.17",
+    "old": 0.6556,
+    "new": 0.66,
+    "kept": true
+   },
+   {
+    "iteration": 71,
+    "change": "Lightning Chidori.keep 0.00 -> -1883.22",
+    "old": 0.6178,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "battle_eagerness 2.93 -> 3.29; Number 106: Giant Hand.keep 1156.10 -> 2597.64",
+    "old": 0.6422,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Ancient Fairy Dragon.keep 0.00 -> 1221.55; Stardust Dragon.play 1.00 -> 1.19; Qliphort Helix.play 1.00 -> 1.17",
+    "old": 0.6356,
+    "new": 0.6311,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Qliphort Helix.keep 0.00 -> -210.64; Qliphort Helix.keep -210.64 -> 6.36",
+    "old": 0.6467,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Scrap Dragon.chain 1.69 -> 0.81",
+    "old": 0.6422,
+    "new": 0.6422,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Number 103: Ragnazero.play 1.00 -> 0.48; chain_vs_summon 0.75 -> 0.64",
+    "old": 0.6378,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Castel, the Skyblaster Musketeer.pick 0.00 -> 2249.70; Mystical Space Typhoon.chain 1.00 -> 2.01",
+    "old": 0.6556,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "battle_eagerness 2.93 -> 7.52; Number 11: Big Eye.pick 0.00 -> 525.59",
+    "old": 0.6067,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "chain_opp_turn 0.00 -> 0.00; Abyss Dweller.keep 0.00 -> 535.51; chain_vs_summon 0.75 -> 0.63",
+    "old": 0.6289,
+    "new": 0.6422,
+    "kept": true
+   },
+   {
+    "iteration": 80,
+    "change": "Breakthrough Skill.keep 0.00 -> -323.86; Stardust Dragon.keep 0.00 -> 1476.79",
+    "old": 0.5867,
+    "new": 0.5844,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Mystical Space Typhoon.keep 0.00 -> 378.07",
+    "old": 0.6267,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "Qliphort Carrier.keep -1835.17 -> -2293.57; chain_opp_turn 0.00 -> 0.01; Lightning Chidori.pick 0.00 -> 122.82",
+    "old": 0.6222,
+    "new": 0.6178,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "chain_own_turn 0.25 -> 0.22; Breakthrough Skill.play 1.00 -> 1.45; Gagaga Cowboy.play 1.51 -> 2.31",
+    "old": 0.6422,
+    "new": 0.6511,
+    "kept": true
+   },
+   {
+    "iteration": 84,
+    "change": "Skill Drain.play 1.00 -> 0.67",
+    "old": 0.62,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "chain_vs_opponent 0.65 -> 0.84; Saqlifice.play 0.59 -> 0.64",
+    "old": 0.5889,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "Constellar Ptolemy M7.play 1.00 -> 1.29; Mystical Space Typhoon.keep 0.00 -> 732.85",
+    "old": 0.6067,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "chain_vs_attack 0.60 -> 0.82; Solemn Warning.keep 0.00 -> 342.41; Stardust Dragon.pick 0.00 -> 629.06",
+    "old": 0.6511,
+    "new": 0.6644,
+    "kept": true
+   },
+   {
+    "iteration": 88,
+    "change": "set_below_atk 1500.00 -> 1882.97; Diamond Dire Wolf.chain 1.00 -> 1.00",
+    "old": 0.6333,
+    "new": 0.6333,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "set_below_atk 1500.00 -> 1495.47; Solemn Warning.pick 0.00 -> -266.91",
+    "old": 0.6422,
+    "new": 0.6444,
+    "kept": false
+   },
+   {
+    "iteration": 90,
+    "change": "Qliphort Shell.play 1.00 -> 1.12",
+    "old": 0.6289,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "Qliphort Stealth.chain 1.00 -> 0.31",
+    "old": 0.6289,
+    "new": 0.6289,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "Solemn Warning.keep 342.41 -> -2339.31; Dark Hole.chain 1.00 -> 0.54",
+    "old": 0.6133,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "Skill Drain.chain 0.28 -> 1.30; Forbidden Lance.pick 0.00 -> 658.58",
+    "old": 0.6178,
+    "new": 0.6156,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "Qliphort Carrier.play 1.00 -> 0.69; chain_on_own 0.15 -> 0.09",
+    "old": 0.6711,
+    "new": 0.6622,
+    "kept": false
+   },
+   {
+    "iteration": 95,
+    "change": "Scrap Dragon.chain 1.69 -> 4.29",
+    "old": 0.6267,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 96,
+    "change": "Pot of Duality.chain 1.00 -> 2.52",
+    "old": 0.6133,
+    "new": 0.6133,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "Abyss Dweller.chain 1.00 -> 0.81",
+    "old": 0.5978,
+    "new": 0.5978,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "Diamond Dire Wolf.keep 469.38 -> 496.21; Stardust Dragon.pick 629.06 -> -624.46; set_below_atk 1500.00 -> 2055.49",
+    "old": 0.6511,
+    "new": 0.6489,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "Qliphort Scout.keep 0.00 -> 945.40; Mystical Space Typhoon.chain 1.00 -> 2.28; Torrential Tribute.play 1.00 -> 2.94",
+    "old": 0.6089,
+    "new": 0.6222,
+    "kept": true
+   },
+   {
+    "iteration": 100,
+    "change": "chain_vs_attack 0.81 -> 1.00",
+    "old": 0.6644,
+    "new": 0.6667,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "Number 11: Big Eye.pick 0.00 -> -100.64; Qliphort Helix.chain 1.00 -> 2.54; Number 11: Big Eye.play 1.00 -> 0.89",
+    "old": 0.6311,
+    "new": 0.6356,
+    "kept": true
+   },
+   {
+    "iteration": 102,
+    "change": "Diamond Dire Wolf.play 1.00 -> 1.41; Qliphort Shell.play 1.00 -> 2.65",
+    "old": 0.6444,
+    "new": 0.6467,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "Fiendish Chain.chain 1.00 -> 0.74",
+    "old": 0.6489,
+    "new": 0.6444,
+    "kept": false
+   },
+   {
+    "iteration": 104,
+    "change": "Qliphort Stealth.keep 0.00 -> 1007.27",
+    "old": 0.5867,
+    "new": 0.5844,
+    "kept": false
+   },
+   {
+    "iteration": 105,
+    "change": "chain_own_turn 0.22 -> 0.43",
+    "old": 0.5978,
+    "new": 0.5889,
+    "kept": false
+   },
+   {
+    "iteration": 106,
+    "change": "chain_on_own 0.15 -> 0.08",
+    "old": 0.6578,
+    "new": 0.6578,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "chain_on_own 0.15 -> 0.00",
+    "old": 0.6267,
+    "new": 0.6311,
+    "kept": true
+   },
+   {
+    "iteration": 108,
+    "change": "chain_vs_summon 0.63 -> 0.62",
+    "old": 0.6822,
+    "new": 0.6844,
+    "kept": true
+   },
+   {
+    "iteration": 109,
+    "change": "chain_on_own 0.00 -> 0.03; chain_vs_opponent 0.65 -> 0.59",
+    "old": 0.6356,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 110,
+    "change": "Solemn Warning.chain 1.00 -> 0.25; Gagaga Cowboy.pick 0.00 -> 1172.72",
+    "old": 0.7022,
+    "new": 0.6956,
+    "kept": false
+   },
+   {
+    "iteration": 111,
+    "change": "chain_own_turn 0.22 -> 0.03; chain_vs_attack 0.81 -> 0.81",
+    "old": 0.6689,
+    "new": 0.66,
+    "kept": false
+   },
+   {
+    "iteration": 112,
+    "change": "Number 101: Silent Honor ARK.play 1.00 -> 1.70; chain_vs_attack 0.81 -> 0.51",
+    "old": 0.6444,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 113,
+    "change": "set_below_atk 1500.00 -> 1630.24; Breakthrough Skill.keep 0.00 -> 1680.92",
+    "old": 0.6467,
+    "new": 0.6489,
+    "kept": false
+   },
+   {
+    "iteration": 114,
+    "change": "Skill Drain.play 1.00 -> 0.17; Dark Hole.pick 0.00 -> 675.14",
+    "old": 0.6467,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 115,
+    "change": "chain_vs_attack 0.81 -> 0.82; Pot of Duality.chain 1.00 -> 1.24",
+    "old": 0.6022,
+    "new": 0.6022,
+    "kept": false
+   },
+   {
+    "iteration": 116,
+    "change": "Pot of Duality.play 1.00 -> 1.08",
+    "old": 0.6289,
+    "new": 0.6267,
+    "kept": false
+   },
+   {
+    "iteration": 117,
+    "change": "Fiendish Chain.chain 1.00 -> 0.83; chain_on_own 0.00 -> 0.00; Qliphort Stealth.pick 0.00 -> -323.80",
+    "old": 0.5867,
+    "new": 0.5867,
+    "kept": false
+   },
+   {
+    "iteration": 118,
+    "change": "Dark Hole.keep 0.00 -> 1301.00; Number 103: Ragnazero.keep 0.00 -> 219.78; Qliphort Carrier.pick 0.00 -> -149.24",
+    "old": 0.6289,
+    "new": 0.6311,
+    "kept": false
+   },
+   {
+    "iteration": 119,
+    "change": "Number 106: Giant Hand.keep 1156.10 -> 2058.52",
+    "old": 0.6311,
+    "new": 0.6311,
+    "kept": false
+   },
+   {
+    "iteration": 120,
+    "change": "chain_vs_summon 0.62 -> 0.86; chain_on_own 0.00 -> 0.00; Solemn Warning.pick 0.00 -> 285.60",
+    "old": 0.6556,
+    "new": 0.6556,
+    "kept": false
+   },
+   {
+    "iteration": 121,
+    "change": "Abyss Dweller.keep 535.51 -> 1305.26",
+    "old": 0.62,
+    "new": 0.62,
+    "kept": false
+   },
+   {
+    "iteration": 122,
+    "change": "Qliphort Carrier.chain 1.00 -> 0.40; Ancient Fairy Dragon.play 1.00 -> 2.14",
+    "old": 0.6356,
+    "new": 0.6378,
+    "kept": false
+   },
+   {
+    "iteration": 123,
+    "change": "Qliphort Helix.play 1.00 -> 1.60; chain_vs_opponent 0.65 -> 0.67",
+    "old": 0.6689,
+    "new": 0.6556,
+    "kept": false
+   },
+   {
+    "iteration": 124,
+    "change": "Abyss Dweller.pick 0.00 -> 999.21; chain_vs_attack 0.81 -> 0.92",
+    "old": 0.6644,
+    "new": 0.6689,
+    "kept": false
+   },
+   {
+    "iteration": 125,
+    "change": "Qliphort Disk.chain 1.00 -> 0.84",
+    "old": 0.6356,
+    "new": 0.6356,
+    "kept": false
+   },
+   {
+    "iteration": 126,
+    "change": "Qliphort Helix.play 1.00 -> 0.80; Compulsory Evacuation Device.play 1.00 -> 3.92",
+    "old": 0.6356,
+    "new": 0.6689,
+    "kept": false
+   },
+   {
+    "iteration": 127,
+    "change": "set_below_atk 1500.00 -> 1994.83; Forbidden Lance.play 1.95 -> 1.60",
+    "old": 0.6511,
+    "new": 0.6511,
+    "kept": false
+   },
+   {
+    "iteration": 128,
+    "change": "Qliphort Stealth.chain 1.00 -> 2.30",
+    "old": 0.6244,
+    "new": 0.6244,
+    "kept": false
+   },
+   {
+    "iteration": 129,
+    "change": "Dark Hole.keep 0.00 -> 1823.00",
+    "old": 0.6222,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 130,
+    "change": "Ancient Fairy Dragon.play 1.00 -> 0.83",
+    "old": 0.6067,
+    "new": 0.6067,
+    "kept": false
+   },
+   {
+    "iteration": 131,
+    "change": "chain_on_own 0.00 -> 0.00; Dark Hole.pick 0.00 -> 1020.72; Abyss Dweller.chain 1.00 -> 5.00",
+    "old": 0.6289,
+    "new": 0.6311,
+    "kept": false
+   },
+   {
+    "iteration": 132,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> 1283.34",
+    "old": 0.6489,
+    "new": 0.6489,
+    "kept": false
+   },
+   {
+    "iteration": 133,
+    "change": "Qliphort Shell.pick 0.00 -> -118.08",
+    "old": 0.6289,
+    "new": 0.6222,
+    "kept": false
+   },
+   {
+    "iteration": 134,
+    "change": "Qliphort Scout.pick 0.00 -> 1300.77",
+    "old": 0.6689,
+    "new": 0.6711,
+    "kept": true
+   },
+   {
+    "iteration": 135,
+    "change": "Qliphort Carrier.chain 1.00 -> 2.23; Number 103: Ragnazero.chain 1.00 -> 2.40; Pot of Duality.keep 0.00 -> 1252.12",
+    "old": 0.6489,
+    "new": 0.6489,
+    "kept": false
+   },
+   {
+    "iteration": 136,
+    "change": "chain_vs_summon 0.62 -> 0.48",
+    "old": 0.6889,
+    "new": 0.6978,
+    "kept": false
+   },
+   {
+    "iteration": 1,
+    "change": "Qliphort Shell.play 1.00 -> 0.83",
+    "old": 0.625,
+    "new": 0.6212,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Dark Hole.keep 0.00 -> -1030.68",
+    "old": 0.575,
+    "new": 0.575,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Torrential Tribute.chain 1.00 -> 0.92; Qliphort Stealth.play 1.00 -> 0.53",
+    "old": 0.5827,
+    "new": 0.5673,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "chain_vs_attack 0.81 -> 0.89",
+    "old": 0.5846,
+    "new": 0.5846,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Qliphort Helix.pick 0.00 -> -331.85; Scrap Dragon.pick 0.00 -> 652.63",
+    "old": 0.5865,
+    "new": 0.5865,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Qliphort Helix.keep 0.00 -> -2559.10",
+    "old": 0.6231,
+    "new": 0.6192,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Dimensional Prison.play 1.00 -> 1.27",
+    "old": 0.6077,
+    "new": 0.6077,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Qliphort Monolith.pick 0.00 -> -59.81",
+    "old": 0.6288,
+    "new": 0.625,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Constellar Ptolemy M7.play 1.00 -> 0.20",
+    "old": 0.6404,
+    "new": 0.6423,
+    "kept": true
+   },
+   {
+    "iteration": 10,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.23 -> 2.87; Number 101: Silent Honor ARK.pick 0.00 -> -608.05; set_below_atk 1500.00 -> 1814.94",
+    "old": 0.5731,
+    "new": 0.5731,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> 1199.28",
+    "old": 0.6308,
+    "new": 0.6308,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Qliphort Monolith.chain 1.00 -> 1.12; Dark Hole.play 1.00 -> 1.58",
+    "old": 0.5635,
+    "new": 0.5788,
+    "kept": true
+   },
+   {
+    "iteration": 13,
+    "change": "Qliphort Carrier.keep -1835.17 -> -2781.97; set_below_atk 1500.00 -> 1443.94",
+    "old": 0.6058,
+    "new": 0.6058,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Dark Hole.keep 0.00 -> 306.79",
+    "old": 0.5865,
+    "new": 0.5885,
+    "kept": true
+   },
+   {
+    "iteration": 15,
+    "change": "Torrential Tribute.pick 0.00 -> -1437.35; Scrap Dragon.keep 0.00 -> 1711.09",
+    "old": 0.6077,
+    "new": 0.6038,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Qliphort Carrier.chain 1.00 -> 2.04; battle_eagerness 2.93 -> 2.16; Torrential Tribute.chain 1.00 -> 3.57",
+    "old": 0.5615,
+    "new": 0.5673,
+    "kept": true
+   },
+   {
+    "iteration": 17,
+    "change": "chain_vs_summon 0.62 -> 0.35",
+    "old": 0.6135,
+    "new": 0.5865,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Black Rose Dragon.keep -1812.57 -> -3469.35; chain_vs_opponent 0.65 -> 0.69",
+    "old": 0.6,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Solemn Strike.play 1.00 -> 1.33",
+    "old": 0.5827,
+    "new": 0.5654,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Saqlifice.pick 0.00 -> 646.44; Mystical Space Typhoon.keep 0.00 -> 125.45",
+    "old": 0.5846,
+    "new": 0.5846,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Compulsory Evacuation Device.chain 1.00 -> 0.51",
+    "old": 0.6288,
+    "new": 0.6327,
+    "kept": true
+   },
+   {
+    "iteration": 22,
+    "change": "Torrential Tribute.play 2.94 -> 4.52; chain_vs_opponent 0.65 -> 0.70",
+    "old": 0.575,
+    "new": 0.575,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "chain_vs_summon 0.62 -> 0.72",
+    "old": 0.6385,
+    "new": 0.6308,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "attack_margin 0.00 -> 137.10; chain_vs_summon 0.62 -> 0.72",
+    "old": 0.6154,
+    "new": 0.6192,
+    "kept": true
+   },
+   {
+    "iteration": 25,
+    "change": "Number 103: Ragnazero.chain 1.00 -> 0.64; Wiretap.keep 0.00 -> 903.82",
+    "old": 0.5942,
+    "new": 0.5942,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Qliphort Shell.play 1.00 -> 1.33; set_below_atk 1500.00 -> 1486.07",
+    "old": 0.5846,
+    "new": 0.5769,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Diamond Dire Wolf.chain 1.00 -> 0.55; chain_vs_summon 0.72 -> 0.56",
+    "old": 0.6058,
+    "new": 0.5942,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Number 106: Giant Hand.play 2.24 -> 1.05; Breakthrough Skill.pick -455.38 -> -75.38; Solemn Strike.play 1.00 -> 1.47",
+    "old": 0.6096,
+    "new": 0.625,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Crimson Blader.chain 1.00 -> 0.71; Qliphort Monolith.chain 1.12 -> 1.73",
+    "old": 0.6058,
+    "new": 0.6058,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Breakthrough Skill.pick -455.38 -> -1320.62; Stardust Dragon.keep 0.00 -> 1249.47; Number 11: Big Eye.play 0.89 -> 1.77",
+    "old": 0.6154,
+    "new": 0.6135,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Solemn Warning.chain 1.00 -> 0.28",
+    "old": 0.6154,
+    "new": 0.6058,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Qliphort Scout.chain 1.00 -> 1.78",
+    "old": 0.6346,
+    "new": 0.6346,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Mystical Space Typhoon.play 0.45 -> 0.20; Dimensional Prison.chain 1.00 -> 0.58",
+    "old": 0.5981,
+    "new": 0.5827,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Qliphort Monolith.pick 0.00 -> 415.09; Compulsory Evacuation Device.play 1.00 -> 0.39",
+    "old": 0.6154,
+    "new": 0.6038,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Diamond Dire Wolf.pick 0.00 -> 493.52; attack_margin 137.10 -> -127.34",
+    "old": 0.6346,
+    "new": 0.6288,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Fiendish Chain.chain 1.00 -> 0.35; Breakthrough Skill.chain 1.00 -> 1.13; Constellar Ptolemy M7.play 0.20 -> 0.19",
+    "old": 0.6212,
+    "new": 0.6365,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "chain_vs_attack 0.81 -> 0.87",
+    "old": 0.6423,
+    "new": 0.6404,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Pot of Duality.play 1.00 -> 3.99",
+    "old": 0.6058,
+    "new": 0.6077,
+    "kept": true
+   },
+   {
+    "iteration": 39,
+    "change": "Wiretap.play 1.00 -> 2.55; Dimensional Prison.pick 0.00 -> 552.41",
+    "old": 0.6269,
+    "new": 0.6154,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Torrential Tribute.keep 0.00 -> 847.88; Number 11: Big Eye.pick -100.64 -> 1155.53; Qliphort Shell.chain 1.00 -> 0.61",
+    "old": 0.6077,
+    "new": 0.6077,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Crimson Blader.chain 1.00 -> 2.39; Torrential Tribute.keep 0.00 -> -256.51; Wiretap.keep 0.00 -> -273.83",
+    "old": 0.6077,
+    "new": 0.6096,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Pot of Duality.chain 1.00 -> 0.56; Qliphort Monolith.chain 1.12 -> 1.07; chain_on_own 0.00 -> 0.00",
+    "old": 0.6346,
+    "new": 0.6346,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Number 11: Big Eye.keep 0.00 -> 1320.77; Fiendish Chain.chain 1.00 -> 1.26; set_below_atk 1500.00 -> 1322.51",
+    "old": 0.6115,
+    "new": 0.6077,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Constellar Ptolemy M7.chain 1.00 -> 2.64",
+    "old": 0.6135,
+    "new": 0.6135,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Dimensional Prison.chain 1.00 -> 0.25; Scrap Dragon.pick 0.00 -> -13.97; Wiretap.keep 0.00 -> -367.67",
+    "old": 0.625,
+    "new": 0.5904,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Wiretap.chain 1.00 -> 1.57; Skill Drain.pick 0.00 -> -1594.77",
+    "old": 0.6481,
+    "new": 0.6442,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Breakthrough Skill.chain 1.00 -> 0.43",
+    "old": 0.6115,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Skill Drain.chain 0.28 -> 0.31; Fiendish Chain.play 1.00 -> 1.76",
+    "old": 0.5962,
+    "new": 0.6019,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Qliphort Scout.pick 1300.77 -> 692.43",
+    "old": 0.6192,
+    "new": 0.6173,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "chain_vs_attack 0.81 -> 0.77; Bottomless Trap Hole.chain 1.00 -> 0.80",
+    "old": 0.6173,
+    "new": 0.6096,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Qliphort Shell.play 1.00 -> 0.95; Qliphort Helix.chain 2.54 -> 2.76",
+    "old": 0.6154,
+    "new": 0.6154,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Pot of Duality.keep 0.00 -> -1139.58",
+    "old": 0.5731,
+    "new": 0.5731,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Lightning Chidori.play 1.00 -> 1.33; Qliphort Carrier.pick 0.00 -> -514.14",
+    "old": 0.6173,
+    "new": 0.6115,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Solemn Warning.pick 0.00 -> -672.45; Qliphort Shell.chain 1.00 -> 0.72",
+    "old": 0.6327,
+    "new": 0.6327,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Gagaga Cowboy.keep 0.00 -> 872.55; Constellar Ptolemy M7.play 0.20 -> 0.12; Lightning Chidori.play 1.00 -> 0.41",
+    "old": 0.6019,
+    "new": 0.6019,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "chain_vs_summon 0.72 -> 0.95",
+    "old": 0.5981,
+    "new": 0.6096,
+    "kept": true
+   },
+   {
+    "iteration": 57,
+    "change": "Wiretap.pick 0.00 -> 731.69; Stardust Dragon.pick 629.06 -> 98.33; Black Rose Dragon.keep -1812.57 -> -1464.94",
+    "old": 0.6077,
+    "new": 0.6077,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Compulsory Evacuation Device.keep 0.00 -> 12.46; Qliphort Shell.pick 0.00 -> 953.87; Qliphort Shell.keep 0.00 -> 1403.43",
+    "old": 0.6423,
+    "new": 0.6481,
+    "kept": true
+   },
+   {
+    "iteration": 59,
+    "change": "Qliphort Helix.chain 2.54 -> 1.70; chain_opp_turn 0.00 -> 0.06",
+    "old": 0.6019,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Breakthrough Skill.keep 0.00 -> -853.44; Qliphort Shell.play 1.00 -> 0.41",
+    "old": 0.5731,
+    "new": 0.5827,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 1.84; Skill Drain.keep 0.00 -> -1182.66",
+    "old": 0.6115,
+    "new": 0.6096,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Fiendish Chain.pick 0.00 -> -1506.34; Qliphort Monolith.pick 0.00 -> 321.56",
+    "old": 0.6365,
+    "new": 0.6365,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Solemn Warning.keep 342.41 -> -981.55",
+    "old": 0.6038,
+    "new": 0.6038,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Qliphort Scout.chain 1.00 -> 0.47",
+    "old": 0.6404,
+    "new": 0.6404,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Wiretap.play 1.00 -> 0.58; Qliphort Disk.pick 0.00 -> -1428.01; Stardust Dragon.play 1.00 -> 4.51",
+    "old": 0.6288,
+    "new": 0.6288,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Mystical Space Typhoon.play 0.45 -> 0.47; Qliphort Monolith.keep 490.11 -> -399.06",
+    "old": 0.625,
+    "new": 0.6231,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "chain_vs_summon 0.95 -> 1.00; Fiendish Chain.play 1.00 -> 1.04; Scrap Dragon.play 1.00 -> 0.99",
+    "old": 0.6288,
+    "new": 0.6308,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Qliphort Helix.chain 2.54 -> 3.09",
+    "old": 0.6327,
+    "new": 0.6327,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "set_below_atk 1500.00 -> 1626.65",
+    "old": 0.6115,
+    "new": 0.6115,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "battle_eagerness 2.16 -> 3.80",
+    "old": 0.6385,
+    "new": 0.6346,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Forbidden Lance.chain 1.00 -> 0.76; Compulsory Evacuation Device.keep 12.46 -> -738.67",
+    "old": 0.625,
+    "new": 0.6231,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Qliphort Stealth.keep 0.00 -> 1755.43; Crimson Blader.play 1.00 -> 0.43; Crimson Blader.pick 0.00 -> -257.13",
+    "old": 0.5962,
+    "new": 0.5981,
+    "kept": true
+   },
+   {
+    "iteration": 73,
+    "change": "Forbidden Lance.play 1.95 -> 1.20; Compulsory Evacuation Device.pick 0.00 -> 537.14; Skill Drain.chain 0.28 -> 0.34",
+    "old": 0.6346,
+    "new": 0.6346,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Saqlifice.pick 0.00 -> 1319.26; Number 106: Giant Hand.chain 0.81 -> 1.27",
+    "old": 0.6385,
+    "new": 0.6346,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Number 106: Giant Hand.chain 0.81 -> 0.30; Pot of Duality.keep 0.00 -> 523.60",
+    "old": 0.6365,
+    "new": 0.6365,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "Dark Hole.chain 1.00 -> 0.39",
+    "old": 0.6077,
+    "new": 0.6077,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Bottomless Trap Hole.pick -505.61 -> 158.76",
+    "old": 0.6365,
+    "new": 0.6288,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Breakthrough Skill.play 1.45 -> 2.54; Stardust Dragon.keep 0.00 -> 550.89",
+    "old": 0.6019,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> 1361.97",
+    "old": 0.6365,
+    "new": 0.6365,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Number 103: Ragnazero.pick 0.00 -> -895.69; Qliphort Disk.play 0.72 -> 0.86; Qliphort Carrier.keep -1835.17 -> -241.20",
+    "old": 0.6346,
+    "new": 0.6346,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "chain_on_own 0.00 -> 0.00",
+    "old": 0.6096,
+    "new": 0.6096,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "Crimson Blader.pick -257.13 -> 901.10; Dimensional Prison.play 1.00 -> 0.76; chain_vs_attack 0.81 -> 0.77",
+    "old": 0.6019,
+    "new": 0.6058,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "Crimson Blader.chain 1.00 -> 2.34; Qliphort Scout.chain 1.00 -> 0.40; Wiretap.pick 0.00 -> -1388.78",
+    "old": 0.625,
+    "new": 0.6288,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "Qliphort Scout.chain 1.00 -> 0.84",
+    "old": 0.6385,
+    "new": 0.6385,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Lightning Chidori.keep 0.00 -> -815.81; Number 103: Ragnazero.play 1.00 -> 1.82; chain_own_turn 0.22 -> 0.18",
+    "old": 0.6288,
+    "new": 0.6346,
+    "kept": true
+   },
+   {
+    "iteration": 86,
+    "change": "Pot of Duality.pick 0.00 -> -805.22",
+    "old": 0.6135,
+    "new": 0.6135,
+    "kept": false
+   },
+   {
+    "iteration": 87,
+    "change": "Solemn Strike.play 1.00 -> 1.85",
+    "old": 0.6038,
+    "new": 0.6,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "Stardust Dragon.play 1.00 -> 0.83",
+    "old": 0.6288,
+    "new": 0.6288,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "Saqlifice.pick 0.00 -> -1093.20; Torrential Tribute.pick 0.00 -> -488.58",
+    "old": 0.5981,
+    "new": 0.5962,
+    "kept": false
+   },
+   {
+    "iteration": 90,
+    "change": "Gagaga Cowboy.chain 1.00 -> 0.84",
+    "old": 0.6269,
+    "new": 0.6269,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "Gagaga Cowboy.chain 1.00 -> 0.67",
+    "old": 0.5885,
+    "new": 0.5885,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "Qliphort Disk.chain 1.00 -> 0.79; Abyss Dweller.play 1.00 -> 0.68; Bottomless Trap Hole.chain 1.00 -> 0.73",
+    "old": 0.6173,
+    "new": 0.6077,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "chain_own_turn 0.18 -> 0.00; Lightning Chidori.play 1.00 -> 0.98; Castel, the Skyblaster Musketeer.keep 0.00 -> 495.67",
+    "old": 0.5962,
+    "new": 0.6231,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "Abyss Dweller.chain 1.00 -> 5.65",
+    "old": 0.6538,
+    "new": 0.6538,
+    "kept": false
+   },
+   {
+    "iteration": 95,
+    "change": "Fiendish Chain.pick 0.00 -> -445.38",
+    "old": 0.6404,
+    "new": 0.6327,
+    "kept": false
+   },
+   {
+    "iteration": 96,
+    "change": "Black Rose Dragon.chain 1.00 -> 1.46; Number 106: Giant Hand.pick 0.00 -> 320.87",
+    "old": 0.5904,
+    "new": 0.5904,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "Number 103: Ragnazero.play 1.82 -> 1.87",
+    "old": 0.625,
+    "new": 0.625,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "Qliphort Carrier.keep -1835.17 -> -628.76",
+    "old": 0.6231,
+    "new": 0.6269,
+    "kept": true
+   },
+   {
+    "iteration": 99,
+    "change": "chain_vs_summon 0.95 -> 1.00; Forbidden Lance.keep 0.00 -> -702.45; battle_eagerness 2.16 -> 1.85",
+    "old": 0.5904,
+    "new": 0.5981,
+    "kept": true
+   },
+   {
+    "iteration": 100,
+    "change": "Number 103: Ragnazero.keep 0.00 -> -138.02; Torrential Tribute.chain 3.57 -> 3.88",
+    "old": 0.6519,
+    "new": 0.6519,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "Ancient Fairy Dragon.play 1.00 -> 1.10",
+    "old": 0.6135,
+    "new": 0.6135,
+    "kept": false
+   },
+   {
+    "iteration": 102,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 0.91",
+    "old": 0.6346,
+    "new": 0.6346,
+    "kept": false
+   },
+   {
+    "iteration": 103,
+    "change": "Fiendish Chain.keep 0.00 -> 1173.16; battle_eagerness 1.85 -> 1.56; chain_vs_opponent 0.65 -> 0.43",
+    "old": 0.6192,
+    "new": 0.6135,
+    "kept": false
+   },
+   {
+    "iteration": 104,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 0.57; Qliphort Shell.keep 1403.43 -> 619.54",
+    "old": 0.6212,
+    "new": 0.6231,
+    "kept": false
+   },
+   {
+    "iteration": 105,
+    "change": "Number 11: Big Eye.play 0.89 -> 1.64; Qliphort Monolith.pick 0.00 -> -248.15",
+    "old": 0.6731,
+    "new": 0.6654,
+    "kept": false
+   },
+   {
+    "iteration": 106,
+    "change": "Crimson Blader.chain 1.00 -> 0.55; Abyss Dweller.play 1.00 -> 3.08; Black Rose Dragon.play 1.00 -> 2.80",
+    "old": 0.5962,
+    "new": 0.5827,
+    "kept": false
+   },
+   {
+    "iteration": 107,
+    "change": "Lightning Chidori.pick 0.00 -> -709.57; Scrap Dragon.pick 0.00 -> -700.43",
+    "old": 0.6212,
+    "new": 0.6212,
+    "kept": false
+   },
+   {
+    "iteration": 108,
+    "change": "Breakthrough Skill.chain 1.00 -> 1.43; chain_on_own 0.00 -> 0.00; chain_vs_attack 0.81 -> 0.58",
+    "old": 0.625,
+    "new": 0.6173,
+    "kept": false
+   },
+   {
+    "iteration": 109,
+    "change": "Qliphort Disk.pick 0.00 -> 159.01; chain_own_turn 0.18 -> 0.01; Scrap Dragon.chain 1.69 -> 3.53",
+    "old": 0.6385,
+    "new": 0.6385,
+    "kept": false
+   },
+   {
+    "iteration": 110,
+    "change": "Dimensional Prison.play 1.00 -> 1.09; Saqlifice.chain 1.00 -> 1.48",
+    "old": 0.6519,
+    "new": 0.6538,
+    "kept": true
+   },
+   {
+    "iteration": 111,
+    "change": "Gagaga Cowboy.keep 0.00 -> -1067.54; Bottomless Trap Hole.chain 1.00 -> 0.55; Mystical Space Typhoon.play 0.45 -> 0.68",
+    "old": 0.6192,
+    "new": 0.6288,
+    "kept": false
+   },
+   {
+    "iteration": 112,
+    "change": "Abyss Dweller.keep 535.51 -> -122.95",
+    "old": 0.6365,
+    "new": 0.6365,
+    "kept": false
+   },
+   {
+    "iteration": 113,
+    "change": "Constellar Ptolemy M7.play 0.20 -> 0.23; Skill Drain.keep 0.00 -> -1805.15",
+    "old": 0.6327,
+    "new": 0.6288,
+    "kept": false
+   },
+   {
+    "iteration": 114,
+    "change": "Lightning Chidori.chain 1.00 -> 0.79",
+    "old": 0.5962,
+    "new": 0.5962,
+    "kept": false
+   },
+   {
+    "iteration": 1,
+    "change": "Solemn Warning.chain 1.00 -> 2.27; chain_vs_opponent 0.65 -> 0.63; Stardust Dragon.pick 629.06 -> -561.82",
+    "old": 0.5655,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Number 11: Big Eye.chain 1.00 -> 0.56; chain_vs_attack 0.81 -> 0.71; Lightning Chidori.chain 1.00 -> 0.53",
+    "old": 0.5759,
+    "new": 0.5707,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Diamond Dire Wolf.aim -1 -> +0",
+    "old": 0.5672,
+    "new": 0.5672,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "battle_eagerness 1.85 -> 1.19",
+    "old": 0.569,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Stardust Dragon.play 1.00 -> 1.81",
+    "old": 0.5724,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Crimson Blader.keep 0.00 -> 422.01",
+    "old": 0.5586,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Wiretap.play 1.00 -> 0.96; chain_vs_attack 0.81 -> 0.61; Fiendish Chain.chain 1.00 -> 1.51",
+    "old": 0.5741,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Qliphort Disk.chain 1.00 -> 1.55",
+    "old": 0.5621,
+    "new": 0.5621,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Constellar Ptolemy M7.chain 1.00 -> 0.36; Dark Hole.pick 0.00 -> 190.61",
+    "old": 0.55,
+    "new": 0.5483,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "chain_vs_attack 0.81 -> 0.56; Dark Hole.pick 0.00 -> -579.21",
+    "old": 0.5845,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "chain_vs_attack 0.81 -> 0.75",
+    "old": 0.5724,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Ancient Fairy Dragon.chain 1.00 -> 0.74",
+    "old": 0.569,
+    "new": 0.569,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Qliphort Monolith.chain 1.12 -> 0.98",
+    "old": 0.5914,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Qliphort Monolith.keep 490.11 -> 2548.21; Dimensional Prison.aim +1 -> -1; Number 106: Giant Hand.chain 0.81 -> 0.58",
+    "old": 0.5914,
+    "new": 0.519,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Lightning Chidori.play 1.00 -> 0.46",
+    "old": 0.5828,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Black Rose Dragon.aim +1 -> -1",
+    "old": 0.581,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Dimensional Prison.play 1.09 -> 1.85",
+    "old": 0.5586,
+    "new": 0.5621,
+    "kept": true
+   },
+   {
+    "iteration": 18,
+    "change": "Constellar Ptolemy M7.keep 0.00 -> 1566.68",
+    "old": 0.5345,
+    "new": 0.5345,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Saqlifice.chain 1.48 -> 4.61",
+    "old": 0.5397,
+    "new": 0.5328,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Dark Hole.pick 0.00 -> 189.30; chain_own_turn 0.18 -> 0.06",
+    "old": 0.5603,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "chain_vs_summon 1.00 -> 1.00",
+    "old": 0.5741,
+    "new": 0.5741,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Constellar Ptolemy M7.keep 0.00 -> -488.17; chain_vs_summon 1.00 -> 1.00; Dark Hole.play 1.58 -> 2.71",
+    "old": 0.5862,
+    "new": 0.5672,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Ancient Fairy Dragon.keep 0.00 -> 126.16; Number 106: Giant Hand.chain 0.81 -> 1.33; Qliphort Stealth.chain 1.00 -> 1.53",
+    "old": 0.5707,
+    "new": 0.5707,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Compulsory Evacuation Device.chain 0.51 -> 1.43",
+    "old": 0.5276,
+    "new": 0.5224,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Qliphort Helix.play 1.00 -> 0.20",
+    "old": 0.5655,
+    "new": 0.5603,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Forbidden Lance.pick 0.00 -> 1316.17",
+    "old": 0.5345,
+    "new": 0.5328,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Qliphort Shell.chain 1.00 -> 1.13; Number 103: Ragnazero.play 1.82 -> 0.83; Qliphort Stealth.keep 1755.43 -> -648.33",
+    "old": 0.5828,
+    "new": 0.5793,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Qliphort Stealth.play 1.00 -> 2.26",
+    "old": 0.5931,
+    "new": 0.6103,
+    "kept": true
+   },
+   {
+    "iteration": 29,
+    "change": "Qliphort Shell.keep 1403.43 -> 2403.52; Gagaga Cowboy.pick 0.00 -> 1621.41",
+    "old": 0.5603,
+    "new": 0.5603,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Number 11: Big Eye.play 0.89 -> 0.44; Solemn Strike.play 1.00 -> 2.87; Forbidden Lance.keep -702.45 -> -1417.92",
+    "old": 0.5897,
+    "new": 0.5948,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Fiendish Chain.pick 0.00 -> -1273.48; Number 101: Silent Honor ARK.aim +1 -> -1",
+    "old": 0.5897,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "chain_vs_attack 0.81 -> 0.47; chain_opp_turn 0.00 -> 0.00; attack_margin 137.10 -> 352.74",
+    "old": 0.6017,
+    "new": 0.5638,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "chain_vs_opponent 0.65 -> 0.73; Qliphort Carrier.pick 0.00 -> 46.14",
+    "old": 0.5431,
+    "new": 0.5534,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Qliphort Helix.keep 0.00 -> 2044.12; Abyss Dweller.chain 1.00 -> 1.40",
+    "old": 0.5569,
+    "new": 0.5569,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Diamond Dire Wolf.keep 469.38 -> -1127.76; chain_on_own 0.00 -> 0.10; attack_margin 137.10 -> 49.04",
+    "old": 0.6017,
+    "new": 0.5948,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Skill Drain.pick 0.00 -> -497.77",
+    "old": 0.5724,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Solemn Warning.chain 1.00 -> 1.32",
+    "old": 0.5828,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Bottomless Trap Hole.keep 0.00 -> 232.00",
+    "old": 0.5966,
+    "new": 0.5966,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Number 106: Giant Hand.pick 0.00 -> -400.94; Scrap Dragon.play 1.00 -> 0.43",
+    "old": 0.5672,
+    "new": 0.5672,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Stardust Dragon.play 1.00 -> 0.59",
+    "old": 0.6103,
+    "new": 0.6103,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Skill Drain.play 1.00 -> 1.02; Forbidden Lance.chain 1.00 -> 0.47",
+    "old": 0.5431,
+    "new": 0.5448,
+    "kept": true
+   },
+   {
+    "iteration": 42,
+    "change": "Qliphort Stealth.keep 1755.43 -> 1717.30; Compulsory Evacuation Device.chain 0.51 -> 0.24",
+    "old": 0.5983,
+    "new": 0.6017,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "chain_own_turn 0.18 -> 0.27",
+    "old": 0.5966,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Black Rose Dragon.chain 1.00 -> 2.06; Scrap Dragon.keep 0.00 -> 1524.26",
+    "old": 0.5655,
+    "new": 0.5655,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "set_below_atk 1500.00 -> 1397.04",
+    "old": 0.569,
+    "new": 0.569,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Abyss Dweller.pick 0.00 -> 1121.21",
+    "old": 0.5431,
+    "new": 0.5431,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Torrential Tribute.pick 0.00 -> 808.95; Solemn Warning.keep 342.41 -> 978.60; Gagaga Cowboy.chain 1.00 -> 1.24",
+    "old": 0.5517,
+    "new": 0.5534,
+    "kept": true
+   },
+   {
+    "iteration": 48,
+    "change": "Fiendish Chain.pick 0.00 -> -739.74",
+    "old": 0.6224,
+    "new": 0.6241,
+    "kept": true
+   },
+   {
+    "iteration": 49,
+    "change": "chain_opp_turn 0.00 -> 0.00; attack_margin 137.10 -> -735.22",
+    "old": 0.6086,
+    "new": 0.6034,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Qliphort Carrier.aim +1 -> +0; Number 106: Giant Hand.chain 0.81 -> 1.03",
+    "old": 0.5638,
+    "new": 0.5638,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "set_below_atk 1500.00 -> 1169.92; Number 103: Ragnazero.aim +1 -> -1",
+    "old": 0.5776,
+    "new": 0.5776,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Wiretap.play 1.00 -> 0.59; chain_vs_summon 1.00 -> 0.86",
+    "old": 0.5983,
+    "new": 0.5948,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Pot of Duality.play 3.99 -> 2.62; Breakthrough Skill.keep 0.00 -> -1785.27",
+    "old": 0.5879,
+    "new": 0.5845,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Qliphort Shell.pick 953.87 -> 1415.88; Diamond Dire Wolf.keep 469.38 -> 636.35",
+    "old": 0.5914,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Scrap Dragon.chain 1.69 -> 2.04",
+    "old": 0.5966,
+    "new": 0.5966,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "chain_vs_attack 0.81 -> 0.67; Bottomless Trap Hole.play 1.00 -> 1.54; Qliphort Stealth.aim +1 -> -1",
+    "old": 0.5983,
+    "new": 0.5862,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Number 106: Giant Hand.pick 0.00 -> -1074.13",
+    "old": 0.5724,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "chain_own_turn 0.18 -> 0.30",
+    "old": 0.6,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "chain_vs_opponent 0.65 -> 0.42",
+    "old": 0.5586,
+    "new": 0.5655,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Breakthrough Skill.keep 0.00 -> 724.48; Number 101: Silent Honor ARK.aim +1 -> +0; Saqlifice.chain 1.48 -> 0.90",
+    "old": 0.5707,
+    "new": 0.5707,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Breakthrough Skill.play 1.45 -> 10.02; Qliphort Stealth.play 2.26 -> 0.76; attack_margin 137.10 -> 201.41",
+    "old": 0.5983,
+    "new": 0.5741,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Fiendish Chain.aim +1 -> -1",
+    "old": 0.6069,
+    "new": 0.5638,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Mystical Space Typhoon.play 0.45 -> 0.50",
+    "old": 0.5552,
+    "new": 0.5552,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Dimensional Prison.pick 0.00 -> 1879.70; Torrential Tribute.play 2.94 -> 2.73; Number 11: Big Eye.play 0.89 -> 1.51",
+    "old": 0.5776,
+    "new": 0.5759,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Dimensional Prison.keep 1002.56 -> -428.09; Castel, the Skyblaster Musketeer.pick 0.00 -> -1206.88; Dimensional Prison.keep -428.08 -> -584.72",
+    "old": 0.5362,
+    "new": 0.5362,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "set_below_atk 1500.00 -> 1513.80; Compulsory Evacuation Device.pick 0.00 -> 599.68",
+    "old": 0.5759,
+    "new": 0.5759,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Stardust Dragon.keep 0.00 -> 483.10; Scrap Dragon.play 1.00 -> 1.66",
+    "old": 0.581,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Number 106: Giant Hand.play 2.24 -> 2.67",
+    "old": 0.5845,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "chain_vs_opponent 0.65 -> 0.45; Qliphort Scout.pick 1300.77 -> 1721.45; set_below_atk 1500.00 -> 1896.75",
+    "old": 0.6034,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Qliphort Carrier.play 1.00 -> 1.20; Fiendish Chain.chain 1.00 -> 1.51",
+    "old": 0.581,
+    "new": 0.5897,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Qliphort Shell.keep 1403.43 -> 1430.89",
+    "old": 0.5966,
+    "new": 0.5966,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "chain_vs_opponent 0.65 -> 0.72",
+    "old": 0.5793,
+    "new": 0.5793,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Gagaga Cowboy.play 2.31 -> 1.70; chain_own_turn 0.18 -> 0.25; battle_eagerness 1.85 -> 1.50",
+    "old": 0.5724,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Scrap Dragon.pick 0.00 -> -649.24; Qliphort Helix.aim +1 -> -1; Diamond Dire Wolf.aim -1 -> +0",
+    "old": 0.5672,
+    "new": 0.5672,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Torrential Tribute.pick 808.95 -> 1729.12; Lightning Chidori.chain 1.00 -> 1.06",
+    "old": 0.5741,
+    "new": 0.5759,
+    "kept": true
+   },
+   {
+    "iteration": 76,
+    "change": "Solemn Strike.play 1.00 -> 7.26; Ancient Fairy Dragon.chain 1.00 -> 0.95; Gagaga Cowboy.keep 0.00 -> 629.35",
+    "old": 0.5707,
+    "new": 0.5724,
+    "kept": true
+   },
+   {
+    "iteration": 77,
+    "change": "Mystical Space Typhoon.pick 0.00 -> -506.90; chain_own_turn 0.18 -> 0.16; Forbidden Lance.pick 0.00 -> 256.60",
+    "old": 0.5879,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "attack_margin 137.10 -> 85.06; Solemn Strike.keep 0.00 -> -755.64; Dark Hole.pick 0.00 -> 2291.22",
+    "old": 0.5603,
+    "new": 0.5638,
+    "kept": true
+   },
+   {
+    "iteration": 79,
+    "change": "Stardust Dragon.play 1.00 -> 0.91; chain_on_own 0.00 -> 0.13",
+    "old": 0.6207,
+    "new": 0.6069,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Solemn Warning.play 1.00 -> 2.31",
+    "old": 0.6121,
+    "new": 0.6172,
+    "kept": false
+   }
+  ]
+ }
+}
