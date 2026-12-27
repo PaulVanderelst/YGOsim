@@ -1,4 +1,5 @@
 # format personal
+# creator Claude
 # main
 3 Satellarknight Deneb
 3 Satellarknight Altair

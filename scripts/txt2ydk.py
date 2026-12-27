@@ -65,7 +65,7 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
             m = re.match(r"cover\s+(\d+)", word)  # card whose artwork represents the deck in the interface
             if m:
                 cover = m.group(1)
-            m = re.match(r"(family|era|variant|tweak|parent)\s*[:=]?\s+(.+)", line.lstrip("#").strip(), re.I)
+            m = re.match(r"(family|era|variant|tweak|parent|creator)\s*[:=]?\s+(.+)", line.lstrip("#").strip(), re.I)
             if m:
                 version[m.group(1).lower()] = m.group(2).strip()
             if word in zones:
@@ -97,7 +97,7 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
     old_ydk = os.path.join(deck_dir, base + ".ydk")
     if os.path.exists(old_ydk):
         for raw in open(old_ydk, encoding="utf-8"):
-            m = re.match(r"#(cover|family|era|variant|tweak|parent)\s+(.+)", raw.strip())
+            m = re.match(r"#(cover|family|era|variant|tweak|parent|creator)\s+(.+)", raw.strip())
             if not m:
                 continue
             if m.group(1) == "cover":
@@ -119,7 +119,7 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
             f.write("#format %s\n" % fmt)
         if cover:
             f.write("#cover %s\n" % cover)
-        for k in ("family", "era", "variant", "tweak", "parent"):
+        for k in ("family", "era", "variant", "tweak", "parent", "creator"):
             if k in version:
                 f.write("#%s %s\n" % (k, version[k]))
         f.write("#main\n")

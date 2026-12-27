@@ -1,4 +1,6 @@
 # format personal
+# creator Paul
+# cover 91279700 Evilswarm Ophion
 # main
 1 Rescue Rabbit
 3 Evilswarm Kerykeion

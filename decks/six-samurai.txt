@@ -1,5 +1,6 @@
 # format personal
 # cover 29981921 Legendary Six Samurai - Shi En
+# creator Claude
 # main
 2 Elder of the Six Samurai
 2 Grandmaster of the Six Samurai

@@ -2,6 +2,7 @@
 # family Volcanic
 # era 2013
 # variant Hero
+# creator Paul
 # main
 3 Elemental HERO Shadow Mist
 1 Royal Firestorm Guards

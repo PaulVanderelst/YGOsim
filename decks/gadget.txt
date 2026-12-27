@@ -1,5 +1,6 @@
 # format personal
 # cover 41172955 Green Gadget
+# creator Paul
 # main
 2 Green Gadget
 3 Heroic Challenger - Assault Halberd

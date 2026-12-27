@@ -2,6 +2,7 @@
 # family Yang Zing
 # variant Scrap
 # cover 56746202 Scrap Chimera
+# creator Paul
 # main
 3 Bi'an, Earth of the Yang Zing
 3 Suanni, Fire of the Yang Zing

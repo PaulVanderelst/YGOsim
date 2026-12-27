@@ -1,6 +1,9 @@
 # format personal
 # family gadget
 # variant Machina
+# creator Paul
+# cover 5556499 Machina Fortress
+# parent gadget
 # main
 3 Green Gadget
 3 Red Gadget

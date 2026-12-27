@@ -2,6 +2,7 @@
 # family Madolche
 # variant T.G.
 # cover 293542 T.G. Warwolf
+# creator Paul
 # main
 3 Madolche Anjelly
 2 Madolche Hootcake

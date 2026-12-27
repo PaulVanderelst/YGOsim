@@ -1,5 +1,7 @@
 # format personal
 # cover 89399912 Tempest, Dragon Ruler of Storms
+# creator Claude
+# family Dragon Rulers
 # main
 1 Blaster, Dragon Ruler of Infernos
 1 Tempest, Dragon Ruler of Storms

@@ -2,6 +2,7 @@
 # family Wind-Up
 # variant Mirror Force
 # cover 44095762 Mirror Force
+# creator Claude
 # main
 2 Wind-Up Magician
 3 Wind-Up Shark

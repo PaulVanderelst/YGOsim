@@ -1,4 +1,6 @@
 # format personal
+# creator Paul
+# family Zombie Gogogo
 # main
 1 Blue-Blooded Oni
 2 Dododo Buster

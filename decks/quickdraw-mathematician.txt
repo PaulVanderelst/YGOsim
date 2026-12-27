@@ -3,6 +3,7 @@
 # variant Mathematician
 # parent quickdraw
 # cover 9742784 Jet Synchron
+# creator Paul
 # main
 1 Dandylion
 3 Doppelwarrior

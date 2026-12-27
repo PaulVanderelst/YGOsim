@@ -2,6 +2,7 @@
 # family Koa'ki Meiru
 # variant Drago
 # cover 12435193 Koa'ki Meiru Drago
+# creator Paul
 # main
 2 Cardcar D
 2 Koa'ki Meiru Crusader

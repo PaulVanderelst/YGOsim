@@ -1,6 +1,8 @@
 # format personal
 # family Infernity
 # variant 2015 tournament
+# creator Paul
+# cover 9059700 Infernity Barrier
 # main
 2 Infernity Archfiend
 2 Infernity Mirage

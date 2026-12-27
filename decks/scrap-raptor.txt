@@ -4,6 +4,7 @@
 # era 2015
 # variant Raptor
 # parent scrap
+# creator Paul
 # main
 1 Grandsoil the Elemental Lord
 1 Redox, Dragon Ruler of Boulders

@@ -1,6 +1,10 @@
 # format personal
 # version of Zombie: variant Solitaire
 # cover 94801854 Shiranui Solitaire
+# creator Claude
+# family Zombie
+# variant Solitaire
+# parent zombie
 # main
 3 Shiranui Solitaire
 3 Uni-Zombie

@@ -1,6 +1,7 @@
 # format personal
 # cover 83755611 Baxia, Brightness of the Yang Zing
 # family Yang Zing
+# creator Paul
 # main
 3 Bi'an, Earth of the Yang Zing
 2 Bixi, Water of the Yang Zing

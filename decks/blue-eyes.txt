@@ -1,5 +1,6 @@
 # format personal
 # cover 40908371 Azure-Eyes Silver Dragon
+# creator Paul
 # main
 3 Blue-Eyes White Dragon
 3 Alexandrite Dragon

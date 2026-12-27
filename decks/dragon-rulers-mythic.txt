@@ -1,6 +1,8 @@
 # format personal
 # family Dragon Rulers
 # variant Mythic
+# creator Paul
+# cover 92841002 Mythic Water Dragon
 # main
 3 Mythic Water Dragon
 3 Mythic Tree Dragon

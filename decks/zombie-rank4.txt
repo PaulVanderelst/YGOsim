@@ -1,5 +1,9 @@
 # format personal
 # cover 17259470 Zombie Master
+# creator Claude
+# family Zombie Gogogo
+# variant Rank 4
+# parent zombie-gogogo
 # main
 3 Zombie Master
 3 Mezuki

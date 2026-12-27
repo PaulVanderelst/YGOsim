@@ -2,6 +2,7 @@
 # family Lightsworn
 # variant Dragon Rulers
 # cover 53804307 Blaster, Dragon Ruler of Infernos
+# creator Paul
 # main
 1 Blaster, Dragon Ruler of Infernos
 3 Eclipse Wyvern

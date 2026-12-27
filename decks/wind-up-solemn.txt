@@ -2,6 +2,7 @@
 # family Wind-Up
 # variant Solemn
 # cover 84749824 Solemn Warning
+# creator Claude
 # main
 2 Wind-Up Magician
 3 Wind-Up Shark

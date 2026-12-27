@@ -308,7 +308,7 @@ function sortCards(ids) {
 
 // ------------------------------------------------------------------ decks
 function parseYdk(text, name) {
-  const d = { name, format: "", cover: 0, family: "", era: "", variant: "", tweak: "", parent: "", main: [], extra: [], side: [] };
+  const d = { name, format: "", cover: 0, family: "", era: "", variant: "", tweak: "", parent: "", creator: "", main: [], extra: [], side: [] };
   let zone = "main";
   for (let line of text.split(/\r?\n/)) {
     line = line.trim();
@@ -318,7 +318,7 @@ function parseYdk(text, name) {
     if (line === "!side") { zone = "side"; continue; }
     if (line.startsWith("#format")) { d.format = line.slice(7).trim(); continue; }
     if (line.startsWith("#cover")) { d.cover = parseInt(line.slice(6), 10) || 0; continue; }
-    const vm = line.match(/^#(family|era|variant|tweak|parent)\s+(.*)$/);
+    const vm = line.match(/^#(family|era|variant|tweak|parent|creator)\s+(.*)$/);
     if (vm) { d[vm[1]] = vm[2].trim(); continue; }
     if (line[0] === "#" || line[0] === "!") continue;
     if (/^\d+$/.test(line)) d[zone].push(+line);
@@ -330,6 +330,7 @@ function parseYdk(text, name) {
 //   era (e.g. 2011 / 2015), variant (a twist: "Hero" vs "pure") and tweak (a slight change: "more traps").
 // #parent names the deck a version was made from (used for the card differences).
 const VERSION_KEYS = ["family", "era", "variant", "tweak", "parent"];
+const HEADER_KEYS = [...VERSION_KEYS, "creator"];   // written in the deck file; creator: who made the deck
 const famOf = d => d.family || d.name;
 const eraOf = d => d.era || ((d.format || "").match(/^(\d{4})/) || [])[1] || "";
 const variantOf = d => d.variant || "standard";
@@ -368,13 +369,13 @@ function deckDiff(a, b) {
   return sortCards(out.map(x => x.id)).map(id => out.find(x => x.id === id));
 }
 function toYdk(d) {
-  return ["#created by YGOsim", ...(d.format ? ["#format " + d.format] : []), ...(d.cover ? ["#cover " + d.cover] : []), ...VERSION_KEYS.filter(k => d[k]).map(k => `#${k} ${d[k]}`), "#main", ...d.main, "#extra", ...d.extra, "!side", ...d.side].join("\n") + "\n";
+  return ["#created by YGOsim", ...(d.format ? ["#format " + d.format] : []), ...(d.cover ? ["#cover " + d.cover] : []), ...HEADER_KEYS.filter(k => d[k]).map(k => `#${k} ${d[k]}`), "#main", ...d.main, "#extra", ...d.extra, "!side", ...d.side].join("\n") + "\n";
 }
 function toTxt(d) {
   const out = [];
   if (d.format) out.push("# format " + d.format);
   if (d.cover) out.push(`# cover ${d.cover} ${card(d.cover).name}`);
-  for (const k of VERSION_KEYS) if (d[k]) out.push(`# ${k} ${d[k]}`);
+  for (const k of HEADER_KEYS) if (d[k]) out.push(`# ${k} ${d[k]}`);
   for (const z of ["main", "extra", "side"]) {
     if (!d[z].length && z === "side") continue;
     out.push("# " + z);
@@ -849,13 +850,14 @@ const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + Math.max(1, pa
 // One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
 const deckByName = n => allDecks().find(d => d.name === n);
 const DECK_FILTERS = [["all", "All", () => true], ["mine", "My crate", d => d.mine], ["others", "Other decks", d => !d.mine],
-  ["legal", "Legal", d => !validate(d).length], ["illegal", "Not legal", d => validate(d).length > 0]];
+  ["legal", "Legal", d => !validate(d).length], ["illegal", "Not legal", d => validate(d).length > 0],
+  ["by-paul", "By Paul", d => d.creator === "Paul"], ["by-claude", "By Claude", d => d.creator === "Claude"]];
 const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 // null: no match; "": the deck itself matches; else the name of a card in the deck that matches
 function deckMatch(d, query) {
   const words = plain(query).split(" ").filter(Boolean);
   if (!words.length) return "";
-  const own = plain([d.name, d.family, d.era, d.variant, d.tweak, formatOf(d)?.name || d.format].join(" "));
+  const own = plain([d.name, d.family, d.era, d.variant, d.tweak, d.creator, formatOf(d)?.name || d.format].join(" "));
   if (words.every(w => own.includes(w))) return "";
   for (const id of new Set([...d.main, ...d.extra])) { const nm = plain(card(id).name); if (words.every(w => nm.includes(w))) return card(id).name; }
   return null;
@@ -1072,6 +1074,7 @@ pages.edit = async (app, name) => {
     <div class="head" style="margin-bottom:10px">
       <div class="row"><span id="coverbox"></span>
         <label class="field">Deck name<input id="dname" type="text" value="${esc(d.name)}" placeholder="my-deck" ${existing ? "disabled" : ""}></label>
+        <label class="field" title="Who made the deck">Creator<input id="dcreator" list="creatorlist" value="${esc(d.creator || (existing ? "" : player() || ""))}" placeholder="e.g. Paul"><datalist id="creatorlist">${[...new Set(["Paul", "Claude", ...Store.decks.map(x => x.creator).filter(Boolean)])].map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
         <label class="field">Format<select id="dformat"><option value="">(none)</option>${Store.formats.map(f => `<option value="${esc(f.id)}" ${f.id === d.format ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
         <details class="vedit"><summary>Version${d.family || d.variant || d.tweak ? `: ${esc([d.family, d.era, d.variant, d.tweak].filter(Boolean).join(" · "))}` : ""}</summary><div class="vform">
           <label class="field" title="Decks with the same family are versions of one deck">Family<input data-v="family" list="famlist" value="${esc(d.family)}" placeholder="${esc(d.name || "e.g. volcanic")}"></label>
@@ -1154,6 +1157,7 @@ pages.edit = async (app, name) => {
   $$("input[name=flt]").forEach(r => r.onchange = () => { filter = r.value; drawResults(); });
   $("#dformat").onchange = e => { d.format = e.target.value; dirty = true; drawDeck(); drawResults(); };
   $$("[data-v]").forEach(i => i.oninput = () => { d[i.dataset.v] = i.value.trim(); dirty = true; });
+  $("#dcreator").oninput = e => { d.creator = e.target.value.trim(); dirty = true; };
   $("#import").onclick = () => { $("#importbox").hidden = false; $("#importtext").focus(); };
   $("#cancelimport").onclick = () => $("#importbox").hidden = true;
   $("#doimport").onclick = () => {
@@ -1292,7 +1296,7 @@ pages.deck = async (app, name, params) => {
   const link = t => `#/deck/${encodeURIComponent(name)}${t === "deck" ? "" : "?tab=" + t}`;
   const issues = validate(d);
   app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}</h1>
-      <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div><div class="small" id="dtier">&nbsp;</div></div></div>
+      <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.creator ? `by ${esc(d.creator)} · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div><div class="small" id="dtier">&nbsp;</div></div></div>
     <div class="row deckbtns"><button class="btn" id="crate"></button><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">${ico("edit")} Edit</a><button class="btn" id="archive"></button><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">${ico("play")} Play</a></div></div>
     ${versionTabs(d, x => `#/deck/${encodeURIComponent(x.name)}${tab === "deck" ? "" : "?tab=" + tab}`)}
     <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My duels</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>

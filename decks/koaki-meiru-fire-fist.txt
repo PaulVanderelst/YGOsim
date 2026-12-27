@@ -2,6 +2,7 @@
 # family Koa'ki Meiru
 # variant Fire Fist
 # cover 6353603 Brotherhood of the Fire Fist - Bear
+# creator Paul
 # main
 2 Brotherhood of the Fire Fist - Bear
 2 Brotherhood of the Fire Fist - Gorilla

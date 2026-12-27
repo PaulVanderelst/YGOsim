@@ -2,6 +2,7 @@
 # family Madolche
 # variant Speedroid
 # cover 81275020 Speedroid Terrortop
+# creator Paul
 # main
 3 Madolche Anjelly
 2 Madolche Hootcake

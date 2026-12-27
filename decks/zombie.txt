@@ -1,5 +1,7 @@
 # format personal
 # cover 17259470 Zombie Master
+# creator Claude
+# family Zombie
 # main
 1 Uni-Zombie
 3 Mezuki

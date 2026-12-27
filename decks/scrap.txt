@@ -1,4 +1,5 @@
 # format personal
+# creator Paul
 # main
 1 Redox, Dragon Ruler of Boulders
 2 Scrap Beast

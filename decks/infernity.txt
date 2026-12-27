@@ -1,5 +1,7 @@
 # format personal
 # cover 99177923 Infernity Archfiend
+# creator Claude
+# family Infernity
 # main
 3 Infernity Archfiend
 3 Infernity Necromancer
