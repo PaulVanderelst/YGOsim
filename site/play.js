@@ -123,7 +123,8 @@ window.playPage = async (app, _arg, params) => {
         <span class="fwho">${who}</span><b class="fname">${esc(deckTitle(x))}</b>${verBadge(x) || '<span class="vbadge"></span>'}<small class="fmeta">${[meta, fmt].filter(Boolean).join(" · ")}</small></button></div>`; };
   const drawDecks = () => {
     $("#pdecks").innerHTML = side("me", "Your deck") + `<div class="fvs"><span>VS</span>${matchHtml()}</div>` + side("ai", sel.opp === "claude" ? (sel.cdeck === "choose" ? "Claude · its choice" : "Claude · main deck") : "Computer");
-    $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: sel.ai, onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });
+    // the odds shown are against the deck you will face; "Claude picks" chooses after you, so no odds then
+    $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: sel.opp === "claude" && sel.cdeck === "choose" ? "" : aiName(), onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });
     $("#pai").onclick = () => sel.opp === "claude" ? toast("Claude plays its main deck; choose “Claude picks” to let it choose") : pickDecks({ title: "Computer's deck", selected: [sel.ai], random: true, vs: sel.me, vsIsMine: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
   };
   // matchup of the two chosen decks in the meta tests: your chance
@@ -132,7 +133,7 @@ window.playPage = async (app, _arg, params) => {
   let duels = [];
   const notes = () => {
     const el = $("[data-note=me]", app); if (!el) return;
-    const a = tally(duels.filter(x => x.me === sel.me)), b = tally(duels.filter(x => x.me === sel.me && x.ai === sel.ai));
+    const a = tally(duels.filter(x => x.me === sel.me)), b = tally(duels.filter(x => x.me === sel.me && x.ai === aiName()));
     el.innerHTML = a.n ? `<span>With this deck <b>${score(a)}</b></span>${b.n ? `<span>In this matchup <b>${score(b)}</b></span>` : ""}` : "";
   };
   drawRules(); drawDecks(); notes();
