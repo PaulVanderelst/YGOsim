@@ -1775,12 +1775,15 @@ pages.jobs = async (app) => {
     work.again = () => work(active, jobsOf, loop, heavy, waits);
     const busy = [...jobsOf.values()].flat().filter(j => j.status === "in_progress").length, now = roleCount(lcfg.roles) || +lcfg.workers || 12, N = (Store.decks || []).length, all = N * (N - 1) / 2;
     const some = stale ? stale.length * (N - stale.length) + stale.length * (stale.length - 1) / 2 : 0, partial = stale && stale.length > 0 && stale.length < N * 0.7, test = heavy.length > 0;
-    const b = (id, icon, text, time, off) => `<button class="btn" id="${id}" ${off ? "disabled" : ""}>${ico(icon)} ${text}${time ? ` <small>~${time}</small>` : ""}</button>`;
-    el.innerHTML = `<div class="panel section jwork"><div class="row spread"><h2>Machines</h2><span class="small muted"><b>${busy}</b> of about ${MACHINES} busy</span></div>
-      <div class="jbar"><i style="width:${Math.min(100, Math.round(100 * busy / MACHINES))}%"></i></div>
-      <div class="popt"><span>Learning uses</span><div class="seg" id="jw" role="group" aria-label="Machines for learning">${[6, 12, 18].map(n => `<button type="button" data-w="${n}" aria-pressed="${n === now}">${n}</button>`).join("")}</div></div>
-      <div class="btnrow">${!loop && !waits && !heavy.length ? b("jstart", "run", "Start learning", "") : ""}${partial ? b("jsome", "test", `Test ${stale.length} new deck${stale.length > 1 ? "s" : ""}`, timeText(testMinutes(some, 100, true)), test) : ""}${b("jall", "test", "Test all decks", N ? timeText(testMinutes(all, 100, true)) : "", test || !N)}${b("jexam", "exam", "Strength exam", "90 min", test)}</div>
-      <p class="small muted">${test ? "One test at a time: the buttons come back when it's done." : "A deck test takes 15 machines and learning goes on with 4. The exam pauses learning."} A new number of learning machines counts from the next generation.</p></div>`;
+    const b = (id, icon, text, time, off) => `<button class="btn sm" id="${id}" ${off ? `disabled title="One test at a time"` : ""}>${ico(icon)} ${text}${time ? ` <small>${time}</small>` : ""}</button>`;
+    // who has the machines: one coloured piece per kind of job, the rest is free
+    const shares = active.map(x => ({ x, n: (jobsOf.get(x.id) || []).filter(q => q.status === "in_progress").length })).filter(q => q.n);
+    const kindOf = x => x === loop ? ["learn", "learning"] : heavy.includes(x) ? ["test", esc(jobOf(x).name(x))] : ["site", esc(jobOf(x).name(x))];
+    el.innerHTML = `<div class="panel section jwork"><div class="jwh"><h2>Machines</h2><span class="small muted"><b>${busy}</b>/${MACHINES}</span>
+        <div class="seg" id="jw" role="group" aria-label="Machines for learning" title="Machines for learning, from the next generation">${ico("loop")}${[6, 12, 18].map(n => `<button type="button" data-w="${n}" aria-pressed="${n === now}">${n}</button>`).join("")}</div></div>
+      <div class="mbar" role="img" aria-label="${busy} of about ${MACHINES} machines busy">${shares.map(q => `<i class="${kindOf(q.x)[0]}" style="flex:${q.n}"></i>`).join("")}${busy < MACHINES ? `<i style="flex:${MACHINES - busy}"></i>` : ""}</div>
+      <div class="mleg small muted">${shares.map(q => `<span><i class="${kindOf(q.x)[0]}"></i><b>${q.n}</b> ${kindOf(q.x)[1]}</span>`).join("")}${busy < MACHINES ? `<span><i></i><b>${MACHINES - busy}</b> free</span>` : ""}</div>
+      <div class="btnrow">${!loop && !waits && !heavy.length ? b("jstart", "run", "Learn", "") : ""}${partial ? b("jsome", "test", `${stale.length} new`, timeText(testMinutes(some, 100, true)), test) : ""}${b("jall", "test", `All ${N || ""}`, N ? timeText(testMinutes(all, 100, true)) : "", test || !N)}${b("jexam", "exam", "Exam", "90 min", test)}</div></div>`;
     $$("#jw button").forEach(x => x.onclick = async () => {
       const n = +x.dataset.w; if (n === now || needToken()) return;
       saving = true; $$("#jw button").forEach(y => { y.disabled = true; y.setAttribute("aria-pressed", y === x); });
@@ -1797,8 +1800,8 @@ pages.jobs = async (app) => {
       setTimeout(() => { saving = false; if (location.hash.startsWith("#/jobs")) poll(draw); }, 6000); }; };
     const meta = inputs => startTest({ games: "100", agent: "search", brains: "true", rules: rulesOf(null), seed: String(Math.floor(Math.random() * 100000)), ...inputs });
     start("jstart", "", () => dispatch("self-play.yml", { generations: String(lcfg.generations_per_run || 12), minutes: String(GEN), workers: String(now), roles: lcfg.roles || "" }));
-    start("jsome", `Test ${stale ? stale.length : 0} new or changed decks against all others? Learning goes on with 4 machines.`, () => meta({ name: `${stale.length} new or changed deck${stale.length > 1 ? "s" : ""}`, mode: "gauntlet", decks: stale.join(","), opponents: "all" }));
-    start("jall", `Test all ${N} decks against each other? Learning goes on with 4 machines.`, () => meta({ name: `All ${N} decks`, mode: "round-robin", decks: "all", opponents: "" }));
+    start("jsome", `Test ${stale ? stale.length : 0} new or changed decks against all others? It takes 15 machines; learning goes on with 4.`, () => meta({ name: `${stale.length} new or changed deck${stale.length > 1 ? "s" : ""}`, mode: "gauntlet", decks: stale.join(","), opponents: "all" }));
+    start("jall", `Test all ${N} decks against each other? It takes 15 machines; learning goes on with 4.`, () => meta({ name: `All ${N} decks`, mode: "round-robin", decks: "all", opponents: "" }));
     start("jexam", "Start the strength exam? Learning waits until it's done.", () => dispatch("exam.yml", { games: "8" }));
   };
   const draw = async () => {
@@ -1822,10 +1825,10 @@ pages.jobs = async (app) => {
       const runningLeft = players.filter(j => j.status === "in_progress" && j.started_at).map(j => Math.max(0, GEN + 2 - mins(j.started_at)));
       const total = GEN + MERGE + 3, leftNow = merging ? Math.max(2, MERGE - mins(merge.started_at)) : (runningLeft.length ? Math.max(...runningLeft) : GEN) + MERGE, el = total - leftNow;
       cls = "on"; title = `Learning · generation ${gen ?? ""}`;
-      text = merging ? "Measuring the new version against the best one."
-        : playing || queued ? `${playing} machine${playing === 1 ? "" : "s"} learning${queued ? `, ${queued} waiting for GitHub` : ""}${heavy.length ? `, the others work on ${heavy.map(x => `<b>${esc(jobOf(x).name(x))}</b>`).join(", ")}` : ""}.`
+      text = merging ? ""
+        : playing || queued ? queued ? `${queued} machine${queued === 1 ? "" : "s"} waiting for GitHub.` : ""
         : "Getting the machines ready.";
-      prog = `<div class="jbar"><i style="width:${Math.max(3, Math.min(100, Math.round(100 * el / total)))}%"></i></div><div class="small muted">${merging ? "measuring" : "playing"} · ${queued && !merging ? "the end depends on the machines still waiting" : `about ${span(Math.max(1, leftNow))} left in this generation`}</div>`;
+      prog = `<div class="jbar"><i style="width:${Math.max(3, Math.min(100, Math.round(100 * el / total)))}%"></i></div><div class="small muted">${merging ? "measuring" : "playing"}${queued && !merging ? "" : ` · ~${span(Math.max(1, leftNow))} left`}</div>`;
     } else if (inWindow()) { cls = "pause"; title = "Sunday break"; text = "Updating the meta; learning resumes after."; }
     else if (heavy.length) { cls = "pause"; title = "Paused for your job"; text = `${heavy.map(x => `<b>${esc(jobOf(x).name(x))}</b>`).join(", ")} first; learning resumes after.`; }
     else if (waits) { cls = "pause"; title = "About to start again"; text = ""; }
@@ -1836,7 +1839,7 @@ pages.jobs = async (app) => {
     let rating = null; for (const e of H) if (e.published && e.rating) rating = e.rating;
     $("#jhero").className = "chero";
     $("#jhero").innerHTML = `${best ? `<div class="cbest"><span class="clabel">The computer you play against</span><h2>Generation ${best.generation}</h2>
-        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}<span><b>${pubs.length}</b> better versions so far</span><span>found ${ago(when(best))}</span></div><a class="cstats small" href="#/stats">${ico("chart")} All statistics</a></div>` : ""}
+        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}<span><b>${pubs.length}</b> better versions</span><span>${ago(when(best))}</span></div><a class="cstats small" href="#/stats">${ico("chart")} All statistics</a></div>` : ""}
       <div class="ctrain jhero ${cls}"><h3><span class="jdot"></span>${title}</h3>${text ? `<p>${text}</p>` : ""}${prog}</div>`;
     // ---- generations: wins against the old player per generation (left) and the latest contest of approaches (right)
     const NAMES = { "self-play": ["Self-play", "machines playing themselves"], together: ["All together", "every machine averaged"], lessons: ["With lessons", "all, plus the lessons"] };
