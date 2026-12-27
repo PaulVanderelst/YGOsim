@@ -607,3 +607,37 @@ On the Play page: Opponent = Claude (engine config line "CLAUDE 1"); by default 
 "Claude chooses" (the deck Claude made with the best meta matchup against yours). It joins about one tournament in three with a
 random deck of its own. Duels against it are saved with agent "claude" and counted for Claude on the Players page; Claude reads
 them to improve its judge.
+
+## Why the learning stood still, and the settings that compete (27 Dec 2026)
+
+Paul: the player goes to battle for nothing and uses cards as soon as it can. No rules against that; what in the learning lets it be?
+
+**Truth test** (`learn truth`, runner/truth.h, scripts/truth.py): at contested decisions of the gen-105 network against itself every option,
+also implausible ones, is played to the end 64 times with the same luck. 188 decisions of 41 duels: its choice costs +1.10 +/- 0.96
+points of win chance per decision, about the same where it is 97-100% sure (+1.18 +/- 0.99). Going to battle and responding at once showed
+no measurable cost against itself (few cases: 5 and 22), so self-play gives little reason to unlearn them. The search doesn't correct
+sure mistakes either: it only tries options the network gives at least 3%. The input "the rules would do this" still weighs 3.42 (3.5 at the start).
+
+**The learning step made the network weaker.** One 2-core machine, 22 minutes, from the published network, then 2,800 mirror games against it:
+
+| Settings | Won against its own start |
+|---|---|
+| as the loop did (step 5e-4, no curiosity) | 47.3% +/- 1.9 |
+| curiosity (entropy) 0.02 | 47.0% +/- 1.9 |
+| step shrinking to 5e-5, average of the last half ("steady") | 47.8% +/- 1.9 |
+
+So none of the three improved it, and they don't differ measurably. Averaging 14 machines hid the loss (generations 106-122: 48-51%).
+The candidates were also chosen on 336 games (+/- 5.5 points), while a generation gains a point at most: mostly luck.
+
+**Changed:**
+- The learning settings compete (scripts/ways.py, state/ways.json): the self-play machines are divided over four sets of settings
+  (plain, steady, curious, patient), 3 machines each, the rest to the best. Each is measured with the same number of machines;
+  results add up over generations. A clearly worse one is replaced by a variation of the best, so the search for better settings goes on
+  by itself. history.json: "ways", "way_change". Needs at least 2 machines per way; with fewer the loop learns but doesn't compare.
+- Every way is also a candidate. Candidates play 24 games per deck instead of 6, the final comparison 80 instead of 24
+  (about +/- 2.7 and +/- 1 points), so smaller real gains can be published. Costs a few minutes per generation.
+- `learn train`: `--lr-end`, `--average-from`.
+
+Not proven yet: that one of these settings really improves the network. If after some 20 generations none does, the limit is
+elsewhere; next to try: lessons from play-outs to the end that include implausible options, removing the "rules would do this" input, a
+bigger network that sees more (its own face-down cards, what was set this turn).

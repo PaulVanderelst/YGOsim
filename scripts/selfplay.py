@@ -9,11 +9,17 @@ state/history.json   one entry per generation
 state/publish.bin    written when the new network is better than the published one
 state/belief.bin     guesser of the opponent's hidden cards (role "belief")
 state/exploiter-K.bin  weakness hunters in progress (role "exploit"); one that clearly beats the best network joins the pool
+state/ways.json      the settings of the self-play machines that compete, with their results (scripts/ways.py)
 state/rating.json    rating of the best network (each better network: + its measured edge, in Elo points)
 """
 import glob, json, math, os, re, shutil, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ways as W
 state, parts = sys.argv[1], sys.argv[2]
 games = sys.argv[sys.argv.index("--games") + 1] if "--games" in sys.argv else "24"
+# Games per deck of the comparisons with the best network. A generation gains about one point at most, so short series picked by luck
+# (until 27 Dec 2026: 336 games per candidate, +/- 5.5 points; the final 2,700 games, +/- 1.9).
+short_games, final_games = (sys.argv[sys.argv.index("--compare") + 1].split(",") if "--compare" in sys.argv else ("24", "80"))
 P = lambda n: os.path.join(state, n)
 os.makedirs(P("pool"), exist_ok=True)
 files = sorted(glob.glob(parts + "/net-*.bin"))
@@ -29,9 +35,10 @@ best_net = P("published.bin") if os.path.exists(P("published.bin")) else None
 
 # The approaches compete: every generation builds one candidate per way of learning and keeps the strongest.
 #   self-play : average of the machines that played against themselves and the league
+#   way NAME  : only the self-play machines that learned with these settings (scripts/ways.py)
 #   together  : average of every machine (self-play and lesson machines)
 #   lessons   : "together", then trained on the lessons the thinking machines wrote (this generation and the 3 before)
-# Each is tried against the best network on a short series; the winner is then measured properly on other games.
+# Each is tried against the best network; the winner is then measured properly on other games.
 cands = {}
 if roles.get("league"): learn("average", "--out", "/tmp/c-self-play.bin", *roles["league"]); cands["self-play"] = "/tmp/c-self-play.bin"
 if len(roles) > 1 or not cands: learn("average", "--out", "/tmp/c-together.bin", *files); cands["together"] = "/tmp/c-together.bin"
@@ -44,13 +51,32 @@ if lessons:
         m = re.search(r"learned from (\d+) lessons", out); n_lessons = int(m.group(1)) if m else None
         cands["lessons"] = "/tmp/c-lessons.bin"
     except Exception as e: print("lessons not used:", e)
+def against_best(f, n, seed):
+    learn("eval", "--in", f, "--against", best_net, "--games", str(n), "--mirror", "1", "--seed", str(seed), "--json", "/tmp/c.json")
+    j = json.load(open("/tmp/c.json")); return j["wins"] / j["games"], j["games"]
+
+# The ways of learning, compared with the same number of machines each (an average of more machines is stronger by itself).
+wstate = W.load(state); by_way = {}; way_scores = {}; way_note = None
+for f in roles.get("league", []):
+    t = os.path.join(parts, "way-%s.txt" % re.search(r"-(\d+)\.bin$", f).group(1))
+    if os.path.exists(t): by_way.setdefault(open(t).read().strip(), []).append(f)
 screen = {}
+if best_net and len(by_way) > 1 and min(map(len, by_way.values())) >= 2:
+    same = min(map(len, by_way.values())); played = 0
+    for k, fs in by_way.items():
+        out = "/tmp/w-%s.bin" % k; learn("average", "--out", out, *fs[:same])
+        r, played = against_best(out, short_games, gen + 500)
+        way_scores[k] = round(r, 4); print("way %-12s against the best network: %.1f%% of %d games (%d machines each)" % (k, 100 * r, played, same))
+        if len(fs) == same: cands["way " + k], screen["way " + k] = out, round(r, 4)
+        else: learn("average", "--out", "/tmp/c-%s.bin" % k, *fs); cands["way " + k] = "/tmp/c-%s.bin" % k
+    way_note = W.record(wstate, {k.replace("-", " "): v for k, v in way_scores.items()}, played)
+    if way_note: print(way_note)
+W.save(state, wstate)
 if best_net and len(cands) > 1:
-    short = str(max(4, int(games) // 4))
     for k, f in cands.items():
-        learn("eval", "--in", f, "--against", best_net, "--games", short, "--mirror", "1", "--seed", str(gen + 500), "--json", "/tmp/c.json")
-        j = json.load(open("/tmp/c.json")); screen[k] = round(j["wins"] / j["games"], 4)
-        print("candidate %-9s against the best network: %.1f%% of %d games" % (k, 100 * screen[k], j["games"]))
+        if k in screen: continue
+        r, n = against_best(f, short_games, gen + 500); screen[k] = round(r, 4)
+        print("candidate %-9s against the best network: %.1f%% of %d games" % (k, 100 * r, n))
 chosen = max(screen, key=screen.get) if screen else next(iter(cands))
 shutil.copy(cands[chosen], P("new.bin"))
 print("chosen: %s" % chosen)
@@ -70,11 +96,13 @@ if "expert" in roles and "league" in roles:
 entry = {"generation": gen, "time": time.strftime("%Y-%m-%d %H:%M"), "machines": len(files), "roles": {k: len(v) for k, v in roles.items()},
          "vs_rules": round(w / n, 4), "games": n, "expert_vs_league": compare, "decks": decks, "chosen": chosen}
 if screen: entry["candidates"] = screen
+if way_scores: entry["ways"] = way_scores
+if way_note: entry["way_change"] = way_note
 if n_lessons: entry["lessons"] = n_lessons
 better = not best_net and w / n > 0.53
 if best_net:
-    w2, n2, _ = measure(best_net)
-    entry["vs_published"] = round(w2 / n2, 4)
+    r2, n2 = against_best(P("new.bin"), final_games, gen); w2 = r2 * n2
+    entry["vs_published"] = round(w2 / n2, 4); entry["vs_published_games"] = n2
     better = w2 / n2 > 0.5 + 0.8 / n2 ** 0.5   # clearly more than half: only then does it replace the best
 # Only a network at least as good as the best one is learned on; otherwise the next generation starts again from the best,
 # so that learning cannot drift downhill (generations 34-73 did: each started from a slightly worse one).
@@ -127,7 +155,6 @@ if not entry["discarded"] and (gen % 3 == 0 or gen == 1):
 xs = sorted(glob.glob(P("pool/x*.bin")))
 while len(xs) > 4: os.remove(xs.pop(0))   # the 4 newest weakness hunters stay in the league
 try:     # what the machines played, for the statistics page
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import played
     entry["played"] = played.of_parts(parts)
 except Exception as e: print("played games not counted:", e)
@@ -138,6 +165,7 @@ if "vs_published" in entry: print("\nAgainst the best network so far: %.1f%%" % 
 if entry.get("rating"): print("\nRating: %.0f (best so far %.0f)" % (entry["rating"], rating["published"]))
 if entry.get("belief"): b = entry["belief"]; print("\nHidden-card guesser: error %.3f, equal chances %.3f" % (b.get("guess_error", 0), b.get("equal_chances_error", 0)))
 if entry["exploiters"]: print("\nWeakness hunters against the best network: " + ", ".join("%.0f%%" % (100 * v) for v in entry["exploiters"].values()))
+if way_note: print("\nLearning settings: " + way_note)
 if screen: print("\nCandidates against the best network (short series): " + ", ".join("%s %.0f%%" % (k, 100 * v) for k, v in screen.items()) + " · chosen: " + chosen)
 print("\n" + ("Published: players use it now." if better else "Not kept: weaker than the best network. The next generation starts again from the best one." if entry["discarded"] else "Not published (not clearly better), but as good as the best: learning goes on from here."))
 print("\n| Deck | Win rate |\n|---|---|\n" + "\n".join("| %s | %.0f%% |" % (k, 100 * v) for k, v in sorted(decks.items(), key=lambda x: -x[1])))

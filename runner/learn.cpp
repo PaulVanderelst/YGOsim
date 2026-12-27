@@ -15,6 +15,7 @@
 #include <thread>
 #include "net.h"
 #include "search.h"
+#include "truth.h"
 #include "expert.h"
 #include "claude.h"
 using namespace ygosim;
@@ -520,6 +521,32 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	return 0;
 }
 
+// ---------------------------------------------------------------- mode "truth": how good are the network's choices really? (truth.h)
+static int truth_mode(Net& net, Args& a, const Num& num, const std::vector<int>& all, int threads, uint64_t seed) {
+	g_search.net = &net; g_search.fair = true; g_search.horizon = 1000; g_game_seconds = 1e6;
+	double minutes = num("minutes", 10); auto t0 = std::chrono::steady_clock::now();
+	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
+	std::vector<pid_t> kids; std::string out = a.count("out") ? a["out"] : "truth";
+	for (int k = 0; k < threads; k++) {   // one process per core: the play-outs copy the whole program
+		fflush(nullptr); pid_t pid = fork();
+		if (pid) { kids.push_back(pid); continue; }
+		FILE* f = fopen((out + "." + std::to_string(k)).c_str(), "w"); alarm((unsigned)(minutes * 60 + 60));
+		for (uint64_t g = 0; secs() < minutes * 60; g++) {
+			uint64_t x = seed * 1000003ULL + (uint64_t)k * 100000007ULL + g * 7919ULL, id = x; Seat st[2];
+			for (int p = 0; p < 2; p++) st[p].deck = all[(size_t)(splitmix(x) % all.size())];
+			for (int p = 0; p < 2; p++) { st[p].net = &net; st[p].make = [&, p](uint64_t sd) -> std::unique_ptr<HeuristicAgent> {
+				auto t = std::make_unique<TruthAgent>(sd, &net, g_brains[(size_t)st[p].deck]); t->temperature = 0;
+				t->brains[0] = &g_brains[(size_t)st[0].deck]; t->brains[1] = &g_brains[(size_t)st[1].deck];
+				t->share = num("share", 0.03); t->per = (int)num("per", 48); t->max_opts = (int)num("options", 6); t->out = f; t->game = id;
+				t->deck = g_decks[(size_t)st[p].deck].name; t->against = g_decks[(size_t)st[1 - p].deck].name; return t; }; }
+			play(st, splitmix(x));
+		}
+		fclose(f); _exit(0);
+	}
+	for (pid_t p : kids) waitpid(p, nullptr, 0);
+	return 0;
+}
+
 // ---------------------------------------------------------------- mode "belief": learn to guess the opponent's hidden cards
 // Fast games (network on both sides); at some questions the situation is kept with the true hidden cards of the opponent.
 static int belief_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, int threads, uint64_t seed) {
@@ -608,7 +635,7 @@ int main(int argc, char** argv) {
 	std::map<std::string, std::string> a; std::vector<std::string> files;
 	for (int i = 2; i < argc; i++) { std::string k = argv[i]; if (k.rfind("--", 0) == 0 && i + 1 < argc) a[k.substr(2)] = argv[++i]; else files.push_back(k); }
 	auto num = [&](const char* k, double d) { return a.count(k) ? std::atof(a[k].c_str()) : d; };
-	if (mode != "train" && mode != "eval" && mode != "average" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit" && mode != "versus") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
+	if (mode != "train" && mode != "eval" && mode != "average" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit" && mode != "truth" && mode != "versus") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
 	g_log_limit = 0;
 	for (auto& f : fs::directory_iterator(a.count("cdb") ? a["cdb"] : "vendor/cdb")) if (f.path().extension() == ".cdb") load_cards(f.path().string());
 	if (mode == "average") {
@@ -686,6 +713,7 @@ int main(int argc, char** argv) {
 	}
 	if (mode == "expert") return expert_mode(net, a, num, codes, all, threads, seed);
 	if (mode == "fit") return fit_mode(net, a, num, threads, seed);
+	if (mode == "truth") return truth_mode(net, a, num, all, threads, seed);
 	if (mode == "versus") return versus_mode(net, a, num, codes, all, seed);
 	if (mode == "belief") return belief_mode(net, a, num, codes, all, threads, seed);
 	// ---- training
@@ -700,9 +728,18 @@ int main(int argc, char** argv) {
 	Adam opt; std::mt19937_64 rng(seed * 77 + 5);
 	auto t0 = std::chrono::steady_clock::now();
 	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
+	// Steady learning: the step size may shrink during the run (--lr-end), and what is saved may be the average of the network over the
+	// last part of the run (--average-from 0.5: the last half) instead of its last, accidental position.
+	const float lr_end = (float)num("lr-end", lr); const double avg_from = num("average-from", 1);
+	std::vector<std::vector<double>> avg; long avg_n = 0;
+	auto save = [&] {
+		if (!avg_n) { net.save_file(a["out"], false); return; }
+		Net m = net; for (size_t k = 0; k < m.p.size(); k++) for (size_t i = 0; i < m.p[k].w.size(); i++) m.p[k].w[i] = (float)(avg[k][i] / (double)avg_n);
+		m.refresh(); m.save_file(a["out"], false);
+	};
 	long games = 0, decisions = 0;
 	double rw = 0; int rn = 0;            // running score against the rule-based player (with exploration)
-	g_stuck = [&] { net.save_file(a["out"], false); };  // the network is not being changed while games are played
+	g_stuck = [&] { save(); };  // the network is not being changed while games are played
 	watchdog(60);
 	for (int it = 1; secs() < minutes * 60; it++) {
 		std::atomic<int> next{0}; std::mutex mu; std::vector<Decision> data;
@@ -730,14 +767,20 @@ int main(int argc, char** argv) {
 		g_watch = false;
 		double tl = secs();
 		if (data.size() < 100) continue;
-		PpoStats s = ppo(net, opt, data, threads, (int)num("epochs", 4), (size_t)num("minibatch", 2048), it <= warm ? 1e-3f : lr, ent, rng, it <= warm);
+		const double done = std::min(1.0, secs() / (minutes * 60)); const float now = lr + (lr_end - lr) * (float)done;
+		PpoStats s = ppo(net, opt, data, threads, (int)num("epochs", 4), (size_t)num("minibatch", 2048), it <= warm ? 1e-3f : now, ent, rng, it <= warm);
 		games += batch; decisions += (long)data.size();
+		if (done >= avg_from) {
+			if (avg.empty()) for (auto& q : net.p) avg.emplace_back(q.w.size(), 0.0);
+			for (size_t k = 0; k < avg.size(); k++) for (size_t i = 0; i < avg[k].size(); i++) avg[k][i] += net.p[k].w[i];
+			avg_n++;
+		}
 		rw = 0.9 * rw + w; rn = (int)(0.9 * rn) + wn;
 		if (it % 10 == 1) printf("%5.1f min  round %d  games %ld  decisions %ld  vs rules %.1f%%  value error %.3f of %.3f  entropy %.2f  kl %.4f  play %.0fs learn %.0fs%s\n", secs() / 60, it, games, decisions,
 			100 * rw / std::max(1, rn), s.vloss / (double)s.n, s.var, s.ent / (double)s.n, s.kl / (double)s.n, tl - tp, secs() - tl, err ? " (engine errors)" : ""), fflush(stdout);
-		if (it % 20 == 0) net.save_file(a["out"], false);
+		if (it % 20 == 0) save();
 	}
-	net.save_file(a["out"], false);
+	save();
 	printf("done: %ld games, %ld decisions\n", games, decisions);
 	return 0;
 }

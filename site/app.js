@@ -1861,15 +1861,16 @@ pages.jobs = async (app) => {
       const C = H.filter(e => e.candidates), lc = C[C.length - 1];
       let contest = "";
       if (lc) {
-        const tally = {}; for (const e of C) tally[e.chosen] = (tally[e.chosen] || 0) + 1;
+        const tally = {}; for (const e of C) { const k = NAMES[e.chosen] ? e.chosen : "way"; tally[k] = (tally[k] || 0) + 1; }
         const vals = Object.values(lc.candidates), clo = Math.min(.44, ...vals) - .01, chi = Math.max(.56, ...vals) + .01, CX = v => (100 * (v - clo) / (chi - clo)).toFixed(1);
         const res = lc.published ? ["good", "better: players use it now"] : lc.discarded ? ["bad", "weaker: the next one starts again from the best"] : ["", "as good, not clearly better: learning goes on from it"];
         const hunt = lc.exploiters ? Math.max(...Object.values(lc.exploiters)) : null;
-        contest = `<div class="gcontest"><div class="small muted gcap">Generation ${lc.generation} · ${ago(when(lc))} · three ways of learning against the best</div>
-          <div class="cbars" style="--mid:${CX(.5)}%">${Object.entries(lc.candidates).map(([k, v]) => `<div class="cbar ${k === lc.chosen ? "on" : ""}" title="${(NAMES[k] || ["", ""])[1]}"><span class="cname"><b>${(NAMES[k] || [k])[0]}</b></span><span class="ctrack"><i style="width:${CX(v)}%"></i></span><b class="cval">${pct(v, 0)}</b></div>`).join("")}</div>
+        contest = `<div class="gcontest"><div class="small muted gcap">Generation ${lc.generation} · ${ago(when(lc))} · ways of learning against the best</div>
+          <div class="cbars" style="--mid:${CX(.5)}%">${Object.entries(lc.candidates).map(([k, v]) => `<div class="cbar ${k === lc.chosen ? "on" : ""}" title="${(NAMES[k] || ["", ""])[1]}"><span class="cname"><b>${esc((NAMES[k] || [k.replace(/^way (.)/, (m, c) => c.toUpperCase()).replace(/-/g, " ")])[0])}</b></span><span class="ctrack"><i style="width:${CX(v)}%"></i></span><b class="cval">${pct(v, 0)}</b></div>`).join("")}</div>
           <div class="cres ${res[0]}"><b>${pct(lc.vs_published, 1)}</b> against the best on more games: ${res[1]}.</div>
           <div class="gfacts small muted"><span><b>${pct(lc.vs_rules, 0)}</b> against the old player</span>${hunt != null ? `<span><b>${pct(hunt, 0)}</b> weakness hunter</span>` : ""}</div>
-          <div class="ctally small muted">Chosen so far: ${Object.keys(NAMES).map(k => `<span>${NAMES[k][0]} <b>${tally[k] || 0}</b></span>`).join("")}</div></div>`;
+          <div class="ctally small muted">Chosen so far: ${Object.keys(NAMES).map(k => `<span>${NAMES[k][0]} <b>${tally[k] || 0}</b></span>`).join("")}${tally.way ? `<span>One setting <b>${tally.way}</b></span>` : ""}</div>
+          ${lc.way_change ? `<div class="small muted">New learning setting tried: ${esc(lc.way_change)}</div>` : ""}</div>`;
       }
       $("#jprog").innerHTML = `<div class="panel section"><h2>Generations</h2><div class="ggrid">${chart}${contest}</div></div>`;
     }
@@ -1941,7 +1942,7 @@ pages.stats = async (app) => {
   const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
   const decks = names.map(n => { const v = good.map(e => (e.decks || {})[n]).filter(q => q != null); return { n, now: v.length ? avg(v.slice(-LAST)) : null, gain: v.length >= 2 * LAST ? avg(v.slice(-LAST)) - avg(v.slice(0, LAST)) : null, k: v.length }; }).filter(q => q.now != null).sort((a, b) => a.now - b.now);
   const outcome = e => e.published ? '<span class="tag good">better version</span>' : e.discarded ? '<span class="tag bad">not kept</span>' : '<span class="tag grey">kept learning</span>';
-  const last = H[H.length - 1], years = T.games * 20 / 60 / 24 / 365, CH = { "self-play": "Self-play", together: "All together", lessons: "With lessons" };
+  const last = H[H.length - 1], years = T.games * 20 / 60 / 24 / 365, CH = { "self-play": "Self-play", together: "All together", lessons: "With lessons" }, chName = k => CH[k] || esc(k.replace(/^way (.)/, (m, c) => c.toUpperCase()).replace(/-/g, " "));
   const deckRow = q => { const d = allDecks().length && deckByName(q.n);
     return `<div class="sdeck">${d ? `<span class="tdk">${deckArt(d)}</span>` : ""}<span class="sdn">${d ? esc(d.family || q.n) : esc(q.n)}${d && d.variant ? `<small>${esc(d.variant)}</small>` : ""}</span><span class="sdbar"><i style="width:${Math.round(100 * q.now)}%"></i></span><b>${pct(q.now, 0)}</b><span class="sdg ${q.gain == null ? "muted" : q.gain >= .09 ? "pos" : q.gain <= -.09 ? "neg" : "muted"}">${q.gain == null ? "new" : (q.gain >= 0 ? "+" : "−") + Math.abs(100 * q.gain).toFixed(0)}</span></div>`; };
   const pubRow = e => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${pct(e.vs_published, 1)}</td><td class="num">${pct(e.vs_rules, 0)}</td></tr>`;
@@ -1966,7 +1967,7 @@ pages.stats = async (app) => {
       ${P.length > 6 ? `<details class="smore"><summary class="small">${P.length - 6} older ones</summary><table><tbody>${P.slice(6).map(pubRow).join("")}</tbody></table></details>` : ""}</div>
     <div class="panel section"><h2>How well it plays each deck</h2><p class="small muted">Wins against the old rule-based player with the same deck, last ${LAST} generations (±9 points). Weakest first; the change is against the deck's first ${LAST} generations.</p>
       <div class="sdecks" style="--rows:${Math.ceil(decks.length / 2)}">${decks.map(deckRow).join("")}</div></div>
-    <details class="panel section"><summary><b>All ${N} generations</b></summary><div class="lscroll"><table><thead><tr><th>#</th><th>Finished</th><th class="num">Duels</th><th>Approach</th><th class="num">vs best</th><th>Result</th></tr></thead><tbody>${[...G].reverse().map(({ e, p, sum }) => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${p ? short(sum.games) : "–"}</td><td>${e.chosen ? CH[e.chosen] || esc(e.chosen) : '<span class="muted">–</span>'}</td><td class="num">${pct(e.vs_published, 1)}</td><td>${outcome(e)}</td></tr>`).join("")}</tbody></table></div></details>`;
+    <details class="panel section"><summary><b>All ${N} generations</b></summary><div class="lscroll"><table><thead><tr><th>#</th><th>Finished</th><th class="num">Duels</th><th>Approach</th><th class="num">vs best</th><th>Result</th></tr></thead><tbody>${[...G].reverse().map(({ e, p, sum }) => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${p ? short(sum.games) : "–"}</td><td>${e.chosen ? chName(e.chosen) : '<span class="muted">–</span>'}</td><td class="num">${pct(e.vs_published, 1)}</td><td>${outcome(e)}</td></tr>`).join("")}</tbody></table></div></details>`;
 };
 pages.computer = (app, arg, params) => pages.jobs(app, arg, params);
 pages.training = (app, arg, params) => pages.jobs(app, arg, params);  // old links: deck training is gone, the learning loop is on the Computer page
