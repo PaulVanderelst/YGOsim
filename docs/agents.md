@@ -637,9 +637,13 @@ The candidates were also chosen on 336 games (+/- 5.5 points), while a generatio
   results add up over generations. A clearly worse one is replaced by a variation of the best, so the search for better settings goes on
   by itself. history.json: "ways", "way_change". Needs at least 2 machines per way; with fewer the loop learns but doesn't compare.
 - Every way is also a candidate. Candidates play 24 games per deck instead of 6, the final comparison 80 instead of 24
-  (about +/- 2.7 and +/- 1 points), so smaller real gains can be published. Costs a few minutes per generation.
+  (1,344 and 4,480 games: +/- 2.7 and +/- 1.5 points), so smaller real gains can be published. Costs a few minutes per generation.
 - `learn train`: `--lr-end`, `--average-from`.
 
 Not proven yet: that one of these settings really improves the network. If after some 20 generations none does, the limit is
 elsewhere; next to try: lessons from play-outs to the end that include implausible options, removing the "rules would do this" input, a
 bigger network that sees more (its own face-down cards, what was set this turn).
+
+First results: gen 126 (chosen: curious) 49.5% against the best, not kept; gen 127 (chosen: patient) 51.8% +/- 1.5, published, the first
+better version since gen 105 (rating 1204 -> 1216). Average of the two generations: patient 51.4%, curious 50.6%, steady 49.7%, plain (the old
+settings) 47.8%. Merge step: 6 minutes.

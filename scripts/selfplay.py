@@ -18,7 +18,7 @@ import ways as W
 state, parts = sys.argv[1], sys.argv[2]
 games = sys.argv[sys.argv.index("--games") + 1] if "--games" in sys.argv else "24"
 # Games per deck of the comparisons with the best network. A generation gains about one point at most, so short series picked by luck
-# (until 27 Dec 2026: 336 games per candidate, +/- 5.5 points; the final 2,700 games, +/- 1.9).
+# (until 27 Dec 2026: 336 games per candidate, +/- 5.5 points; the final 1,344 games, +/- 2.7).
 short_games, final_games = (sys.argv[sys.argv.index("--compare") + 1].split(",") if "--compare" in sys.argv else ("24", "80"))
 P = lambda n: os.path.join(state, n)
 os.makedirs(P("pool"), exist_ok=True)
