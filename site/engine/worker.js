@@ -222,7 +222,7 @@ self.onmessage = async (ev) => {
       })));
       const c = m.cfg;
       const text = [c.seed, c.flags, c.human, c.main0.join(","), c.extra0.join(","), c.main1.join(","), c.extra1.join(","),
-        c.think ? "THINK 1" : "THINK 0", c.auto ? "AUTO 1" : "AUTO 0", "BRAIN", c.brain || "", "YOUR BRAIN", c.yourBrain || ""].join("\n");
+        c.think ? "THINK 1" : "THINK 0", c.auto ? "AUTO 1" : "AUTO 0", c.claude ? "CLAUDE 1" : "CLAUDE 0", "BRAIN", c.brain || "", "YOUR BRAIN", c.yourBrain || ""].join("\n");
       if (net === null && M._ygs_net) {
         try { const r = await fetch("net.bin" + VERSION); net = r.ok ? new Uint8Array(await r.arrayBuffer()) : false; } catch (e) { net = false; }
       }

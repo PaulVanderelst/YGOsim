@@ -1,0 +1,4 @@
+{
+  "main": "infernoid",
+  "note": "Claude's computer (runner/claude.h): its main deck, played by default on the Play page. 'Claude chooses' picks, among the decks Claude made, the one with the best meta matchup against your deck."
+}

@@ -596,3 +596,14 @@ Chain), mermail 28->39% (no Moulinglacia/Breakthrough Skill; Abyssteus, Abyssmeg
 bujin 50->58%, shaddoll 49->56%, zombie-solitaire 50->55%, burning-abyss 56->61%, six-samurai 52->55%. Unchanged (no clear gain in
 two tries): infernity, zombie, quickdraw, fire-fist, zombie-rank4. The cards the network plays worst are reactive traps
 (Breakthrough Skill, Fiendish Chain, Wiretap, Mind Crush): cutting them for the deck's own engine helped every deck that had them.
+
+## Claude's computer (27 Dec 2026)
+
+A second computer, separate from the learning loop, taught by Claude instead of by self-play (Paul's request): look-ahead with the
+rule-based player in the play-outs and no network, positions judged by runner/claude.h (life points on a square-root scale, card
+advantage weighted by quality, field control, lethal for the player whose turn starts, deck-out, tempo). The learned players do not
+use it: search.h only got an empty hook (g_judge_hook). Measured with `learn versus --a claude --b net` (versus.yml player=claude).
+On the Play page: Opponent = Claude (engine config line "CLAUDE 1"); by default its main deck (site/claude.json: infernoid), or
+"Claude chooses" (the deck Claude made with the best meta matchup against yours). It joins about one tournament in three with a
+random deck of its own. Duels against it are saved with agent "claude" and counted for Claude on the Players page; Claude reads
+them to improve its judge.

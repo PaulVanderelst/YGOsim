@@ -24,6 +24,7 @@
 #include <string>
 #include <unistd.h>
 #include "../runner/search.h"
+#include "../runner/claude.h"
 
 using namespace ygosim;
 
@@ -167,6 +168,7 @@ struct Game {
 	int attempts = 0;
 	// think-ahead opponent
 	bool think = false;     // the opponent looks ahead
+	bool claude = false;    // the opponent is Claude's computer (config line "CLAUDE 1"): look-ahead without the network, Claude's judge
 	bool thinking = false;  // a decision of the opponent is waiting for ygs_choose()
 	std::vector<std::vector<uint8_t>> opts;
 	std::vector<uint8_t> base;
@@ -471,6 +473,7 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 		else if (rest == "YOUR BRAIN") to = &your_brain; // how the play-outs expect you to play your deck
 		else if (rest == "THINK 1") G.think = true;
 		else if (rest == "AUTO 1") G.both = true;
+		else if (rest == "CLAUDE 1") { G.claude = true; G.think = true; }
 		else if (to) *to += rest + "\n";
 	}
 	Brain brain = Brain::parse_kv(brain_text);
@@ -480,7 +483,8 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 	static Book book;
 	book = Book::parse_kv(brain_text);  // "L" and "O" lines of the combo book come with the brain
 	if (g_net_ready) for (auto& l : lists) g_net.add_cards(l);  // cards newer than the network
-	g_search.net = g_net_ready ? &g_net : nullptr;
+	g_search.net = g_net_ready && !G.claude ? &g_net : nullptr;
+	g_judge_hook = G.claude ? claude_value : nullptr;
 	G.ai = std::make_unique<NetAgent>(seed * 31 + 7, g_search.net, brain);
 	G.ai->book = book.empty() ? nullptr : &book;
 	if (G.both) G.ai2 = std::make_unique<NetAgent>(seed * 31 + 13, g_search.net, G.brains[G.human]);

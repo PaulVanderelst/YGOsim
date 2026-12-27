@@ -37,7 +37,12 @@ function create(deck, rounds) {
   const fit = Store.decks.filter(d => d.name !== deck.name && d.main.length >= 40 && d.format === deck.format), pool = shuffle([...fit]);
   if (!fit.length) throw new Error("There is no other deck in this format to play against.");
   while (pool.length < size - 1) pool.push(...shuffle([...fit])); // fewer decks than players: some are brought twice
-  const names = shuffle([...NAMES]), players = shuffle([{ n: player() || OWNER, you: true, deck: snap(deck) }, ...pool.slice(0, size - 1).map((d, i) => ({ n: names[i], deck: snap(d) }))]);
+  const names = shuffle([...NAMES]);
+  const others = pool.slice(0, size - 1).map((d, i) => ({ n: names[i], deck: snap(d) }));
+  // Claude joins about one tournament in three, with a random deck of its own (in this format); you play it as Claude's computer
+  const mine = Store.decks.filter(d => d.creator === "Claude" && !d.archived && d.main.length >= 40 && d.format === deck.format && d.name !== deck.name);
+  if (mine.length && Math.random() < 1 / 3) others[0] = { n: "Claude", claude: true, deck: snap(mine[Math.floor(Math.random() * mine.length)]) };
+  const players = shuffle([{ n: player() || OWNER, you: true, deck: snap(deck) }, ...others]);
   const f = formatOf(deck), m = Array.from({ length: rounds }, (_, r) => Array.from({ length: 2 ** (rounds - 1 - r) }, (_, i) => ({ a: r ? null : 2 * i, b: r ? null : 2 * i + 1, g: [], win: null })));
   T = { id: uid(), at: new Date().toISOString(), who: player() || OWNER, rules: (f && f.rules) || "mr3", rounds, paused: false, players, m, my: null, held: [] };
   save();
@@ -117,6 +122,7 @@ async function playMine(app) {
   if (!T.my || T.my.k !== x.k) { T.my = { k: x.k, games: [], first: Math.random() < 0.5, cur: null, seen: [] }; save(); }
   const my = T.my, mt = YGSPlay.newMatch(T.players[m[me]].deck, T.players[m[op]].deck);
   mt.games = my.games;
+  mt.claude = !!T.players[m[op]].claude;   // your opponent is Claude: its own computer plays
   mt.t = { id: T.id, opp: T.players[m[op]].n, seen: () => my.seen, back: () => tournamentPage(app),
     played(rec, log, { won, draw, over, cur, seen }) {
       if (T !== t) return;
