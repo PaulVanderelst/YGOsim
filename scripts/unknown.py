@@ -24,6 +24,10 @@ def measure(net, state, games=GAMES):
     s, n, decks = run(a + ["--against", net]); f, m, _ = run(a + ["--against", fixed])
     return {"self": round(s, 4), "fixed": round(f, 4), "games": m, "decks": decks}
 
+def fixed_score(net, state, games=20):
+    """only the score against the fixed network, on fewer games: to compare the ways of learning"""
+    return run(["--in", net, "--decks", DECKS, "--forget", "1", "--games", str(games), "--mirror", "1", "--seed", str(SEED + 1), "--against", os.path.join(state, "fixed.bin")])[0]
+
 def noise(games): return 1.96 * math.sqrt(2 * 0.25 / games)       # of the difference between two scores
 def load(state):
     try: return json.load(open(os.path.join(state, "unknown.json")))

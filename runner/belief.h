@@ -17,7 +17,7 @@ namespace bl {
 constexpr int D = 24;   // numbers per card
 constexpr int H = 96;   // hidden size
 constexpr int S = 3;    // places: hand, face-down Spell/Trap, face-down monster
-constexpr int Z = nn::Z, G = nn::G, A = nn::A;
+constexpr int Z = nn::Z, G = nn::G, A = nn::A0;   // the first A0 properties of the policy network's table
 
 struct Sample {
 	nn::State s;                                 // the situation (card indexes of the policy network `net`)
@@ -59,7 +59,7 @@ struct Belief {
 		uint32_t i = idx(nn::Net::canon(code));
 		for (int d = 0; d < D; d++) e[d] = p[E].w[(size_t)i * D + d];
 		uint16_t ni = net.idx(code);
-		const float* a = &net.attr[(size_t)ni * A];
+		const float* a = &net.attr[(size_t)ni * nn::A];
 		for (int b = 0; b < A; b++) if (a[b]) for (int d = 0; d < D; d++) e[d] += a[b] * p[T].w[(size_t)b * D + d];
 	}
 
@@ -139,7 +139,7 @@ struct Belief {
 		auto put_emb = [&](uint32_t code, const float* de) {
 			uint32_t i = idx(nn::Net::canon(code));
 			for (int d = 0; d < D; d++) g[E][(size_t)i * D + d] += de[d];
-			const float* a = &net.attr[(size_t)net.idx(code) * A];
+			const float* a = &net.attr[(size_t)net.idx(code) * nn::A];
 			for (int b = 0; b < A; b++) if (a[b]) for (int d = 0; d < D; d++) g[T][(size_t)b * D + d] += a[b] * de[d];
 		};
 		for (size_t k = 0; k < x.cand.size(); k++) put_emb(x.cand[k], dce[k].data());

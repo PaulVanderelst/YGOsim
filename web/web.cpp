@@ -114,6 +114,12 @@ static bool web_load_script(OCG_Duel duel, const std::string& name) {
 	}
 	return OCG_LoadScript(duel, it->second.data(), (uint32_t)it->second.size(), name.c_str()) != 0;
 }
+// Text of a script, for reading what the cards do (runner/cardfx.h)
+static std::string web_script_source(const std::string& name) {
+	auto it = g_scripts.find(name);
+	if (it == g_scripts.end()) { char* s = js_script(name.c_str()); if (!s) return ""; it = g_scripts.emplace(name, std::string(s)).first; free(s); }
+	return it->second;
+}
 static int web_script_reader(void*, OCG_Duel duel, const char* name) {
 	std::string n(name);
 	auto p = n.find_last_of("/\\");
@@ -320,7 +326,7 @@ static void handle_message(uint8_t t, const uint8_t* pl, size_t pln) {
 		r.get<uint8_t>(); r.get<uint32_t>(); uint64_t desc = r.get<uint64_t>();
 		uint8_t who = tc <= 1 ? tc : l.con;
 		v.chain.push_back(who);
-		v.on_chaining(code, who);
+		v.on_chaining(code, who, desc);
 		v.summoned_by = 2;
 		event("{\"t\":\"chain\",\"p\":" + std::to_string(who) + ",\"c\":" + std::to_string(code) + ",\"d\":" + std::to_string(desc) +
 		      ",\"o\":" + std::to_string(l.con) + ",\"l\":" + std::to_string(l.loc) + ",\"s\":" + std::to_string(l.seq) + "}");
@@ -544,6 +550,7 @@ EMSCRIPTEN_KEEPALIVE int ygs_start(const char* config) {
 // The learned player's network (site/engine/net.bin); call it before ygs_start. n = 0: play by the rules only.
 EMSCRIPTEN_KEEPALIVE int ygs_net(const uint8_t* p, int n) {
 	g_card_fallback = web_card;
+	fx::g_script_source = web_script_source;
 	g_net_ready = n > 0 && g_net.load((const char*)p, (size_t)n);
 	return g_net_ready ? 1 : 0;
 }

@@ -92,6 +92,7 @@ static double g_explore_any = 0, g_explore_extra = 0;
 struct Seat { int deck; const Net* net; double temp; std::vector<Decision>* rec; long decided = 0, differs = 0; Audit* audit = nullptr;
 	std::function<std::unique_ptr<HeuristicAgent>(uint64_t)> make;   // another kind of player (thinking players in mode "expert")
 	std::function<void(const GameView&, uint8_t)>* observe = nullptr; // sees every question (mode "belief")
+	const std::vector<uint8_t>* forgot = nullptr;                     // cards it doesn't know in this game (by the network's card number)
 };
 static double g_game_seconds = 20;   // a game that takes longer: the player whose turn it is loses (stalling)
 
@@ -103,7 +104,7 @@ static double play(Seat seat[2], uint64_t seed) {
 	for (int p = 0; p < 2; p++) {
 		uint64_t s = seed * 7919 + (p ? 101 : 13);
 		if (seat[p].make) ag[p] = seat[p].make(s);
-		else if (seat[p].net) { auto a = std::make_unique<NetAgent>(s, seat[p].net, g_brains[seat[p].deck]); a->temperature = seat[p].temp; a->explore_any = g_explore_any; a->explore_extra = g_explore_extra; a->record = seat[p].rec; a->observe = seat[p].observe; na[p] = a.get(); ag[p] = std::move(a); }
+		else if (seat[p].net) { auto a = std::make_unique<NetAgent>(s, seat[p].net, g_brains[seat[p].deck]); a->temperature = seat[p].temp; a->explore_any = g_explore_any; a->explore_extra = g_explore_extra; a->record = seat[p].rec; a->observe = seat[p].observe; a->forgot = seat[p].forgot; na[p] = a.get(); ag[p] = std::move(a); }
 		else ag[p] = std::make_unique<HeuristicAgent>(s, g_brains[seat[p].deck]);
 		if (!g_books[seat[p].deck].empty() && (!g_book_only || seat[p].net == g_book_only)) ag[p]->book = &g_books[seat[p].deck];
 	}
@@ -136,7 +137,7 @@ static double play(Seat seat[2], uint64_t seed) {
 			case MSG_NEW_PHASE: view.phase = r.get<uint16_t>(); view.summoned_by = 2; if (!(view.phase & (PHASE_BATTLE_STEP | PHASE_DAMAGE | PHASE_DAMAGE_CAL))) view.attack_declared = false; break;
 			case MSG_HINT: { uint8_t ht = r.get<uint8_t>(), hp = r.get<uint8_t>(); uint64_t d = r.get<uint64_t>(); if (ht == HINT_SELECTMSG && hp <= 1) view.hint[hp] = d; break; }
 			case MSG_SUMMONING: case MSG_SPSUMMONING: case MSG_FLIPSUMMONING: { uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); if (r.ok && l.con <= 1) { view.on_summon(l.con, t == MSG_SUMMONING); if (t == MSG_SPSUMMONING && seat[l.con].audit && exd[l.con].count(code)) seat[l.con].audit->extra[code]++; } break; }
-			case MSG_CHAINING: { uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); uint8_t tc = r.get<uint8_t>(); uint8_t w = tc <= 1 ? tc : l.con; view.chain.push_back(w); view.on_chaining(code, w); view.summoned_by = 2; act_loc = l.loc;
+			case MSG_CHAINING: { uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); uint8_t tc = r.get<uint8_t>(); uint8_t w = tc <= 1 ? tc : l.con; view.chain.push_back(w); r.skip(5); view.on_chaining(code, w, r.get<uint64_t>()); view.summoned_by = 2; act_loc = l.loc;
 				if (w <= 1 && seat[w].audit) {
 					Audit& a = *seat[w].audit;
 					if (named(code, "Mystical Space Typhoon")) a.add("Mystical Space Typhoon used");
@@ -214,7 +215,26 @@ struct Adam {
 		}
 	}
 };
-struct PpoStats { double kl = 0, ent = 0, vloss = 0, var = 0, clipped = 0; long n = 0; };
+struct PpoStats { double read = 0; long reads = 0; double kl = 0, ent = 0, vloss = 0, var = 0, clipped = 0; long n = 0; };
+
+// The knowing side teaches the forgetful side (--read W): the same decision once more, as if the cards of one of the two decks had never been
+// seen. The network should then choose and judge as it does with full knowledge (its own answer, not a person's and not a rule), so what is
+// printed on a card must lead to what was learned about it. Reserved decks (tests/unknown-decks/reserved.txt) are never practised.
+struct Reading { float weight = 0, share = 0.5f; std::vector<std::vector<uint16_t>> own, all; std::vector<uint8_t> reserved; double loss = 0; long n = 0; };
+static Reading g_read;
+static bool as_unknown(const Net& net, const Decision& d, Decision& o, std::vector<uint8_t>& lost, std::mt19937_64& r) {
+	const int deck = d.deck[r() % 10 < 6 ? 0 : 1]; if (deck < 0) return false;
+	const uint16_t C = (uint16_t)net.vocab.size(); lost.assign(C, 0);
+	const bool whole = r() % 4 != 0; const uint64_t part = 30 + r() % 70; size_t k = 0;
+	for (uint16_t i : whole ? g_read.own[(size_t)deck] : g_read.all[(size_t)deck]) if ((whole || r() % 100 < part) && !g_read.reserved[i]) { lost[i] = 1; k++; }
+	if (!k) return false;
+	o.s = d.s; o.opts = d.opts; bool any = false;
+	auto turn = [&](uint16_t& c) { if (c < C && lost[c]) { c = (uint16_t)(c + C); any = true; } };
+	for (auto& [z, c] : o.s.cards) turn(c);
+	for (auto& e : o.s.ents) turn(e.card);
+	for (auto& x : o.opts) turn(x.card);
+	return any;
+}
 
 static PpoStats ppo(Net& net, Adam& opt, std::vector<Decision>& data, int threads, int epochs, size_t mb, float lr, float ent_c, std::mt19937_64& rng, bool value_only) {
 	double mean = 0, sq = 0;
@@ -231,11 +251,12 @@ static PpoStats ppo(Net& net, Adam& opt, std::vector<Decision>& data, int thread
 		for (size_t at = 0; at + mb / 2 < order.size(); at += mb) {
 			size_t end = std::min(order.size(), at + mb);
 			float scale = 1.0f / (float)(end - at);
+			const uint64_t rng_seed = rng();
 			parallel(threads, [&](int th) {
 				W& x = w[(size_t)th];
 				for (auto& q : x.g) std::fill(q.begin(), q.end(), 0.0f);
 				x.ge.assign(net.emb.size(), 0.0f);
-				Net::Cache c; std::vector<float> dl, pr;
+				Net::Cache c, c2; std::vector<float> dl, pr; Decision o2; std::vector<uint8_t> lost; std::mt19937_64 r2(rng_seed + at * 31 + (size_t)th);
 				for (size_t i = at + (size_t)th; i < end; i += (size_t)threads) {
 					Decision& d = data[order[i]];
 					net.forward(d.s, d.opts, c);
@@ -257,12 +278,18 @@ static PpoStats ppo(Net& net, Adam& opt, std::vector<Decision>& data, int thread
 					}
 					float ve = c.v - d.ret;
 					net.backward(d.s, d.opts, c, ve * scale, dl, x.g, x.ge);
+					if (g_read.weight > 0 && !value_only && (r2() % 1000) < 1000 * g_read.share && as_unknown(net, d, o2, lost, r2)) {
+						net.forward(o2.s, o2.opts, c2);
+						float b2 = *std::max_element(c2.logit.begin(), c2.logit.begin() + (long)n), s2 = 0, kl = 0;
+						for (size_t k = 0; k < n; k++) s2 += dl[k] = std::exp(c2.logit[k] - b2);
+						for (size_t k = 0; k < n; k++) { float q = dl[k] / s2; if (pr[k] > 1e-6f) kl += pr[k] * (std::log(pr[k]) - std::log(std::max(q, 1e-9f))); dl[k] = (q - pr[k]) * scale * g_read.weight; }
+						net.backward(o2.s, o2.opts, c2, (c2.v - c.v) * scale * g_read.weight, dl, x.g, x.ge);
+						x.s.read += kl; x.s.reads++;
+					}
 					x.s.n++; x.s.kl += d.logp - lp; x.s.ent += ent; x.s.vloss += ve * ve; x.s.clipped += clipd; 
 				}
 				// gradient of the card vectors -> learned part and property weights
-				for (size_t i = 0; i < net.vocab.size(); i++) { const float* g = &x.ge[i * nn::D]; float* e = &x.g[Net::E][i * nn::D]; const float* a = &net.attr[i * nn::A];
-					for (int k = 0; k < nn::D; k++) e[k] += g[k];
-					for (int b = 0; b < nn::A; b++) if (a[b]) for (int k = 0; k < nn::D; k++) x.g[Net::T][(size_t)(b * nn::D + k)] += a[b] * g[k]; }
+				net.backward_cards(x.ge, x.g);
 			});
 			for (int th = 1; th < threads; th++) for (size_t k = 0; k < net.p.size(); k++) for (size_t i = 0; i < w[0].g[k].size(); i++) w[0].g[k][i] += w[(size_t)th].g[k][i];
 			opt.step(net, w[0].g, lr);
@@ -271,7 +298,7 @@ static PpoStats ppo(Net& net, Adam& opt, std::vector<Decision>& data, int thread
 		double kl1 = -kl0; long n1 = -n0; for (auto& x : w) { kl1 += x.s.kl; n1 += x.s.n; }
 		if (!value_only && kl1 / (double)std::max(1L, n1) > 0.02) break;  // moved far enough from the player that made these games
 	}
-	for (auto& x : w) { out.n += x.s.n; out.kl += x.s.kl; out.ent += x.s.ent; out.vloss += x.s.vloss; out.clipped += x.s.clipped; }
+	for (auto& x : w) { out.n += x.s.n; out.kl += x.s.kl; out.ent += x.s.ent; out.vloss += x.s.vloss; out.clipped += x.s.clipped; out.read += x.s.read; out.reads += x.s.reads; }
 	double rm = 0, rs = 0; for (auto& d : data) { rm += d.ret; rs += (double)d.ret * d.ret; } rm /= (double)data.size(); out.var = rs / (double)data.size() - rm * rm;
 	return out;
 }
@@ -349,9 +376,7 @@ static void fit_lessons(Net& net, Adam& opt, const std::deque<Lesson>& buf, int 
 				net.backward(L.s, L.opts, c, vw * ve * scale, dl, x.g, x.ge);
 				x.vl += ve * ve; x.n++;
 			}
-			for (size_t i = 0; i < net.vocab.size(); i++) { const float* gg = &x.ge[i * nn::D]; float* e = &x.g[Net::E][i * nn::D]; const float* at = &net.attr[i * nn::A];
-				for (int d = 0; d < nn::D; d++) e[d] += gg[d];
-				for (int b = 0; b < nn::A; b++) if (at[b]) for (int d = 0; d < nn::D; d++) x.g[Net::T][(size_t)(b * nn::D + d)] += at[b] * gg[d]; }
+			net.backward_cards(x.ge, x.g);
 		});
 		for (int th = 1; th < threads; th++) for (size_t k = 0; k < net.p.size(); k++) for (size_t i = 0; i < w[0].g[k].size(); i++) w[0].g[k][i] += w[(size_t)th].g[k][i];
 		opt.step(net, w[0].g, lr);
@@ -364,17 +389,19 @@ static void fit_lessons(Net& net, Adam& opt, const std::deque<Lesson>& buf, int 
 static void save_lessons(const std::string& path, const Net& net, const std::deque<Lesson>& v) {
 	std::ofstream f(path, std::ios::binary); if (!f) return;
 	auto u32 = [&](uint32_t x) { f.write((const char*)&x, 4); }; auto fl = [&](float x) { f.write((const char*)&x, 4); };
-	f.write("YGL2", 4); u32((uint32_t)v.size());
+	f.write("YGL3", 4); u32((uint32_t)v.size());
 	for (const Lesson& L : v) {
 		u32((uint32_t)L.s.cards.size()); for (auto& [z, i] : L.s.cards) { f.put((char)z); u32(net.vocab[i]); }
 		std::vector<std::pair<uint8_t, float>> gz; for (int k = 0; k < nn::G; k++) if (L.s.g[k]) gz.push_back({(uint8_t)k, L.s.g[k]});
 		u32((uint32_t)gz.size()); for (auto& [k, x] : gz) { f.put((char)k); fl(x); }
+		auto effect = [&](uint16_t row) { u32(fx::g_fx_where[row].first); f.put((char)fx::g_fx_where[row].second); };   // card and number, not the row
 		for (float x : L.s.g2) fl(x);
+		effect(L.s.chain_fx); f.put((char)L.s.chain_opp);
 		u32((uint32_t)L.s.ents.size());
 		for (auto& e : L.s.ents) { u32(net.vocab[e.card]); int m = 0; for (float x : e.f) m += x != 0; f.put((char)m); for (int k = 0; k < nn::F; k++) if (e.f[k]) { f.put((char)k); fl(e.f[k]); } }
 		u32((uint32_t)L.opts.size());
 		for (size_t o = 0; o < L.opts.size(); o++) {
-			u32(net.vocab[L.opts[o].card]); f.put((char)L.opts[o].at); fl(L.pi[o]);
+			u32(net.vocab[L.opts[o].card]); f.put((char)L.opts[o].at); effect(L.opts[o].fx); for (float x : L.opts[o].r) fl(x); fl(L.pi[o]);
 			std::vector<std::pair<uint8_t, float>> xz; for (int k = 0; k < nn::X; k++) if (L.opts[o].x[k]) xz.push_back({(uint8_t)k, L.opts[o].x[k]});
 			u32((uint32_t)xz.size()); for (auto& [k, x] : xz) { f.put((char)k); fl(x); }
 		}
@@ -383,18 +410,20 @@ static void save_lessons(const std::string& path, const Net& net, const std::deq
 }
 static bool load_lessons(const std::string& path, const Net& net, std::deque<Lesson>& v) {
 	std::ifstream f(path, std::ios::binary); if (!f) return false;
-	char h[4]; f.read(h, 4); if (!f || std::memcmp(h, "YGL2", 4)) return false;
+	char h[4]; f.read(h, 4); if (!f || std::memcmp(h, "YGL3", 4)) return false;
 	auto u32 = [&]() { uint32_t x = 0; f.read((char*)&x, 4); return x; }; auto fl = [&]() { float x = 0; f.read((char*)&x, 4); return x; };
 	uint32_t n = u32();
 	for (uint32_t i = 0; i < n && f; i++) {
 		Lesson L;
 		uint32_t c = u32(); for (uint32_t k = 0; k < c && f; k++) { uint8_t z = (uint8_t)f.get(); L.s.cards.push_back({z, net.idx(u32())}); }
 		uint32_t g = u32(); for (uint32_t k = 0; k < g && f; k++) { uint8_t j = (uint8_t)f.get(); float x = fl(); if (j < nn::G) L.s.g[j] = x; }
+		auto effect = [&]() -> uint16_t { uint32_t c = u32(); int j = f.get(); auto* k = c ? fx::find(c) : nullptr; return k && j >= 0 && j < (int)k->e.size() ? (uint16_t)k->e[(size_t)j].row : (uint16_t)0; };
 		for (float& x : L.s.g2) x = fl();
+		L.s.chain_fx = effect(); L.s.chain_opp = (uint8_t)f.get();
 		uint32_t en = u32(); for (uint32_t k = 0; k < en && f; k++) { nn::Ent e; e.card = net.idx(u32()); int m = f.get(); for (int q = 0; q < m && f; q++) { int j = f.get(); float x = fl(); if (j >= 0 && j < nn::F) e.f[(size_t)j] = x; } L.s.ents.push_back(e); }
 		uint32_t o = u32();
 		for (uint32_t k = 0; k < o && f; k++) {
-			nn::Option op; op.card = net.idx(u32()); op.at = (int8_t)f.get(); if (op.at >= (int)L.s.ents.size()) op.at = -1; L.pi.push_back(fl());
+			nn::Option op; op.card = net.idx(u32()); op.at = (int8_t)f.get(); if (op.at >= (int)L.s.ents.size()) op.at = -1; op.fx = effect(); for (float& x : op.r) x = fl(); L.pi.push_back(fl());
 			uint32_t m = u32(); for (uint32_t q = 0; q < m && f; q++) { uint8_t j = (uint8_t)f.get(); float x = fl(); if (j < nn::X) op.x[j] = x; }
 			L.opts.push_back(op);
 		}
@@ -764,6 +793,23 @@ int main(int argc, char** argv) {
 	float lr = (float)num("lr", 8e-4), lambda = (float)num("lambda", 0.8), ent = (float)num("entropy", 0.0);
 	double p_rules = num("rules-share", 0.25), p_pool = pool.empty() ? 0 : num("pool-share", 0.15);
 	g_explore_any = num("explore", g_explore_any); g_explore_extra = num("explore-extra", g_explore_extra);
+	// Forgetting (--forget 0.25: in that share of the games): one or both players don't know the cards of one of the two decks and must play
+	// from what is printed on them. Only what reads cards learns from those cards, their learned vectors stay as they are (net.h, refresh()).
+	const double p_forget = num("forget", 0); long forgetful = 0;
+	std::vector<std::vector<uint16_t>> special(g_decks.size()), deck_cards(g_decks.size());   // cards of at most two deck families; all cards
+	{
+		std::map<uint16_t, std::set<std::string>> fam;
+		for (size_t d = 0; d < g_decks.size(); d++) for (auto* v : {&g_decks[d].main, &g_decks[d].extra}) for (uint32_t c : *v) if (uint16_t i = net.known(c)) fam[i].insert(g_family[d]);
+		for (size_t d = 0; d < g_decks.size(); d++) { std::set<uint16_t> s; for (auto* v : {&g_decks[d].main, &g_decks[d].extra}) for (uint32_t c : *v) if (uint16_t i = net.known(c)) s.insert(i); for (uint16_t i : s) { deck_cards[d].push_back(i); if (fam[i].size() <= 2) special[d].push_back(i); } }
+	}
+	// decks whose own cards are never forgotten in training: their unknown-cards score stays an honest test
+	g_read.weight = (float)num("read", 0); g_read.share = (float)num("read-share", 0.5); g_read.reserved.assign(net.vocab.size() + 1, 0);
+	{
+		std::set<std::string> keep; std::ifstream f(a.count("reserved") ? a["reserved"] : "tests/unknown-decks/reserved.txt"); std::string l; while (std::getline(f, l)) if (!l.empty() && l[0] != '#') keep.insert(l);
+		int k = 0; for (size_t d = 0; d < g_decks.size(); d++) if (keep.count(names[d])) { k++; for (uint16_t i : special[d]) g_read.reserved[i] = 1; }
+		for (auto* v : {&special, &deck_cards}) for (auto& q : *v) q.erase(std::remove_if(q.begin(), q.end(), [&](uint16_t i) { return g_read.reserved[i]; }), q.end());
+		g_read.own = special; g_read.all = deck_cards; if (p_forget > 0 || g_read.weight > 0) printf("reading: %d reserved decks, never practised\n", k);
+	}
 	int warm = (int)num("warmup", 0);     // rounds that only learn to predict the winner
 	printf("%zu decks, %zu cards, %zu parameters, %d threads, %zu earlier versions\n", g_decks.size(), net.vocab.size(), np, threads, pool.size()); fflush(stdout);
 	Adam opt; std::mt19937_64 rng(seed * 77 + 5);
@@ -784,6 +830,7 @@ int main(int argc, char** argv) {
 	watchdog(60);
 	for (int it = 1; secs() < minutes * 60; it++) {
 		std::atomic<int> next{0}; std::mutex mu; std::vector<Decision> data;
+		if (p_forget > 0) { net.ghost_seed = rng(); net.refresh(); }     // another "unknown card" every round
 		g_alive++; g_watch = true;
 		uint64_t base = rng(); double w = 0, len = 0; int wn = 0, err = 0; double tp = secs();
 		parallel(threads, [&](int) {
@@ -796,10 +843,17 @@ int main(int argc, char** argv) {
 				if (kind < p_rules) on = nullptr; else if (kind < p_rules + p_pool) on = &pool[(size_t)(u() * (double)pool.size())];
 				st[learner] = {all[(size_t)(u() * (double)all.size())], &net, 1, &rec[learner]};
 				st[1 - learner] = {(int)(u() * (double)g_decks.size()), on, on ? 1.0 : 0.0, on == &net ? &rec[1 - learner] : nullptr};
+				std::vector<uint8_t> lost;
+				if (u() < p_forget) {
+					const size_t d = (size_t)st[u() < 0.6 ? learner : 1 - learner].deck; const double part = u() < 0.75 ? 1 : 0.3 + 0.7 * u();   // mostly a deck's own cards, sometimes any part of it
+					lost.assign(net.vocab.size(), 0); for (uint16_t c : part == 1 ? special[d] : deck_cards[d]) if (part == 1 || u() < part) lost[c] = 1;
+					const double who = u(); for (int p = 0; p < 2; p++) if (st[p].net == &net && (who < 0.2 || (who < 0.6) == (p == learner))) st[p].forgot = &lost;
+				}
 				double r = play(st, splitmix(x));
 				if (r < 0) { std::lock_guard<std::mutex> l(mu); err++; continue; }
 				judge(rec[0], r, lambda); judge(rec[1], 1 - r, lambda);
-				std::lock_guard<std::mutex> l(mu);
+				std::lock_guard<std::mutex> l(mu); forgetful += !lost.empty();
+				for (int p = 0; p < 2; p++) for (auto& d : rec[p]) { d.deck[0] = (int16_t)st[p].deck; d.deck[1] = (int16_t)st[1 - p].deck; }
 				for (auto& q : rec) { for (auto& d : q) data.push_back(std::move(d)); }
 				len += (double)(rec[0].size() + rec[1].size());
 				if (!on) { w += learner == 0 ? r : 1 - r; wn++; }
@@ -817,11 +871,12 @@ int main(int argc, char** argv) {
 			avg_n++;
 		}
 		rw = 0.9 * rw + w; rn = (int)(0.9 * rn) + wn;
-		if (it % 10 == 1) printf("%5.1f min  round %d  games %ld  decisions %ld  vs rules %.1f%%  value error %.3f of %.3f  entropy %.2f  kl %.4f  play %.0fs learn %.0fs%s\n", secs() / 60, it, games, decisions,
-			100 * rw / std::max(1, rn), s.vloss / (double)s.n, s.var, s.ent / (double)s.n, s.kl / (double)s.n, tl - tp, secs() - tl, err ? " (engine errors)" : ""), fflush(stdout);
+		if (it % 10 == 1) printf("%5.1f min  round %d  games %ld  decisions %ld  vs rules %.1f%%  value error %.3f of %.3f  entropy %.2f  kl %.4f  reading gap %.3f  play %.0fs learn %.0fs%s\n", secs() / 60, it, games, decisions,
+			100 * rw / std::max(1, rn), s.vloss / (double)s.n, s.var, s.ent / (double)s.n, s.kl / (double)s.n, s.read / (double)std::max(1L, s.reads), tl - tp, secs() - tl, err ? " (engine errors)" : ""), fflush(stdout);
 		if (it % 20 == 0) save();
 	}
 	save();
+	if (forgetful) printf("games with forgotten cards: %ld\n", forgetful);
 	printf("done: %ld games, %ld decisions\n", games, decisions);
 	return 0;
 }
