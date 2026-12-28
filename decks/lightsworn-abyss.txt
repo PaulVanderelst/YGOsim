@@ -1,0 +1,51 @@
+# format personal
+# cover 83531441 Dante, Traveler of the Burning Abyss
+# creator Claude
+# main
+3 Lumina, Lightsworn Summoner
+2 Raiden, Hand of the Lightsworn
+1 Lyla, Lightsworn Sorceress
+1 Minerva, Lightsworn Maiden
+1 Ehren, Lightsworn Monk
+3 Scarm, Malebranche of the Burning Abyss
+3 Farfa, Malebranche of the Burning Abyss
+2 Cir, Malebranche of the Burning Abyss
+1 Graff, Malebranche of the Burning Abyss
+2 Calcab, Malebranche of the Burning Abyss
+1 Libic, Malebranche of the Burning Abyss
+1 Alich, Malebranche of the Burning Abyss
+1 Cagna, Malebranche of the Burning Abyss
+2 Tour Guide From the Underworld
+1 Charge of the Light Brigade
+3 Solar Recharge
+1 Foolish Burial
+1 Monster Reborn
+2 Twin Twisters
+1 Mystical Space Typhoon
+1 Forbidden Lance
+1 Fire Lake of the Burning Abyss
+2 Dimensional Prison
+2 Solemn Strike
+1 Torrential Tribute
+# extra
+3 Dante, Traveler of the Burning Abyss
+2 Virgil, Rock Star of the Burning Abyss
+1 Downerd Magician
+1 Gaia Dragon, the Thunder Charger
+1 Number 30: Acid Golem of Destruction
+1 Ghostrick Alucard
+1 Castel, the Skyblaster Musketeer
+1 Abyss Dweller
+1 Number 101: Silent Honor ARK
+1 Lavalval Chain
+1 Leviair the Sea Dragon
+1 Wind-Up Zenmaines
+# side
+1 Twin Twisters
+2 Mystical Space Typhoon
+2 Dust Tornado
+2 System Down
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+2 Trap Stun
+2 Mind Crush
