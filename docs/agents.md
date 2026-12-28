@@ -708,6 +708,7 @@ carry the effect they activate; format YGN5 starts as an exact copy (same 342 ga
 | the knowing network teaches the forgetful one, shared weights, 25 min | 17.9% | 15.3% | 22.1% |
 | same, the card reader has its own weights | **48.1%** | **27.9%** | 50.0% |
 | same, with half of the description hidden at random (against learning by heart) | 36.1% | 26.1% | 50.0% |
+| same, the reader sees the option's effect and the whole description instead of a card vector, 9 min | 33.4% | 32.5% | 50.0% |
 
 So the reader learns the practised cards by heart; nothing carries over to unpractised ones yet. Without reserved decks the 48% would have looked like success.
 Where unknown cards cost games (reserved decks, one kind of choice at a time): choosing cards (search, materials...) 41%, Normal Summon 44%, setting 45%,
