@@ -1615,7 +1615,9 @@ pages.player = async (app, _arg, params) => {
   if (isMember()) return accountPage(app);   // a player with an account is always themselves
   const now = player(), next = params && params.get("next") || "#/record", list = await loadPlayers();
   await loadFaces().catch(() => {}); // pictures are extra
+  const ownerHere = !!cfg.token && !!(await relayUrl());
   app.innerHTML = `<div class="who1"><h1>Who is playing?</h1>
+    ${ownerHere ? `<div class="panel small"><p style="margin:0 0 8px">This device has your GitHub key, so it shows everything whoever is playing. To see the app exactly as a friend does, log in with their account.</p><button type="button" class="btn small" id="asplayer">Log in as a player</button></div>` : ""}
     ${`<div class="plist">${list.map(n => `<button type="button" class="btn pbtn ${n === now ? "on" : ""}" data-p="${esc(n)}">${playerPic(n, "big")}<b>${esc(n)}</b>${n === now ? "<small>playing now</small>" : ""}</button>`).join("")}</div>`}
     <form class="panel" id="reg"><h2>New player</h2>
       <label class="field">Your name<input type="text" id="pname" maxlength="20" autocomplete="nickname" placeholder="First name or nickname"></label>
@@ -1624,6 +1626,7 @@ pages.player = async (app, _arg, params) => {
     ${cfg.token ? "" : `<p class="small muted">Duels played here stay on this device until you send them from My results. ${OWNER} can <a href="#/settings">connect this device</a> to save them automatically, by pasting the GitHub token in Settings.</p>`}</div>`;
   const go = async n => { setPlayer(n); await applyCrate().catch(() => {}); toast(`Playing as ${n}`); location.hash = next; };
   $$("[data-p]", app).forEach(b => b.onclick = () => go(b.dataset.p));
+  if ($("#asplayer")) $("#asplayer").onclick = asPlayer;
   $("#reg").onsubmit = async e => {
     e.preventDefault();
     const n = cleanName($("#pname").value), err = t => { $("#perr").textContent = t; };
@@ -2541,16 +2544,25 @@ function accountScreen(app, mode = "login") {
     } catch (err) { m.textContent = err.message; btn.disabled = false; }
   };
 }
+// The owner can see the app as a friend does: the GitHub key is put aside on this device while logged in to an account,
+// and comes back at log out
+async function asPlayer() {
+  LS.set("ownerToken", cfg.token); LS.set("token", ""); cfg.token = ""; LS.set("player", "");
+  RELAY.data = null; Object.assign(Store, { decks: null, all: null, formats: null, runs: null, tree: null });
+  history.replaceState(null, "", "#/decks"); accountScreen($("#app"));
+}
 async function logOut() {
   try { await relay("/logout", { method: "POST" }); } catch {}
-  LS.set("session", ""); LS.set("player", ""); LS.set("relayData", ""); RELAY.data = null; Store.decks = Store.all = null; location.hash = "#/decks"; route();
+  const back = LS.get("ownerToken", "");
+  if (back) { LS.set("token", back); LS.set("ownerToken", ""); cfg.token = back; Object.assign(Store, { formats: null, runs: null, tree: null }); }
+  LS.set("session", ""); LS.set("player", back ? OWNER : ""); LS.set("relayData", ""); RELAY.data = null; Store.decks = Store.all = null; location.hash = "#/decks"; route();
 }
 // a player's own account page (the owner has Settings instead)
 function accountPage(app) {
   const me = player();
   app.innerHTML = `<div class="who1"><h1 class="pwho">${playerPic(me, "big")}${esc(me)}</h1>
     <div class="panel"><h2>Your account</h2><p class="small muted">Log in with this name and your password on any device: your decks, crate and results follow you.</p>
-      <div class="row"><a class="btn" href="#/record">${ico("chart")} My results</a><a class="btn" href="#/formats">${ico("book")} Formats</a><button class="btn" id="alogout">Log out</button></div></div>
+      <div class="row"><a class="btn" href="#/record">${ico("chart")} My results</a><a class="btn" href="#/formats">${ico("book")} Formats</a><button class="btn" id="alogout">${LS.get("ownerToken", "") ? `Log out, back to ${OWNER}` : "Log out"}</button></div></div>
     <form class="panel" id="apw"><h2>Change your password</h2>
       <label class="field">Current password<input id="aold" type="password" autocomplete="current-password" required></label>
       <label class="field">New password<input id="anew" type="password" autocomplete="new-password" minlength="6" required></label>
