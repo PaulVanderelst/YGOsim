@@ -1,0 +1,49 @@
+# format personal
+# cover 91812341 Traptrix Myrmeleo
+# creator Claude
+# main
+3 Red Gadget
+3 Yellow Gadget
+2 Green Gadget
+2 Fire Hand
+2 Ice Hand
+3 Traptrix Myrmeleo
+2 Traptrix Dionaea
+1 Artifact Moralltach
+2 Artifact Beagalltach
+2 Artifact Sanctum
+2 Mystical Space Typhoon
+1 Twin Twisters
+1 Dark Hole
+2 Traptrix Trap Hole Nightmare
+2 Bottomless Trap Hole
+1 Torrential Tribute
+1 Solemn Warning
+2 Solemn Strike
+2 Dimensional Prison
+2 Fiendish Chain
+2 Pot of Duality
+# extra
+2 Number 101: Silent Honor ARK
+2 Abyss Dweller
+1 Castel, the Skyblaster Musketeer
+1 Diamond Dire Wolf
+1 Daigusto Emeral
+1 Dark Rebellion Xyz Dragon
+1 Gagaga Cowboy
+1 Gear Gigant X
+1 Number 103: Ragnazero
+1 Number 50: Blackship of Corn
+1 Number 106: Giant Hand
+1 Lightning Chidori
+1 Number 66: Master Key Beetle
+# side
+1 Twin Twisters
+1 Mystical Space Typhoon
+2 Dust Tornado
+2 System Down
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+2 Trap Stun
+2 Mind Crush
+1 Macro Cosmos
