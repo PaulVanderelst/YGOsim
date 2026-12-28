@@ -1585,7 +1585,7 @@ pages.record = async (app, _arg, params) => {
   const show = async () => {
     const duels = who === "Claude" ? claudeDuels(await loadAllDuels()) : await loadDuels(who); await loadFaces().catch(() => {});
     const tours = (await loadTournaments().catch(() => [])).filter(s => s.who === who);
-    app.innerHTML = `${playTabs(mine ? "record" : "players")}<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} ${mine ? '<a class="btn small pswitch" href="#/player">Change player</a>' : '<a class="small" href="#/players">← all players</a>'}</h2><div id="rec"></div><div id="ptour">${tours.length ? tourPanel(tours, "Tournaments") : ""}</div>`;
+    app.innerHTML = `${playTabs(mine ? "record" : "players")}<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} ${mine ? (isMember() ? `<a class="btn small pswitch" href="#/account">${ico("user")} My account</a>` : '<a class="btn small pswitch" href="#/player">Change player</a>') : '<a class="small" href="#/players">← all players</a>'}</h2><div id="rec"></div><div id="ptour">${tours.length ? tourPanel(tours, "Tournaments") : ""}</div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
     if (duels.length && tours.length) $("#rec").firstElementChild.after($("#ptour")); // right under the win rate
@@ -1610,23 +1610,26 @@ pages.record = async (app, _arg, params) => {
 };
 
 // ------------------------------------------------------------------ Play: players
+pages.account = async app => { if (isMember()) return accountPage(app); location.replace("#/player"); };
 // "Who is playing?": shown before anything else on a device without a player, and from the name at the top.
 pages.player = async (app, _arg, params) => {
   if (isMember()) return accountPage(app);   // a player with an account is always themselves
   const now = player(), next = params && params.get("next") || "#/record", list = await loadPlayers();
   await loadFaces().catch(() => {}); // pictures are extra
   const ownerHere = !!cfg.token && !!(await relayUrl());
+  const accounts = new Set(ownerHere ? ((await relayData()).players || []).filter(n => !sameName(n, OWNER)).map(n => n.toLowerCase()) : []);
   app.innerHTML = `<div class="who1"><h1>Who is playing?</h1>
-    ${ownerHere ? `<div class="panel small"><p style="margin:0 0 8px">This device has your GitHub key, so it shows everything whoever is playing. To see the app exactly as a friend does, log in with their account.</p><button type="button" class="btn small" id="asplayer">Log in as a player</button></div>` : ""}
-    ${`<div class="plist">${list.map(n => `<button type="button" class="btn pbtn ${n === now ? "on" : ""}" data-p="${esc(n)}">${playerPic(n, "big")}<b>${esc(n)}</b>${n === now ? "<small>playing now</small>" : ""}</button>`).join("")}</div>`}
+    ${ownerHere ? `<div class="panel small"><p style="margin:0">Players with an account open their own view: tap one and log in with their password. Your view, with everything, comes back when you log out.</p></div>` : ""}
+    ${`<div class="plist">${list.map(n => `<button type="button" class="btn pbtn ${n === now ? "on" : ""}" data-p="${esc(n)}">${playerPic(n, "big")}<b>${esc(n)}</b>${n === now ? "<small>playing now</small>" : accounts.has(n.toLowerCase()) ? "<small>account: log in</small>" : ""}</button>`).join("")}</div>`}
     <form class="panel" id="reg"><h2>New player</h2>
       <label class="field">Your name<input type="text" id="pname" maxlength="20" autocomplete="nickname" placeholder="First name or nickname"></label>
       <p class="small muted">Your results are kept under this name. They are public, so a nickname is fine.</p>
       <p class="small neg" id="perr" role="alert"></p><button class="btn primary">Register</button></form>
     ${cfg.token ? "" : `<p class="small muted">Duels played here stay on this device until you send them from My results. ${OWNER} can <a href="#/settings">connect this device</a> to save them automatically, by pasting the GitHub token in Settings.</p>`}</div>`;
-  const go = async n => { setPlayer(n); await applyCrate().catch(() => {}); toast(`Playing as ${n}`); location.hash = next; };
+  const go = async n => {
+    if (accounts.has(n.toLowerCase())) return asPlayer(n);   // a player with an account: be them, with their view
+    setPlayer(n); await applyCrate().catch(() => {}); toast(`Playing as ${n}`); location.hash = next; };
   $$("[data-p]", app).forEach(b => b.onclick = () => go(b.dataset.p));
-  if ($("#asplayer")) $("#asplayer").onclick = asPlayer;
   $("#reg").onsubmit = async e => {
     e.preventDefault();
     const n = cleanName($("#pname").value), err = t => { $("#perr").textContent = t; };
@@ -2318,7 +2321,9 @@ async function updateConn() {
   const wait = waiting ? ` · ${waiting} to send` : "";
   if (isOffline()) { el.className = "conn off"; el.innerHTML = ico("offline") + " Offline" + esc(wait); el.title = "Playing and browsing work. Saving and tests wait for the internet."; return; }
   el.className = "conn " + (cfg.token ? "ok" : "ro");
+  el.href = isMember() ? "#/account" : "#/record";
   el.innerHTML = `${player() ? playerPic(player()) : ""}${esc(`${player() || "Register"}${cfg.token ? wait : ""}`)}`;
+  if (isMember()) { el.title = "Your account: results, decks, password, log out"; return; }
   el.title = `${cfg.token ? waiting ? "Saved on this device, will be sent to GitHub. " : "Connected. " : "This device can't save to GitHub. "}Tap for your results`;
 }
 window.addEventListener("offline", () => { updateConn(); toast("You're offline. You can still play and browse; saving and tests wait for the internet."); });
@@ -2522,19 +2527,21 @@ async function relayData(force = false) {
   catch { RELAY.data = lsJSON("relayData", none); }
   return RELAY.data;
 }
-function accountScreen(app, mode = "login") {
+function accountScreen(app, mode = "login", name = "") {
   $$("[data-nav]").forEach(a => a.classList.remove("on"));
   const su = mode === "signup";
   app.innerHTML = `<div class="who1 lock"><h1>${ico("shield")} YGOsim</h1><div class="panel">
     <div class="seg acctseg"><button type="button" data-m="login" aria-pressed="${!su}">Log in</button><button type="button" data-m="signup" aria-pressed="${su}">Create an account</button></div>
     <form id="acctf" class="form1">
       ${su ? `<label class="field">Club password<input id="aclub" type="password" autocomplete="off" required placeholder="The password ${OWNER} gave you"></label>` : ""}
-      <label class="field">Player name<input id="aname" type="text" autocomplete="username" maxlength="24" required placeholder="${su ? "First name or nickname" : "Your player name"}"></label>
+      <label class="field">Player name<input id="aname" type="text" autocomplete="username" maxlength="24" required value="${esc(name)}" placeholder="${su ? "First name or nickname" : "Your player name"}"></label>
       <label class="field">${su ? "Choose your password" : "Password"}<input id="apass" type="password" autocomplete="${su ? "new-password" : "current-password"}" required minlength="${su ? 6 : 1}"></label>
       <p id="acctm" class="small neg" role="alert"></p><button class="btn primary">${su ? "Create my account" : "Log in"}</button></form>
     <p class="small muted">${su ? "Your decks and results are kept under this name and follow you on every device. Names and results are seen by the other players." : "New here? Choose “Create an account” and use the club password you were given."}</p></div></div>`;
   $$("[data-m]", app).forEach(b => b.onclick = () => accountScreen(app, b.dataset.m));
-  $(su ? "#aclub" : "#aname").focus();
+  $(su ? "#aclub" : name ? "#apass" : "#aname").focus();
+  if (LS.get("ownerToken", "")) { const c = document.createElement("p"); c.className = "small"; c.innerHTML = `<a href="#" id="acancel">${ico("back")} Back to ${OWNER}'s view</a>`; $(".panel", app).appendChild(c);
+    $("#acancel").onclick = e => { e.preventDefault(); logOut(); }; }
   $("#acctf").onsubmit = async e => {
     e.preventDefault(); const btn = $("#acctf button.primary"), m = $("#acctm"); btn.disabled = true; m.textContent = "";
     try {
@@ -2546,10 +2553,11 @@ function accountScreen(app, mode = "login") {
 }
 // The owner can see the app as a friend does: the GitHub key is put aside on this device while logged in to an account,
 // and comes back at log out
-async function asPlayer() {
+async function asPlayer(name = "") {
+  if (!cfg.token) return;
   LS.set("ownerToken", cfg.token); LS.set("token", ""); cfg.token = ""; LS.set("player", "");
   RELAY.data = null; Object.assign(Store, { decks: null, all: null, formats: null, runs: null, tree: null });
-  history.replaceState(null, "", "#/decks"); accountScreen($("#app"));
+  history.replaceState(null, "", "#/decks"); accountScreen($("#app"), "login", name);
 }
 async function logOut() {
   try { await relay("/logout", { method: "POST" }); } catch {}
@@ -2559,14 +2567,24 @@ async function logOut() {
 }
 // a player's own account page (the owner has Settings instead)
 function accountPage(app) {
-  const me = player();
+  const me = player(), back = LS.get("ownerToken", "");
+  const tile = (href, icon, t, sub) => `<a class="acttile" href="${href}">${ico(icon)}<b>${t}</b><small>${sub}</small></a>`;
   app.innerHTML = `<div class="who1"><h1 class="pwho">${playerPic(me, "big")}${esc(me)}</h1>
-    <div class="panel"><h2>Your account</h2><p class="small muted">Log in with this name and your password on any device: your decks, crate and results follow you.</p>
-      <div class="row"><a class="btn" href="#/record">${ico("chart")} My results</a><a class="btn" href="#/formats">${ico("book")} Formats</a><button class="btn" id="alogout">${LS.get("ownerToken", "") ? `Log out, back to ${OWNER}` : "Log out"}</button></div></div>
-    <form class="panel" id="apw"><h2>Change your password</h2>
+    <p class="small muted">Your account works on any device: log in with your name and password, your decks, crate and results follow you.</p>
+    <div class="acttiles">
+      ${tile("#/record", "chart", "My results", "Wins, losses, every duel")}
+      ${tile("#/decks", "decks", "My decks", "Make, edit, copy decks")}
+      ${tile("#/play", "play", "Play", "Duel the computer or Claude")}
+      ${tile("#/players", "user", "Players", "Everyone's results")}
+    </div>
+    <details class="panel"><summary><b>Change my password</b></summary>
+    <form id="apw" style="margin-top:10px">
       <label class="field">Current password<input id="aold" type="password" autocomplete="current-password" required></label>
       <label class="field">New password<input id="anew" type="password" autocomplete="new-password" minlength="6" required></label>
-      <p class="small" id="apwm" role="alert"></p><button class="btn primary">Change password</button></form></div>`;
+      <p class="small" id="apwm" role="alert"></p><button class="btn primary">Change password</button></form></details>
+    <div class="panel"><button class="btn" id="alogout">${back ? `Log out, back to ${OWNER}'s view` : "Log out"}</button>
+      ${back ? "" : `<p class="small muted" style="margin:6px 0 0">On a shared device, log out when you're done.</p>`}</div></div>`;
+  $$(".acttile[href='#/decks']", app).forEach(a => a.onclick = () => LS.set("decks.tab", "mine"));
   $("#alogout").onclick = logOut;
   $("#apw").onsubmit = async e => { e.preventDefault(); const m = $("#apwm");
     try { await relay("/password", { method: "POST", body: { old: $("#aold").value, password: $("#anew").value } }); m.className = "small pos"; m.textContent = "Password changed."; e.target.reset(); }
