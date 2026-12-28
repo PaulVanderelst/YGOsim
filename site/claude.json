@@ -2,7 +2,7 @@
   "crate": [
     "infernoid",
     "naturia",
-    "madolche-ghostrick"
+    "gadget-hat"
   ],
   "note": "Claude's crate: when you play against Claude (Play page, tournaments) it takes one of these decks at random. Its picture on the Players page is the first one, or the deck it played most."
 }

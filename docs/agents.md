@@ -604,7 +604,9 @@ rule-based player in the play-outs and no network, positions judged by runner/cl
 advantage weighted by quality, field control, lethal for the player whose turn starts, deck-out, tempo). The learned players do not
 use it: search.h only got an empty hook (g_judge_hook). Measured with `learn versus --a claude --b net` (versus.yml player=claude).
 On the Play page: Opponent = Claude (engine config line "CLAUDE 1") plays a random deck of its crate (site/claude.json, since 28 Dec:
-infernoid, naturia, madolche-ghostrick), drawn when the duel starts. It joins about one tournament in three with a
+infernoid, naturia, gadget-hat), drawn when the duel starts.
+
+**Gadget HAT (28 Dec)**, made by Claude from scratch for the crate (Gadgets + Hand + Artifacts + Traptrix, Personal format). Tried first, net player, 40 games against each of the 55 decks (branch deck-trials-rb): Ritual Beast 22.5% and 19.9% (two lists), Yosenju 32.3%, Superheavy Samurai 9.1%, Lightsworn Abyss 31.7%, Gadget HAT 61.4% / 60.7% (two seeds), with more Gadgets 57.0%, with Pot of Duality 56.4%; Madolche Ghostrick 66.8% / 67.1% on the same tests. New archetypes do badly: the network has never played their cards. It joins about one tournament in three with a
 random deck of its own. Duels against it are saved with agent "claude" and counted for Claude on the Players page; Claude reads
 them to improve its judge.
 
