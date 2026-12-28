@@ -17,7 +17,7 @@ the Computer page; they edit only their own decks and can copy any deck.
 1. GitHub: create the private repository `YGOsim-data`.
 2. Cloudflare (free, no card): note the Account ID; create an API token from the template "Edit Cloudflare Workers", limited to the account.
 3. GitHub: a fine-grained token for `YGOsim-data` only, Contents read and write.
-4. In this repository, Settings > Secrets and variables > Actions: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `DATA_TOKEN`.
+4. In this repository, Settings > Secrets and variables > Actions: `CLOUDFLARE_API_TOKEN` and `DATA_TOKEN` (the account ID is in worker/wrangler.toml).
 5. Run the job "Install the relay" (Actions). Its log shows the relay's address (https://ygosim-relay.<subdomain>.workers.dev):
    put it in `site/relay.json` ({"url": "..."}). The app then asks other players to log in, and Settings shows "Other players' accounts":
    set the club password there to open sign-ups.

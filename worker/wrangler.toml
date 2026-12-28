@@ -2,6 +2,7 @@
 name = "ygosim-relay"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
+account_id = "59210ffc0dddc45076e769ccb8acdc50"   # Paul's Cloudflare account (not a secret); address: ygosim-relay.superpaulux.workers.dev
 
 [vars]
 OWNER = "PaulVanderelst"                 # the GitHub user who owns the app (recognised by his token)

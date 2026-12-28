@@ -1,6 +1,6 @@
 name: Install the relay
 # Installs (or updates) the YGOsim relay on Cloudflare: accounts for the other players and their saves (worker/, docs/relay.md).
-# Needs the repository secrets CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers"), CLOUDFLARE_ACCOUNT_ID and DATA_TOKEN
+# Needs the repository secrets CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers") and DATA_TOKEN
 # (a fine-grained GitHub token for the private data repository only, Contents: read and write).
 on:
   workflow_dispatch:
@@ -14,18 +14,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check the secrets
-        env: { A: "${{ secrets.CLOUDFLARE_API_TOKEN }}", B: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}", C: "${{ secrets.DATA_TOKEN }}" }
+        env: { A: "${{ secrets.CLOUDFLARE_API_TOKEN }}", C: "${{ secrets.DATA_TOKEN }}" }
         run: |
-          miss=""; [ -z "$A" ] && miss="$miss CLOUDFLARE_API_TOKEN"; [ -z "$B" ] && miss="$miss CLOUDFLARE_ACCOUNT_ID"; [ -z "$C" ] && miss="$miss DATA_TOKEN"
+          miss=""; [ -z "$A" ] && miss="$miss CLOUDFLARE_API_TOKEN"; [ -z "$C" ] && miss="$miss DATA_TOKEN"
           if [ -n "$miss" ]; then echo "::error::Missing repository secrets:$miss (Settings > Secrets and variables > Actions)"; exit 1; fi
       - uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
           secrets: |
             DATA_TOKEN
         env:
           DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
       - name: Address of the relay
-        run: echo "The relay answers at https://ygosim-relay.<your-subdomain>.workers.dev (shown in the step above). Put it in the app, Settings > Other players." >> $GITHUB_STEP_SUMMARY
+        run: echo "The relay answers at https://ygosim-relay.superpaulux.workers.dev (site/relay.json)." >> $GITHUB_STEP_SUMMARY
