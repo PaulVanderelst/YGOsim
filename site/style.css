@@ -1326,3 +1326,11 @@ h2.pwho { display: flex; }
 .dothers > summary .dsec { margin: 0; }
 .lock { max-width: 420px; margin: 40px auto; }
 .lock h1 { display: flex; align-items: center; gap: 10px; }
+/* players with an account (not the owner): read-only Meta and Formats, Computer page as a recap */
+body.member [data-nav="settings"] { display: none; }
+body.member .mtest, body.member #mjobs, body.member a[href^="#/test"], body.member #newf, body.member #importb, body.member #fsave,
+body.member #aq, body.member #ares, body.member .jwork, body.member .ctrain, body.member #jother, body.member .jtabs, body.member .cstats { display: none !important; }
+body.member .chero { grid-template-columns: 1fr; }
+.acctseg { width: 100%; margin-bottom: 14px; display: flex; } .acctseg button { flex: 1; }
+.form1 { display: flex; flex-direction: column; gap: 10px; }
+body.member #setts { display: none !important; }

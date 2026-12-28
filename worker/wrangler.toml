@@ -1,0 +1,18 @@
+# YGOsim relay: accounts for the app's other players and their saves (see worker/src/index.js, docs/relay.md)
+name = "ygosim-relay"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+OWNER = "PaulVanderelst"                 # the GitHub user who owns the app (recognised by his token)
+OWNER_NAME = "Paul"                      # his player name (nobody else can take it)
+DATA_REPO = "PaulVanderelst/YGOsim-data" # private repository for the other players' decks, crates and duels
+ORIGINS = "https://paulvanderelst.github.io"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

@@ -217,7 +217,7 @@ async function getFile(path) {
   return { text, sha: e.sha };
 }
 async function getJSON(path) { const f = await getFile(path); return f ? JSON.parse(f.text) : null; }
-function needToken() { if (!cfg.token) { toast("Add a GitHub token here, in Settings, to save or start runs.", true); location.hash = "#/settings"; return true; } return false; }
+function needToken() { if (isMember()) { toast(`Only ${OWNER} can change this`, true); return true; } if (!cfg.token) { toast("Add a GitHub token here, in Settings, to save or start runs.", true); location.hash = "#/settings"; return true; } return false; }
 async function putFile(path, text, message, sha) {
   if (isOffline()) throw offlineError("saving to GitHub");
   const attempt = async (fresh) => {
@@ -459,6 +459,7 @@ const Store = { decks: null, formats: null, runs: null, runCache: new Map(), bra
 // decks/crate.json for the owner, results/crates/<name>.json for the others. A device without the GitHub token keeps its changes itself.
 const crateFile = who => sameName(who, OWNER) ? "decks/crate.json" : `results/crates/${encodeURIComponent(who.toLowerCase()).replace(/%/g, "_")}.json`;
 async function loadCrate(who = player() || OWNER) {
+  if (isMember()) { const r = (await relayData()).crates[who]; return new Set(r || lsJSON("crate." + who, [])); }   // kept by the relay
   const c = await getJSON(crateFile(who)).catch(() => null), here = lsJSON("crate." + who, null);
   return new Set(here && (!cfg.token || !c) ? here : (c && c.decks) || []);
 }
@@ -477,7 +478,11 @@ async function saveDeckNames(path, change, message) {
 }
 async function saveCrate(change, message) {
   const who = player() || OWNER; let set;
-  if (cfg.token) {
+  if (isMember()) {
+    set = await loadCrate(who); change(set); const list = [...set].sort();
+    await relay("/crate", { method: "PUT", body: { decks: list } }); LS.set("crate." + who, JSON.stringify(list));
+    if (RELAY.data) RELAY.data.crates[who] = list;
+  } else if (cfg.token) {
     const here = lsJSON("crate." + who, null), path = crateFile(who), first = here && !(await getFile(path)); // chosen before this device was connected
     set = await saveDeckNames(path, s => { if (first) here.forEach(n => s.add(n)); change(s); }, sameName(who, OWNER) ? message : `${message} (${who})`);
   } else { set = await loadCrate(who); change(set); LS.set("crate." + who, JSON.stringify([...set].sort())); }
@@ -507,6 +512,13 @@ async function loadDecks(force = false) {
     d.sha = f && f.sha; d.hasBrain = brainSet.has(n); d.hasTxt = txtSet.has(n); d.mine = crate.has(n); d.hasBook = bookSet.has(n); d.archived = away.has(n);
     return d;
   }));
+  // decks the other players shared (through the relay): playable by everyone, edited only by their creator
+  const have = new Set(decks.map(d => d.name));
+  for (const x of (await relayData()).decks || []) {
+    if (have.has(x.file)) continue;
+    const d = parseYdk(x.text, x.file); d.creator = x.player; d.shared = true; d.mine = crate.has(x.file); d.archived = false;
+    have.add(x.file); decks.push(d);
+  }
   Store.all = decks.sort((a, b) => a.name.localeCompare(b.name));
   Store.decks = Store.all.filter(d => !d.archived);
   return Store.decks;
@@ -691,7 +703,8 @@ async function loadAllDuels(force = false) {
     const have = new Set(Store.duels.map(x => x.id)), wait = lsJSON("duelsPending", []), left = wait.filter(x => !have.has(x.id));
     if (left.length < wait.length) LS.set("duelsPending", JSON.stringify(left));
   }
-  return mergeDuels(Store.duels, lsJSON("duelsPending", []));
+  const shared = (await relayData()).duels || [], have = new Set(Store.duels.map(x => x.id));
+  return mergeDuels([...Store.duels, ...shared.filter(x => !have.has(x.id))], lsJSON("duelsPending", []));
 }
 // the duels of one player, by default whoever is playing on this device
 async function loadDuels(who = player()) { return (await loadAllDuels()).filter(x => playerOf(x) === who); }
@@ -721,6 +734,18 @@ async function savePlayer(name) { // so every device knows the name, before the 
 let duelSync = null;
 function syncDuels() {
   if (duelSync) return duelSync.then(() => syncDuels());
+  if (isMember() && lsJSON("duelsPending", []).length) { // players with an account: each duel goes to the relay
+    duelSync = (async () => {
+      for (const o of lsJSON("duelsPending", [])) {
+        if (o.del) { LS.set("duelsPending", JSON.stringify(lsJSON("duelsPending", []).filter(x => x !== o && JSON.stringify(x) !== JSON.stringify(o)))); continue; }
+        try { await relay("/duel", { method: "POST", body: o }); } catch { return false; }
+        if (RELAY.data) RELAY.data.duels.push(Object.assign({}, o, { p: player() }));
+        LS.set("duelsPending", JSON.stringify(lsJSON("duelsPending", []).filter(x => x.id !== o.id)));
+      }
+      return true;
+    })().finally(() => { duelSync = null; });
+    return duelSync;
+  }
   if (!cfg.token || !lsJSON("duelsPending", []).length) return Promise.resolve(!lsJSON("duelsPending", []).length);
   duelSync = (async () => {
     for (let i = 0; i < 4; i++) {
@@ -1072,6 +1097,7 @@ pages.edit = async (app, name) => {
   if (Store.treePromise || !Store.tree || Date.now() - Store.treeAt > 60000) { await (Store.treePromise || repoTree(true)).catch(() => {}); Store.decks = null; }
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const existing = name ? deckByName(name) : null;
+  if (existing && isMember() && existing.creator !== player()) { app.innerHTML = `<div class="panel empty">This deck is ${esc(existing.creator || OWNER)}'s. <button class="btn" id="copydeck">${ico("files")} Copy to my decks</button> and edit the copy.</div>`; $("#copydeck").onclick = () => copyToMine(existing); return; }
   if (name && !existing) { app.innerHTML = `<div class="panel empty">Deck “${esc(name)}” not found.</div>`; return; }
   const d = existing ? JSON.parse(JSON.stringify(existing)) : { name: "", format: (Store.formats[0] || {}).id || "", main: [], extra: [], side: [] };
   let dirty = false, query = "", filter = "all";
@@ -1175,6 +1201,7 @@ pages.edit = async (app, name) => {
     if (!problems.length) $("#importbox").hidden = true;
   };
   $("#save").onclick = async () => {
+    if (isMember()) return saveMine(d, existing, $("#dname") ? $("#dname").value : d.name, () => { dirty = false; });
     if (needToken()) return;
     const nm = existing ? d.name : slug($("#dname").value);
     if (!nm) { toast("Give the deck a name", true); return; }
@@ -1192,6 +1219,9 @@ pages.edit = async (app, name) => {
   };
   if (existing) {
     $("#del").onclick = async () => {
+      if (isMember()) { if (!confirm(`Delete your deck “${d.name}”?`)) return;
+        try { await relay("/deck/" + encodeURIComponent(d.name), { method: "DELETE" }); RELAY.data = null; Store.decks = Store.all = null; dirty = false; toast("Deleted " + d.name); location.hash = "#/decks"; }
+        catch (err) { toast("Delete failed: " + err.message, true); } return; }
       if (needToken() || !confirm(`Delete deck “${d.name}”? Results of past tests stay.`)) return;
       try {
         for (const ext of [".ydk", ".txt", ".brain.json"]) await deleteFile(`decks/${d.name}${ext}`, `Delete deck ${d.name}`);
@@ -1200,6 +1230,7 @@ pages.edit = async (app, name) => {
       } catch (err) { toast("Delete failed: " + err.message, true); }
     };
     $("#dup").onclick = async () => {
+      if (isMember()) return copyToMine(d);
       if (needToken()) return;
       const nm = slug(prompt("Name for the copy:", d.name + "-v2") || "");
       if (!nm) return;
@@ -1304,7 +1335,7 @@ pages.deck = async (app, name, params) => {
   const issues = validate(d);
   app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}</h1>
       <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.creator ? `by ${esc(d.creator)} · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div><div class="small" id="dtier">&nbsp;</div></div></div>
-    <div class="row deckbtns"><button class="btn" id="crate"></button><a class="btn" href="#/edit/${encodeURIComponent(d.name)}">${ico("edit")} Edit</a><button class="btn" id="archive"></button><a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">${ico("play")} Play</a></div></div>
+    <div class="row deckbtns"><button class="btn" id="crate"></button>${isMember() && d.creator !== player() ? `<button class="btn" id="copydeck">${ico("files")} Copy to my decks</button>` : `<a class="btn" href="#/edit/${encodeURIComponent(d.name)}">${ico("edit")} Edit</a>`}${isMember() ? "" : '<button class="btn" id="archive"></button>'}<a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">${ico("play")} Play</a></div></div>
     ${versionTabs(d, x => `#/deck/${encodeURIComponent(x.name)}${tab === "deck" ? "" : "?tab=" + tab}`)}
     <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My duels</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
     <div id="tab"></div>`;
@@ -1313,7 +1344,8 @@ pages.deck = async (app, name, params) => {
     const m = meta.byDeck.get(d.name), box = $("#dtier", app); if (!box || !m) return;
     box.innerHTML = m.ranked ? `${tierBadge(m)} <b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank} of ${meta.ranked}${m.changed ? " · list changed since" : ""}</span>` : '<span class="muted">Not ranked in the meta yet</span>';
   }).catch(() => {});
-  const archBtn = $("#archive");
+  if ($("#copydeck")) $("#copydeck").onclick = () => copyToMine(d);
+  const archBtn = $("#archive") || document.createElement("button");
   archBtn.innerHTML = ico("archive") + (d.archived ? " Restore" : " Archive");
   archBtn.title = d.archived ? "Put it back in the deck lists" : "Put this deck away; you can restore it at any time";
   archBtn.onclick = async () => {
@@ -1576,6 +1608,7 @@ pages.record = async (app, _arg, params) => {
 // ------------------------------------------------------------------ Play: players
 // "Who is playing?": shown before anything else on a device without a player, and from the name at the top.
 pages.player = async (app, _arg, params) => {
+  if (isMember()) return accountPage(app);   // a player with an account is always themselves
   const now = player(), next = params && params.get("next") || "#/record", list = await loadPlayers();
   await loadFaces().catch(() => {}); // pictures are extra
   app.innerHTML = `<div class="who1"><h1>Who is playing?</h1>
@@ -1763,7 +1796,7 @@ const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " +
 
 pages.jobs = async (app) => {
   app.innerHTML = `<div id="jhero" class="chero"><p class="muted">Loading…</p></div>
-    <div id="jwork"></div><div id="jprog"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
+    <div id="jwork"></div><div id="jprog"></div><div id="jlearn"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
   let lcfg = {};
   try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
   const GEN = +lcfg.minutes || 30, MERGE = 15;
@@ -1879,6 +1912,19 @@ pages.jobs = async (app) => {
           ${lc.way_change ? `<div class="small muted">New learning setting tried: ${esc(lc.way_change)}</div>` : ""}</div>`;
       }
       $("#jprog").innerHTML = `<div class="panel section"><h2>Generations</h2><div class="ggrid">${chart}${contest}</div></div>`;
+    }
+    // ---- for the other players: how it learns, and a few figures
+    if (isMember() && H.length) {
+      const games = H.reduce((a, e) => a + Object.values(e.played || {}).reduce((b, v) => b + (v.games || 0), 0), 0), years = games * 20 / 60 / 24 / 365;
+      const dk = Object.entries(last.decks || {}).sort((a, b) => b[1] - a[1]), nm = n => { const d = deckByName(n); return esc(d ? deckTitle(d) : n); };
+      $("#jlearn").innerHTML = `<div class="panel section"><h2>How it learns</h2>
+        <p>Nobody teaches the computer how to play. It plays millions of duels against itself and against its earlier versions, on GitHub's machines, and learns from what wins.
+        Every generation tries a few ways of learning; a new version only replaces the one you face when it clearly beats it, so it can only get stronger.</p>
+        <p class="small muted">Claude's computer is different: it plays with what Claude knows about the game instead of what it learned by playing. Choose “Claude” as your opponent to face it.</p>
+        <div class="jstats">${games ? `<div class="jstat"><b>${games >= 1e6 ? (games / 1e6).toFixed(1) + "M" : Math.round(games / 1e3) + "k"}</b><span>training duels played</span></div>
+          <div class="jstat"><b>${Math.round(years).toLocaleString("en-GB")}</b><span>years of non-stop play for one person</span></div>` : ""}
+          ${dk.length ? `<div class="jstat"><b>${nm(dk[0][0])}</b><span>the deck it plays best</span></div><div class="jstat"><b>${nm(dk[dk.length - 1][0])}</b><span>the deck it plays worst</span></div>` : ""}</div>
+        <p class="lstats-link"><a class="btn" href="#/stats">${ico("chart")} All statistics</a></p></div>`;
     }
     // ---- other jobs running now
     const others = active.filter(x => x !== loop && x !== waits);
@@ -2062,7 +2108,7 @@ pages.formats = async (app, arg, params, openSettings = false) => {
   try { await drawFormats(el, params); }
   catch (e) { console.error(e); el.innerHTML = `<div class="head"><div><h1>Formats</h1></div></div><div class="notice err">${esc(e.message)}</div>`; if (!e.offline) $("#setts").open = true; }
 };
-pages.settings = (app, arg, params) => pages.formats(app, arg, params, true);
+pages.settings = (app, arg, params) => isMember() ? accountPage(app) : pages.formats(app, arg, params, true);
 async function drawFormats(app, params) {
   await Promise.all([loadCards(), loadFormats()]);
   const formats = Store.formats;
@@ -2194,7 +2240,8 @@ function drawSettings(app) {
       Duels you play offline are sent to GitHub when you're back online. Tests and saving decks need the internet.</p>
       <div id="offstatus" class="small"></div>
       <div class="row section"><button class="btn" id="offnow">${ico("download")} Update offline copy now</button><span id="offprog" class="small muted"></span></div></div>
-    <div class="panel"><h2>${ico("shield")} App password</h2>
+    ${RELAY.url ? `<div class="panel"><h2>${ico("user")} Other players' accounts</h2><div id="acctadm"><p class="small muted">Loading…</p></div></div>` : ""}
+    <div class="panel" ${RELAY.url ? "hidden" : ""}><h2>${ico("shield")} App password</h2>
       <p class="small muted">To share the app: anyone opening it on a new device must type this password once. Give it only to the people you share the app with.
       Changing decks, results or tests still needs your GitHub token, which stays on your devices. ${cfg.token ? "" : "Only a device with the token can set it."}</p>
       <div class="row"><input id="apppass" type="password" autocomplete="new-password" placeholder="${access && access.hash ? "New password" : "Password"}" aria-label="App password" style="flex:1;min-width:200px">
@@ -2231,6 +2278,7 @@ function drawSettings(app) {
       updateConn();
     } catch (e) { $("#smsg").innerHTML = `<span class="neg">${esc(e.message)}</span>`; }
   };
+  drawAccountsAdmin($("#acctadm"));
   const passDo = async pass => { if (needToken()) return; const m = $("#apppmsg");
     if (pass !== "" && pass.length < 6) { toast("Choose at least 6 characters", true); return; }
     if (pass === "" && !confirm("Remove the app password? Anyone with the link can then open the app.")) return;
@@ -2343,6 +2391,122 @@ function drawOfflineStatus() {
 let installPrompt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; drawOfflineStatus(); });
 
+// a player's own deck, saved through the relay (creator: the player)
+async function saveMine(d, existing, rawName, done) {
+  const nm = existing ? d.name : slug(rawName || "");
+  if (!nm) { toast("Give the deck a name", true); return; }
+  if (!existing && deckByName(nm)) { toast(`A deck called “${nm}” already exists`, true); return; }
+  const btn = $("#save"); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+  try {
+    d.name = nm; d.creator = player();
+    if (d.cover && !hasCard(d, d.cover)) d.cover = 0;
+    await relay("/deck", { method: "PUT", body: { name: nm, text: toYdk(d) } });
+    RELAY.data = null; Store.decks = Store.all = null; if (done) done();
+    toast("Saved " + nm); location.hash = "#/deck/" + encodeURIComponent(nm);
+  } catch (err) { toast("Save failed: " + err.message, true); if (btn) { btn.disabled = false; btn.textContent = "Save deck"; } }
+}
+async function copyToMine(d) {
+  const nm = slug(prompt("Name for your copy:", `${d.name}-${slug(player())}`) || "");
+  if (!nm) return;
+  if (deckByName(nm)) { toast("That name is taken", true); return; }
+  const copy = { ...d, name: nm, family: famOf(d), parent: d.name, creator: player(), variant: d.variant || "", mine: false };
+  try { await relay("/deck", { method: "PUT", body: { name: nm, text: toYdk(copy) } }); RELAY.data = null; Store.decks = Store.all = null; toast("Copied: " + nm); location.hash = "#/edit/" + encodeURIComponent(nm); }
+  catch (err) { toast("Copy failed: " + err.message, true); }
+}
+// ------------------------------------------------------------------ accounts (the relay: worker/, docs/relay.md)
+// Other players have an account on the relay: they sign up with the club password, then log in with their name and password on any
+// device. The relay saves their own decks, crate and duels in a private data repository; the owner's devices (with the GitHub token)
+// keep saving to this repository as before, and see everyone's shared decks and duels too.
+const RELAY = { url: null, data: null };
+async function relayUrl() {
+  if (RELAY.url !== null) return RELAY.url;
+  try { const r = await fetch("relay.json?t=" + Date.now(), { cache: "no-store" }); RELAY.url = r.ok ? String((await r.json()).url || "").replace(/\/+$/, "") : ""; }
+  catch { RELAY.url = LS.get("relayUrl", ""); } // offline: the last address seen
+  LS.set("relayUrl", RELAY.url);
+  return RELAY.url;
+}
+const sessionKey = () => LS.get("session", "");
+const isMember = () => !cfg.token && !!sessionKey();   // a player with an account (not the owner)
+async function relay(path, { method = "GET", body } = {}) {
+  const url = await relayUrl(); if (!url) throw new Error("accounts are not set up yet");
+  const headers = { "Content-Type": "application/json" };
+  if (cfg.token) headers["X-GitHub-Token"] = cfg.token; else if (sessionKey()) headers.Authorization = "Bearer " + sessionKey();
+  let r; try { r = await fetch(url + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); } catch { throw offlineError("reaching the accounts service"); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && isMember() && path !== "/login") { LS.set("session", ""); } // logged out elsewhere, or blocked
+  if (!r.ok) { const e = new Error(j.error || "accounts service: error " + r.status); e.status = r.status; throw e; }
+  return j;
+}
+// everything the players shared: { decks: [{ player, file, text }], crates: { name: [...] }, duels: [...] }
+async function relayData(force = false) {
+  if (RELAY.data && !force) return RELAY.data;
+  const none = { decks: [], crates: {}, duels: [] };
+  if (!(await relayUrl()) || (!cfg.token && !sessionKey())) return (RELAY.data = none);
+  try { RELAY.data = await relay("/data"); try { LS.set("relayData", JSON.stringify(RELAY.data)); } catch {} }
+  catch { RELAY.data = lsJSON("relayData", none); }
+  return RELAY.data;
+}
+function accountScreen(app, mode = "login") {
+  $$("[data-nav]").forEach(a => a.classList.remove("on"));
+  const su = mode === "signup";
+  app.innerHTML = `<div class="who1 lock"><h1>${ico("shield")} YGOsim</h1><div class="panel">
+    <div class="seg acctseg"><button type="button" data-m="login" aria-pressed="${!su}">Log in</button><button type="button" data-m="signup" aria-pressed="${su}">Create an account</button></div>
+    <form id="acctf" class="form1">
+      ${su ? `<label class="field">Club password<input id="aclub" type="password" autocomplete="off" required placeholder="The password ${OWNER} gave you"></label>` : ""}
+      <label class="field">Player name<input id="aname" type="text" autocomplete="username" maxlength="24" required placeholder="${su ? "First name or nickname" : "Your player name"}"></label>
+      <label class="field">${su ? "Choose your password" : "Password"}<input id="apass" type="password" autocomplete="${su ? "new-password" : "current-password"}" required minlength="${su ? 6 : 1}"></label>
+      <p id="acctm" class="small neg" role="alert"></p><button class="btn primary">${su ? "Create my account" : "Log in"}</button></form>
+    <p class="small muted">${su ? "Your decks and results are kept under this name and follow you on every device. Names and results are seen by the other players." : "New here? Choose “Create an account” and use the club password you were given."}</p></div></div>`;
+  $$("[data-m]", app).forEach(b => b.onclick = () => accountScreen(app, b.dataset.m));
+  $(su ? "#aclub" : "#aname").focus();
+  $("#acctf").onsubmit = async e => {
+    e.preventDefault(); const btn = $("#acctf button.primary"), m = $("#acctm"); btn.disabled = true; m.textContent = "";
+    try {
+      const j = await relay(su ? "/signup" : "/login", { method: "POST", body: { club: su ? $("#aclub").value : undefined, name: $("#aname").value, password: $("#apass").value } });
+      LS.set("session", j.session); setPlayer(j.name); RELAY.data = null; Store.decks = Store.all = null;
+      toast(su ? `Welcome, ${j.name}` : `Logged in as ${j.name}`); location.hash = "#/decks"; route();
+    } catch (err) { m.textContent = err.message; btn.disabled = false; }
+  };
+}
+async function logOut() {
+  try { await relay("/logout", { method: "POST" }); } catch {}
+  LS.set("session", ""); LS.set("player", ""); LS.set("relayData", ""); RELAY.data = null; Store.decks = Store.all = null; location.hash = "#/decks"; route();
+}
+// a player's own account page (the owner has Settings instead)
+function accountPage(app) {
+  const me = player();
+  app.innerHTML = `<div class="who1"><h1 class="pwho">${playerPic(me, "big")}${esc(me)}</h1>
+    <div class="panel"><h2>Your account</h2><p class="small muted">Log in with this name and your password on any device: your decks, crate and results follow you.</p>
+      <div class="row"><a class="btn" href="#/record">${ico("chart")} My results</a><a class="btn" href="#/formats">${ico("book")} Formats</a><button class="btn" id="alogout">Log out</button></div></div>
+    <form class="panel" id="apw"><h2>Change your password</h2>
+      <label class="field">Current password<input id="aold" type="password" autocomplete="current-password" required></label>
+      <label class="field">New password<input id="anew" type="password" autocomplete="new-password" minlength="6" required></label>
+      <p class="small" id="apwm" role="alert"></p><button class="btn primary">Change password</button></form></div>`;
+  $("#alogout").onclick = logOut;
+  $("#apw").onsubmit = async e => { e.preventDefault(); const m = $("#apwm");
+    try { await relay("/password", { method: "POST", body: { old: $("#aold").value, password: $("#anew").value } }); m.className = "small pos"; m.textContent = "Password changed."; e.target.reset(); }
+    catch (err) { m.className = "small neg"; m.textContent = err.message; } };
+}
+// the owner's panel in Settings: club password and accounts
+async function drawAccountsAdmin(el) {
+  if (!el) return;
+  const url = await relayUrl();
+  if (!url) { el.innerHTML = '<p class="small muted">Accounts for other players need the relay (see docs/relay.md). Not installed yet.</p>'; return; }
+  let a; try { a = await relay("/admin/accounts"); } catch (e) { el.innerHTML = `<p class="small neg">The accounts service did not answer: ${esc(e.message)}</p>`; return; }
+  el.innerHTML = `<p class="small muted">${a.open ? "Sign-ups are open: new players create an account with the club password." : "Sign-ups are closed: set a club password to open them."}</p>
+    <div class="row"><input id="clubp" type="password" autocomplete="new-password" placeholder="${a.open ? "New club password" : "Club password"}" aria-label="Club password" style="flex:1;min-width:180px">
+      <button class="btn primary" id="clubset">${a.open ? "Change" : "Open sign-ups"}</button>${a.open ? '<button class="btn" id="clubclose">Close sign-ups</button>' : ""}</div>
+    ${a.accounts.length ? `<table class="section"><thead><tr><th>Player</th><th>Since</th><th></th></tr></thead><tbody>${a.accounts.map(x => `<tr><td>${esc(x.name)}${x.blocked ? ' <span class="tag bad">blocked</span>' : ""}</td><td class="small muted">${esc(String(x.created || "").slice(0, 10))}</td>
+      <td class="row" style="justify-content:flex-end"><button class="link small" data-reset="${esc(x.name)}">new password</button><button class="link small ${x.blocked ? "" : "neg"}" data-block="${esc(x.name)}" data-on="${x.blocked ? "" : "1"}">${x.blocked ? "unblock" : "block"}</button></td></tr>`).join("")}</tbody></table>` : '<p class="small muted section">No accounts yet.</p>'}`;
+  const club = async p => { try { await relay("/admin/club", { method: "POST", body: { password: p } }); toast(p ? "Club password saved" : "Sign-ups closed"); drawAccountsAdmin(el); } catch (e) { toast(e.message, true); } };
+  $("#clubset", el).onclick = () => { const p = $("#clubp", el).value; if (p.length < 6) return toast("Choose at least 6 characters", true); club(p); };
+  if ($("#clubclose", el)) $("#clubclose", el).onclick = () => club("");
+  $$("[data-reset]", el).forEach(b => b.onclick = async () => { const p = prompt(`New password for ${b.dataset.reset} (at least 6 characters). Give it to them; they can change it after logging in.`); if (!p) return;
+    try { await relay("/admin/reset", { method: "POST", body: { name: b.dataset.reset, password: p } }); toast("Password changed"); } catch (e) { toast(e.message, true); } });
+  $$("[data-block]", el).forEach(b => b.onclick = async () => { if (b.dataset.on && !confirm(`Block ${b.dataset.block}? They are logged out everywhere and can't log in.`)) return;
+    try { await relay("/admin/block", { method: "POST", body: { name: b.dataset.block, blocked: !!b.dataset.on } }); drawAccountsAdmin(el); } catch (e) { toast(e.message, true); } });
+}
+
 // ------------------------------------------------------------------ app password
 // The site is a public page: the password keeps people without it out of the app (they can't open it on a new device), and the
 // GitHub token stays on the owner's devices (typed in Settings): changing anything needs it.
@@ -2391,7 +2555,9 @@ async function route() {
   const navKey = { deck: "decks", edit: "decks", run: "meta", test: "meta", record: "play", players: "play", player: "play", import: "play", formats: "settings", jobs: "computer", training: "computer", stats: "computer" }[page] || page;
   $$("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === navKey));
   if (!pages[page]) { location.hash = "#/decks"; return; }
-  if (!(await unlocked())) return lockScreen(app);
+  if (await relayUrl()) { if (!cfg.token && !sessionKey() && page !== "connect") return accountScreen(app); }   // accounts: log in first
+  else if (!(await unlocked())) return lockScreen(app);
+  document.body.classList.toggle("member", isMember());
   if (!player() && !["player", "settings", "connect", "import"].includes(page)) { location.replace("#/player?next=" + encodeURIComponent(location.hash || "#/decks")); return; }
   app.innerHTML = '<p class="muted">Loading…</p>';
   try { await pages[page](app, arg, new URLSearchParams(query || "")); window.scrollTo(0, 0); if (page === "settings" && $("#setts")) $("#setts").scrollIntoView(); }
