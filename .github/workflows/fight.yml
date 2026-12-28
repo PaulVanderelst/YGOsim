@@ -49,6 +49,8 @@ jobs:
       run_id: ${{ steps.plan.outputs.run_id }}
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/player-decks   # the decks the other players made (private repository), tested with the others
+        with: { token: "${{ secrets.DATA_TOKEN }}" }
       - id: plan
         shell: bash
         env:
@@ -76,6 +78,8 @@ jobs:
     name: Part ${{ matrix.batch.part }} of ${{ matrix.batch.of }}
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/player-decks   # the decks the other players made (private repository), tested with the others
+        with: { token: "${{ secrets.DATA_TOKEN }}" }
       - uses: ./.github/actions/setup-sim
       - name: Play
         shell: bash
@@ -133,6 +137,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/player-decks   # the decks the other players made (private repository), tested with the others
+        with: { token: "${{ secrets.DATA_TOKEN }}" }
       - uses: actions/download-artifact@v4
         with:
           pattern: m-*

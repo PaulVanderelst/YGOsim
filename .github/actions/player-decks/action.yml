@@ -1,0 +1,23 @@
+name: Players' decks
+description: Copies the decks the other players made (private repository YGOsim-data, written by the relay) into decks/, so tests include them. Nothing happens without the token.
+inputs:
+  token:
+    description: DATA_TOKEN (read access to the data repository)
+    required: false
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TOKEN: ${{ inputs.token }}
+      run: |
+        [ -n "$TOKEN" ] || { echo "No DATA_TOKEN: the players' decks are left out"; exit 0; }
+        git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/PaulVanderelst/YGOsim-data" /tmp/player-data || { echo "::warning::The players' decks could not be read"; exit 0; }
+        n=0
+        for f in /tmp/player-data/decks/*/*.ydk; do
+          [ -f "$f" ] || continue
+          name=$(basename "$f")
+          if [ -e "decks/$name" ]; then echo "skipped $name (a deck of the repository has that name)"; continue; fi
+          cp "$f" "decks/$name"; n=$((n+1))
+        done
+        echo "players' decks added: $n"
