@@ -1,0 +1,52 @@
+# format personal
+# cover 65247798 Yosenju Kama 1
+# creator Claude
+# main
+3 Yosenju Kama 1
+3 Yosenju Kama 2
+3 Yosenju Kama 3
+2 Yosenju Tsujik
+2 Yosenju Magat
+2 Yosenju Misak
+1 Yosenju Oyam
+1 Yosenju Shinchu L
+1 Yosenju Shinchu R
+1 Mayosenju Daibak
+1 Raigeki
+1 Dark Hole
+1 Monster Reborn
+2 Twin Twisters
+1 Mystical Space Typhoon
+2 Forbidden Lance
+1 Book of Moon
+3 Yosenjus' Secret Move
+2 Solemn Strike
+1 Solemn Warning
+2 Dimensional Prison
+2 Bottomless Trap Hole
+2 Mirror Force
+# extra
+1 Castel, the Skyblaster Musketeer
+1 Abyss Dweller
+1 Diamond Dire Wolf
+1 Daigusto Emeral
+1 Number 101: Silent Honor ARK
+1 Dark Rebellion Xyz Dragon
+1 Leviair the Sea Dragon
+1 Number 61: Volcasaurus
+1 Lavalval Chain
+1 Number 39: Utopia
+1 Number 11: Big Eye
+1 Evilswarm Ophion
+1 Gagaga Cowboy
+1 Bujintei Tsukuyomi
+1 Number 103: Ragnazero
+# side
+1 Twin Twisters
+2 Mystical Space Typhoon
+2 Dust Tornado
+2 System Down
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+2 Trap Stun
+2 Mind Crush
