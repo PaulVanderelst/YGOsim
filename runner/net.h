@@ -35,7 +35,7 @@ constexpr int A0 = 48;     // printed properties of a card until YGN4 (still the
 constexpr int FX = fx::FX; // what one effect does (runner/cardfx.h)
 constexpr int A = A0 + FX + 25 + 10;   // printed properties: + what its effects do together, monster type, how it is Summoned
 constexpr int V1 = 64;     // hidden size of the card reader (printed properties -> card vector)
-constexpr int RL = 10;     // numbers about an option's place in the deck: cards of its archetype, cards its effect names
+constexpr int RL = 16;     // numbers about an option's place in the deck: cards of its archetype, cards its effect names, cards that name it, copies
 constexpr float ZS[Z] = {1, 1, 1, .5f, .5f, .3f, .2f, 1, 1, .5f, .5f, .2f, 1, 1, 1, 1};  // big piles count less per card
 enum Zone { Z_HAND, Z_MON, Z_ST, Z_GRAVE, Z_BANISHED, Z_EXTRA, Z_DECK, Z_OMON, Z_OST, Z_OGRAVE, Z_OBANISHED, Z_ODECK, Z_CHAIN_ME, Z_CHAIN_OPP, Z_ACTING, Z_KNOWN };  // Z_KNOWN: cards known to be in the opponent's hand
 
@@ -78,24 +78,27 @@ struct Net {
 	std::unordered_map<uint32_t, uint16_t> index;
 	std::vector<float> attr;                          // [cards][A], read from the card data
 	std::vector<Param> p;                             // see layout()
-	std::vector<float> emb;                           // [2 x cards][D] = learned card vector + what is printed, kept ready;
-	                                                  // the second half: the same cards as if never seen (only what is printed)
+	std::vector<float> emb;                           // [2 x cards][D], kept ready. First half: the card as learned (E + T x its oldest properties).
+	                                                  // Second half: the same card as if never seen, by the card reader (TR, V, U) from what is
+	                                                  // printed on it. The reader has its own weights: training it never changes how known cards are played.
 	std::vector<float> enc;                           // [cards][V1], hidden layer of the card reader
+	float read_drop = 0;                              // training the reader: this share of the printed properties is hidden from it, others each time
+	std::vector<float> shown;                         // [cards][A], what the reader sees now
 	uint64_t ghost_seed = 1;                          // a new card's learned vector is small random numbers (add_cards)
 	// Cards this player has forgotten for the game (training, --forget): they are looked up in the second half
 	static inline thread_local const std::vector<uint8_t>* forgotten = nullptr;
 	enum { E, T, WZ, WG, B1, W2, B2, WV, BV, WC, WX, WS, B3, WO, WL, K,
 	       BE, WEC, WEF, WEP, WG2, WOE, WQC, WQX, WK, WAC,
-	       V, U, WFX, WCF, NP };
+	       V, U, WFX, WCF, TR, WFR, KR, WAR, KA, NP };
 
 	static std::vector<Param> shapes(size_t C, int version) {   // 3: YGN1-3, 4: YGN4, 5: now
 		const size_t h = version < 4 ? OLD_H : H, h2 = version < 4 ? OLD_H2 : H2, a = version < 5 ? A0 : A, f = version < 5 ? F0 : F;
-		std::vector<Param> q = {{"E", C * D, {}}, {"T", a * D, {}}, {"WZ", Z * h * D, {}}, {"WG", h * G, {}}, {"B1", h, {}}, {"W2", h * h, {}},
+		std::vector<Param> q = {{"E", C * D, {}}, {"T", (size_t)A0 * D, {}}, {"WZ", Z * h * D, {}}, {"WG", h * G, {}}, {"B1", h, {}}, {"W2", h * h, {}},
 		     {"B2", h, {}}, {"WV", h, {}}, {"BV", 1, {}}, {"WC", h2 * D, {}}, {"WX", h2 * X, {}}, {"WS", h2 * h, {}}, {"B3", h2, {}},
 		     {"WO", h2, {}}, {"WL", X, {}}, {"K", D * h, {}}};
 		if (version >= 4) for (auto& x : std::vector<Param>{{"BE", M, {}}, {"WEC", (size_t)D * M, {}}, {"WEF", f * M, {}}, {"WEP", M * h, {}}, {"WG2", G2 * h, {}}, {"WOE", M * h2, {}},
 		     {"WQC", (size_t)D * R, {}}, {"WQX", (size_t)X * R, {}}, {"WK", (size_t)M * R, {}}, {"WAC", M * h2, {}}}) q.push_back(x);
-		if (version >= 5) for (auto& x : std::vector<Param>{{"V", a * V1, {}}, {"U", (size_t)V1 * D, {}}, {"WFX", (FX + RL) * h2, {}}, {"WCF", 2 * FX * h, {}}}) q.push_back(x);
+		if (version >= 5) for (auto& x : std::vector<Param>{{"V", a * V1, {}}, {"U", (size_t)V1 * D, {}}, {"WFX", (FX + RL) * h2, {}}, {"WCF", 2 * FX * h, {}}, {"TR", a * D, {}}, {"WFR", (FX + RL) * h2, {}}, {"KR", (FX + RL) * h, {}}, {"WAR", (size_t)A * h2, {}}, {"KA", (size_t)A * h, {}}}) q.push_back(x);
 		for (auto& x : q) x.w.assign(x.n, 0.0f);
 		return q;
 	}
@@ -104,7 +107,8 @@ struct Net {
 	// layer is random (the same on every machine) and its output starts at zero.
 	void learn_to_read(const std::vector<Param>& o) {
 		layout();
-		for (size_t k = 0; k < o.size(); k++) std::copy(o[k].w.begin(), o[k].w.end(), p[k].w.begin());   // T and WEF only got rows at the end
+		for (size_t k = 0; k < o.size(); k++) std::copy(o[k].w.begin(), o[k].w.end(), p[k].w.begin());   // WEF only got rows at the end
+		std::copy(o[T].w.begin(), o[T].w.end(), p[TR].w.begin());                                        // until now a new card was judged by T
 		std::mt19937_64 r(20261229); std::normal_distribution<float> nd(0, 0.2f); for (float& x : p[V].w) x = nd(r);
 	}
 	// The bigger network starts as an exact copy of the smaller one: new neurons look at everything (small random numbers) but nothing
@@ -178,6 +182,7 @@ struct Net {
 	void add_cards(const std::vector<uint32_t>& codes, uint64_t seed = 1) {  // new cards start from their printed properties
 		std::mt19937_64 r(seed);
 		std::normal_distribution<float> nd(0, 0.02f);
+		std::vector<size_t> fresh;
 		if (vocab.empty()) { vocab.push_back(0); }
 		for (uint32_t c : codes) if (uint32_t x = canon(c)) fx::load(x);
 		fx::relate();
@@ -186,35 +191,41 @@ struct Net {
 			if (!c || index.count(c)) continue;
 			index[c] = (uint16_t)vocab.size();
 			vocab.push_back(c);
-			if (!p.empty()) { for (int d = 0; d < D; d++) p[E].w.push_back(nd(r)); p[E].n += D; }
+			if (!p.empty()) { for (int d = 0; d < D; d++) p[E].w.push_back(nd(r)); p[E].n += D; fresh.push_back(vocab.size() - 1); }
 		}
 		attr.assign(vocab.size() * A, 0.0f);
 		for (size_t i = 0; i < vocab.size(); i++) fill_attr(i);
-		if (!p.empty()) refresh();
+		if (!p.empty()) { refresh(); if (!fresh.empty()) { for (size_t i : fresh) as_read(i); refresh(); } }
+	}
+	void as_read(size_t i) {   // a card nobody has seen starts as the card reader sees it
+		for (int d = 0; d < D; d++) p[E].w[i * D + (size_t)d] += emb[(vocab.size() + i) * D + (size_t)d] - emb[i * D + (size_t)d];
 	}
 	void init(uint64_t seed) {
 		layout();
 		std::mt19937_64 r(seed);
 		auto fill = [&](int k, float s) { std::normal_distribution<float> nd(0, s); for (float& x : p[k].w) x = nd(r); };
-		fill(E, 0.15f); fill(T, 0.1f); fill(WZ, 0.05f); fill(WG, 0.12f); fill(W2, 0.09f);
+		fill(E, 0.15f); fill(T, 0.1f); fill(TR, 0.1f); fill(WZ, 0.05f); fill(WG, 0.12f); fill(W2, 0.09f);
 		fill(WC, 0.12f); fill(WX, 0.12f); fill(WS, 0.09f);
 		fill(WEC, 0.12f); fill(WEF, 0.15f); fill(WEP, 0.05f); fill(WG2, 0.08f); fill(WOE, 0.1f); fill(WQC, 0.1f); fill(WQX, 0.1f); fill(WK, 0.1f); fill(WAC, 0.1f); fill(V, 0.2f); fill(U, 0.05f); fill(WFX, 0.1f); fill(WCF, 0.05f);
 		p[WL].w[0] = 3.5f;  // head start for the option the rules would take
 		refresh();
 	}
-	void refresh() {  // card vector = learned part + what is printed (T: directly, V and U: a small network, so that combinations count)
+	void refresh() {  
 		size_t C = vocab.size();
 		emb.assign(2 * C * D, 0.0f); enc.assign(C * V1, 0.0f);
 		std::mt19937_64 r(ghost_seed); std::normal_distribution<float> nd(0, 0.02f);
+		shown = attr;
+		if (read_drop > 0) { std::uniform_real_distribution<float> u(0, 1); for (float& x : shown) if (x != 0) x = u(r) < read_drop ? 0 : x / (1 - read_drop); }
 		for (size_t i = 0; i < C; i++) {
 			float *e = &emb[i * D], *u = &emb[(C + i) * D], *h = &enc[i * V1], q[D] = {0};
-			for (int a = 0; a < A; a++) if (float v = attr[i * A + a]) {
-				const float *t = &p[T].w[(size_t)a * D], *w = &p[V].w[(size_t)a * V1];
+			for (int a = 0; a < A0; a++) if (float v = attr[i * A + a]) { const float* t = &p[T].w[(size_t)a * D]; for (int d = 0; d < D; d++) e[d] += v * t[d]; }
+			for (int a = 0; a < A; a++) if (float v = shown[i * A + a]) {
+				const float *t = &p[TR].w[(size_t)a * D], *w = &p[V].w[(size_t)a * V1];
 				for (int d = 0; d < D; d++) q[d] += v * t[d];
 				for (int k = 0; k < V1; k++) h[k] += v * w[k];
 			}
 			for (int k = 0; k < V1; k++) { if (h[k] <= 0) { h[k] = 0; continue; } const float* w = &p[U].w[(size_t)k * D]; for (int d = 0; d < D; d++) q[d] += h[k] * w[d]; }
-			for (int d = 0; d < D; d++) { e[d] = p[E].w[i * D + d] + q[d]; u[d] = nd(r) + q[d]; }
+			for (int d = 0; d < D; d++) { e[d] += p[E].w[i * D + d]; u[d] = nd(r) + q[d]; }
 		}
 	}
 	// Gradient of the ready card vectors -> of the learned vectors (not of forgotten cards) and of the card reader
@@ -222,11 +233,13 @@ struct Net {
 		const size_t C = vocab.size();
 		for (size_t i = 0; i < C; i++) {
 			const float *a = &attr[i * A], *x = &ge[i * D], *y = &ge[(C + i) * D], *h = &enc[i * V1]; float q[D], z[V1]; bool any = false;
-			for (int d = 0; d < D; d++) { g[E][i * D + d] += x[d]; q[d] = x[d] + y[d]; any |= q[d] != 0; }
+			for (int d = 0; d < D; d++) { g[E][i * D + d] += x[d]; q[d] = y[d]; any |= q[d] != 0; }
+			for (int b = 0; b < A0; b++) if (float v = a[b]) { float* t = &g[T][(size_t)b * D]; for (int d = 0; d < D; d++) t[d] += v * x[d]; }
 			if (!any) continue;
 			for (int k = 0; k < V1; k++) { z[k] = 0; if (h[k] <= 0) continue; float* w = &g[U][(size_t)k * D]; const float* pw = &p[U].w[(size_t)k * D]; for (int d = 0; d < D; d++) { w[d] += h[k] * q[d]; z[k] += pw[d] * q[d]; } }
-			for (int b = 0; b < A; b++) if (float v = a[b]) {
-				float *t = &g[T][(size_t)b * D], *w = &g[V][(size_t)b * V1];
+			const float* s = &shown[i * A];
+			for (int b = 0; b < A; b++) if (float v = s[b]) {
+				float *t = &g[TR][(size_t)b * D], *w = &g[V][(size_t)b * V1];
 				for (int d = 0; d < D; d++) t[d] += v * q[d];
 				for (int k = 0; k < V1; k++) w[k] += v * z[k];
 			}
@@ -290,6 +303,17 @@ struct Net {
 			for (int d = 0; d < D; d++) { const float* w = &p[WC].w[(size_t)d * H2]; for (int h = 0; h < H2; h++) b[h] += e[d] * w[h]; }
 			if (o[i].fx) { const float* f = fx::g_fx_rows[o[i].fx].data(); for (int k = 0; k < FX; k++) if (float x = f[k]) { const float* w = &p[WFX].w[(size_t)k * H2]; for (int h = 0; h < H2; h++) b[h] += x * w[h]; } }
 			for (int k = 0; k < RL; k++) if (float x = o[i].r[k]) { const float* w = &p[WFX].w[(size_t)(FX + k) * H2]; for (int h = 0; h < H2; h++) b[h] += x * w[h]; }
+			float read = 0;                    // an unknown card's effect, weighed by the situation
+			if (o[i].card >= vocab.size()) {
+				const float* f = fx::g_fx_rows[o[i].fx].data();
+				const float* sh = &shown[(size_t)(o[i].card - vocab.size()) * A];
+				for (int k = 0; k < A; k++) if (float x = sh[k]) { const float* w = &p[KA].w[(size_t)k * H]; float t = 0; for (int h = 0; h < H; h++) t += w[h] * c.h2[h]; read += x * t; const float* v = &p[WAR].w[(size_t)k * H2]; for (int h = 0; h < H2; h++) b[h] += x * v[h]; }
+				for (int k = 0; k < FX + RL; k++) if (float x = k < FX ? f[k] : o[i].r[(size_t)(k - FX)]) { const float* w = &p[KR].w[(size_t)k * H]; float t = 0; for (int h = 0; h < H; h++) t += w[h] * c.h2[h]; read += x * t; }
+			}
+			if (o[i].card >= vocab.size()) {   // an unknown card: what this very effect does, with the reader's own weights
+				const float* f = fx::g_fx_rows[o[i].fx].data(); for (int k = 0; k < FX; k++) if (float x = f[k]) { const float* w = &p[WFR].w[(size_t)k * H2]; for (int h = 0; h < H2; h++) b[h] += x * w[h]; }
+				for (int k = 0; k < RL; k++) if (float x = o[i].r[k]) { const float* w = &p[WFR].w[(size_t)(FX + k) * H2]; for (int h = 0; h < H2; h++) b[h] += x * w[h]; }
+			}
 			if (o[i].at >= 0) for (int k = 0; k < M; k++) if (float x = c.m[(size_t)o[i].at][k]) { const float* w = &p[WOE].w[(size_t)k * H2]; for (int h = 0; h < H2; h++) b[h] += x * w[h]; }
 			if (ne) {   // which cards in play matter for this option
 				float* q = c.qry[i].data(); std::memset(q, 0, R * sizeof(float));
@@ -302,7 +326,7 @@ struct Net {
 				for (size_t j = 0; j < ne; j++) { t[j] /= sum; for (int k = 0; k < M; k++) x[k] += t[j] * c.m[j][k]; }
 				for (int k = 0; k < M; k++) if (float y = x[k]) { const float* w = &p[WAC].w[(size_t)k * H2]; for (int h = 0; h < H2; h++) b[h] += y * w[h]; }
 			}
-			float l = 0;
+			float l = read;
 			for (int x = 0; x < X; x++) if (float y = o[i].x[x]) { const float* w = &p[WX].w[(size_t)x * H2]; for (int h = 0; h < H2; h++) b[h] += y * w[h]; l += y * p[WL].w[x]; }
 			for (int h = 0; h < H2; h++) { float y = b[h] > 0 ? b[h] : 0; c.h3[i][h] = y; l += y * p[WO].w[h]; }
 			for (int d = 0; d < D; d++) l += c.ks[d] * e[d];
@@ -335,6 +359,13 @@ struct Net {
 				}
 				if (o[i].fx) { const float* f = fx::g_fx_rows[o[i].fx].data(); for (int k = 0; k < FX; k++) if (float x = f[k]) { float* w = &g[WFX][(size_t)k * H2]; for (int h = 0; h < H2; h++) w[h] += x * db[h]; } }
 				for (int k = 0; k < RL; k++) if (float x = o[i].r[k]) { float* w = &g[WFX][(size_t)(FX + k) * H2]; for (int h = 0; h < H2; h++) w[h] += x * db[h]; }
+				if (o[i].card >= vocab.size()) {
+					const float* fr = fx::g_fx_rows[o[i].fx].data(); const float* sh = &shown[(size_t)(o[i].card - vocab.size()) * A];
+					for (int k = 0; k < A; k++) if (float x = sh[k]) { float* w = &g[KA][(size_t)k * H]; const float* pw = &p[KA].w[(size_t)k * H]; for (int h = 0; h < H; h++) { w[h] += q * x * c.h2[h]; d2[h] += q * x * pw[h]; } float* v = &g[WAR][(size_t)k * H2]; for (int h = 0; h < H2; h++) v[h] += x * db[h]; }
+					for (int k = 0; k < FX + RL; k++) if (float x = k < FX ? fr[k] : o[i].r[(size_t)(k - FX)]) { float* w = &g[KR][(size_t)k * H]; const float* pw = &p[KR].w[(size_t)k * H]; for (int h = 0; h < H; h++) { w[h] += q * x * c.h2[h]; d2[h] += q * x * pw[h]; } }
+					const float* f = fx::g_fx_rows[o[i].fx].data(); for (int k = 0; k < FX; k++) if (float x = f[k]) { float* w = &g[WFR][(size_t)k * H2]; for (int h = 0; h < H2; h++) w[h] += x * db[h]; }
+					for (int k = 0; k < RL; k++) if (float x = o[i].r[k]) { float* w = &g[WFR][(size_t)(FX + k) * H2]; for (int h = 0; h < H2; h++) w[h] += x * db[h]; }
+				}
 				if (o[i].at >= 0) { size_t j = (size_t)o[i].at; for (int k = 0; k < M; k++) if (float x = c.m[j][k]) { float* w = &g[WOE][(size_t)k * H2]; const float* pw = &p[WOE].w[(size_t)k * H2]; float t = 0; for (int h = 0; h < H2; h++) { w[h] += x * db[h]; t += pw[h] * db[h]; } dm[j][k] += t; } }
 				if (ne) {
 					float dx[M];
@@ -756,6 +787,11 @@ inline bool net_question(const nn::Net& net, uint8_t type, const uint8_t* p, siz
 		auto& r = q.opts[k].r; const uint32_t row = q.opts[k].fx; const std::vector<uint32_t>* L[4] = {&sn.deck, &sn.hand, &sn.field, &sn.grave}; static const float most[4] = {15, 5, 5, 10}, per[4] = {10, 3, 3, 5};
 		for (int z = 0; z < 4; z++) { int a = 0, n = 0; for (uint32_t j : *L[z]) { a += fx::same(i, j); if (row) n += fx::effect_names(row, j); } r[(size_t)z] = std::min((float)a, most[z]) / per[z]; r[(size_t)(4 + z)] = std::min((float)n, most[z]) / per[z]; }
 		if (row) { r[8] = fx::g_fx_rows[row][77]; r[9] = fx::effect_names(row, i); }
+		int in_hand = 0, in_field = 0, c[4] = {0};          // our cards whose effects name this card; copies of it in the deck, hand, field, GY
+		for (uint32_t j : sn.hand) in_hand += j != i && fx::names(j, i);
+		for (uint32_t j : sn.field) in_field += j != i && fx::names(j, i);
+		for (int z = 0; z < 4; z++) for (uint32_t j : *L[z]) c[z] += j == i;
+		r[10] = std::min(in_hand, 4) / 2.0f; r[11] = std::min(in_field, 4) / 2.0f; for (int z = 0; z < 4; z++) r[(size_t)(12 + z)] = c[z] / 3.0f;
 	}
 	for (auto& o : q.opts) if (o.loc) for (size_t j = 0; j < q.s.ents.size(); j++) { auto& e = q.s.ents[j]; if (e.loc && e.loc == o.loc && e.con == o.con && e.seq == o.seq) { o.at = (int16_t)j; break; } }
 	return true;
