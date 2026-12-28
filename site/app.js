@@ -721,7 +721,7 @@ const validName = s => /^[\p{L}\p{N}][\p{L}\p{N} .'_-]{1,19}$/u.test(s);
 function setPlayer(name) { LS.set("player", name); updateConn(); }
 async function loadPlayers() {
   const saved = ((await getJSON(PLAYERS).catch(() => null)) || {}).players || [], out = [OWNER];
-  for (const n of [...saved, ...(await loadAllDuels()).map(playerOf), ...lsJSON("playersHere", [])]) if (validName(n) && !out.some(x => sameName(x, n))) out.push(n);
+  for (const n of [...saved, ...((await relayData()).players || []), ...(await loadAllDuels()).map(playerOf), ...lsJSON("playersHere", [])]) if (validName(n) && !out.some(x => sameName(x, n))) out.push(n);
   return out;
 }
 async function savePlayer(name) { // so every device knows the name, before the first duel
@@ -1009,21 +1009,25 @@ pages.decks = async (app) => {
     const byCard = d => query && deckMatch(d, query) ? 1 : 0; // decks found by their name come before those that only have the card
     const order = (a, b) => byCard(a) - byCard(b) || (sort === "name" ? 0 : rate(b) - rate(a));
     const away = allDecks().filter(d => d.archived && deckMatch(d, query) !== null);
-    // by default: your decks first (made by you, or in your crate), the others folded below; a search or a filter shows everything
-    const isMine = d => d.mine || (d.creator && d.creator === player()), split = filter === "all" && !query;
-    const myList = list.filter(isMine), others = list.filter(d => !isMine(d)), openOthers = LS.get("decks.others", "") === "1" || !myList.length;
+    // two tabs: "My decks" (made by me, then the others' decks in my crate) and "Other decks"; a search or a filter shows everything
+    const made = d => !!d.creator && sameName(d.creator, player()), split = filter === "all" && !query;
+    const madeList = list.filter(made), crateList = list.filter(d => !made(d) && d.mine), others = list.filter(d => !made(d) && !d.mine);
+    const tab = LS.get("decks.tab", "mine") === "others" ? "others" : "mine";
+    const plain = l => `<div class="decks">${[...l].sort(order).map(deckCardHtml).join("")}</div>`;
     box.innerHTML = (!split ? (list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>')
-      : `<h2 class="dsec">My decks <span class="muted small">${myList.length}</span></h2>${myList.length ? decksByFamily(myList, order, "Made by me, not in my crate") : '<p class="small muted">Your decks show here: the ones you create and the ones you add to your crate.</p>'}
-        <details class="dothers" ${openOthers ? "open" : ""}><summary><h2 class="dsec">Other decks <span class="muted small">${others.length}</span></h2></summary>${decksByFamily(others, order)}</details>`)
+      : `<div class="seg dtabs" role="tablist"><button type="button" data-tab="mine" aria-pressed="${tab === "mine"}">My decks <small>${madeList.length + crateList.length}</small></button><button type="button" data-tab="others" aria-pressed="${tab === "others"}">Other decks <small>${others.length}</small></button></div>`
+        + (tab === "mine" ? `<h3 class="group">${ico("user")} Created by me <span class="muted small">${madeList.length}</span></h3>${madeList.length ? plain(madeList) : '<p class="small muted">Decks you create show here. <a href="#/edit/">Create one</a>, or copy a deck from Other decks.</p>'}
+            <h3 class="group">${ico("crate")} In my crate <span class="muted small">${crateList.length}</span> <button class="link" id="crate">change</button></h3>${crateList.length ? plain(crateList) : '<p class="small muted">Decks of others you add to your crate show here: open a deck and tap “Add to my crate”.</p>'}`
+          : plain(others)))
       + (away.length ? `<details class="archived" ${query ? "open" : ""}><summary>${ico("files")} Archived <span class="muted small">${away.length}</span></summary>${away.map(d => `<div class="trow"><a class="dname" href="#/deck/${encodeURIComponent(d.name)}">${deckThumb(d.name)}<b>${esc(d.name)}</b></a><span class="grow"></span><button class="btn sm" data-restore="${esc(d.name)}">Restore</button></div>`).join("")}</details>` : "");
     $$("[data-filter]", app).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
     const opt = $("#dopt", app); opt.classList.toggle("on", filter !== "all" || sort !== "rate");
     const pick = $("#crate", app); if (pick) pick.onclick = chooseCrate;
-    const oth = $(".dothers", app); if (oth) oth.ontoggle = () => LS.set("decks.others", oth.open ? "1" : "");
+    $$("[data-tab]", app).forEach(b => b.onclick = () => { LS.set("decks.tab", b.dataset.tab); drawList(); });
     fillLatest();
   };
   const chooseCrate = () => {
-    pickDecks({ title: "Which decks are in your crate?", multi: true, selected: decks.filter(d => d.mine).map(d => d.name), onPick: async names => {
+    pickDecks({ title: "Decks in my crate", multi: true, selected: decks.filter(d => d.mine).map(d => d.name), onPick: async names => {
       const btn = $("#crate"), before = new Set(decks.filter(d => d.mine).map(d => d.name)); if (btn) btn.disabled = true;
       try {
         await saveCrate(set => { before.forEach(n => set.delete(n)); names.forEach(n => set.add(n)); }, "Update my crate");
@@ -1061,7 +1065,7 @@ pages.decks = async (app) => {
     const tiles = pick => fams.flatMap(f => f.all.filter(pick));
     const html = list => `<div class="decks">${list.map(deckCardHtml).join("")}</div>`;
     const own = tiles(d => d.mine), rest = tiles(d => !d.mine);
-    if (!own.length) return (decks.some(d => d.mine) || query ? "" : `<button class="btn cratehint" id="crate">${ico("crate")} Choose which decks are yours</button>`) + html(rest);
+    if (!own.length) return (decks.some(d => d.mine) || query ? "" : `<button class="btn cratehint" id="crate">${ico("crate")} Add decks to my crate</button>`) + html(rest);
     // your decks in one block (no mark on each deck), then the others
     return `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${own.length}</span> <button class="link" id="crate">change</button></h3>${html(own)}</section>${rest.length ? `<h3 class="group">${restLabel}</h3>${html(rest)}` : ""}`;
   }
@@ -1074,7 +1078,7 @@ pages.decks = async (app) => {
         <span class="artwrap">${deckArt(d)}</span>
         <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>${verBadge(d)}
           <span class="res"><span data-latest="${esc(d.name)}"><span class="muted">…</span></span>${myScore(d)}</span>
-          <span class="meta">${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${ico("alert")} ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format && d.format !== usualFormat() ? formatOf(d)?.name || d.format : "")}</span></span></span>
+          <span class="meta">${d.creator && d.creator !== player() ? `<span class="by">${playerPic(d.creator, "tiny")}${esc(d.creator)}</span>` : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${ico("alert")} ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format && d.format !== usualFormat() ? formatOf(d)?.name || d.format : "")}</span></span></span>
       </a>`;
   }
   // place in the meta, filled in once the tests have loaded
@@ -1356,7 +1360,7 @@ pages.deck = async (app, name, params) => {
   };
   const crateBtn = $("#crate");
   if (d.archived) crateBtn.hidden = true;
-  const drawCrate = () => { crateBtn.innerHTML = ico("crate") + (d.mine ? " In my crate" : " Add to crate"); crateBtn.title = d.mine ? "Tap to take it out" : ""; crateBtn.classList.toggle("mine", d.mine); };
+  const drawCrate = () => { crateBtn.innerHTML = ico("crate") + (d.mine ? " In my crate" : " Add to my crate"); crateBtn.title = d.mine ? "Tap to take it out" : ""; crateBtn.classList.toggle("mine", d.mine); };
   drawCrate();
   crateBtn.onclick = async () => {
     const mine = !d.mine; crateBtn.disabled = true;
@@ -1769,6 +1773,11 @@ async function loadFaces() {
     const best = [...groupBy(duels.filter(x => deckByName(x.me)), x => famOf(deckByName(x.me)))].sort((a, b) => b[1].length - a[1].length || last(b[1]).localeCompare(last(a[1])))[0];
     if (best) faces[who.toLowerCase()] = famCover(deckByName(best[1][0].me));
   }
+  // Claude: the deck it played most against players, else its main deck
+  const cd = claudeDuels(await loadAllDuels()).filter(x => deckByName(x.me));
+  const cbest = [...groupBy(cd, x => x.me)].sort((a, b) => b[1].length - a[1].length)[0];
+  const cmain = cbest ? deckByName(cbest[0]) : deckByName(((await fetch("claude.json").then(r => r.json()).catch(() => ({}))) || {}).main || "infernoid");
+  if (cmain) faces.claude = famCover(cmain);
   const text = JSON.stringify(faces); if (text !== LS.get("faces", "")) { LS.set("faces", text); updateConn(); }
 }
 const ico = (n, cls = "") => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -2049,6 +2058,7 @@ async function drawReality(ranked) {
     <p class="small muted" style="margin:6px 0 0">Reference: <code>formats/real-tiers.json</code> (from memory of the era's results; edit it if you disagree).</p></div>`;
 }
 pages.meta = async (app) => {
+  if (isMember()) return memberMeta(app);
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const meta = await loadMeta(), { rows } = meta, ranked = rows.filter(r => r.ranked), rest = rows.filter(r => !r.ranked);
   const stale = rows.filter(r => !r.ranked || r.changed), N = rows.length, all = N * (N - 1) / 2, GAMES = 100;
@@ -2413,6 +2423,69 @@ async function copyToMine(d) {
   try { await relay("/deck", { method: "PUT", body: { name: nm, text: toYdk(copy) } }); RELAY.data = null; Store.decks = Store.all = null; toast("Copied: " + nm); location.hash = "#/edit/" + encodeURIComponent(nm); }
   catch (err) { toast("Copy failed: " + err.message, true); }
 }
+// ------------------------------------------------------------------ the Meta page for the other players
+// The current meta only (with where it comes from), and a test of one of their decks against it, played in their own browser
+// by the computer (both sides), like the background games of a tournament.
+async function memberMeta(app) {
+  const meta = await loadMeta(), ranked = meta.rows.filter(r => r.ranked), N = meta.rows.length;
+  const mine = (Store.decks || []).filter(d => d.creator && sameName(d.creator, player()) && d.main.length >= 40);
+  app.innerHTML = `<div class="panel"><h2>The current meta</h2>
+      <p class="small">How strong each deck is today. These results come from the computer playing every deck against every other one, thousands of
+      duels on GitHub's machines (both sides played by the computer), not from people's games. Tap a deck for its matchups.</p></div>
+    <div class="panel section mytest"><h2>${ico("test")} Test one of my decks</h2>
+      ${mine.length ? `<p class="small muted">Your deck plays against the decks of the tier list, the computer playing both sides, here in your browser. A few minutes; keep this page open.</p>
+        <div class="row"><select id="mtdeck" style="flex:1;min-width:180px">${mine.map(d => `<option value="${esc(d.name)}">${esc(deckTitle(d))}${d.variant ? " · " + esc(d.variant) : ""}</option>`).join("")}</select>
+        <select id="mtsize"><option value="2">Quick (2 duels per deck)</option><option value="4" selected>Normal (4 per deck)</option><option value="8">Precise (8 per deck)</option></select>
+        <button class="btn primary" id="mtgo">Start</button></div><div id="mtout"></div>`
+      : '<p class="small muted">Create a deck of your own first (Decks, New, or copy one from Other decks); then test it here against the meta.</p>'}</div>
+    ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
+      return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}</a>`).join("")}</div></div>` : ""; }).join("")}</div>` : '<div class="panel empty">No meta yet.</div>'}`;
+  if (!mine.length) return;
+  let stop = null;
+  $("#mtgo").onclick = async () => {
+    if (stop) { stop(); return; }
+    const deck = deckByName($("#mtdeck").value), per = +$("#mtsize").value, opps = ranked.map(r => deckByName(r.deck)).filter(d => d && d.name !== deck.name);
+    if (!window.YGSPlay) await loadScript("play.js");
+    await loadCards();
+    const out = $("#mtout"), btn = $("#mtgo"), res = new Map(opps.map(o => [o.name, { w: 0, l: 0, d: 0 }])), jobs = [];
+    for (const o of opps) for (let k = 0; k < per; k++) jobs.push({ o, first: k % 2 === 0 });
+    let done = 0, alive = true; const workers = [];
+    stop = () => { alive = false; workers.forEach(w => w.terminate()); stop = null; btn.textContent = "Start"; };
+    btn.textContent = "Stop";
+    const draw = () => {
+      const t = [...res.values()].reduce((a, x) => ({ w: a.w + x.w, l: a.l + x.l, d: a.d + x.d }), { w: 0, l: 0, d: 0 }), n = t.w + t.l + t.d, rate = n ? (t.w + t.d / 2) / n : null;
+      const rows = [...res].filter(([, x]) => x.w + x.l + x.d).sort((a, b) => (b[1].w - b[1].l) - (a[1].w - a[1].l));
+      out.innerHTML = `<div class="jbar section"><i style="width:${(100 * done / jobs.length).toFixed(1)}%"></i></div>
+        <p>${done < jobs.length && alive ? `Duel ${done} of ${jobs.length}…` : alive ? "Done." : "Stopped."} ${n ? `Your deck wins <b style="${heat(rate)}">${pct(rate, 0)}</b> of ${n} duels${done === jobs.length ? `: about <b>${TIERS[tierOf(rate)][0]}</b> in this meta` : ""}.` : ""}</p>
+        ${rows.length ? `<div class="mtrows">${rows.map(([nm, x]) => { const d = deckByName(nm), r = (x.w + x.d / 2) / (x.w + x.l + x.d); return `<div class="mtrow"><span class="dname">${deckThumb(nm)}${esc(d ? deckTitle(d) : nm)}</span><span class="small muted">${x.w}–${x.l}${x.d ? "–" + x.d : ""}</span><b style="${heat(r)}">${pct(r, 0)}</b></div>`; }).join("")}</div>` : ""}`;
+    };
+    draw();
+    const [bMine] = await Promise.all([loadBrain(deck.name).catch(() => null)]);
+    const play = () => new Promise(resolve => {
+      const next = () => {
+        if (!alive) return resolve();
+        const j = jobs.shift(); if (!j) return resolve();
+        const go = async () => {
+          const bOpp = await loadBrain(j.o.name).catch(() => null), [p0, p1, b0, b1] = j.first ? [deck, j.o, bMine, bOpp] : [j.o, deck, bOpp, bMine];
+          const w = new Worker("engine/worker.js" + (BUILD === "dev" ? "" : "?v=" + BUILD)); workers.push(w);
+          const end = winner => { w.terminate(); if (winner !== undefined) { const x = res.get(j.o.name); if (winner > 1) x.d++; else if ((winner === 0) === j.first) x.w++; else x.l++; } done++; draw(); next(); };
+          w.onerror = () => end(undefined);
+          w.onmessage = ev => { const r = ev.data; if (r.type === "error") end(undefined); else if (r.type === "done") end(r.winner); };
+          w.postMessage({ type: "start", scriptBase: YGSPlay.SCRIPT_BASE, cardsUrl: new URL("data/engine-cards.json", location.href).href,
+            cfg: { seed: Math.floor(Math.random() * 1e9), flags: YGSPlay.RULES.mr3, human: 0, main0: p0.main, extra0: p0.extra, main1: p1.main, extra1: p1.extra,
+              think: false, auto: true, brain: YGSPlay.brainKV(b1), yourBrain: YGSPlay.brainKV(b0) } });
+        };
+        go().catch(() => { done++; draw(); next(); });
+      };
+      next();
+    });
+    const lanes = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+    await Promise.all(Array.from({ length: lanes }, play));
+    if (alive) { stop = null; btn.textContent = "Start again"; }
+    draw();
+  };
+}
+
 // ------------------------------------------------------------------ accounts (the relay: worker/, docs/relay.md)
 // Other players have an account on the relay: they sign up with the club password, then log in with their name and password on any
 // device. The relay saves their own decks, crate and duels in a private data repository; the owner's devices (with the GitHub token)

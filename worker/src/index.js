@@ -224,7 +224,8 @@ export class Hub {
 
 	// -------- data
 	async data() {
-		const files = await this.store.list({ prefix: "file:" }), out = { decks: [], crates: {}, duels: [] };
+		const files = await this.store.list({ prefix: "file:" }), out = { decks: [], crates: {}, duels: [], players: [] };
+		for (const [, a] of await this.store.list({ prefix: "acct:" })) if (!a.blocked) out.players.push(a.name);   // every player with an account
 		for (const [k, v] of files) {
 			const p = k.slice(5);
 			let mm;
