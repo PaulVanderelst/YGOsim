@@ -608,6 +608,13 @@ On the Play page: Opponent = Claude (engine config line "CLAUDE 1"); by default 
 random deck of its own. Duels against it are saved with agent "claude" and counted for Claude on the Players page; Claude reads
 them to improve its judge.
 
+**28 Dec: hybrid.** Paul found it weak (it passed its first turns: a card in hand counted about as much as a monster on the field, and
+the rule player plays the options out badly). Measured against the network alone (versus.yml, 3 machines x 35 min, 20 play-outs per option):
+the pure judge retuned (board 0.8, cards 0.45) 15.5% of 223; hybrid `claude-net` (network play-outs and option choice, horizon 1, score
+mixed with Claude's judge) 58.8% of 1,698 with 50% judge, 58.0% of 1,815 with 25%. The Play-page search is 59% on the same test, so
+Claude's judge neither helps nor hurts measurably next to the network. The Play page now uses the hybrid with 50% (g_judge_mix, empty
+for the learners).
+
 ## Why the learning stood still, and the settings that compete (27 Dec 2026)
 
 Paul: the player goes to battle for nothing and uses cards as soon as it can. No rules against that; what in the learning lets it be?
