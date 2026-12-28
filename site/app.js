@@ -1584,7 +1584,7 @@ pages.player = async (app, _arg, params) => {
       <label class="field">Your name<input type="text" id="pname" maxlength="20" autocomplete="nickname" placeholder="First name or nickname"></label>
       <p class="small muted">Your results are kept under this name. They are public, so a nickname is fine.</p>
       <p class="small neg" id="perr" role="alert"></p><button class="btn primary">Register</button></form>
-    ${cfg.token ? "" : `<p class="small muted">Duels played here stay on this device until you send them from My results. ${OWNER} can <a href="#/settings">connect this device</a> to save them automatically, with the QR code from a connected device.</p>`}</div>`;
+    ${cfg.token ? "" : `<p class="small muted">Duels played here stay on this device until you send them from My results. ${OWNER} can <a href="#/settings">connect this device</a> to save them automatically, by pasting the GitHub token in Settings.</p>`}</div>`;
   const go = async n => { setPlayer(n); await applyCrate().catch(() => {}); toast(`Playing as ${n}`); location.hash = next; };
   $$("[data-p]", app).forEach(b => b.onclick = () => go(b.dataset.p));
   $("#reg").onsubmit = async e => {
@@ -2178,33 +2178,9 @@ async function drawFormats(app, params) {
   draw();
 }
 
-pages.connect = async (app, payload) => {
-  let data;
-  try { data = JSON.parse(new TextDecoder().decode(unb64url(payload))); } catch { data = null; }
-  if (data && data.v === 2) { // encrypted: ask for the setup code chosen when the QR code was made
-    app.innerHTML = `<div class="who1"><h1>Set up this device</h1><div class="panel"><p>Enter the setup code you chose when you showed the QR code.</p>
-      <form id="setf" class="row"><input id="setc" type="password" placeholder="Setup code" aria-label="Setup code" style="flex:1"><button class="btn primary">Set up</button></form><p id="setm" class="small neg"></p></div></div>`;
-    $("#setc").focus();
-    $("#setf").onsubmit = async e => { e.preventDefault();
-      try { const x = await openSetup(data, $("#setc").value); applySetup(x); }
-      catch { $("#setm").textContent = "Wrong code."; $("#setc").select(); } };
-    return;
-  }
-  try {
-    const b64 = payload.replace(/-/g, "+").replace(/_/g, "/");
-    applySetup(JSON.parse(atob(b64 + "===".slice((b64.length + 3) % 4))));
-  } catch { app.innerHTML = '<div class="notice err">This setup link is damaged. Open Settings (end of the Formats page) on your connected device and show the QR code again.</div>'; }
-};
-function applySetup({ o, r, t }) {
-  {
-    cfg.owner = o; cfg.repo = r; cfg.token = t; cfg.branch = null;
-    LS.set("owner", o); LS.set("repo", r); LS.set("token", t); LS.set("player", ""); // the owner's device
-    Object.assign(Store, { decks: null, formats: null, runs: null, tree: null });
-    history.replaceState(null, "", location.pathname + "#/decks"); // remove the token from the address bar
-    updateConn(); toast("This device is set up");
-    route();
-  }
-}
+// Setup links (#/connect/…) carried the GitHub token; they were removed on 28 Dec 2026 and no longer work.
+pages.connect = async (app) => { history.replaceState(null, "", location.pathname + "#/settings");
+  app.innerHTML = '<div class="notice">Setup links are no longer used. To connect this device, paste your GitHub token in <a href="#/settings">Settings</a>.</div>'; };
 
 function drawSettings(app) {
   app.innerHTML = `<div class="panel"><p class="small muted" style="margin-top:0">Stored only in this browser.</p><div class="form">
@@ -2218,10 +2194,6 @@ function drawSettings(app) {
       Duels you play offline are sent to GitHub when you're back online. Tests and saving decks need the internet.</p>
       <div id="offstatus" class="small"></div>
       <div class="row section"><button class="btn" id="offnow">${ico("download")} Update offline copy now</button><span id="offprog" class="small muted"></span></div></div>
-    <div class="panel"><h2>Set up your phone or another computer</h2>
-      <p class="small muted">Shows a QR code and a link that carry these settings, token included, locked with a setup code you choose now.
-      On the new device, scan it and type the code. Keep the code to yourself: with the QR code and the code, anyone could change your repository.</p>
-      <div class="row"><input id="qrcode" type="password" placeholder="Setup code (you'll type it on the new device)" aria-label="Setup code" style="flex:1;min-width:200px"><button class="btn" id="phone">Show QR code</button></div><div id="qr" style="margin-top:12px"></div></div>
     <div class="panel"><h2>${ico("shield")} App password</h2>
       <p class="small muted">To share the app: anyone opening it on a new device must type this password once. Give it only to the people you share the app with.
       Changing decks, results or tests still needs your GitHub token, which stays on your devices. ${cfg.token ? "" : "Only a device with the token can set it."}</p>
@@ -2267,22 +2239,6 @@ function drawSettings(app) {
     catch (e) { m.textContent = "Could not save: " + e.message; } };
   $("#apppset").onclick = () => passDo($("#apppass").value);
   if ($("#appprem")) $("#appprem").onclick = () => passDo("");
-  $("#phone").onclick = async () => {
-    if (!cfg.token) { toast("Save a token first", true); return; }
-    const code = ($("#qrcode").value || "").trim();
-    if (code.length < 4) { toast("Choose a setup code of at least 4 characters first", true); $("#qrcode").focus(); return; }
-    const payload = await sealSetup({ o: cfg.owner, r: cfg.repo, t: cfg.token }, code);
-    const url = location.origin + location.pathname + "#/connect/" + payload;
-    const box = $("#qr");
-    box.innerHTML = `<div id="qrimg" style="background:#fff;padding:10px;display:inline-block;border-radius:8px"></div>
-      <div class="row" style="margin-top:8px"><button class="btn sm" id="copylink">Copy link</button><button class="btn sm" id="hideqr">Hide</button></div>`;
-    $("#hideqr").onclick = () => box.innerHTML = "";
-    $("#copylink").onclick = async () => { try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch { prompt("Copy this link:", url); } };
-    try {
-      if (!window.QRCode) await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); });
-      new QRCode($("#qrimg"), { text: url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
-    } catch { $("#qrimg").textContent = "Could not draw the QR code: use Copy link instead."; }
-  };
   $("#sclear").onclick = () => { cfg.token = ""; LS.set("token", ""); $("#token").value = ""; updateConn(); toast("Token removed"); };
 }
 
@@ -2387,9 +2343,9 @@ function drawOfflineStatus() {
 let installPrompt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; drawOfflineStatus(); });
 
-// ------------------------------------------------------------------ app password and encrypted setup links
+// ------------------------------------------------------------------ app password
 // The site is a public page: the password keeps people without it out of the app (they can't open it on a new device), and the
-// setup link (QR code) carries the GitHub token encrypted with a separate code. Changing anything still needs the token.
+// GitHub token stays on the owner's devices (typed in Settings): changing anything needs it.
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
 async function pbkdf2(pass, salt, iter, usage) {
@@ -2423,16 +2379,6 @@ async function setAppPassword(pass) {
   const a = pass ? { salt: hex(salt), iter, hash: hex(await pbkdf2(pass, salt, iter)), note: "App password (PBKDF2-SHA256). Set in Settings." } : { hash: "", note: "No app password." };
   await putFile("site/access.json", JSON.stringify(a, null, 1) + "\n", pass ? "App password changed" : "App password removed");
   if (a.hash) LS.set("access", a.hash); access = a; LS.set("accessFile", JSON.stringify(a));
-}
-async function sealSetup(obj, code) {
-  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await pbkdf2(code, salt, 150000, ["encrypt"]);
-  const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
-  return b64url(new TextEncoder().encode(JSON.stringify({ v: 2, s: hex(salt), n: hex(iv), c: b64url(new Uint8Array(c)) })));
-}
-async function openSetup(sealed, code) {
-  const key = await pbkdf2(code, unhex(sealed.s), 150000, ["decrypt"]);
-  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unhex(sealed.n) }, key, unb64url(sealed.c))));
 }
 
 async function route() {
