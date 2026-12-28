@@ -488,6 +488,12 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 		printf("player A: Claude's computer (%s judge, %d play-outs per option, horizon %d)\n", a["a"] == "claude" ? "Claude's" : "plain", g_search.rollouts, g_search.horizon);
 		if (a["b"] != "net") { printf("Claude's computer is measured against the network alone (--b net)\n"); a["b"] = "net"; }
 	}
+	if (a["a"] == "claude-net") {  // Claude's computer, hybrid: the network plays the play-outs and picks the options to try; the score mixes Claude's judge and the network's
+		g_judge_hook = claude_value; g_judge_mix = num("mix", 0.5); g_search.horizon = (int)num("horizon", 1);
+		if (a.count("claude-w")) g_claude.set(a["claude-w"]);
+		printf("player A: Claude's computer, hybrid (%.0f%% Claude's judge, network play-outs, %d per option, horizon %d)\n", 100 * g_judge_mix, g_search.rollouts, g_search.horizon);
+		a["b"] = "net";
+	}
 	if (a["b"] == "net") printf("player B: the network alone, without thinking\n");
 	if (a["a"] == "search-guess") printf("search with the guesser (%s) vs search (%d play-outs per option)\n", g_belief ? "on" : "MISSING", g_search.rollouts);
 	else if (g_expert.per_option > 0) printf("expert, search style (%d play-outs per option, guesser %s) vs search (%d play-outs per option)\n", g_expert.per_option, g_belief ? "on" : "off", g_search.rollouts);
@@ -504,6 +510,7 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 				const Brain* br[2] = {&g_brains[(size_t)st[0].deck], &g_brains[(size_t)st[1].deck]};
 				std::unique_ptr<HeuristicAgent> r;
 				if (pl == ex && (a["a"] == "claude" || a["a"] == "claude-plain")) { auto s2 = std::make_unique<LiveSearch>(sd, *br[pl]); s2->net = nullptr; s2->brains[0] = br[0]; s2->brains[1] = br[1]; r = std::move(s2); }
+				else if (pl == ex && a["a"] == "claude-net") { auto s2 = std::make_unique<LiveSearch>(sd, *br[pl]); s2->brains[0] = br[0]; s2->brains[1] = br[1]; r = std::move(s2); }
 				else if (pl == ex && a["a"] == "search-guess") { auto s2 = std::make_unique<LiveSearch>(sd, *br[pl]); s2->brains[0] = br[0]; s2->brains[1] = br[1]; s2->guess = true; r = std::move(s2); }
 				else if (pl == ex) { auto e = std::make_unique<ExpertAgent>(sd, &net, *br[pl]); e->brains[0] = br[0]; e->brains[1] = br[1]; r = std::move(e); }
 				else { auto s2 = std::make_unique<LiveSearch>(sd, *br[pl]); s2->brains[0] = br[0]; s2->brains[1] = br[1]; r = std::move(s2); }
