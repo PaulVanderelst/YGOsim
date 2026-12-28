@@ -1782,7 +1782,7 @@ async function loadFaces() {
   // Claude: the deck it played most against players, else its main deck
   const cd = claudeDuels(await loadAllDuels()).filter(x => deckByName(x.me));
   const cbest = [...groupBy(cd, x => x.me)].sort((a, b) => b[1].length - a[1].length)[0];
-  const cmain = cbest ? deckByName(cbest[0]) : deckByName(((await fetch("claude.json").then(r => r.json()).catch(() => ({}))) || {}).main || "infernoid");
+  const cmain = cbest ? deckByName(cbest[0]) : deckByName((((await fetch("claude.json").then(r => r.json()).catch(() => ({}))) || {}).crate || ["infernoid"])[0]);
   if (cmain) faces.claude = famCover(cmain);
   const text = JSON.stringify(faces); if (text !== LS.get("faces", "")) { LS.set("faces", text); updateConn(); }
 }

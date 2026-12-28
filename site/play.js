@@ -85,17 +85,12 @@ window.playPage = async (app, _arg, params) => {
   const last = { me: LS.get("play.me", ""), ai: LS.get("play.ai", "") };
   const pickMe = (deckByName(params.get("deck")) || activeVersion(decks.find(d => d.name === last.me) || decks[0])).name; // the version showing on the Decks page
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.name !== pickMe) || decks[0]).name);
-  const sel = { me: pickMe, ai: pickAi, opp: LS.get("play.opp", "computer"), cdeck: LS.get("play.cdeck", "main") };
-  const claudeCfg = await fetch("claude.json" + (BUILD === "dev" ? "" : "?v=" + BUILD)).then(r => r.json()).catch(() => ({ main: "infernoid" }));
-  // Claude's deck: its main deck, or the deck Claude made with the best meta matchup against yours
-  const claudeDeck = () => {
-    const main = deckByName(claudeCfg.main) || decks[0];
-    if (sel.cdeck !== "choose") return main;
-    const mine = decks.filter(d => d.creator === "Claude" && !d.archived);
-    const score = d => { const mu = matchupOf(Store.meta, d.name, sel.me); return mu ? mu.rate : 0.5 - 0.001 * (d === main ? -1 : 1); };
-    return mine.reduce((b, d) => score(d) > score(b) ? d : b, main);
-  };
-  const aiName = () => sel.opp === "claude" ? claudeDeck().name : sel.ai;
+  const sel = { me: pickMe, ai: pickAi, opp: LS.get("play.opp", "computer") === "claude" ? "claude" : "computer" };
+  const claudeCfg = await fetch("claude.json" + (BUILD === "dev" ? "" : "?v=" + BUILD)).then(r => r.json()).catch(() => ({}));
+  // Claude's crate: one of its decks at random, drawn when the duel starts (you don't know which before)
+  const crate = (claudeCfg.crate || ["infernoid"]).map(deckByName).filter(Boolean);
+  const claudeDeck = () => crate[Math.floor(Math.random() * crate.length)] || decks[0];
+  const aiName = () => sel.opp === "claude" ? "" : sel.ai;
   // segmented choice: buttons with data-v; the chosen value is kept in the group's data-v
   const seg = (id, opts, v) => `<div class="seg" id="${id}" role="group" data-v="${v}">${opts.map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${k === v}">${t}</button>`).join("")}</div>`;
   const segVal = id => $("#" + id).dataset.v;
@@ -104,7 +99,7 @@ window.playPage = async (app, _arg, params) => {
       <div class="faceoff" id="pdecks"></div>
       <div class="precord" data-note="me"></div>
       <div class="popts">
-        <div class="popt"><span>Opponent</span>${seg("popp", [["computer", "Computer"], ["claude", "Claude"], ["choose", "Claude picks"]], sel.opp !== "claude" ? "computer" : sel.cdeck === "choose" ? "choose" : "claude")}</div>
+        <div class="popt"><span>Opponent</span>${seg("popp", [["computer", "Computer"], ["claude", "Claude"]], sel.opp)}</div>
         <div class="popt"><span>Duel</span>${seg("pmatch", [["0", "Single game"], ["1", "Best of 3"]], LS.get("play.match", "0"))}</div>
         <div class="popt"><span>Goes first</span>${seg("pfirst", [["r", "Random"], ["me", "You"], ["ai", "Opponent"]], "r")}</div>
         <div class="popt"><span>Rules</span><select id="prules" aria-label="Rules"></select></div>
@@ -114,34 +109,37 @@ window.playPage = async (app, _arg, params) => {
       <button class="btn primary pgo" id="pgo">${ico("run")} Start duel</button>
     </div>`;
   $$(".seg", app).forEach(g => g.onclick = e => { const b = e.target.closest("button"); if (!b) return; g.dataset.v = b.dataset.v; $$("button", g).forEach(x => x.setAttribute("aria-pressed", x === b));
-    if (g.id === "popp") { const v = segVal("popp"); sel.opp = v === "computer" ? "computer" : "claude"; sel.cdeck = v === "choose" ? "choose" : "main"; drawDecks(); notes(); } });
+    if (g.id === "popp") { const v = segVal("popp"); sel.opp = v; drawDecks(); notes(); } });
   const rulesFor = () => { const d = deckByName(sel.me); const f = d && formatOf(d); return (f && f.rules) || "mr3"; };
   const drawRules = () => { const r = rulesFor(); $("#prules").innerHTML = Object.keys(RULES).map(k => `<option ${k === r ? "selected" : ""}>${k}</option>`).join(""); };
+  const claudeSide = () => `<div class="fside ai"><button type="button" class="fpick" id="pai" aria-label="Claude's crate">
+        <span class="fart ccrate">${crate.slice(0, 3).map(d => `<span>${deckArt(d)}</span>`).join("")}</span>
+        <span class="fwho">Claude</span><b class="fname">Its crate</b><span class="vbadge"></span><small class="fmeta">${crate.length} decks, one at random</small></button></div>`;
   const side = (k, who) => { const x = deckByName(k === "ai" ? aiName() : sel[k]), locked = k === "ai" && sel.opp === "claude", meta = metaLine(Store.meta, x.name) || "", fmt = x.format && x.format !== usualFormat() ? esc(formatOf(x)?.name || x.format) : "";
     return `<div class="fside ${k}"><button type="button" class="fpick" id="p${k}" aria-label="Change ${who}">
         <span class="fart">${deckArt(x)}${locked ? "" : `<span class="fchg">${ico("edit")}</span>`}</span>
         <span class="fwho">${who}</span><b class="fname">${esc(deckTitle(x))}</b>${verBadge(x) || '<span class="vbadge"></span>'}<small class="fmeta">${[meta, fmt].filter(Boolean).join(" · ")}</small></button></div>`; };
   const drawDecks = () => {
-    $("#pdecks").innerHTML = side("me", "Your deck") + `<div class="fvs"><span>VS</span>${matchHtml()}</div>` + side("ai", sel.opp === "claude" ? (sel.cdeck === "choose" ? "Claude · its choice" : "Claude · main deck") : "Computer");
+    $("#pdecks").innerHTML = side("me", "Your deck") + `<div class="fvs"><span>VS</span>${matchHtml()}</div>` + (sel.opp === "claude" ? claudeSide() : side("ai", "Computer"));
     // the odds shown are against the deck you will face; "Claude picks" chooses after you, so no odds then
-    $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: sel.opp === "claude" && sel.cdeck === "choose" ? "" : aiName(), onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });
-    $("#pai").onclick = () => sel.opp === "claude" ? toast("Claude plays its main deck; choose “Claude picks” to let it choose") : pickDecks({ title: "Computer's deck", selected: [sel.ai], random: true, vs: sel.me, vsIsMine: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
+    $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: aiName(), onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });
+    $("#pai").onclick = () => sel.opp === "claude" ? toast(`Claude's crate: ${crate.map(deckTitle).join(", ")}. It plays one of them at random.`) : pickDecks({ title: "Computer's deck", selected: [sel.ai], random: true, vs: sel.me, vsIsMine: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
   };
   // matchup of the two chosen decks in the meta tests: your chance
-  const matchHtml = () => { const mu = matchupOf(Store.meta, sel.me, aiName());
+  const matchHtml = () => { if (sel.opp === "claude") return ""; const mu = matchupOf(Store.meta, sel.me, aiName());
     return mu ? `<span class="fmu" title="Win rate of ${esc(sel.me)} against ${esc(aiName())}: ${mu.games} computer-vs-computer games in the meta tests"><b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b><small>${mu.rate >= 0.5 ? "you're favoured" : "they're favoured"}</small></span>` : ""; };
   let duels = [];
   const notes = () => {
     const el = $("[data-note=me]", app); if (!el) return;
-    const a = tally(duels.filter(x => x.me === sel.me)), b = tally(duels.filter(x => x.me === sel.me && x.ai === aiName()));
-    el.innerHTML = a.n ? `<span>With this deck <b>${score(a)}</b></span>${b.n ? `<span>In this matchup <b>${score(b)}</b></span>` : ""}` : "";
+    const a = tally(duels.filter(x => x.me === sel.me)), b = tally(duels.filter(x => x.me === sel.me && (sel.opp === "claude" ? x.agent === "claude" : x.ai === aiName())));
+    el.innerHTML = a.n ? `<span>With this deck <b>${score(a)}</b></span>${b.n ? `<span>${sel.opp === "claude" ? "Against Claude" : "In this matchup"} <b>${score(b)}</b></span>` : ""}` : "";
   };
   drawRules(); drawDecks(); notes();
   if (!Store.meta) getMeta().then(x => { if (x && $("#pdecks")) drawDecks(); });
   loadDuels().then(x => { duels = x; notes(); }).catch(() => {});
   $("#pgo").onclick = async () => {
-    const me = deckByName(sel.me), ai = deckByName(aiName()), claude = sel.opp === "claude";
-    LS.set("play.me", me.name); if (!claude) LS.set("play.ai", ai.name); LS.set("play.opp", sel.opp); LS.set("play.cdeck", sel.cdeck); LS.set("play.askAll", $("#pask").checked ? "1" : "0"); LS.set("play.ack", $("#pack").checked ? "1" : "0"); LS.set("play.match", segVal("pmatch"));
+    const claude = sel.opp === "claude", me = deckByName(sel.me), ai = claude ? claudeDeck() : deckByName(aiName());
+    LS.set("play.me", me.name); if (!claude) LS.set("play.ai", ai.name); LS.set("play.opp", sel.opp); LS.set("play.askAll", $("#pask").checked ? "1" : "0"); LS.set("play.ack", $("#pack").checked ? "1" : "0"); LS.set("play.match", segVal("pmatch"));
     const f = segVal("pfirst"), meFirst = f === "me" || (f === "r" && Math.random() < 0.5);
     $("#pgo").disabled = true;
     try { nextClaude = claude; await startDuel(app, me, ai, meFirst, $("#prules").value, $("#pask").checked, segVal("pmatch") === "1" ? newMatch(me, ai) : null); }

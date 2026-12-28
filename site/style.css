@@ -1363,3 +1363,7 @@ body.member #setts { display: none !important; }
 .acttile b { font-size: 15px; } .acttile small { color: var(--muted); font-size: 12px; }
 .acttile:hover, .acttile:focus-visible { border-color: var(--gold); }
 .who1 details.panel summary { cursor: pointer; }
+/* Claude's crate on the Play page: its decks side by side, one picked at random when the duel starts */
+.fart.ccrate { display: flex; gap: 2px; }
+.fart.ccrate > span { flex: 1; min-width: 0; overflow: hidden; }
+.fart.ccrate .art { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }

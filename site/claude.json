@@ -1,4 +1,8 @@
 {
-  "main": "infernoid",
-  "note": "Claude's computer (runner/claude.h): its main deck, played by default on the Play page. 'Claude chooses' picks, among the decks Claude made, the one with the best meta matchup against your deck."
+  "crate": [
+    "infernoid",
+    "naturia",
+    "madolche-ghostrick"
+  ],
+  "note": "Claude's crate: when you play against Claude (Play page, tournaments) it takes one of these decks at random. Its picture on the Players page is the first one, or the deck it played most."
 }

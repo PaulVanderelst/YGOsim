@@ -9,6 +9,7 @@ const NAMES = ["Amara", "Bruno", "Chloé", "Dario", "Elif", "Felix", "Greta", "H
 const ROUNDS = [[2, "4 players"], [3, "8 players"], [4, "16 players"], [5, "32 players"]];
 const LOGS = "ygosim-tournament"; // your duel logs, held back until the end
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let CRATE = []; fetch("claude.json").then(r => r.json()).then(j => { CRATE = j.crate || []; }).catch(() => {}); // Claude's crate
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // ------------------------------------------------------------------ the tournament
@@ -39,8 +40,11 @@ function create(deck, rounds) {
   while (pool.length < size - 1) pool.push(...shuffle([...fit])); // fewer decks than players: some are brought twice
   const names = shuffle([...NAMES]);
   const others = pool.slice(0, size - 1).map((d, i) => ({ n: names[i], deck: snap(d) }));
-  // Claude joins about one tournament in three, with a random deck of its own (in this format); you play it as Claude's computer
-  const mine = Store.decks.filter(d => d.creator === "Claude" && !d.archived && d.main.length >= 40 && d.format === deck.format && d.name !== deck.name);
+  // Claude joins about one tournament in three, with a random deck of its crate (in this format); you play it as Claude's computer
+  // Claude's crate (site/claude.json), in this format; none fits: its other decks
+  const crate = CRATE.map(n => Store.decks.find(d => d.name === n)).filter(Boolean);
+  const fits = d => !d.archived && d.main.length >= 40 && d.format === deck.format && d.name !== deck.name;
+  const mine = crate.filter(fits).length ? crate.filter(fits) : Store.decks.filter(d => d.creator === "Claude" && fits(d));
   if (mine.length && Math.random() < 1 / 3) others[0] = { n: "Claude", claude: true, deck: snap(mine[Math.floor(Math.random() * mine.length)]) };
   const players = shuffle([{ n: player() || OWNER, you: true, deck: snap(deck) }, ...others]);
   const f = formatOf(deck), m = Array.from({ length: rounds }, (_, r) => Array.from({ length: 2 ** (rounds - 1 - r) }, (_, i) => ({ a: r ? null : 2 * i, b: r ? null : 2 * i + 1, g: [], win: null })));
