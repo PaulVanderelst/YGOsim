@@ -30,6 +30,11 @@ if not files: sys.exit("no networks to merge")
 def learn(*a): return subprocess.run(["./learn", *a], capture_output=True, text=True, check=True).stdout
 hist = json.load(open(P("history.json"))) if os.path.exists(P("history.json")) else []
 gen = len(hist) + 1
+def cards_of(f):   # the card numbers a network knows, in its order
+    b = open(f, "rb").read(); n = int.from_bytes(b[8:12], "little"); return b[12:12 + 4 * n]
+known = [cards_of(f) for f in files]; usual = max(set(known), key=known.count)
+odd = [f for f, k in zip(files, known) if k != usual]     # a machine that went wrong must not stop the others
+if odd: print("left out, not made from the same network:", ", ".join(map(os.path.basename, odd))); files = [f for f in files if f not in odd]
 roles = {}     # networks of each role
 for f in files:
     m = re.search(r"net-([a-z]+)-\d+\.bin$", f)

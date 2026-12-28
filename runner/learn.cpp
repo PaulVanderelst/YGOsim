@@ -700,6 +700,7 @@ int main(int argc, char** argv) {
 	if (a.count("only")) { all.clear(); for (auto& x : split(a["only"])) for (size_t i = 0; i < names.size(); i++) if (names[i] == x) all.push_back((int)i); }
 	Net net;
 	if (a.count("in") && net.load_file(a["in"])) net.add_cards(codes);
+	else if (a.count("in") && fs::exists(fs::path(a["in"]).parent_path() / "published.bin")) { fprintf(stderr, "cannot read %s\n", a["in"].c_str()); return 1; }   // never start over beside a trained one
 	else { net.add_cards(codes); net.init(1); printf("new network\n"); }
 	size_t np = 0; for (auto& q : net.p) np += q.n;
 	if (mode == "eval") {

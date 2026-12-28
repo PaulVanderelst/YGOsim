@@ -136,6 +136,7 @@ jobs:
         continue-on-error: true
         with: { path: 'old/g${{ steps.gen.outputs.g }}', key: 'lessons-g${{ steps.gen.outputs.g }}' }
       - name: Next generation
+        if: ${{ !cancelled() }}   # also after a failed merge: the next generation starts again from the last saved state
         env:
           GH_TOKEN: ${{ github.token }}
           LEFT: ${{ inputs.generations }}
