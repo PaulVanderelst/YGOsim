@@ -1,5 +1,5 @@
 # format personal
-# family gadget
+# family Gadget
 # variant Machina
 # creator Paul
 # cover 5556499 Machina Fortress

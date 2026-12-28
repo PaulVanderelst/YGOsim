@@ -1,6 +1,6 @@
 # format personal
 # cover 80529459 Scrap Raptor
-# family scrap
+# family Scrap
 # variant Raptor
 # parent scrap
 # creator Paul

@@ -17,7 +17,7 @@ Everything you do there is saved in this repository, and tests and training run 
   the relay for players with an account). It comes first on the Decks page and wherever a deck is chosen. A deck somebody else made stays in the crate as it
   was when added (`lists`), also when its maker changes or deletes it; its page then offers the new list.
   A deck can be *archived* on its page (`decks/archive.json`): it then disappears from the deck lists, the meta and the training, and can be restored at the bottom of the Decks page.
-- **Versions**: versions of one deck share a *family* (`#family` in the file) and show together on the deck's page, whoever made them. A version has
+- **Versions**: versions of one deck share a *family* (`#family` in the file: the deck's proper name, shown everywhere; the file name stays its key in results) and show together on the deck's page, whoever made them. A version has
   one name (`#variant`); the one without is the standard version. "Make my version" on any deck copies it under your name and opens the editor.
   The *Versions* tab lists them with their makers, the card differences, and their results side by side.
 - **Choosing decks**: every page uses the same picture picker (`pickDecks` in `site/app.js`): search by deck, version or card

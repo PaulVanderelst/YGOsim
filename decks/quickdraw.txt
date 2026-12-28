@@ -1,5 +1,6 @@
 # format personal
 # cover 20932152 Quickdraw Synchron
+# family Quickdraw
 # creator Claude
 # main
 3 Quickdraw Synchron

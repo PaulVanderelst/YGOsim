@@ -1,5 +1,6 @@
 # format personal
 # cover 52068432 Nekroz of Trishula
+# family Nekroz
 # creator Claude
 # main
 1 Nekroz of Brionac

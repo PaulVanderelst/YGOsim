@@ -330,9 +330,11 @@ function parseYdk(text, name) {
 // A version has one name (#variant, e.g. "Hero" or "more traps"); the deck without one is the standard version.
 // #parent names the deck a version was copied from (used for the card differences).
 const HEADER_KEYS = ["family", "variant", "parent", "creator"];   // written in the deck file; creator: who made the deck
-const famOf = d => d.family || d.name;
+// The deck's proper name (#family); a file without one gets it from the file's name: dark-world -> Dark World
+const famOf = d => d.family || d.name.split("-").map(w => w[0] ? w[0].toUpperCase() + w.slice(1) : w).join(" ");
+const famKey = d => slug(famOf(d));
 const variantOf = d => d.variant || "Standard";
-const versionsOf = d => allDecks().filter(x => famOf(x).toLowerCase() === famOf(d).toLowerCase() && (!x.archived || x.mine || x.name === d.name)).sort(versionOrder);
+const versionsOf = d => allDecks().filter(x => famKey(x) === famKey(d) && (!x.archived || x.mine || x.name === d.name)).sort(versionOrder);
 function versionOrder(a, b) { return (a.variant || "").localeCompare(b.variant || "") || (a.creator || "").localeCompare(b.creator || "") || a.name.localeCompare(b.name); }
 // Name of a version; with its maker, or else the deck's own name, when two versions are called the same
 function versionLabel(d) {
@@ -340,10 +342,14 @@ function versionLabel(d) {
   return !same.length ? variantOf(d) : same.some(x => sameName(x.creator || "", d.creator || "")) ? d.name : `${variantOf(d)}, ${d.creator || "?"}`;
 }
 // Versions are equal; the one you used last stands for the deck (remembered on this device), else one from your crate.
-const activeVersion = (d, among = versionsOf(d)) => { const last = LS.get("version." + famOf(d), ""); return among.find(x => x.name === last) || among.find(x => x.mine) || among[0] || d; };
-const useVersion = d => { if (d && versionsOf(d).length > 1) LS.set("version." + famOf(d), d.name); };
-const deckTitle = d => versionsOf(d).length > 1 ? famOf(d) : d.name;
+const activeVersion = (d, among = versionsOf(d)) => { const last = LS.get("version." + famKey(d), ""); return among.find(x => x.name === last) || among.find(x => x.mine) || among[0] || d; };
+const useVersion = d => { if (d && versionsOf(d).length > 1) LS.set("version." + famKey(d), d.name); };
+const deckTitle = famOf;
+// Proper name with the version, for texts and tables: "Scrap · Raptor" (n: the deck's file name; a deck that is gone keeps that)
+const deckFull = n => { const d = typeof n === "string" ? deckByName(n) : n; return !d ? n : d.variant || versionsOf(d).length > 1 && versionLabel(d) !== "Standard" ? `${famOf(d)} · ${versionLabel(d)}` : famOf(d); };
 const shortLabel = versionLabel;
+// Names of older tests hold file names ("scrap vs all"): show the decks' proper names
+const testName = t => String(t || "").replace(/[a-z0-9]+(?:-[a-z0-9]+)*/g, (w, i, all) => /[A-Za-z0-9-]/.test(all[i - 1] || " ") || /[A-Za-z0-9-]/.test(all[i + w.length] || " ") || !deckByName(w) ? w : deckFull(w));
 // Switch between the versions of a deck: buttons with data-ver, or links when `link` gives an address
 function versionTabs(d, link) {
   const vs = versionsOf(d); if (vs.length < 2) return "";
@@ -795,7 +801,7 @@ function tally(duels) {
 const score = t => `${t.w}–${t.l}${t.d ? "–" + t.d : ""}`;
 const groupBy = (list, f) => { const m = new Map(); for (const x of list) { const k = f(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
 const RES = { w: ["W", "Win", "good", "1–0 win"], l: ["L", "Loss", "bad", "0–1 loss"], d: ["D", "Draw", "grey", "½–½ draw"] };
-const dots = duels => `<span class="dots">${duels.map(x => `<i class="${x.r}" title="${esc(`${RES[x.r][1]}: ${x.me} vs ${x.ai}`)}">${RES[x.r][0]}</i>`).join("")}</span>`;
+const dots = duels => `<span class="dots">${duels.map(x => `<i class="${x.r}" title="${esc(`${RES[x.r][1]}: ${deckFull(x.me)} vs ${deckFull(x.ai)}`)}">${RES[x.r][0]}</i>`).join("")}</span>`;
 const deckName = n => { const d = deckByName(n); return d ? `<a class="dname" href="#/deck/${encodeURIComponent(n)}">${deckThumb(n)}<span class="dn"><b>${esc(deckTitle(d))}</b>${verBadge(d)}</span></a>` : `<span class="dname muted">${esc(n)} (deleted)</span>`; };
 // a win rate as a coloured pill
 const ratePill = r => `<span class="rpill" style="${heat(r)}">${pct(r, 0)}</span>`;
@@ -809,7 +815,7 @@ function duelsView(el, duels, by, redraw) {
     return `<div class="panel"><h2>${title}</h2><table class="compact"><thead><tr><th>Deck</th><th class="num" title="Your wins – the computer's wins">You–CPU</th><th class="num">Win rate</th><th class="hidem">Last duels</th></tr></thead><tbody>${rows.map(([k, r, v]) =>
       `<tr><td>${deckName(k)}</td><td class="num">${score(r)}</td><td class="num">${ratePill(r.rate)}</td><td class="hidem">${dots(v.slice(0, 5))}</td></tr>`).join("")}</tbody></table></div>`; };
   const meter = (label, r) => `<div class="rmeter"><div class="row spread"><span>${label}</span><b>${r.n ? pct(r.rate, 0) : "–"}</b></div><div class="rbar"><i style="width:${r.n ? Math.round(100 * r.rate) : 0}%"></i></div><small class="muted">${r.n ? `${score(r)} in ${r.n} duel${r.n === 1 ? "" : "s"}` : "no duels yet"}</small></div>`;
-  const last = duels.slice(0, 10), form = [...last.map(x => `<i class="${x.r}" title="${esc(`${RES[x.r][1]}: ${x.me} vs ${x.ai}, ${fmtDate(x.at)}`)}">${RES[x.r][0]}</i>`), ...Array(10 - last.length).fill("<i></i>")].join("");
+  const last = duels.slice(0, 10), form = [...last.map(x => `<i class="${x.r}" title="${esc(`${RES[x.r][1]}: ${deckFull(x.me)} vs ${deckFull(x.ai)}, ${fmtDate(x.at)}`)}">${RES[x.r][0]}</i>`), ...Array(10 - last.length).fill("<i></i>")].join("");
   el.innerHTML = `<div class="panel rsum">
       <div class="rhead"><div class="rbig" style="--c:${t.rate >= .5 ? "var(--good)" : "var(--bad)"}"><b>${pct(t.rate, 0)}</b><span>your win rate</span></div>
         <div class="rrec"><b>${score(t)}</b><span>you–computer in ${t.n} duel${t.n === 1 ? "" : "s"}</span><span>${(duels.reduce((a, x) => a + x.turns, 0) / t.n).toFixed(1)} turns per duel on average</span></div></div>
@@ -940,7 +946,7 @@ const deckButton = (id, d, label, sub) => `<button type="button" class="deckbtn"
 // Row of chosen decks (pictures, × removes one) ending with a button that opens the picker
 function deckTiles(names, { max = 12, add = "Choose" } = {}) {
   const shown = names.length > max ? names.slice(0, max - 1) : names;
-  return `<div class="decktiles">${shown.map(n => `<span class="dtile" title="${esc(n)}">${deckArt(deckByName(n))}<span class="cap">${esc(n)}</span><button type="button" class="x" data-rm="${esc(n)}" aria-label="Remove ${esc(n)}">×</button></span>`).join("")}
+  return `<div class="decktiles">${shown.map(n => `<span class="dtile" title="${esc(deckFull(n))}">${deckArt(deckByName(n))}<span class="cap">${esc(deckFull(n))}</span><button type="button" class="x" data-rm="${esc(n)}" aria-label="Remove ${esc(deckFull(n))}">×</button></span>`).join("")}
     ${shown.length < names.length ? `<button type="button" class="dtile more" data-open>+${names.length - shown.length}<span class="cap">more</span></button>` : ""}
     <button type="button" class="dtile addt" data-open>＋<span class="cap">${esc(add)}</span></button></div>`;
 }
@@ -963,10 +969,10 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
     return `<button type="button" class="pitem ${on ? "on" : ""}" data-deck="${esc(d.name)}" aria-pressed="${on}" title="${esc(d.name)}">${deckArt(d)}${on ? '<span class="tick">✓</span>' : ""}<b>${esc(deckTitle(d))}</b>${verBadge(d) || '<span class="vbadge"></span>'}<small class="pwhy">${why || (d.format && d.format !== usualFormat()) ? esc(why ? "has " + why : formatOf(d)?.name || d.format) : ""}</small>${pstat(d)}</button>`; };
   // what the Decks page shows (tier, meta win rate, rank) and, when choosing against a deck, the matchup
   const pstat = d => { const meta = Store.meta, mu = vs && vs !== d.name && (vsIsMine ? matchupOf(meta, vs, d.name) : matchupOf(meta, d.name, vs)), line = metaLine(meta, d.name);
-    return `<small class="pstat">${line}</small><small class="pmu">${mu ? `<span title="${esc(vsIsMine ? vs : d.name)} against ${esc(vsIsMine ? d.name : vs)}: ${mu.games} games in the meta tests">${vsIsMine ? "you win" : "wins"} <b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b></span>` : ""}</small>`; };
+    return `<small class="pstat">${line}</small><small class="pmu">${mu ? `<span title="${esc(deckFull(vsIsMine ? vs : d.name))} against ${esc(deckFull(vsIsMine ? d.name : vs))}: ${mu.games} games in the meta tests">${vsIsMine ? "you win" : "wins"} <b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b></span>` : ""}</small>`; };
   // each version is its own tile, versions of a deck next to each other
   const one = item;
-  const perDeck = list => [...groupBy(list, famOf).values()].flatMap(v => [...v].sort(versionOrder));
+  const perDeck = list => [...groupBy(list, famKey).values()].flatMap(v => [...v].sort(versionOrder));
   const group = (name, list, fam) => list.length ? `<div class="pgroup">${name ? `<h3>${esc(name)}${fam && multi ? ` <button type="button" class="link" data-fam="${esc(fam)}">select all ${list.length}</button>` : ""}</h3>` : ""}<div class="pgrid">${list.map(multi ? item : one).join("")}</div></div>` : "";
   const draw = () => {
     const f = deckFilters().find(x => x[0] === filter)[2];
@@ -980,9 +986,9 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
       html = group("Recently used", recent) + group(recent.length ? "Decks" : "", perDeck([...shown].sort((a, b) => deckTitle(a).localeCompare(deckTitle(b)))));
     }
     else {
-      const fams = [...new Set(shown.map(famOf))].filter(x => shown.filter(d => famOf(d) === x).length > 1).sort((a, b) => a.localeCompare(b));
-      const single = shown.filter(d => !fams.includes(famOf(d)));
-      html = group(fams.length ? "Decks" : "", single) + fams.map(x => group(x + " versions", shown.filter(d => famOf(d) === x).sort(versionOrder), x)).join("");
+      const fams = [...new Set(shown.map(famKey))].filter(x => shown.filter(d => famKey(d) === x).length > 1).sort((a, b) => a.localeCompare(b));
+      const single = shown.filter(d => !fams.includes(famKey(d)));
+      html = group(fams.length ? "Decks" : "", single) + fams.map(x => group(famOf(shown.find(d => famKey(d) === x)) + " versions", shown.filter(d => famKey(d) === x).sort(versionOrder), x)).join("");
     }
     $(".pbody", m).innerHTML = html || '<div class="empty">No deck matches. Try another word or filter.</div>';
     $$("[data-filter]", m).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
@@ -998,7 +1004,7 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
     else if (s.filter) { filter = s.filter; draw(); }
     else if (s.deck && !multi) choose(s.deck);
     else if (s.deck) { chosen.has(s.deck) ? chosen.delete(s.deck) : chosen.add(s.deck); draw(); }
-    else if (s.fam) { shown.filter(d => famOf(d) === s.fam).forEach(d => chosen.add(d.name)); draw(); }
+    else if (s.fam) { shown.filter(d => famKey(d) === s.fam).forEach(d => chosen.add(d.name)); draw(); }
     else if ("all" in s) { shown.forEach(d => chosen.add(d.name)); draw(); }
     else if ("none" in s) { chosen.clear(); draw(); }
     else if ("random" in s) { if (shown.length) choose(shown[Math.floor(Math.random() * shown.length)].name); }
@@ -1039,7 +1045,7 @@ pages.decks = async (app) => {
     const crateList = list.filter(d => d.mine), madeList = list.filter(d => made(d) && !d.mine);
     const tab = LS.get("decks.tab", "mine") === "mine" ? "mine" : "all";
     const plain = l => `<div class="decks">${[...l].sort(order).map(deckCardHtml).join("")}</div>`;
-    const awayHtml = away.length && !isMember() ? `<details class="archived" ${query ? "open" : ""}><summary>${ico("files")} Archived <span class="muted small">${away.length}</span></summary>${away.map(d => `<div class="trow"><a class="dname" href="#/deck/${encodeURIComponent(d.name)}">${deckThumb(d.name)}<b>${esc(d.name)}</b></a><span class="grow"></span><button class="btn sm" data-restore="${esc(d.name)}">Restore</button></div>`).join("")}</details>` : "";
+    const awayHtml = away.length && !isMember() ? `<details class="archived" ${query ? "open" : ""}><summary>${ico("files")} Archived <span class="muted small">${away.length}</span></summary>${away.map(d => `<div class="trow"><a class="dname" href="#/deck/${encodeURIComponent(d.name)}">${deckThumb(d.name)}<b>${esc(deckFull(d))}</b></a><span class="grow"></span><button class="btn sm" data-restore="${esc(d.name)}">Restore</button></div>`).join("")}</details>` : "";
     box.innerHTML = !split ? (list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>') + awayHtml
       : `<div class="seg dtabs" role="tablist"><button type="button" data-tab="mine" aria-pressed="${tab === "mine"}">My decks <small>${madeList.length + crateList.length}</small></button><button type="button" data-tab="all" aria-pressed="${tab === "all"}">All decks <small>${list.length}</small></button></div>`
         + (tab === "mine" ? `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${crateList.length}</span> <button class="link" id="crate">change</button></h3>${crateList.length ? plain(crateList) : '<p class="small muted">Empty. Put the decks you want to play with in it: tap “change”, or “Add to my crate” on a deck’s page. Any deck can go in, whoever made it.</p>'}</section>
@@ -1067,7 +1073,7 @@ pages.decks = async (app) => {
       if (back) {
         if (needToken()) return;
         back.disabled = true;
-        try { await setArchived(deckByName(back.dataset.restore), false); toast(back.dataset.restore + " is back"); if (location.hash.startsWith("#/decks")) route(); }
+        try { await setArchived(deckByName(back.dataset.restore), false); toast(deckFull(back.dataset.restore) + " is back"); if (location.hash.startsWith("#/decks")) route(); }
         catch (err) { toast("Could not save: " + err.message, true); back.disabled = false; }
         return;
       }
@@ -1079,7 +1085,7 @@ pages.decks = async (app) => {
   }
   // One tile per version, the versions of a deck side by side; decks in order of their best version.
   function decksByFamily(list, order) {
-    const fams = [...groupBy(list, d => famOf(d).toLowerCase()).values()].map(v => ({ all: [...v].sort(versionOrder), key: [...v].sort((a, b) => order(a, b))[0] }));
+    const fams = [...groupBy(list, famKey).values()].map(v => ({ all: [...v].sort(versionOrder), key: [...v].sort((a, b) => order(a, b))[0] }));
     fams.sort((a, b) => order(a.key, b.key) || famOf(a.key).localeCompare(famOf(b.key)));
     return `<div class="decks">${fams.flatMap(f => f.all).map(deckCardHtml).join("")}</div>`;
   }
@@ -1117,13 +1123,13 @@ pages.edit = async (app, name) => {
   app.innerHTML = `
     <div class="head" style="margin-bottom:10px">
       <div class="row"><span id="coverbox"></span>
-        <label class="field">Deck name<input id="dname" type="text" value="${esc(d.name)}" placeholder="my-deck" ${existing ? "disabled" : ""}></label>
+        <label class="field">Deck name<input id="dname" type="text" value="${esc(existing ? deckFull(d) : "")}" placeholder="e.g. Dark Magician" ${existing ? "disabled" : ""}></label>
         ${isMember() ? "" : `<label class="field" title="Who made the deck">Creator<input id="dcreator" type="text" list="creatorlist" value="${esc(d.creator || (existing ? "" : player() || ""))}" placeholder="e.g. Paul"><datalist id="creatorlist">${[...new Set(["Paul", "Claude"])].map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>`}
         <label class="field">Format<select id="dformat"><option value="">(none)</option>${Store.formats.map(f => `<option value="${esc(f.id)}" ${f.id === d.format ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
         <details class="vedit" ${d.variant ? "open" : ""}><summary>Version of a deck</summary><div class="vform">
           <label class="field" title="Decks with the same name here are versions of one deck">Deck<input data-v="family" list="famlist" value="${esc(d.family)}" placeholder="${esc(d.name || "e.g. volcanic")}"></label>
           <label class="field" title="What this version is called on the deck's page">Version name<input data-v="variant" maxlength="40" value="${esc(d.variant)}" placeholder="Standard"></label>
-          <datalist id="famlist">${[...new Set(Store.decks.map(famOf))].sort().map(f => `<option value="${esc(f)}">`).join("")}</datalist></div></details>
+          <datalist id="famlist">${[...new Map(Store.decks.map(d => [famKey(d), famOf(d)])).values()].sort().map(f => `<option value="${esc(f)}">`).join("")}</datalist></div></details>
       </div>
       <div class="row">
         <button class="btn" id="import">Import list</button>
@@ -1213,6 +1219,7 @@ pages.edit = async (app, name) => {
     if (isMember()) return saveMine(d, existing, $("#dname") ? $("#dname").value : d.name, () => { dirty = false; });
     if (needToken()) return;
     const nm = existing ? d.name : slug($("#dname").value);
+    if (!existing && !d.family) d.family = $("#dname").value.replace(/\s+/g, " ").trim().slice(0, 40);
     if (!nm) { toast("Give the deck a name", true); return; }
     if (!existing && await nameTaken(nm)) { toast(`A deck called “${nm}” already exists`, true); return; }
     const btn = $("#save"); btn.disabled = true; btn.textContent = "Saving…";
@@ -1222,20 +1229,20 @@ pages.edit = async (app, name) => {
       await putFile(`decks/${nm}.ydk`, toYdk(d), `${existing ? "Update" : "Add"} deck ${nm}`, existing && existing.sha);
       await putFile(`decks/${nm}.txt`, toTxt(d), `Update decklist ${nm}`);
       dirty = false; Store.decks = null;
-      toast("Saved " + nm);
+      toast("Saved " + deckFull(d));
       location.hash = "#/deck/" + encodeURIComponent(nm);
     } catch (err) { toast("Save failed: " + err.message, true); btn.disabled = false; btn.textContent = "Save deck"; }
   };
   if (existing) {
     $("#del").onclick = async () => {
-      if (isMember()) { if (!confirm(`Delete your deck “${d.name}”? Players who have it in their crate keep it there.`)) return;
-        try { if (existing.mine) await saveCrate(x => x.delete(d.name), ""); await relay("/deck/" + encodeURIComponent(d.name), { method: "DELETE" }); RELAY.data = null; Store.decks = Store.all = null; dirty = false; toast("Deleted " + d.name); location.hash = "#/decks"; }
+      if (isMember()) { if (!confirm(`Delete your deck “${deckFull(d)}”? Players who have it in their crate keep it there.`)) return;
+        try { if (existing.mine) await saveCrate(x => x.delete(d.name), ""); await relay("/deck/" + encodeURIComponent(d.name), { method: "DELETE" }); RELAY.data = null; Store.decks = Store.all = null; dirty = false; toast("Deleted " + deckFull(d)); location.hash = "#/decks"; }
         catch (err) { toast("Delete failed: " + err.message, true); } return; }
-      if (needToken() || !confirm(`Delete deck “${d.name}”? Results of past tests stay, and players who have it in their crate keep it there.`)) return;
+      if (needToken() || !confirm(`Delete deck “${deckFull(d)}”? Results of past tests stay, and players who have it in their crate keep it there.`)) return;
       try {
         for (const ext of [".ydk", ".txt", ".brain.json"]) await deleteFile(`decks/${d.name}${ext}`, `Delete deck ${d.name}`);
         if (existing.archived) await setArchived(existing, false); else if (existing.mine) await saveCrate(x => x.delete(d.name), `Take ${d.name} out of my crate`);
-        Store.decks = null; dirty = false; toast("Deleted " + d.name); location.hash = "#/decks";
+        Store.decks = null; dirty = false; toast("Deleted " + deckFull(d)); location.hash = "#/decks";
       } catch (err) { toast("Delete failed: " + err.message, true); }
     };
   }
@@ -1263,8 +1270,8 @@ async function versionsTab(el, d) {
     const o = deckByName(cmp), diff = deckDiff(d, o);
     const plus = diff.filter(x => x.n > 0), minus = diff.filter(x => x.n < 0);
     const grid = (list, cls) => list.length ? `<div class="diffgrid">${list.map(x => tile(x.id, { badge: (x.n > 0 ? "+" : "−") + Math.abs(x.n), badgeCls: cls })).join("")}</div>` : '<p class="muted small">None</p>';
-    $("#vdiff").innerHTML = !diff.length ? '<p class="muted">Same cards.</p>' : `<div class="grid2"><div><b class="small">Only in ${esc(d.name)} (${plus.reduce((a, x) => a + x.n, 0)})</b>${grid(plus, "pos")}</div>
-      <div><b class="small">Only in ${esc(o.name)} (${-minus.reduce((a, x) => a + x.n, 0)})</b>${grid(minus, "neg")}</div></div>`;
+    $("#vdiff").innerHTML = !diff.length ? '<p class="muted">Same cards.</p>' : `<div class="grid2"><div><b class="small">Only in ${esc(versionLabel(d))} (${plus.reduce((a, x) => a + x.n, 0)})</b>${grid(plus, "pos")}</div>
+      <div><b class="small">Only in ${esc(versionLabel(o))} (${-minus.reduce((a, x) => a + x.n, 0)})</b>${grid(minus, "neg")}</div></div>`;
     $$("#vdiff .tile").forEach(t => t.onclick = () => showCard(+t.dataset.id));
   };
   $$("[data-cmp]", el).forEach(b => b.onclick = () => { cmp = b.dataset.cmp; drawDiff(); });
@@ -1278,9 +1285,9 @@ async function versionsTab(el, d) {
   if (!best || bestN < 2) { $("#vres").innerHTML = `<p class="muted">No test with two or more of these versions yet.</p>`; return; }
   const rows = best.ranking.filter(x => names.has(x.deck));
   const top = Math.max(...rows.map(x => x.win_rate));
-  $("#vres").innerHTML = `<div class="small muted" style="margin-bottom:6px">From <a href="#/run/${encodeURIComponent(best.id)}">${esc(best.name)}</a> · ${fmtDate(best.created)} · ${bestN} of ${vs.length} versions</div>
+  $("#vres").innerHTML = `<div class="small muted" style="margin-bottom:6px">From <a href="#/run/${encodeURIComponent(best.id)}">${esc(testName(best.name))}</a> · ${fmtDate(best.created)} · ${bestN} of ${vs.length} versions</div>
     <table class="vtable"><tr><th>Version</th><th>Deck</th><th>Win rate</th><th>vs best</th><th>Rank</th></tr>${rows.map(x => { const v = deckByName(x.deck);
-      return `<tr><td>${esc(v ? versionLabel(v) : x.deck)}</td><td><a href="#/deck/${encodeURIComponent(x.deck)}?tab=versions">${esc(x.deck)}</a></td><td class="wr" style="${heat(x.win_rate)}">${pct(x.win_rate)}</td><td>${x.win_rate === top ? "best" : sign(x.win_rate - top)}</td><td>#${x.rank} of ${best.ranking.length}</td></tr>`; }).join("")}</table>`;
+      return `<tr><td>${esc(v ? versionLabel(v) : x.deck)}</td><td><a href="#/deck/${encodeURIComponent(x.deck)}?tab=versions">${esc(deckFull(x.deck))}</a></td><td class="wr" style="${heat(x.win_rate)}">${pct(x.win_rate)}</td><td>${x.win_rate === top ? "best" : sign(x.win_rate - top)}</td><td>#${x.rank} of ${best.ranking.length}</td></tr>`; }).join("")}</table>`;
 }
 
 pages.deck = async (app, name, params) => {
@@ -1291,8 +1298,8 @@ pages.deck = async (app, name, params) => {
   const tab = ["deck", "duels", "stats", "versions"].includes(params.get("tab")) ? params.get("tab") : "deck";
   const link = t => `#/deck/${encodeURIComponent(name)}${t === "deck" ? "" : "?tab=" + t}`;
   const issues = validate(d);
-  app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}</h1>
-      <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.creator ? `by ${esc(d.creator)} · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div><div class="small" id="dtier">&nbsp;</div></div></div>
+  app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(deckTitle(d))}</h1>
+      <div class="muted small">${versionsOf(d).length > 1 || d.variant ? `<a href="${link("versions")}">${esc(versionLabel(d))}</a> · ` : ""}${d.creator ? `by ${esc(d.creator)} · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div><div class="small" id="dtier">&nbsp;</div></div></div>
     <div class="row deckbtns"><button class="btn" id="crate"></button><button class="btn" id="copydeck">${ico("files")} Make my version</button>${canEdit(d) ? `<a class="btn" href="#/edit/${encodeURIComponent(d.name)}">${ico("edit")} Edit</a>${isMember() ? "" : '<button class="btn" id="archive"></button>'}` : ""}</div></div>
     ${versionTabs(d, x => `#/deck/${encodeURIComponent(x.name)}${tab === "deck" ? "" : "?tab=" + tab}`)}
     <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My results</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
@@ -1320,7 +1327,7 @@ pages.deck = async (app, name, params) => {
   archBtn.onclick = async () => {
     if (needToken()) return;
     const on = !d.archived; archBtn.disabled = true;
-    try { await setArchived(d, on); toast(on ? `${d.name} archived. You find it at the bottom of the Decks page` : `${d.name} is back`); if (on) location.hash = "#/decks"; else route(); }
+    try { await setArchived(d, on); toast(on ? `${deckFull(d)} archived. You find it at the bottom of the Decks page` : `${deckFull(d)} is back`); if (on) location.hash = "#/decks"; else route(); }
     catch (e) { toast("Could not save: " + e.message, true); archBtn.disabled = false; }
   };
   const crateBtn = $("#crate");
@@ -1368,8 +1375,8 @@ pages.deck = async (app, name, params) => {
     el.innerHTML = `${m.opp.length ? `<div class="panel"><div class="row spread"><div class="stats"><div class="stat"><b>${pct(m.rate)}</b><span>average win rate</span></div><div class="stat"><b>${m.ranked ? `#${m.rank} of ${meta.ranked}` : "–"}</b><span>${m.ranked ? "in the meta" : "not ranked yet"}</span></div>
         <div class="stat"><b>${m.opp.filter(o => o.rate > 0.5).length}–${m.opp.filter(o => o.rate <= 0.5).length}</b><span>good–bad matchups</span></div></div>${test}</div>
         ${m.changed ? '<div class="notice section">The list changed since the last test, so these numbers are for the previous version.</div>' : ""}
-        <h3 class="section">Matchups, best to worst</h3><div class="mugrid">${m.opp.map(o => `<a class="mu" href="#/deck/${encodeURIComponent(o.name)}?tab=stats" title="${o.games} games · ${fmtDate(o.run.created)}">${deckThumb(o.name)}<span>${esc(o.name)}</span><b style="${heat(o.rate)}">${pct(o.rate, 0)}</b></a>`).join("")}</div></div>` : ""}
-      <div class="row spread section"><h2 style="margin:0">Details of one test</h2><label class="field" style="min-width:min(320px,100%)"><select id="runsel" aria-label="Test">${rows.map((r, i) => `<option value="${i}">${esc(r.name)} · ${fmtDate(r.created)} · ${pct(r.ranking.find(x => x.deck === name).win_rate)}</option>`).join("")}</select></label></div><div id="dstats" class="section"></div>`;
+        <h3 class="section">Matchups, best to worst</h3><div class="mugrid">${m.opp.map(o => `<a class="mu" href="#/deck/${encodeURIComponent(o.name)}?tab=stats" title="${o.games} games · ${fmtDate(o.run.created)}">${deckThumb(o.name)}<span>${esc(deckFull(o.name))}</span><b style="${heat(o.rate)}">${pct(o.rate, 0)}</b></a>`).join("")}</div></div>` : ""}
+      <div class="row spread section"><h2 style="margin:0">Details of one test</h2><label class="field" style="min-width:min(320px,100%)"><select id="runsel" aria-label="Test">${rows.map((r, i) => `<option value="${i}">${esc(testName(r.name))} · ${fmtDate(r.created)} · ${pct(r.ranking.find(x => x.deck === name).win_rate)}</option>`).join("")}</select></label></div><div id="dstats" class="section"></div>`;
     const show = async i => {
       const box = $("#dstats"); box.innerHTML = '<p class="muted">Loading…</p>';
       const run = await loadRun(rows[i].id); if (box.isConnected && +$("#runsel").value === i) deckStats(box, run, name);
@@ -1385,7 +1392,7 @@ function deckStats(el, run, name) {
   const fm = deck ? formatOf(deck) : null;
   const ms = run.matchups.filter(m => m.a === name || m.b === name).map(m => m.a === name ? { opp: m.b, rate: m.win_rate_a, ci: m.ci95_a, games: m.games } : { opp: m.a, rate: 1 - m.win_rate_a - m.draws / Math.max(m.games, 1), ci: [1 - m.ci95_a[1], 1 - m.ci95_a[0]], games: m.games });
   const reasons = Object.entries(s.win_reasons || {}).sort((a, b) => b[1] - a[1]);
-  el.innerHTML = `${location.hash.startsWith("#/run/") ? `<h2 class="section">${esc(name)}</h2>` : ""}<div class="panel"><div class="row spread"><div class="stats">
+  el.innerHTML = `${location.hash.startsWith("#/run/") ? `<h2 class="section">${esc(deckFull(name))}</h2>` : ""}<div class="panel"><div class="row spread"><div class="stats">
       <div class="stat"><b>${pct(s.win_rate)}</b><span>win rate (${pct(s.ci95[0], 0)}–${pct(s.ci95[1], 0)})</span></div>
       <div class="stat"><b>${s.wins}–${s.losses}${s.draws ? "–" + s.draws : ""}</b><span>wins–losses</span></div>
       <div class="stat"><b>${pct(s.going_first.rate)}</b><span>going first</span></div>
@@ -1394,12 +1401,12 @@ function deckStats(el, run, name) {
       <div class="stat"><b>${s.avg_turns_when_winning ?? "–"}</b><span>turns when winning</span></div></div>
       <a class="small" href="#/run/${encodeURIComponent(run.id)}">Whole test →</a></div></div>
     <div class="grid3 section">
-      <div class="panel"><h3>Matchups</h3><table class="compact"><tbody>${ms.map(m => `<tr><td><a class="dname" href="#/deck/${encodeURIComponent(m.opp)}?tab=stats">${deckThumb(m.opp)}${esc(m.opp)}</a></td><td class="num"><b>${pct(m.rate)}</b></td><td style="width:40%"><div class="bar"><i style="width:${100 * m.rate}%"></i></div></td></tr>`).join("")}</tbody></table></div>
+      <div class="panel"><h3>Matchups</h3><table class="compact"><tbody>${ms.map(m => `<tr><td><a class="dname" href="#/deck/${encodeURIComponent(m.opp)}?tab=stats">${deckThumb(m.opp)}${esc(deckFull(m.opp))}</a></td><td class="num"><b>${pct(m.rate)}</b></td><td style="width:40%"><div class="bar"><i style="width:${100 * m.rate}%"></i></div></td></tr>`).join("")}</tbody></table></div>
       <div class="panel"><h3>Game length</h3>${histogram(s.turn_histogram)}</div>
       <div class="panel"><h3>How games end</h3><div class="row small">${reasons.map(([k, v]) => `<span class="tag grey">${esc(k.replace(/_/g, " "))}: ${v}</span>`).join("")}</div></div>
     </div>
     <div class="panel section"><div class="row spread"><h3 style="margin:0">Cards</h3>
-      <label class="field cvs" hidden>Against<select id="cvs"><option value="">all opponents</option>${ms.map(m => `<option value="${esc(m.opp)}">${esc(m.opp)} (${pct(m.rate, 0)})</option>`).join("")}</select></label></div>
+      <label class="field cvs" hidden>Against<select id="cvs"><option value="">all opponents</option>${ms.map(m => `<option value="${esc(m.opp)}">${esc(deckFull(m.opp))} (${pct(m.rate, 0)})</option>`).join("")}</select></label></div>
       <div id="ctable" class="scrollx"></div></div>
     <div class="panel section" id="bestvs" hidden></div>`;
   cardStatsView(s.cards, $("#ctable", el), fm);
@@ -1414,9 +1421,9 @@ function deckStats(el, run, name) {
     const rows = ms.filter(m => pc.vs[m.opp]).map(m => ({ m, top: vsCards(m.opp).filter(c => c.games_used >= MIN_GAMES / 2 && c.impact > 0.02).sort((a, b) => b.impact - a.impact).slice(0, 4) }));
     const box = $("#bestvs", el); box.hidden = false;
     box.innerHTML = `<h3>Best cards against each deck</h3><p class="small muted" style="margin-top:0">The cards with the most impact in each matchup: how much more often the deck wins when it plays them.</p>
-      <div class="bestvs">${rows.map(({ m, top }) => `<div class="bvrow"><a class="dname" href="#/deck/${encodeURIComponent(m.opp)}?tab=stats">${deckThumb(m.opp)}<span class="dn"><b>${esc(m.opp)}</b><small>${pct(m.rate, 0)}</small></span></a>
+      <div class="bestvs">${rows.map(({ m, top }) => `<div class="bvrow" data-opp="${esc(m.opp)}"><a class="dname" href="#/deck/${encodeURIComponent(m.opp)}?tab=stats">${deckThumb(m.opp)}<span class="dn"><b>${esc(deckFull(m.opp))}</b><small>${pct(m.rate, 0)}</small></span></a>
         <div class="bvcards">${top.length ? top.map(c => tile(c.code, { limit: limitIn(fm, c.code), badge: sign(c.impact), badgeCls: "pos" })).join("") : '<span class="small muted">no card stands out</span>'}</div></div>`).join("")}</div>`;
-    $$(".bvcards .tile", box).forEach(t => t.onclick = () => { const sel = $("#cvs", el), opp = t.closest(".bvrow").querySelector("b").textContent; sel.value = opp; sel.onchange({ target: sel }); $("#ctable", el).scrollIntoView({ behavior: "smooth", block: "start" }); });
+    $$(".bvcards .tile", box).forEach(t => t.onclick = () => { const sel = $("#cvs", el), opp = t.closest(".bvrow").dataset.opp; sel.value = opp; sel.onchange({ target: sel }); $("#ctable", el).scrollIntoView({ behavior: "smooth", block: "start" }); });
   });
 }
 
@@ -1458,7 +1465,7 @@ pages.test = async (app, _, params) => {
     };
     show($("#tested"), "tested", rr ? "Decks playing each other" : "Decks to test", "Choose"); show($("#opps"), "opps", "Opponents", "Choose");
     const illegal = decks.filter(d => (state.tested.has(d.name) || (!rr && state.opps.has(d.name))) && validate(d).length).map(d => d.name);
-    $("#warn").innerHTML = illegal.length ? `<div class="notice">Not legal in their format: <b>${illegal.map(esc).join(", ")}</b>. The test will still run; fix them in the deck editor if you want a fair test.</div>` : "";
+    $("#warn").innerHTML = illegal.length ? `<div class="notice">Not legal in their format: <b>${illegal.map(n => esc(deckFull(n))).join(", ")}</b>. The test will still run; fix them in the deck editor if you want a fair test.</div>` : "";
     let pairs = 0;
     if (rr) pairs = state.tested.size * (state.tested.size - 1) / 2;
     else { const seen = new Set(); for (const a of state.tested) for (const b of state.opps) if (a !== b) seen.add([a, b].sort().join("|")); pairs = seen.size; }
@@ -1476,7 +1483,7 @@ pages.test = async (app, _, params) => {
     if (needToken()) return;
     const rr = state.mode === "round-robin";
     const allOpps = state.opps.size === decks.length, field = decks.every(d => state.opps.has(d.name) || state.tested.has(d.name));
-    const name = $("#fname").value.trim() || (rr ? "all against all: " + [...state.tested].join(", ") : [...state.tested].join(", ") + " vs " + (allOpps || field ? "all" : [...state.opps].join(", ")));
+    const name = $("#fname").value.trim() || (rr ? "all against all: " + [...state.tested].map(deckFull).join(", ") : [...state.tested].map(deckFull).join(", ") + " vs " + (allOpps || field ? "all" : [...state.opps].map(deckFull).join(", ")));
     try {
       $("#go").disabled = true;
       await dispatch("fight.yml", { name: name.slice(0, 80), mode: state.mode, decks: [...state.tested].join(","), opponents: rr ? "" : (allOpps ? "all" : [...state.opps].join(",")),
@@ -1504,7 +1511,7 @@ function versionsInRun(r) {
   return `<div class="panel" style="margin-top:12px"><h2>Versions</h2><p class="small muted">Versions of the same deck in this test. A difference is solid when the 95% ranges don't overlap.</p>
     ${multi.map(([f, v]) => { const top = Math.max(...v.map(y => y.x.win_rate));
       return `<h3 style="margin-top:10px">${esc(f)}</h3><table class="vtable"><tr><th>Version</th><th>Deck</th><th class="num">Win rate</th><th class="num">95% range</th><th class="num">vs best</th></tr>
-      ${v.map(({ x, d }) => `<tr><td>${esc(versionLabel(d))}</td><td><a href="#/deck/${encodeURIComponent(d.name)}?tab=versions">${esc(d.name)}</a></td><td class="num wr" style="${heat(x.win_rate)}">${pct(x.win_rate)}</td><td class="num small muted">${pct(x.ci95[0], 0)}–${pct(x.ci95[1], 0)}</td><td class="num">${x.win_rate === top ? "best" : sign(x.win_rate - top)}</td></tr>`).join("")}</table>`; }).join("")}</div>`;
+      ${v.map(({ x, d }) => `<tr><td>${esc(versionLabel(d))}</td><td><a href="#/deck/${encodeURIComponent(d.name)}?tab=versions">${esc(deckFull(d))}</a></td><td class="num wr" style="${heat(x.win_rate)}">${pct(x.win_rate)}</td><td class="num small muted">${pct(x.ci95[0], 0)}–${pct(x.ci95[1], 0)}</td><td class="num">${x.win_rate === top ? "best" : sign(x.win_rate - top)}</td></tr>`).join("")}</table>`; }).join("")}</div>`;
 }
 
 pages.run = async (app, id) => {
@@ -1520,15 +1527,15 @@ pages.run = async (app, id) => {
   };
   const mean = n => { const c = names.map(a => a === n ? null : cell(a, n)).filter(Boolean); return c.reduce((a, x) => a + x.rate, 0) / Math.max(c.length, 1); };
   const rowsM = some ? [...new Set(r.matchups.flatMap(m => [m.a, m.b]))].sort((a, b) => mean(b) - mean(a)) : names;
-  app.innerHTML = `<div class="head"><div><h1>${esc(r.name)}</h1><div class="muted">${fmtDate(r.created)} · ${r.games_total.toLocaleString()} games, ${r.games_per_matchup} per matchup${r.agent !== "heuristic" ? ` · player: ${esc(r.agent)}` : ""}${r.brains ? "" : " · untrained players"}</div></div><a class="btn" href="#/meta">← Meta</a></div>
+  app.innerHTML = `<div class="head"><div><h1>${esc(testName(r.name))}</h1><div class="muted">${fmtDate(r.created)} · ${r.games_total.toLocaleString()} games, ${r.games_per_matchup} per matchup${r.agent !== "heuristic" ? ` · player: ${esc(r.agent)}` : ""}${r.brains ? "" : " · untrained players"}</div></div><a class="btn" href="#/meta">← Meta</a></div>
     ${r.errors_total ? `<div class="notice">${r.errors_total} games stopped with an engine error and are not counted.</div>` : ""}
     <div class="grid2">
       <div class="panel"><h2>Ranking</h2><table><thead><tr><th>#</th><th>Deck</th><th class="num">Win rate</th><th class="num hidem">95% range</th><th class="num">Matchups won</th></tr></thead><tbody>
-        ${ranking.map(x => `<tr class="link" data-deck="${esc(x.deck)}"><td>${x.rank === 1 ? '<b style="color:var(--gold)">1</b>' : x.rank}</td><td><span class="dname">${deckThumb(x.deck)}<b>${esc(x.deck)}</b></span></td><td class="num"><b>${pct(x.win_rate)}</b></td><td class="num small muted hidem">${pct(x.ci95[0], 0)}–${pct(x.ci95[1], 0)}</td><td class="num">${x.matchups_won}/${x.matchups}</td></tr>`).join("")}
+        ${ranking.map(x => `<tr class="link" data-deck="${esc(x.deck)}"><td>${x.rank === 1 ? '<b style="color:var(--gold)">1</b>' : x.rank}</td><td><span class="dname">${deckThumb(x.deck)}<b>${esc(deckFull(x.deck))}</b></span></td><td class="num"><b>${pct(x.win_rate)}</b></td><td class="num small muted hidem">${pct(x.ci95[0], 0)}–${pct(x.ci95[1], 0)}</td><td class="num">${x.matchups_won}/${x.matchups}</td></tr>`).join("")}
       </tbody></table><p class="small muted">Tap a deck for its card statistics in this test.</p></div>
       <div class="panel" style="overflow-x:auto"><h2>Matchups</h2><p class="small muted">${some ? "Win rate of the tested deck (top) against each opponent (left), easiest first." : "Win rate of the deck on the left against the deck on top."}</p>
-        <table class="matrix"><thead><tr><th></th>${names.map(n => `<th title="${esc(n)}">${deckThumb(n) || esc(n)}</th>`).join("")}</tr></thead><tbody>
-        ${rowsM.map(a => `<tr><th class="rowh small"><span class="dname">${deckThumb(a)}${esc(a)}</span></th>${names.map(b => { const c = a === b ? null : some ? cell(b, a) : cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${c.games} games">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:var(--soft)"></td>'; }).join("")}</tr>`).join("")}
+        <table class="matrix"><thead><tr><th></th>${names.map(n => `<th title="${esc(deckFull(n))}">${deckThumb(n) || esc(n)}</th>`).join("")}</tr></thead><tbody>
+        ${rowsM.map(a => `<tr><th class="rowh small"><span class="dname">${deckThumb(a)}${esc(deckFull(a))}</span></th>${names.map(b => { const c = a === b ? null : some ? cell(b, a) : cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${c.games} games">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:var(--soft)"></td>'; }).join("")}</tr>`).join("")}
         </tbody></table></div>
     </div>
     ${versionsInRun(r)}
@@ -1684,7 +1691,7 @@ function tourStats(list) {
 }
 function tourPanel(list, title) {
   const r = tourStats(list), box = (b, l, c = "") => `<div class="jstat"><b class="${c}">${b}</b><span>${l}</span></div>`;
-  const row = s => { const y = s.players.find(p => p[2]); return `<a class="jrow" href="#/play/tournament?t=${encodeURIComponent(s.id)}">${cup(s.reached, s.rounds)}<div class="grow"><b>${placeText(s)}</b><div class="small muted">${esc(y ? y[1] : "")} · ${s.players.length} players · ${new Date(s.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div></div></a>`; };
+  const row = s => { const y = s.players.find(p => p[2]); return `<a class="jrow" href="#/play/tournament?t=${encodeURIComponent(s.id)}">${cup(s.reached, s.rounds)}<div class="grow"><b>${placeText(s)}</b><div class="small muted">${esc(y ? deckFull(y[1]) : "")} · ${s.players.length} players · ${new Date(s.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div></div></a>`; };
   return `<div class="panel section"><div class="row spread"><h2>${title}</h2><span class="small muted">${r.n} played</span></div>
     <div class="jstats tstats four">${box(r.won, "won", "tg")}${box(r.final, r.final === 1 ? "final" : "finals")}${box(`${r.mw}–${r.ml}`, "matches")}${box(`${r.gw}–${r.gl}`, "games")}</div>
     <div class="tlist">${list.slice(0, 5).map(row).join("")}${list.length > 5 ? `<details><summary class="small">${list.length - 5} older</summary>${list.slice(5).map(row).join("")}</details>` : ""}</div></div>`;
@@ -1742,7 +1749,7 @@ async function loadFaces() {
   const faces = {};
   for (const [who, duels] of groupBy(await loadAllDuels(), playerOf)) {
     const last = v => v.reduce((m, x) => x.at > m ? x.at : m, "");
-    const best = [...groupBy(duels.filter(x => deckByName(x.me)), x => famOf(deckByName(x.me)))].sort((a, b) => b[1].length - a[1].length || last(b[1]).localeCompare(last(a[1])))[0];
+    const best = [...groupBy(duels.filter(x => deckByName(x.me)), x => famKey(deckByName(x.me)))].sort((a, b) => b[1].length - a[1].length || last(b[1]).localeCompare(last(a[1])))[0];
     if (best) faces[who.toLowerCase()] = famCover(deckByName(best[1][0].me));
   }
   // Claude: the deck it played most against players, else its main deck
@@ -2019,7 +2026,7 @@ async function drawReality(ranked) {
   const a = rank(both.map(r => -r.rate)), b = rank(both.map(r => ref[r.deck])), n = both.length, ma = a.reduce((x, y) => x + y) / n, mb = b.reduce((x, y) => x + y) / n;
   let sab = 0, sa = 0, sb = 0; for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); sa += (a[i] - ma) ** 2; sb += (b[i] - mb) ** 2; }
   const rho = sab / Math.sqrt(sa * sb), gap = both.map((r, i) => ({ deck: r.deck, d: b[i] - a[i], tier: ref[r.deck] })).sort((x, y) => y.d - x.d);
-  const TN = ["", "top tier", "competitive", "rogue", "casual"], chip = g => `<a class="tag" href="#/deck/${encodeURIComponent(g.deck)}">${esc(g.deck)} <span class="muted">(${TN[g.tier]})</span></a>`;
+  const TN = ["", "top tier", "competitive", "rogue", "casual"], chip = g => `<a class="tag" href="#/deck/${encodeURIComponent(g.deck)}">${esc(deckFull(g.deck))} <span class="muted">(${TN[g.tier]})</span></a>`;
   const word = rho >= 0.6 ? "close to" : rho >= 0.3 ? "somewhat like" : rho >= 0 ? "hardly like" : "the opposite of";
   if ($("#mrho")) $("#mrho").textContent = rho.toFixed(2);
   el.innerHTML = `<div class="panel section"><h2>Compared with real tournaments</h2>
@@ -2043,17 +2050,17 @@ pages.meta = async (app) => {
     <div class="panel mtest"><div class="small">${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}</div>
       <div class="btnrow">${partial ? `<button class="btn primary" id="msome">${ico("test")} Test those ${stale.length} <small>~${timeText(testMinutes(some, GAMES, true))}</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">${ico("test")} Test all decks <small>~${timeText(testMinutes(all, GAMES, true))}</small></button><a class="btn" href="#/test">Custom…</a></div></div>
     ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
-      return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}${r.changed ? `<span class="flag" title="Its list changed since the last test">${ico("edit")}</span>` : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
+      return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(deckFull(r.deck))}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}${r.changed ? `<span class="flag" title="Its list changed since the last test">${ico("edit")}</span>` : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
       <p class="small muted">Tap a deck for its matchups and best cards.${ranked.some(r => r.changed) ? ` ${ico("edit")} = the list changed since its last test.` : ""}</p></div>` : ""}
     <div id="mreal"></div>
     ${rest.length ? `<div class="panel section"><h2>Not ranked yet</h2><p class="small muted">Tested against fewer than half of the other decks.</p><div class="tdecks">${rest.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats">${deckArt(deckByName(r.deck))}<b>${r.opp.length}/${N - 1}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}</a>`).join("")}</div></div>` : ""}
     ${names.length ? `<details class="panel section"><summary><h2>All matchups</h2></summary><p class="small muted">Win rate of the deck on the left against the deck on top. Newest result of each matchup.</p><div class="scrollx"><table class="matrix"><thead><tr><th></th>${names.map(n => `<th title="${esc(n)}">${deckThumb(n)}</th>`).join("")}</tr></thead><tbody>
-      ${names.map(a => `<tr><th class="rowh small"><span class="dname">${deckThumb(a)}${esc(a)}</span></th>${names.map(b => { const c = a !== b && cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${esc(a)} vs ${esc(b)} · ${c.games} games · ${fmtDate(c.run.created)}">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:var(--soft)"></td>'; }).join("")}</tr>`).join("")}</tbody></table></div></details>` : ""}
+      ${names.map(a => `<tr><th class="rowh small"><span class="dname">${deckThumb(a)}${esc(deckFull(a))}</span></th>${names.map(b => { const c = a !== b && cell(a, b); return c ? `<td class="cell" style="${heat(c.rate)}" title="${esc(deckFull(a))} vs ${esc(deckFull(b))} · ${c.games} games · ${fmtDate(c.run.created)}">${pct(c.rate, 0)}</td>` : '<td class="cell" style="background:var(--soft)"></td>'; }).join("")}</tr>`).join("")}</tbody></table></div></details>` : ""}
     <div class="panel section"><h2>Past tests</h2><div id="mlist"></div></div>`;
   drawReality(ranked);
   const runs = (await Promise.all((await loadRunList()).map(id => loadSummary(id).catch(() => null)))).filter(Boolean);
   if (!$("#mlist")) return;
-  const listRow = r => { const u = underTest(r), top = r.ranking.find(x => !u || u.has(x.deck)); return `<a class="trow" href="#/run/${encodeURIComponent(r.id)}"><span class="grow"><b>${esc(r.name)}</b><small class="muted">${fmtDate(r.created)} · ${r.games_total.toLocaleString()} games</small></span>${top ? `<span class="dname small">${deckThumb(top.deck)}${esc(top.deck)} <b>${pct(top.win_rate, 0)}</b></span>` : ""}</a>`; };
+  const listRow = r => { const u = underTest(r), top = r.ranking.find(x => !u || u.has(x.deck)); return `<a class="trow" href="#/run/${encodeURIComponent(r.id)}"><span class="grow"><b>${esc(testName(r.name))}</b><small class="muted">${fmtDate(r.created)} · ${r.games_total.toLocaleString()} games</small></span>${top ? `<span class="dname small">${deckThumb(top.deck)}${esc(deckFull(top.deck))} <b>${pct(top.win_rate, 0)}</b></span>` : ""}</a>`; };
   $("#mlist").innerHTML = runs.length ? runs.slice(0, 5).map(listRow).join("") + (runs.length > 5 ? `<details><summary class="small">${runs.length - 5} older tests</summary>${runs.slice(5).map(listRow).join("")}</details>` : "") : '<p class="muted">No tests yet.</p>';
   const go = (btn, inputs, n) => btn && (btn.onclick = async () => {
     if (needToken()) return;
@@ -2378,6 +2385,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instal
 // a player's own deck, saved through the relay (creator: the player)
 async function saveMine(d, existing, rawName, done) {
   const nm = existing ? d.name : slug(rawName || "");
+  if (!existing && !d.family) d.family = String(rawName || "").replace(/\s+/g, " ").trim().slice(0, 40);
   if (!nm) { toast("Give the deck a name", true); return; }
   if (!existing && await nameTaken(nm)) { toast(`A deck called “${nm}” already exists`, true); return; }
   const btn = $("#save"); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
@@ -2386,7 +2394,7 @@ async function saveMine(d, existing, rawName, done) {
     if (d.cover && !hasCard(d, d.cover)) d.cover = 0;
     await relay("/deck", { method: "PUT", body: { name: nm, text: toYdk(d) } });
     RELAY.data = null; Store.decks = Store.all = null; if (done) done();
-    toast("Saved " + nm); location.hash = "#/deck/" + encodeURIComponent(nm);
+    toast("Saved " + deckFull(d)); location.hash = "#/deck/" + encodeURIComponent(nm);
   } catch (err) { toast("Save failed: " + err.message, true); if (btn) { btn.disabled = false; btn.textContent = "Save deck"; } }
 }
 // is there a deck with this name already? Asked to the newest saved data: two players may make one at the same time
@@ -2443,7 +2451,7 @@ async function memberMeta(app) {
         <button class="btn primary" id="mtgo">Start</button></div><div id="mtout"></div>`
       : '<p class="small muted">Create a deck of your own first (Decks, New, or copy one from Other decks); then test it here against the meta.</p>'}</div>
     ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
-      return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(r.deck)}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}</a>`).join("")}</div></div>` : ""; }).join("")}</div>` : '<div class="panel empty">No meta yet.</div>'}`;
+      return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(deckFull(r.deck))}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}</a>`).join("")}</div></div>` : ""; }).join("")}</div>` : '<div class="panel empty">No meta yet.</div>'}`;
   if (!mine.length) return;
   let stop = null;
   $("#mtgo").onclick = async () => {

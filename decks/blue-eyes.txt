@@ -1,5 +1,6 @@
 # format personal
 # cover 40908371 Azure-Eyes Silver Dragon
+# family Blue-Eyes
 # creator Paul
 # main
 3 Blue-Eyes White Dragon
