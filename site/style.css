@@ -1316,3 +1316,13 @@ h2.pwho { display: flex; }
   .duelset { gap: 8px; }
 }
 @media (max-width: 700px) { main:has(.duelset) { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); padding-top: 6px; } }
+/* Decks page: my decks, then the others (folded) */
+.dsec { display: flex; align-items: baseline; gap: 8px; font-size: 18px; margin: 6px 0 10px; }
+.dothers { margin-top: 18px; }
+.dothers > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+.dothers > summary::-webkit-details-marker { display: none; }
+.dothers > summary::before { content: "›"; font-size: 22px; color: var(--muted); transition: transform .15s; }
+.dothers[open] > summary::before { transform: rotate(90deg); }
+.dothers > summary .dsec { margin: 0; }
+.lock { max-width: 420px; margin: 40px auto; }
+.lock h1 { display: flex; align-items: center; gap: 10px; }

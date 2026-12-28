@@ -984,11 +984,17 @@ pages.decks = async (app) => {
     const byCard = d => query && deckMatch(d, query) ? 1 : 0; // decks found by their name come before those that only have the card
     const order = (a, b) => byCard(a) - byCard(b) || (sort === "name" ? 0 : rate(b) - rate(a));
     const away = allDecks().filter(d => d.archived && deckMatch(d, query) !== null);
-    box.innerHTML = (list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>')
+    // by default: your decks first (made by you, or in your crate), the others folded below; a search or a filter shows everything
+    const isMine = d => d.mine || (d.creator && d.creator === player()), split = filter === "all" && !query;
+    const myList = list.filter(isMine), others = list.filter(d => !isMine(d)), openOthers = LS.get("decks.others", "") === "1" || !myList.length;
+    box.innerHTML = (!split ? (list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>')
+      : `<h2 class="dsec">My decks <span class="muted small">${myList.length}</span></h2>${myList.length ? decksByFamily(myList, order, "Made by me, not in my crate") : '<p class="small muted">Your decks show here: the ones you create and the ones you add to your crate.</p>'}
+        <details class="dothers" ${openOthers ? "open" : ""}><summary><h2 class="dsec">Other decks <span class="muted small">${others.length}</span></h2></summary>${decksByFamily(others, order)}</details>`)
       + (away.length ? `<details class="archived" ${query ? "open" : ""}><summary>${ico("files")} Archived <span class="muted small">${away.length}</span></summary>${away.map(d => `<div class="trow"><a class="dname" href="#/deck/${encodeURIComponent(d.name)}">${deckThumb(d.name)}<b>${esc(d.name)}</b></a><span class="grow"></span><button class="btn sm" data-restore="${esc(d.name)}">Restore</button></div>`).join("")}</details>` : "");
     $$("[data-filter]", app).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
     const opt = $("#dopt", app); opt.classList.toggle("on", filter !== "all" || sort !== "rate");
     const pick = $("#crate", app); if (pick) pick.onclick = chooseCrate;
+    const oth = $(".dothers", app); if (oth) oth.ontoggle = () => LS.set("decks.others", oth.open ? "1" : "");
     fillLatest();
   };
   const chooseCrate = () => {
@@ -1023,7 +1029,7 @@ pages.decks = async (app) => {
     $$("[data-filter]", app).forEach(b => b.onclick = () => { filter = b.dataset.filter; drawList(); });
   }
   // One tile per deck. A deck with several versions shows one of them: the one used last, or one that matches the search or filter.
-  function decksByFamily(list, order) {
+  function decksByFamily(list, order, restLabel = "Other decks") {
     // families in order (by their best version), each version its own tile, side by side; your versions in the crate block
     const fams = [...groupBy(list, famOf).values()].map(v => ({ all: [...v].sort(versionOrder), key: [...v].sort((a, b) => order(a, b))[0] }));
     fams.sort((a, b) => order(a.key, b.key) || famOf(a.key).localeCompare(famOf(b.key)));
@@ -1032,7 +1038,7 @@ pages.decks = async (app) => {
     const own = tiles(d => d.mine), rest = tiles(d => !d.mine);
     if (!own.length) return (decks.some(d => d.mine) || query ? "" : `<button class="btn cratehint" id="crate">${ico("crate")} Choose which decks are yours</button>`) + html(rest);
     // your decks in one block (no mark on each deck), then the others
-    return `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${own.length}</span> <button class="link" id="crate">change</button></h3>${html(own)}</section>${rest.length ? `<h3 class="group">Other decks</h3>${html(rest)}` : ""}`;
+    return `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${own.length}</span> <button class="link" id="crate">change</button></h3>${html(own)}</section>${rest.length ? `<h3 class="group">${restLabel}</h3>${html(rest)}` : ""}`;
   }
   const myScore = d => mine.has(d.name) ? ` <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : "";
   function deckCardHtml(d) {
@@ -2173,17 +2179,32 @@ async function drawFormats(app, params) {
 }
 
 pages.connect = async (app, payload) => {
+  let data;
+  try { data = JSON.parse(new TextDecoder().decode(unb64url(payload))); } catch { data = null; }
+  if (data && data.v === 2) { // encrypted: ask for the setup code chosen when the QR code was made
+    app.innerHTML = `<div class="who1"><h1>Set up this device</h1><div class="panel"><p>Enter the setup code you chose when you showed the QR code.</p>
+      <form id="setf" class="row"><input id="setc" type="password" placeholder="Setup code" aria-label="Setup code" style="flex:1"><button class="btn primary">Set up</button></form><p id="setm" class="small neg"></p></div></div>`;
+    $("#setc").focus();
+    $("#setf").onsubmit = async e => { e.preventDefault();
+      try { const x = await openSetup(data, $("#setc").value); applySetup(x); }
+      catch { $("#setm").textContent = "Wrong code."; $("#setc").select(); } };
+    return;
+  }
   try {
     const b64 = payload.replace(/-/g, "+").replace(/_/g, "/");
-    const { o, r, t } = JSON.parse(atob(b64 + "===".slice((b64.length + 3) % 4)));
+    applySetup(JSON.parse(atob(b64 + "===".slice((b64.length + 3) % 4))));
+  } catch { app.innerHTML = '<div class="notice err">This setup link is damaged. Open Settings (end of the Formats page) on your connected device and show the QR code again.</div>'; }
+};
+function applySetup({ o, r, t }) {
+  {
     cfg.owner = o; cfg.repo = r; cfg.token = t; cfg.branch = null;
     LS.set("owner", o); LS.set("repo", r); LS.set("token", t); LS.set("player", ""); // the owner's device
     Object.assign(Store, { decks: null, formats: null, runs: null, tree: null });
     history.replaceState(null, "", location.pathname + "#/decks"); // remove the token from the address bar
     updateConn(); toast("This device is set up");
     route();
-  } catch { app.innerHTML = '<div class="notice err">This setup link is damaged. Open Settings (end of the Formats page) on your connected device and show the QR code again.</div>'; }
-};
+  }
+}
 
 function drawSettings(app) {
   app.innerHTML = `<div class="panel"><p class="small muted" style="margin-top:0">Stored only in this browser.</p><div class="form">
@@ -2198,9 +2219,15 @@ function drawSettings(app) {
       <div id="offstatus" class="small"></div>
       <div class="row section"><button class="btn" id="offnow">${ico("download")} Update offline copy now</button><span id="offprog" class="small muted"></span></div></div>
     <div class="panel"><h2>Set up your phone or another computer</h2>
-      <p class="small muted">Shows a QR code and a link that carry these settings, token included. Scan it with your phone's camera and the site opens ready to use.
-      Anyone who gets this code or link can change your repository: only scan or open it on your own devices, and don't send it to others.</p>
-      <button class="btn" id="phone">Show QR code</button><div id="qr" style="margin-top:12px"></div></div>
+      <p class="small muted">Shows a QR code and a link that carry these settings, token included, locked with a setup code you choose now.
+      On the new device, scan it and type the code. Keep the code to yourself: with the QR code and the code, anyone could change your repository.</p>
+      <div class="row"><input id="qrcode" type="password" placeholder="Setup code (you'll type it on the new device)" aria-label="Setup code" style="flex:1;min-width:200px"><button class="btn" id="phone">Show QR code</button></div><div id="qr" style="margin-top:12px"></div></div>
+    <div class="panel"><h2>${ico("shield")} App password</h2>
+      <p class="small muted">To share the app: anyone opening it on a new device must type this password once. Give it only to the people you share the app with.
+      Changing decks, results or tests still needs your GitHub token, which stays on your devices. ${cfg.token ? "" : "Only a device with the token can set it."}</p>
+      <div class="row"><input id="apppass" type="password" autocomplete="new-password" placeholder="${access && access.hash ? "New password" : "Password"}" aria-label="App password" style="flex:1;min-width:200px">
+      <button class="btn primary" id="apppset">${access && access.hash ? "Change" : "Set password"}</button>${access && access.hash ? '<button class="btn" id="appprem">Remove</button>' : ""}</div>
+      <p class="small muted" id="apppmsg">${access && access.hash ? "The app has a password." : "The app has no password: anyone with the link can open it."}</p></div>
     <div class="panel"><h2>Getting a token (once)</h2><ol class="small">
       <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Settings → Fine-grained tokens → Generate new token</a>.</li>
       <li>Repository access: <b>Only select repositories</b> → <code>${esc(cfg.repo)}</code>.</li>
@@ -2232,9 +2259,19 @@ function drawSettings(app) {
       updateConn();
     } catch (e) { $("#smsg").innerHTML = `<span class="neg">${esc(e.message)}</span>`; }
   };
+  const passDo = async pass => { if (needToken()) return; const m = $("#apppmsg");
+    if (pass !== "" && pass.length < 6) { toast("Choose at least 6 characters", true); return; }
+    if (pass === "" && !confirm("Remove the app password? Anyone with the link can then open the app.")) return;
+    m.textContent = "Saving…";
+    try { await setAppPassword(pass); m.textContent = pass ? "Saved. In a minute or two, new devices will need it (this one is already unlocked)." : "Removed."; $("#apppass").value = ""; }
+    catch (e) { m.textContent = "Could not save: " + e.message; } };
+  $("#apppset").onclick = () => passDo($("#apppass").value);
+  if ($("#appprem")) $("#appprem").onclick = () => passDo("");
   $("#phone").onclick = async () => {
     if (!cfg.token) { toast("Save a token first", true); return; }
-    const payload = btoa(JSON.stringify({ o: cfg.owner, r: cfg.repo, t: cfg.token })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const code = ($("#qrcode").value || "").trim();
+    if (code.length < 4) { toast("Choose a setup code of at least 4 characters first", true); $("#qrcode").focus(); return; }
+    const payload = await sealSetup({ o: cfg.owner, r: cfg.repo, t: cfg.token }, code);
     const url = location.origin + location.pathname + "#/connect/" + payload;
     const box = $("#qr");
     box.innerHTML = `<div id="qrimg" style="background:#fff;padding:10px;display:inline-block;border-radius:8px"></div>
@@ -2350,6 +2387,54 @@ function drawOfflineStatus() {
 let installPrompt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; drawOfflineStatus(); });
 
+// ------------------------------------------------------------------ app password and encrypted setup links
+// The site is a public page: the password keeps people without it out of the app (they can't open it on a new device), and the
+// setup link (QR code) carries the GitHub token encrypted with a separate code. Changing anything still needs the token.
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+async function pbkdf2(pass, salt, iter, usage) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits", "deriveKey"]);
+  const p = { name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" };
+  return usage ? crypto.subtle.deriveKey(p, base, { name: "AES-GCM", length: 256 }, false, usage) : crypto.subtle.deriveBits(p, base, 256);
+}
+let access = undefined; // site/access.json: { salt, hash, iter } when the app has a password
+async function loadAccess() {
+  if (access !== undefined) return access;
+  try { const r = await fetch("access.json?t=" + Date.now(), { cache: "no-store" }); access = r.ok ? await r.json() : null; }
+  catch { access = LS.get("accessFile", "") ? JSON.parse(LS.get("accessFile", "")) : null; } // offline: the last one seen
+  if (access) LS.set("accessFile", JSON.stringify(access));
+  return access;
+}
+const unlocked = async () => { const a = await loadAccess(); return !a || !a.hash || LS.get("access", "") === a.hash; };
+function lockScreen(app) {
+  $$("[data-nav]").forEach(a => a.classList.remove("on"));
+  app.innerHTML = `<div class="who1 lock"><h1>${ico("shield")} YGOsim</h1><div class="panel"><p>This app is private. Enter the password you were given.</p>
+    <form id="lockf" class="row"><input id="lockp" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" style="flex:1">
+    <button class="btn primary">Open</button></form><p id="lockm" class="small neg"></p></div></div>`;
+  $("#lockp").focus();
+  $("#lockf").onsubmit = async e => {
+    e.preventDefault(); const a = access;
+    const h = hex(await pbkdf2($("#lockp").value, unhex(a.salt), a.iter || 150000));
+    if (h === a.hash) { LS.set("access", h); route(); } else { $("#lockm").textContent = "Wrong password."; $("#lockp").select(); }
+  };
+}
+async function setAppPassword(pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iter = 150000;
+  const a = pass ? { salt: hex(salt), iter, hash: hex(await pbkdf2(pass, salt, iter)), note: "App password (PBKDF2-SHA256). Set in Settings." } : { hash: "", note: "No app password." };
+  await putFile("site/access.json", JSON.stringify(a, null, 1) + "\n", pass ? "App password changed" : "App password removed");
+  if (a.hash) LS.set("access", a.hash); access = a; LS.set("accessFile", JSON.stringify(a));
+}
+async function sealSetup(obj, code) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await pbkdf2(code, salt, 150000, ["encrypt"]);
+  const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return b64url(new TextEncoder().encode(JSON.stringify({ v: 2, s: hex(salt), n: hex(iv), c: b64url(new Uint8Array(c)) })));
+}
+async function openSetup(sealed, code) {
+  const key = await pbkdf2(code, unhex(sealed.s), 150000, ["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unhex(sealed.n) }, key, unb64url(sealed.c))));
+}
+
 async function route() {
   touched = false;
   window.onbeforeunload = null;
@@ -2360,6 +2445,7 @@ async function route() {
   const navKey = { deck: "decks", edit: "decks", run: "meta", test: "meta", record: "play", players: "play", player: "play", import: "play", formats: "settings", jobs: "computer", training: "computer", stats: "computer" }[page] || page;
   $$("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === navKey));
   if (!pages[page]) { location.hash = "#/decks"; return; }
+  if (!(await unlocked())) return lockScreen(app);
   if (!player() && !["player", "settings", "connect", "import"].includes(page)) { location.replace("#/player?next=" + encodeURIComponent(location.hash || "#/decks")); return; }
   app.innerHTML = '<p class="muted">Loading…</p>';
   try { await pages[page](app, arg, new URLSearchParams(query || "")); window.scrollTo(0, 0); if (page === "settings" && $("#setts")) $("#setts").scrollIntoView(); }
