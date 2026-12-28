@@ -1,0 +1,19 @@
+# Decks (whole families, drawn at random on 28 Dec 2026) whose own cards are never forgotten during training. They are trained normally, so nothing
+# is hidden; but only on these is the unknown-cards score an honest test: the network never practised reading their cards.
+geargia
+hand-worm
+hyperion-agents
+infernity
+infernity-2015
+infernoid
+koaki-meiru-drago
+koaki-meiru-fire-fist
+koaki-meiru-rank-up
+koaki-meiru-toolbox
+madolche-ghostrick
+madolche-speedroid
+madolche-tg
+yang-zing
+yang-zing-scrap
+zombie
+zombie-solitaire

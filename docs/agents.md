@@ -693,4 +693,24 @@ player per deck, no crash course per new deck. Plan: 1. measure, 2. teach it to 
 - Really new decks are played once by the best network before anything learned from them is used (400 games against the rule-based player; "new_decks").
 - **Baseline, published network of gen 152 (28 Dec): 32.9% +/- 2.1** (2,160 games; self and fixed are the same network at the start).
   First really new deck, Gadget HAT: 93.2% of 400 games against the rule-based player before training on it; all its cards were known from other decks.
+- `unknown.reserved`: the same score on 17 decks (whole families drawn at random, tests/unknown-decks/reserved.txt) whose cards must never be forgotten in
+  training. They are trained on normally. Only there is the score honest once training practises with forgotten cards (see below).
+
+**2 + 3. Reading cards and forgetting: first trials (28 Dec, branch `read-cards`, not in the loop yet).** Built and checked: runner/cardfx.h reads every effect
+from the card's own Lua script (what it does, kind, when, from where, once per turn, cost, which places, which cards it names), 1,273 effects of
+the 668 cards in the decks, about 90% with something known; relations "same archetype" and "named by this effect" counted in deck, hand, field and GY; options
+carry the effect they activate; format YGN5 starts as an exact copy (same 342 games). Trials on one 2-core machine, from the network of gen 160:
+
+| Training | Practised decks | Reserved decks | Normal play |
+|---|---|---|---|
+| before | 34.9% +/- 2.9 | 29.9% +/- 2.7 | 50% |
+| half of the self-play games with forgotten cards, 50 min | 30.9% +/- 2.1 (all decks) | | 48.6% +/- 2.1 |
+| the knowing network teaches the forgetful one, shared weights, 25 min | 17.9% | 15.3% | 22.1% |
+| same, the card reader has its own weights | **48.1%** | **27.9%** | 50.0% |
+| same, with half of the description hidden at random (against learning by heart) | 36.1% | 26.1% | 50.0% |
+
+So the reader learns the practised cards by heart; nothing carries over to unpractised ones yet. Without reserved decks the 48% would have looked like success.
+Where unknown cards cost games (reserved decks, one kind of choice at a time): choosing cards (search, materials...) 41%, Normal Summon 44%, setting 45%,
+Special Summon 48%, activating 48%, chains and battle 50%. Practising on more families helps the unpractised ones a little each time it doubles
+(same choice as the knowing network: 82.0% before, 82.6 / 83.1 / 83.3% with a quarter / half / all of 28 families).
 
