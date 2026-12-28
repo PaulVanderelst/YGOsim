@@ -1089,12 +1089,12 @@ pages.decks = async (app) => {
     fams.sort((a, b) => order(a.key, b.key) || famOf(a.key).localeCompare(famOf(b.key)));
     return `<div class="decks">${fams.flatMap(f => f.all).map(deckCardHtml).join("")}</div>`;
   }
-  // Every tile has the same places, filled or not: picture, name, version, maker, and the tier letter in the corner of the picture
+  // Every tile has the same places, filled or not: picture, tier letter and name, version, maker
   function deckCardHtml(d) {
       const issues = validate(d), why = deckMatch(d, query), fmt = why ? "has " + why : d.format && d.format !== usualFormat() ? formatOf(d)?.name || d.format : "";
       return `<a class="deckcard" href="#/deck/${encodeURIComponent(d.name)}">
-        <span class="artwrap">${deckArt(d)}<span class="tier1" data-latest="${esc(d.name)}">${NO_TIER}</span></span>
-        <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>${verBadge(d) || '<span class="vbadge">&nbsp;</span>'}
+        <span class="artwrap">${deckArt(d)}</span>
+        <span class="info"><span class="nrow"><span class="tier1" data-latest="${esc(d.name)}">${NO_TIER}</span><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span></span>${verBadge(d) || '<span class="vbadge">&nbsp;</span>'}
           <span class="meta"><span class="by">${d.creator ? playerPic(d.creator, "tiny") + esc(d.creator) : "&nbsp;"}</span>${d.newer || d.kept ? `<span title="${d.kept ? "Its maker deleted this deck; you keep your list" : "Its maker has a newer list"}">${ico("alert")}</span>` : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${ico("alert")} ${issues.length}</span>` : ""}${fmt ? `<span class="fmt">${esc(fmt)}</span>` : ""}${d.mine && !(filter === "all" && !query && LS.get("decks.tab", "mine") === "mine") ? `<span class="incrate" title="In my crate">${ico("crate")}</span>` : ""}</span></span>
       </a>`;
   }

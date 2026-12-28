@@ -1373,9 +1373,11 @@ body.member #setts { display: none !important; }
 .deckcard .vbadge { height: 16px; }
 .deckcard .meta { height: 16px; align-items: center; overflow: hidden; }
 .deckcard .meta .by { margin-right: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.deckcard .tier1 { position: absolute; left: 4px; bottom: 4px; }
-.deckcard .tier1 .tbadge { width: 23px; height: 23px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 7px; font: 800 13.5px/1 system-ui; color: #1b1405; box-shadow: 0 0 0 1.5px rgba(10, 12, 18, .75), 0 2px 5px rgba(0, 0, 0, .5); }
-.tbadge.none, .deckcard .tier1 .tbadge.none { background: rgba(20, 24, 34, .8); color: #aab3c5; font-weight: 600; }
+.deckcard .nrow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.deckcard .nrow .name { min-width: 0; }
+.deckcard .tier1 { flex: none; display: flex; }
+.deckcard .tier1 .tbadge { width: 20px; height: 20px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 6px; font: 800 12px/1 system-ui; color: #1b1405; }
+.tbadge.none, .deckcard .tier1 .tbadge.none { background: var(--soft); color: var(--muted); font-weight: 600; }
 .incrate { color: var(--gold); line-height: 1; } .deckcard .incrate { margin-left: auto; } .incrate svg { width: 14px; height: 14px; }
 /* The versions of a deck, whoever made them */
 .vrows { margin: 10px 0; display: grid; gap: 6px; }
