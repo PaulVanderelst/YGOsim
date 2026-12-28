@@ -135,7 +135,7 @@ static double play(Seat seat[2], uint64_t seed) {
 			case MSG_NEW_TURN: view.turn++; view.turn_player = r.get<uint8_t>() & 1; view.attack_declared = false; ag[0]->on_new_turn(); ag[1]->on_new_turn(); if (view.turn > 60) result = 0.5; break;
 			case MSG_NEW_PHASE: view.phase = r.get<uint16_t>(); view.summoned_by = 2; if (!(view.phase & (PHASE_BATTLE_STEP | PHASE_DAMAGE | PHASE_DAMAGE_CAL))) view.attack_declared = false; break;
 			case MSG_HINT: { uint8_t ht = r.get<uint8_t>(), hp = r.get<uint8_t>(); uint64_t d = r.get<uint64_t>(); if (ht == HINT_SELECTMSG && hp <= 1) view.hint[hp] = d; break; }
-			case MSG_SUMMONING: case MSG_SPSUMMONING: case MSG_FLIPSUMMONING: { uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); if (r.ok && l.con <= 1) { view.summoned_by = l.con; if (t == MSG_SPSUMMONING && seat[l.con].audit && exd[l.con].count(code)) seat[l.con].audit->extra[code]++; } break; }
+			case MSG_SUMMONING: case MSG_SPSUMMONING: case MSG_FLIPSUMMONING: { uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); if (r.ok && l.con <= 1) { view.on_summon(l.con, t == MSG_SUMMONING); if (t == MSG_SPSUMMONING && seat[l.con].audit && exd[l.con].count(code)) seat[l.con].audit->extra[code]++; } break; }
 			case MSG_CHAINING: { uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); uint8_t tc = r.get<uint8_t>(); uint8_t w = tc <= 1 ? tc : l.con; view.chain.push_back(w); view.on_chaining(code, w); view.summoned_by = 2; act_loc = l.loc;
 				if (w <= 1 && seat[w].audit) {
 					Audit& a = *seat[w].audit;
@@ -342,14 +342,17 @@ static void fit_lessons(Net& net, Adam& opt, const std::deque<Lesson>& buf, int 
 static void save_lessons(const std::string& path, const Net& net, const std::deque<Lesson>& v) {
 	std::ofstream f(path, std::ios::binary); if (!f) return;
 	auto u32 = [&](uint32_t x) { f.write((const char*)&x, 4); }; auto fl = [&](float x) { f.write((const char*)&x, 4); };
-	f.write("YGL1", 4); u32((uint32_t)v.size());
+	f.write("YGL2", 4); u32((uint32_t)v.size());
 	for (const Lesson& L : v) {
 		u32((uint32_t)L.s.cards.size()); for (auto& [z, i] : L.s.cards) { f.put((char)z); u32(net.vocab[i]); }
 		std::vector<std::pair<uint8_t, float>> gz; for (int k = 0; k < nn::G; k++) if (L.s.g[k]) gz.push_back({(uint8_t)k, L.s.g[k]});
 		u32((uint32_t)gz.size()); for (auto& [k, x] : gz) { f.put((char)k); fl(x); }
+		for (float x : L.s.g2) fl(x);
+		u32((uint32_t)L.s.ents.size());
+		for (auto& e : L.s.ents) { u32(net.vocab[e.card]); int m = 0; for (float x : e.f) m += x != 0; f.put((char)m); for (int k = 0; k < nn::F; k++) if (e.f[k]) { f.put((char)k); fl(e.f[k]); } }
 		u32((uint32_t)L.opts.size());
 		for (size_t o = 0; o < L.opts.size(); o++) {
-			u32(net.vocab[L.opts[o].card]); fl(L.pi[o]);
+			u32(net.vocab[L.opts[o].card]); f.put((char)L.opts[o].at); fl(L.pi[o]);
 			std::vector<std::pair<uint8_t, float>> xz; for (int k = 0; k < nn::X; k++) if (L.opts[o].x[k]) xz.push_back({(uint8_t)k, L.opts[o].x[k]});
 			u32((uint32_t)xz.size()); for (auto& [k, x] : xz) { f.put((char)k); fl(x); }
 		}
@@ -358,16 +361,18 @@ static void save_lessons(const std::string& path, const Net& net, const std::deq
 }
 static bool load_lessons(const std::string& path, const Net& net, std::deque<Lesson>& v) {
 	std::ifstream f(path, std::ios::binary); if (!f) return false;
-	char h[4]; f.read(h, 4); if (!f || std::memcmp(h, "YGL1", 4)) return false;
+	char h[4]; f.read(h, 4); if (!f || std::memcmp(h, "YGL2", 4)) return false;
 	auto u32 = [&]() { uint32_t x = 0; f.read((char*)&x, 4); return x; }; auto fl = [&]() { float x = 0; f.read((char*)&x, 4); return x; };
 	uint32_t n = u32();
 	for (uint32_t i = 0; i < n && f; i++) {
 		Lesson L;
 		uint32_t c = u32(); for (uint32_t k = 0; k < c && f; k++) { uint8_t z = (uint8_t)f.get(); L.s.cards.push_back({z, net.idx(u32())}); }
 		uint32_t g = u32(); for (uint32_t k = 0; k < g && f; k++) { uint8_t j = (uint8_t)f.get(); float x = fl(); if (j < nn::G) L.s.g[j] = x; }
+		for (float& x : L.s.g2) x = fl();
+		uint32_t en = u32(); for (uint32_t k = 0; k < en && f; k++) { nn::Ent e; e.card = net.idx(u32()); int m = f.get(); for (int q = 0; q < m && f; q++) { int j = f.get(); float x = fl(); if (j >= 0 && j < nn::F) e.f[(size_t)j] = x; } L.s.ents.push_back(e); }
 		uint32_t o = u32();
 		for (uint32_t k = 0; k < o && f; k++) {
-			nn::Option op; op.card = net.idx(u32()); L.pi.push_back(fl());
+			nn::Option op; op.card = net.idx(u32()); op.at = (int8_t)f.get(); if (op.at >= (int)L.s.ents.size()) op.at = -1; L.pi.push_back(fl());
 			uint32_t m = u32(); for (uint32_t q = 0; q < m && f; q++) { uint8_t j = (uint8_t)f.get(); float x = fl(); if (j < nn::X) op.x[j] = x; }
 			L.opts.push_back(op);
 		}

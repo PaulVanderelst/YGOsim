@@ -153,7 +153,7 @@ inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vecto
 			case MSG_NEW_PHASE: view.phase = r.get<uint16_t>(); view.summoned_by = 2; break;
 			case MSG_HINT: { uint8_t ht = r.get<uint8_t>(), hp = r.get<uint8_t>(); uint64_t d = r.get<uint64_t>(); if (ht == HINT_SELECTMSG && hp <= 1) view.hint[hp] = d; break; }
 			case MSG_SUMMONING: case MSG_SPSUMMONING: case MSG_FLIPSUMMONING: {
-				r.get<uint32_t>(); Loc l = read_loc(r); if (r.ok && l.con <= 1) view.summoned_by = l.con; break;
+				r.get<uint32_t>(); Loc l = read_loc(r); if (r.ok && l.con <= 1) view.on_summon(l.con, t == MSG_SUMMONING); break;
 			}
 			case MSG_CHAINING: { uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r); uint8_t tc = r.get<uint8_t>(); view.chain.push_back(tc <= 1 ? tc : l.con); view.on_chaining(code, tc <= 1 ? tc : l.con); view.summoned_by = 2; break; }
 			case MSG_CHAIN_SOLVING: view.on_chain_solving(r.get<uint8_t>()); break;

@@ -305,7 +305,7 @@ static void handle_message(uint8_t t, const uint8_t* pl, size_t pln) {
 	}
 	case MSG_SUMMONING: case MSG_SPSUMMONING: case MSG_FLIPSUMMONING: {
 		uint32_t code = r.get<uint32_t>(); Loc l = read_loc(r);
-		if (r.ok && l.con <= 1) v.summoned_by = l.con;
+		if (r.ok && l.con <= 1) v.on_summon(l.con, t == MSG_SUMMONING);
 		const char* k = t == MSG_SUMMONING ? "summon" : t == MSG_SPSUMMONING ? "spsummon" : "flip";
 		event(std::string("{\"t\":\"") + k + "\",\"p\":" + std::to_string(l.con) + ",\"c\":" + std::to_string(code) + ",\"l\":" + std::to_string(l.loc) + ",\"s\":" + std::to_string(l.seq) + "}");
 		break;

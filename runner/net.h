@@ -20,19 +20,35 @@ namespace nn {
 constexpr int D = 32;      // numbers per card
 constexpr int Z = 16;      // zones
 constexpr int G = 80;      // numbers about the situation
-constexpr int H = 128;     // hidden size, situation
+constexpr int H = 256;     // hidden size, situation (until 28 Dec 2026: 128)
 constexpr int X = 80;      // numbers about an option
-constexpr int H2 = 64;     // hidden size, option
+constexpr int H2 = 128;    // hidden size, option (was 64)
+constexpr int F = 28;      // numbers about one card in play or in hand (its state now, not what is printed)
+constexpr int M = 64;      // size of what the network makes of one such card
+constexpr int R = 32;      // size of the comparison between an option and those cards ("attention")
+constexpr int G2 = 16;     // more numbers about the situation
+constexpr int OLD_H = 128, OLD_H2 = 64;   // sizes in files YGN1-YGN3
+constexpr float ES = 0.3f; // the cards are added up at this scale
 constexpr int A = 48;      // printed properties of a card
 constexpr float ZS[Z] = {1, 1, 1, .5f, .5f, .3f, .2f, 1, 1, .5f, .5f, .2f, 1, 1, 1, 1};  // big piles count less per card
 enum Zone { Z_HAND, Z_MON, Z_ST, Z_GRAVE, Z_BANISHED, Z_EXTRA, Z_DECK, Z_OMON, Z_OST, Z_OGRAVE, Z_OBANISHED, Z_ODECK, Z_CHAIN_ME, Z_CHAIN_OPP, Z_ACTING, Z_KNOWN };  // Z_KNOWN: cards known to be in the opponent's hand
 
+// One card in play, in our hand or in the chain, with its state: ATK now, face-down, set or summoned this turn, negated...
+struct Ent {
+	uint16_t card = 0;
+	uint8_t con = 0, loc = 0, seq = 0;
+	std::array<float, F> f{};
+};
 struct State {
 	std::vector<std::pair<uint8_t, uint16_t>> cards;  // (zone, card index)
 	std::array<float, G> g{};
+	std::array<float, G2> g2{};
+	std::vector<Ent> ents;
 };
 struct Option {
 	uint16_t card = 0;
+	int16_t at = -1;          // the card of this option in State::ents (-1: not there)
+	uint8_t con = 0, loc = 0, seq = 0;
 	std::array<float, X> x{};
 };
 struct Decision {
@@ -52,14 +68,37 @@ struct Net {
 	std::vector<float> attr;                          // [cards][A], read from the card data
 	std::vector<Param> p;                             // see layout()
 	std::vector<float> emb;                           // [cards][D] = learned card vector + properties, kept ready
-	enum { E, T, WZ, WG, B1, W2, B2, WV, BV, WC, WX, WS, B3, WO, WL, K, NP };
+	enum { E, T, WZ, WG, B1, W2, B2, WV, BV, WC, WX, WS, B3, WO, WL, K,
+	       BE, WEC, WEF, WEP, WG2, WOE, WQC, WQX, WK, WAC, NP };
 
-	void layout() {
-		size_t C = vocab.size();
-		p = {{"E", C * D, {}}, {"T", (size_t)A * D, {}}, {"WZ", (size_t)Z * H * D, {}}, {"WG", (size_t)H * G, {}}, {"B1", H, {}}, {"W2", (size_t)H * H, {}},
-		     {"B2", H, {}}, {"WV", H, {}}, {"BV", 1, {}}, {"WC", (size_t)H2 * D, {}}, {"WX", (size_t)H2 * X, {}}, {"WS", (size_t)H2 * H, {}}, {"B3", H2, {}},
-		     {"WO", H2, {}}, {"WL", X, {}}, {"K", (size_t)D * H, {}}};
-		for (auto& q : p) q.w.assign(q.n, 0.0f);
+	static std::vector<Param> shapes(size_t C, size_t h, size_t h2, bool cards_in_play) {
+		std::vector<Param> q = {{"E", C * D, {}}, {"T", (size_t)A * D, {}}, {"WZ", Z * h * D, {}}, {"WG", h * G, {}}, {"B1", h, {}}, {"W2", h * h, {}},
+		     {"B2", h, {}}, {"WV", h, {}}, {"BV", 1, {}}, {"WC", h2 * D, {}}, {"WX", h2 * X, {}}, {"WS", h2 * h, {}}, {"B3", h2, {}},
+		     {"WO", h2, {}}, {"WL", X, {}}, {"K", D * h, {}}};
+		if (cards_in_play) for (auto& x : std::vector<Param>{{"BE", M, {}}, {"WEC", (size_t)D * M, {}}, {"WEF", (size_t)F * M, {}}, {"WEP", M * h, {}}, {"WG2", G2 * h, {}}, {"WOE", M * h2, {}},
+		     {"WQC", (size_t)D * R, {}}, {"WQX", (size_t)X * R, {}}, {"WK", (size_t)M * R, {}}, {"WAC", M * h2, {}}}) q.push_back(x);
+		for (auto& x : q) x.w.assign(x.n, 0.0f);
+		return q;
+	}
+	void layout() { p = shapes(vocab.size(), H, H2, true); }
+	// The bigger network starts as an exact copy of the smaller one: new neurons look at everything (small random numbers) but nothing
+	// listens to them yet, and the old neurons don't listen to the new inputs yet. Same numbers on every machine, so averages make sense.
+	void grow(const std::vector<Param>& o) {
+		layout();
+		std::mt19937_64 r(20261228);
+		auto fill = [&](int k, float s) { std::normal_distribution<float> nd(0, s); for (float& x : p[k].w) x = nd(r); };
+		fill(WZ, 0.05f); fill(WG, 0.08f); fill(W2, 0.06f); fill(WC, 0.12f); fill(WX, 0.12f); fill(WS, 0.06f);
+		fill(WEC, 0.12f); fill(WEF, 0.15f); fill(WEP, 0.05f); fill(WG2, 0.08f); fill(WOE, 0.1f); fill(WQC, 0.1f); fill(WQX, 0.1f); fill(WK, 0.1f); fill(WAC, 0.1f);
+		// matrix [in][out]: what the old outputs get from the old inputs is copied, from new inputs nothing
+		auto put = [&](int k, size_t in, size_t out, size_t oin, size_t oout, bool old_file) {
+			for (size_t i = 0; i < in; i++) for (size_t j = 0; j < oout; j++) p[k].w[i * out + j] = old_file && i < oin ? o[(size_t)k].w[i * oout + j] : 0.0f;
+		};
+		for (int k : {E, T, BV, WL}) p[k].w = o[(size_t)k].w;
+		put(WZ, Z * D, H, Z * D, OLD_H, true); put(WG, G, H, G, OLD_H, true); put(B1, 1, H, 1, OLD_H, true); put(W2, H, H, OLD_H, OLD_H, true); put(B2, 1, H, 1, OLD_H, true);
+		put(WV, 1, H, 1, OLD_H, true); put(WC, D, H2, D, OLD_H2, true); put(WX, X, H2, X, OLD_H2, true); put(WS, H, H2, OLD_H, OLD_H2, true); put(B3, 1, H2, 1, OLD_H2, true);
+		put(WO, 1, H2, 1, OLD_H2, true);
+		for (size_t i = 0; i < (size_t)OLD_H * D; i++) p[K].w[i] = o[K].w[i];
+		put(WEP, M, H, 0, OLD_H, false); put(WG2, G2, H, 0, OLD_H, false); put(WOE, M, H2, 0, OLD_H2, false); put(WAC, M, H2, 0, OLD_H2, false);
 	}
 	static uint32_t canon(uint32_t code) {  // alternate artworks share the original's number
 		const Card* c = card_info(code);
@@ -119,6 +158,7 @@ struct Net {
 		auto fill = [&](int k, float s) { std::normal_distribution<float> nd(0, s); for (float& x : p[k].w) x = nd(r); };
 		fill(E, 0.15f); fill(T, 0.1f); fill(WZ, 0.05f); fill(WG, 0.12f); fill(W2, 0.09f);
 		fill(WC, 0.12f); fill(WX, 0.12f); fill(WS, 0.09f);
+		fill(WEC, 0.12f); fill(WEF, 0.15f); fill(WEP, 0.05f); fill(WG2, 0.08f); fill(WOE, 0.1f); fill(WQC, 0.1f); fill(WQX, 0.1f); fill(WK, 0.1f); fill(WAC, 0.1f);
 		p[WL].w[0] = 3.5f;  // head start for the option the rules would take
 		refresh();
 	}
@@ -137,6 +177,9 @@ struct Net {
 		float h1[H], h2[H], ks[D], ws[H2], v;
 		std::vector<std::array<float, H2>> h3;
 		std::vector<float> logit;
+		std::vector<std::array<float, M>> m, ctx;     // what it makes of each card in play; what each option sees of them
+		std::vector<std::array<float, R>> key, qry;
+		std::vector<float> att; float pool[M];         // att[option * cards + card]
 	};
 	void forward(const State& s, const std::vector<Option>& o, Cache& c) const {
 		std::memset(c.u, 0, sizeof c.u);
@@ -149,6 +192,18 @@ struct Net {
 			for (int d = 0; d < D; d++) { float x = c.u[z][d]; const float* wd = w + (size_t)d * H; for (int h = 0; h < H; h++) a[h] += x * wd[h]; }
 		}
 		for (int g = 0; g < G; g++) if (float x = s.g[g]) { const float* w = &p[WG].w[(size_t)g * H]; for (int h = 0; h < H; h++) a[h] += x * w[h]; }
+		const size_t ne = s.ents.size();
+		c.m.resize(ne);
+		std::memset(c.pool, 0, sizeof c.pool);
+		for (size_t j = 0; j < ne; j++) {
+			float* m = c.m[j].data(); std::memcpy(m, p[BE].w.data(), M * sizeof(float));
+			const float* e = &emb[(size_t)s.ents[j].card * D];
+			for (int d = 0; d < D; d++) { const float* w = &p[WEC].w[(size_t)d * M]; float x = e[d]; for (int k = 0; k < M; k++) m[k] += x * w[k]; }
+			for (int f = 0; f < F; f++) if (float x = s.ents[j].f[f]) { const float* w = &p[WEF].w[(size_t)f * M]; for (int k = 0; k < M; k++) m[k] += x * w[k]; }
+			for (int k = 0; k < M; k++) { m[k] = m[k] > 0 ? m[k] : 0; c.pool[k] += ES * m[k]; }
+		}
+		for (int k = 0; k < M; k++) if (float x = c.pool[k]) { const float* w = &p[WEP].w[(size_t)k * H]; for (int h = 0; h < H; h++) a[h] += x * w[h]; }
+		for (int g = 0; g < G2; g++) if (float x = s.g2[g]) { const float* w = &p[WG2].w[(size_t)g * H]; for (int h = 0; h < H; h++) a[h] += x * w[h]; }
 		for (int h = 0; h < H; h++) c.h1[h] = a[h] > 0 ? a[h] : 0;
 		std::memcpy(a, p[B2].w.data(), sizeof a);
 		for (int k = 0; k < H; k++) if (float x = c.h1[k]) { const float* w = &p[W2].w[(size_t)k * H]; for (int h = 0; h < H; h++) a[h] += x * w[h]; }
@@ -164,11 +219,25 @@ struct Net {
 			const float* q = &p[K].w[(size_t)k * D]; for (int d = 0; d < D; d++) c.ks[d] += x * q[d];
 		}
 		c.h3.resize(o.size()); c.logit.resize(o.size());
+		c.key.resize(ne); c.qry.resize(o.size()); c.ctx.resize(o.size()); c.att.assign(o.size() * ne, 0.0f);
+		for (size_t j = 0; j < ne; j++) { float* q = c.key[j].data(); std::memset(q, 0, R * sizeof(float)); for (int k = 0; k < M; k++) if (float x = c.m[j][k]) { const float* w = &p[WK].w[(size_t)k * R]; for (int r = 0; r < R; r++) q[r] += x * w[r]; } }
 		for (size_t i = 0; i < o.size(); i++) {
 			float b[H2];
 			std::memcpy(b, c.ws, sizeof b);
 			const float* e = &emb[(size_t)o[i].card * D];
 			for (int d = 0; d < D; d++) { const float* w = &p[WC].w[(size_t)d * H2]; for (int h = 0; h < H2; h++) b[h] += e[d] * w[h]; }
+			if (o[i].at >= 0) for (int k = 0; k < M; k++) if (float x = c.m[(size_t)o[i].at][k]) { const float* w = &p[WOE].w[(size_t)k * H2]; for (int h = 0; h < H2; h++) b[h] += x * w[h]; }
+			if (ne) {   // which cards in play matter for this option
+				float* q = c.qry[i].data(); std::memset(q, 0, R * sizeof(float));
+				for (int d = 0; d < D; d++) { const float* w = &p[WQC].w[(size_t)d * R]; float x = e[d]; for (int r = 0; r < R; r++) q[r] += x * w[r]; }
+				for (int x = 0; x < X; x++) if (float y = o[i].x[x]) { const float* w = &p[WQX].w[(size_t)x * R]; for (int r = 0; r < R; r++) q[r] += y * w[r]; }
+				float* t = &c.att[i * ne]; float top = -1e30f, sum = 0;
+				for (size_t j = 0; j < ne; j++) { float y = 0; for (int r = 0; r < R; r++) y += q[r] * c.key[j][r]; t[j] = y; top = std::max(top, y); }
+				for (size_t j = 0; j < ne; j++) sum += t[j] = std::exp(t[j] - top);
+				float* x = c.ctx[i].data(); std::memset(x, 0, M * sizeof(float));
+				for (size_t j = 0; j < ne; j++) { t[j] /= sum; for (int k = 0; k < M; k++) x[k] += t[j] * c.m[j][k]; }
+				for (int k = 0; k < M; k++) if (float y = x[k]) { const float* w = &p[WAC].w[(size_t)k * H2]; for (int h = 0; h < H2; h++) b[h] += y * w[h]; }
+			}
 			float l = 0;
 			for (int x = 0; x < X; x++) if (float y = o[i].x[x]) { const float* w = &p[WX].w[(size_t)x * H2]; for (int h = 0; h < H2; h++) b[h] += y * w[h]; l += y * p[WL].w[x]; }
 			for (int h = 0; h < H2; h++) { float y = b[h] > 0 ? b[h] : 0; c.h3[i][h] = y; l += y * p[WO].w[h]; }
@@ -179,6 +248,9 @@ struct Net {
 	// Gradient of (dv * v + sum dl[i] * logit[i]) into g (same layout as p); ge = gradient of the ready card vectors.
 	void backward(const State& s, const std::vector<Option>& o, const Cache& c, float dv, const std::vector<float>& dl, std::vector<std::vector<float>>& g, std::vector<float>& ge) const {
 		float d2[H] = {0};
+		const size_t ne = s.ents.size();
+		std::vector<std::array<float, M>> dm(ne); std::vector<std::array<float, R>> dk(ne);
+		for (auto& x : dm) x.fill(0); for (auto& x : dk) x.fill(0);
 		float raw = dv * (1 - c.v * c.v);
 		g[BV][0] += raw;
 		for (int h = 0; h < H; h++) { g[WV][h] += raw * c.h2[h]; d2[h] += raw * p[WV].w[h]; }
@@ -196,6 +268,17 @@ struct Net {
 					float* w = &g[WC][(size_t)d * H2]; const float* pw = &p[WC].w[(size_t)d * H2]; float t = 0;
 					for (int h = 0; h < H2; h++) { w[h] += e[d] * db[h]; t += pw[h] * db[h]; }
 					eg[d] += t + q * c.ks[d]; dks[d] += q * e[d];
+				}
+				if (o[i].at >= 0) { size_t j = (size_t)o[i].at; for (int k = 0; k < M; k++) if (float x = c.m[j][k]) { float* w = &g[WOE][(size_t)k * H2]; const float* pw = &p[WOE].w[(size_t)k * H2]; float t = 0; for (int h = 0; h < H2; h++) { w[h] += x * db[h]; t += pw[h] * db[h]; } dm[j][k] += t; } }
+				if (ne) {
+					float dx[M];
+					for (int k = 0; k < M; k++) { float* w = &g[WAC][(size_t)k * H2]; const float* pw = &p[WAC].w[(size_t)k * H2]; float t = 0, x = c.ctx[i][k]; for (int h = 0; h < H2; h++) { w[h] += x * db[h]; t += pw[h] * db[h]; } dx[k] = t; }
+					const float* t = &c.att[i * ne]; float mean = 0; std::vector<float> y(ne);
+					for (size_t j = 0; j < ne; j++) { float v = 0; for (int k = 0; k < M; k++) { v += dx[k] * c.m[j][k]; dm[j][k] += t[j] * dx[k]; } y[j] = v; mean += t[j] * v; }
+					float dq[R] = {0};
+					for (size_t j = 0; j < ne; j++) { float v = t[j] * (y[j] - mean); for (int r = 0; r < R; r++) { dq[r] += v * c.key[j][r]; dk[j][r] += v * c.qry[i][r]; } }
+					for (int d = 0; d < D; d++) { float* w = &g[WQC][(size_t)d * R]; const float* pw = &p[WQC].w[(size_t)d * R]; float v = 0; for (int r = 0; r < R; r++) { w[r] += e[d] * dq[r]; v += pw[r] * dq[r]; } eg[d] += v; }
+					for (int x = 0; x < X; x++) if (float v = o[i].x[x]) { float* w = &g[WQX][(size_t)x * R]; for (int r = 0; r < R; r++) w[r] += v * dq[r]; }
 				}
 			}
 			for (int h = 0; h < H2; h++) g[B3][h] += dws[h];
@@ -218,6 +301,24 @@ struct Net {
 		}
 		for (int h = 0; h < H; h++) g[B1][h] += d1[h];
 		for (int k = 0; k < G; k++) if (float x = s.g[k]) { float* w = &g[WG][(size_t)k * H]; for (int h = 0; h < H; h++) w[h] += x * d1[h]; }
+		for (int k = 0; k < G2; k++) if (float x = s.g2[k]) { float* w = &g[WG2][(size_t)k * H]; for (int h = 0; h < H; h++) w[h] += x * d1[h]; }
+		if (ne) {
+			float dp[M] = {0};
+			for (int k = 0; k < M; k++) { float* w = &g[WEP][(size_t)k * H]; const float* pw = &p[WEP].w[(size_t)k * H]; float t = 0, x = c.pool[k]; for (int h = 0; h < H; h++) { w[h] += x * d1[h]; t += pw[h] * d1[h]; } dp[k] = ES * t; }
+			for (size_t j = 0; j < ne; j++) {
+				float q[M];
+				for (int k = 0; k < M; k++) {
+					float x = c.m[j][k];
+					if (x <= 0) { q[k] = 0; continue; }
+					float* w = &g[WK][(size_t)k * R]; const float* pw = &p[WK].w[(size_t)k * R]; float t = 0;
+					for (int r = 0; r < R; r++) { w[r] += x * dk[j][r]; t += pw[r] * dk[j][r]; }
+					q[k] = dm[j][k] + dp[k] + t; g[BE][k] += q[k];
+				}
+				const float* e = &emb[(size_t)s.ents[j].card * D]; float* eg = &ge[(size_t)s.ents[j].card * D];
+				for (int d = 0; d < D; d++) { float* w = &g[WEC][(size_t)d * M]; const float* pw = &p[WEC].w[(size_t)d * M]; float t = 0; for (int k = 0; k < M; k++) { w[k] += e[d] * q[k]; t += pw[k] * q[k]; } eg[d] += t; }
+				for (int f = 0; f < F; f++) if (float x = s.ents[j].f[f]) { float* w = &g[WEF][(size_t)f * M]; for (int k = 0; k < M; k++) w[k] += x * q[k]; }
+			}
+		}
 		float du[Z][D];
 		for (int z = 0; z < Z; z++) if (c.used[z]) for (int d = 0; d < D; d++) {
 			float* w = &g[WZ][((size_t)z * D + (size_t)d) * H]; const float* pw = &p[WZ].w[((size_t)z * D + (size_t)d) * H]; float t = 0, x = c.u[z][d];
@@ -227,7 +328,7 @@ struct Net {
 		for (auto& [z, i] : s.cards) { float* eg = &ge[(size_t)i * D]; for (int d = 0; d < D; d++) eg[d] += ZS[z] * du[z][d]; }
 	}
 
-	// File: "YGN3" (1 and 2: older, some inputs weren't used yet), number of cards, codes, number of parameters, then the parameters in half precision (fp16) or full.
+	// File: "YGN4" (1-3: the smaller network until 28 Dec 2026, see grow(); 1 and 2: some inputs weren't used yet), number of cards, codes, number of parameters, then the parameters in half precision (fp16) or full.
 	static uint16_t to16(float f) {
 		uint32_t x; std::memcpy(&x, &f, 4);
 		uint32_t s = (x >> 16) & 0x8000, m = x & 0x7fffff; int e = (int)((x >> 23) & 0xff) - 112;
@@ -243,7 +344,7 @@ struct Net {
 		float f; std::memcpy(&f, &x, 4); return f;
 	}
 	std::string save(bool half) const {
-		std::string o("YGN3");
+		std::string o("YGN4");
 		auto u32 = [&](uint32_t v) { o.append((const char*)&v, 4); };
 		u32(half ? 1 : 0); u32((uint32_t)vocab.size());
 		for (uint32_t c : vocab) u32(c);
@@ -253,7 +354,7 @@ struct Net {
 		return o;
 	}
 	bool load(const char* b, size_t len) {
-		if (len < 16 || (std::memcmp(b, "YGN1", 4) && std::memcmp(b, "YGN2", 4) && std::memcmp(b, "YGN3", 4))) return false;
+		if (len < 16 || (std::memcmp(b, "YGN1", 4) && std::memcmp(b, "YGN2", 4) && std::memcmp(b, "YGN3", 4) && std::memcmp(b, "YGN4", 4))) return false;
 		size_t i = 4;
 		auto u32 = [&]() { uint32_t v = 0; if (i + 4 <= len) std::memcpy(&v, b + i, 4); i += 4; return v; };
 		bool half = u32() == 1;
@@ -262,18 +363,20 @@ struct Net {
 		vocab.clear(); index.clear();
 		for (uint32_t k = 0; k < C; k++) { vocab.push_back(u32()); if (vocab.back()) index[vocab.back()] = (uint16_t)k; }
 		uint32_t n = u32();
-		layout();
-		size_t want = 0; for (auto& q : p) want += q.n;
+		const bool old = b[3] < '4';
+		std::vector<Param> q0 = old ? shapes(C, OLD_H, OLD_H2, false) : shapes(C, H, H2, true);
+		size_t want = 0; for (auto& q : q0) want += q.n;
 		if (want != n || i + (size_t)n * (half ? 2 : 4) != len) return false;
-		for (auto& q : p) for (float& f : q.w) { if (half) { uint16_t h; std::memcpy(&h, b + i, 2); i += 2; f = from16(h); } else { std::memcpy(&f, b + i, 4); i += 4; } }
+		for (auto& q : q0) for (float& f : q.w) { if (half) { uint16_t h; std::memcpy(&h, b + i, 2); i += 2; f = from16(h); } else { std::memcpy(&f, b + i, 4); i += 4; } }
 		// inputs that are new since the file was written start without any effect
-		auto fresh = [&](int from, int to) { for (int x = from; x < to; x++) { p[WL].w[x] = 0; for (int h = 0; h < H2; h++) p[WX].w[(size_t)x * H2 + h] = 0; } };
+		auto fresh = [&](int from, int to) { for (int x = from; x < to; x++) { q0[WL].w[x] = 0; for (int h = 0; h < OLD_H2; h++) q0[WX].w[(size_t)x * OLD_H2 + h] = 0; } };
 		if (b[3] < '2') fresh(78, 80);
 		if (b[3] < '3') {
 			fresh(25, 28);
-			std::fill(p[WG].w.begin() + 76 * H, p[WG].w.begin() + 80 * H, 0.0f);
-			std::fill(p[WZ].w.begin() + (size_t)Z_KNOWN * H * D, p[WZ].w.begin() + (size_t)(Z_KNOWN + 1) * H * D, 0.0f);
+			std::fill(q0[WG].w.begin() + 76 * OLD_H, q0[WG].w.begin() + 80 * OLD_H, 0.0f);
+			std::fill(q0[WZ].w.begin() + (size_t)Z_KNOWN * OLD_H * D, q0[WZ].w.begin() + (size_t)(Z_KNOWN + 1) * OLD_H * D, 0.0f);
 		}
+		if (old) grow(q0); else p = std::move(q0);
 		attr.assign(vocab.size() * A, 0.0f);
 		for (size_t k = 0; k < vocab.size(); k++) fill_attr(k);
 		refresh();
@@ -308,35 +411,25 @@ inline nn::State net_state(const nn::Net& net, const GameView& v, uint8_t me, ui
 	uint8_t op = (uint8_t)(1 - me);
 	auto add = [&](int z, uint32_t code) { s.cards.push_back({(uint8_t)z, net.idx(code)}); };
 	auto zone = [&](int z, uint8_t pl, uint32_t loc) { int n = 0; for (uint32_t c : query_codes(v.duel, pl, loc)) if (c) { add(z, c); n++; } return n; };
+	// the cards one by one, with their state now; `up` = false: a hidden card of the opponent
+	auto ent = [&](int z, uint8_t con, uint32_t loc, size_t seq, uint32_t code) -> std::array<float, F>& { Ent e; e.card = net.idx(code); e.con = con; e.loc = (uint8_t)loc; e.seq = (uint8_t)seq; e.f[z] = 1; s.ents.push_back(e); return s.ents.back().f; };
 	int hand = zone(Z_HAND, me, LOCATION_HAND), grave = zone(Z_GRAVE, me, LOCATION_GRAVE), deck = zone(Z_DECK, me, LOCATION_DECK);
 	zone(Z_EXTRA, me, LOCATION_EXTRA); zone(Z_BANISHED, me, LOCATION_REMOVED);
 	int ograve = zone(Z_OGRAVE, op, LOCATION_GRAVE); zone(Z_OBANISHED, op, LOCATION_REMOVED);
 	int st = zone(Z_ST, me, LOCATION_SZONE);
 	int ohand = count_cards(v.duel, op, LOCATION_HAND), odeck = count_cards(v.duel, op, LOCATION_DECK);
 	if (v.deck_cards[op]) for (uint32_t c : *v.deck_cards[op]) add(Z_ODECK, c);
+	std::vector<CardNow> mmon = query_now(v.duel, me, LOCATION_MZONE), omonv = query_now(v.duel, op, LOCATION_MZONE), mst = query_now(v.duel, me, LOCATION_SZONE), ostv = query_now(v.duel, op, LOCATION_SZONE);
 	// opponent's Spells/Traps: face-up ones by name, the others only counted
 	int ost = 0, ost_down = 0;
-	{
-		OCG_QueryInfo q = {}; q.flags = QUERY_CODE | QUERY_POSITION; q.con = op; q.loc = LOCATION_SZONE;
-		uint32_t len = 0; const uint8_t* b = (const uint8_t*)OCG_DuelQueryLocation(v.duel, &len, &q);
-		if (b && len >= 4) {
-			Rd r(b, len); r.get<uint32_t>();
-			while (r.ok && r.i < r.n) {
-				uint16_t sz = r.get<uint16_t>(); if (sz == 0) continue;
-				uint32_t code = 0, pos = 0;
-				for (;;) { if (!r.ok) break; uint32_t f = r.get<uint32_t>(); if (f == QUERY_END) break; size_t body = sz >= 4 ? sz - 4 : 0; if (body == 4) { uint32_t x = r.get<uint32_t>(); if (f == QUERY_CODE) code = x; else if (f == QUERY_POSITION) pos = x; } else r.skip(body); sz = r.get<uint16_t>(); }
-				ost++;
-				if (pos & POS_FACEUP) add(Z_OST, code); else { ost_down++; add(Z_OST, 0); }
-			}
-		}
-	}
+	for (auto& m : ostv) if (m.present) { ost++; if (m.pos & POS_FACEUP) add(Z_OST, m.code); else { ost_down++; add(Z_OST, 0); } }
 	int mats = 0, omats = 0;
 	int mon = 0, omon = 0, omon_down = 0, atk_sum = 0, atk_max = 0, oatk_sum = 0, oatk_max = 0, owall_min = 9999, owall_max = 0, wall_max = 0, attackers = 0;
-	for (auto& m : query_monsters(v.duel, me)) if (m.present) {
+	for (auto& m : mmon) if (m.present) {
 		mon++; mats += m.mats; add(Z_MON, m.code);
 		if (m.pos & POS_ATTACK) { attackers++; atk_sum += std::max(0, m.atk); atk_max = std::max(atk_max, m.atk); wall_max = std::max(wall_max, m.atk); } else wall_max = std::max(wall_max, m.def);
 	}
-	for (auto& m : query_monsters(v.duel, op)) if (m.present) {
+	for (auto& m : omonv) if (m.present) {
 		omon++; omats += m.mats;
 		if (m.pos & POS_FACEUP) add(Z_OMON, m.code); else { omon_down++; add(Z_OMON, 0); }
 		int w = !(m.pos & POS_FACEUP) ? 1500 : (m.pos & POS_ATTACK) ? m.atk : m.def;
@@ -367,6 +460,44 @@ inline nn::State net_state(const nn::Net& net, const GameView& v, uint8_t me, ui
 		g[k + b] = 1;
 	}
 	g[76] = (float)(mats / 4.0); g[77] = (float)(omats / 4.0); g[78] = (float)(v.known_hand[op].size() / 3.0);
+	// ---- card by card
+	std::map<uint32_t, int> copies;
+	auto used = [&](uint8_t pl, uint32_t code) { if (v.uses_turn != (int)v.turn) return 0; auto it = v.uses_this_turn[pl].find(code); return it == v.uses_this_turn[pl].end() ? 0 : it->second; };
+	int down = 0, down_new = 0, odown_new = 0, set_mon = 0, oset_mon = 0, fresh = 0;
+	auto now = [&](const CardNow& m, int z, uint8_t con, uint32_t loc, size_t seq) {
+		const bool up = m.pos & POS_FACEUP, know = up || con == me, monster = loc == LOCATION_MZONE;
+		auto& f = ent(z, con, loc, seq, know ? m.code : 0);
+		f[8] = !up; f[9] = monster && (m.pos & POS_ATTACK);
+		if (m.status & STATUS_SET_TURN) { f[16] = 1; if (monster) (con == me ? set_mon : oset_mon)++; else if (!up) (con == me ? down_new : odown_new)++; }
+		if (!monster && !up && con == me) down++;
+		if (m.status & (STATUS_SUMMON_TURN | STATUS_SPSUMMON_TURN | STATUS_FLIP_SUMMON_TURN)) { f[17] = 1; if (con == me) fresh++; }
+		f[18] = (m.status & STATUS_SPSUMMON_TURN) != 0; f[19] = (m.status & STATUS_FORM_CHANGED) != 0;
+		if (!know) return;
+		f[15] = up && (m.status & STATUS_DISABLED); f[20] = std::min(m.counters, 10) / 5.0f; f[14] = m.mats / 3.0f;
+		int u = used(con, m.code); f[24] = std::min(u, 3) / 3.0f;
+		if (con == me) { f[25] = copies[m.code] / 2.0f; copies[m.code]++; }
+		if (!monster) return;
+		f[10] = m.atk / 3000.0f; f[11] = m.def / 3000.0f; f[12] = (float)(m.level ? m.level : m.rank) / 8.0f; f[13] = (m.atk - m.base_atk) / 3000.0f;
+		int w = (m.pos & POS_ATTACK) ? m.atk : m.def;
+		if (con == me) { f[21] = m.atk >= atk_max; f[22] = omon > 0 && m.atk > owall_max; f[23] = oatk_max > w; f[26] = omon > 0 && m.atk > owall_min; }
+		else { f[21] = up && (m.pos & POS_ATTACK) && m.atk >= oatk_max; f[22] = w > atk_max; f[23] = atk_max > w; f[26] = wall_max < m.atk; }
+	};
+	for (size_t i = 0; i < mmon.size(); i++) if (mmon[i].present) now(mmon[i], 0, me, LOCATION_MZONE, i);
+	for (size_t i = 0; i < mst.size(); i++) if (mst[i].present) now(mst[i], 1, me, LOCATION_SZONE, i);
+	{ auto h = query_codes(v.duel, me, LOCATION_HAND); for (size_t i = 0; i < h.size() && i < 12; i++) if (h[i]) { auto& f = ent(2, me, LOCATION_HAND, i, h[i]); f[24] = std::min(used(me, h[i]), 3) / 3.0f; f[25] = copies[h[i]] / 2.0f; copies[h[i]]++;
+		const Card* c = card_info(h[i]); if (c && (c->data.type & TYPE_MONSTER)) { f[10] = std::max(0, c->data.attack) / 3000.0f; f[11] = std::max(0, c->data.defense) / 3000.0f; f[12] = (float)(c->data.level & 0xff) / 8.0f; f[22] = c->data.attack > owall_max; } } }
+	for (size_t i = 0; i < omonv.size(); i++) if (omonv[i].present) now(omonv[i], 3, op, LOCATION_MZONE, i);
+	for (size_t i = 0; i < ostv.size(); i++) if (ostv[i].present) now(ostv[i], 4, op, LOCATION_SZONE, i);
+	for (size_t i = 0; i < v.chain_codes.size() && i < v.chain.size() && i < 8; i++) { auto& f = ent(v.chain[i] == me ? 5 : 6, v.chain[i], 0, 0, v.chain_codes[i]); f[27] = (float)(v.chain.size() - i) / 3.0f; f[21] = i + 1 == v.chain.size(); }
+	if (v.acting_code) ent(7, v.acting_player, 0, 0, v.acting_code);
+	const bool same_turn = v.summons_turn == (int)v.turn;
+	auto uses = [&](uint8_t pl) { int n = 0; if (v.uses_turn == (int)v.turn) for (auto& [c, k] : v.uses_this_turn[pl]) n += k; return n; };
+	auto& e = s.g2;
+	e[0] = (same_turn && v.normal_summons[me]) || set_mon; e[1] = (same_turn && v.normal_summons[op]) || oset_mon;
+	e[2] = same_turn ? std::min(v.summons[me], 8) / 4.0f : 0; e[3] = same_turn ? std::min(v.summons[op], 8) / 4.0f : 0;
+	e[4] = std::min(uses(me), 10) / 5.0f; e[5] = std::min(uses(op), 10) / 5.0f;
+	e[6] = down / 3.0f; e[7] = down_new / 3.0f; e[8] = odown_new / 3.0f; e[9] = (ost_down - odown_new) / 3.0f; e[10] = fresh / 3.0f;
+	e[11] = omon == 0 && v.turn > 1 && v.turn_player == me ? std::min(atk_sum, 8000) / 8000.0f : 0; e[12] = std::max(0, v.lp[op] - atk_sum) / 8000.0f; e[13] = std::max(0, v.lp[me] - oatk_sum) / 8000.0f;
 	return s;
 }
 
@@ -411,7 +542,7 @@ inline bool net_question(const nn::Net& net, uint8_t type, const uint8_t* p, siz
 				x[59] = (attacker_atk - w) / 3000.0f; x[60] = attacker_atk > w; x[61] = attacker_atk < w;
 			}
 		}
-		o.card = net.idx(code);
+		o.card = net.idx(code); o.con = (uint8_t)con; o.loc = loc; o.seq = (uint8_t)std::min<uint32_t>(seq, 255);
 		q.opts.push_back(o); q.resp.push_back(std::move(resp)); q.atk.push_back(a);
 		return q.opts.back();
 	};
@@ -529,6 +660,7 @@ inline bool net_question(const nn::Net& net, uint8_t type, const uint8_t* p, siz
 	if (!r.ok || q.opts.size() < 2) return false;
 	// two copies of the same card in the same place are the same option for us: harmless, they share the score
 	q.s = net_state(net, v, me, type);
+	for (auto& o : q.opts) if (o.loc) for (size_t j = 0; j < q.s.ents.size(); j++) { auto& e = q.s.ents[j]; if (e.loc && e.loc == o.loc && e.con == o.con && e.seq == o.seq) { o.at = (int16_t)j; break; } }
 	return true;
 }
 

@@ -323,7 +323,7 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 				Loc l = read_loc(r);
 				if (r.ok) {
 					use(l.con, code);
-					if (t != MSG_SET && l.con <= 1) view.summoned_by = l.con;
+					if (t != MSG_SET && l.con <= 1) view.on_summon(l.con, t == MSG_SUMMONING);
 					if (l.con <= 1) {
 						acted[l.con] = true;
 						if (t == MSG_SPSUMMONING && extra_codes[l.con].count(code)) dg[l.con].extra_summons++;

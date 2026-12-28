@@ -588,6 +588,40 @@ inline std::vector<FieldCard> query_monsters(OCG_Duel duel, uint8_t player) {
 	return out;
 }
 
+// A card in a zone with its state now (the network's card-by-card view).
+struct CardNow : FieldCard { uint32_t status = 0; int level = 0, rank = 0, base_atk = 0, counters = 0; };
+inline std::vector<CardNow> query_now(OCG_Duel duel, uint8_t player, uint32_t loc) {
+	OCG_QueryInfo q = {};
+	q.flags = QUERY_CODE | QUERY_POSITION | QUERY_OVERLAY_CARD | QUERY_COUNTERS | QUERY_STATUS;
+	if (loc == LOCATION_MZONE) q.flags |= QUERY_ATTACK | QUERY_DEFENSE | QUERY_LEVEL | QUERY_RANK | QUERY_BASE_ATTACK;
+	q.con = player; q.loc = loc;
+	uint32_t len = 0;
+	const uint8_t* b = (const uint8_t*)OCG_DuelQueryLocation(duel, &len, &q);
+	std::vector<CardNow> out;
+	if (!b || len < 4) return out;
+	Rd r(b, len); r.get<uint32_t>();
+	while (r.ok && r.i < r.n) {
+		CardNow c; uint16_t sz = r.get<uint16_t>();
+		if (sz == 0) { out.push_back(c); continue; }
+		c.present = true;
+		for (;;) {
+			if (!r.ok) break;
+			uint32_t f = r.get<uint32_t>(); size_t body = sz >= 4 ? sz - 4u : 0;
+			if (f == QUERY_END) break;
+			if (f == QUERY_OVERLAY_CARD && body >= 4) { c.mats = (int)r.get<uint32_t>(); r.skip(body - 4); }
+			else if (f == QUERY_COUNTERS && body >= 4) { uint32_t k = r.get<uint32_t>(); for (uint32_t i = 0; i < k && r.ok; i++) c.counters += (int)(r.get<uint32_t>() >> 16); r.skip(body - 4 - 4 * (size_t)k); }
+			else if (body == 4) {
+				uint32_t v = r.get<uint32_t>();
+				if (f == QUERY_CODE) c.code = v; else if (f == QUERY_POSITION) c.pos = v; else if (f == QUERY_ATTACK) c.atk = (int32_t)v; else if (f == QUERY_DEFENSE) c.def = (int32_t)v;
+				else if (f == QUERY_STATUS) c.status = v; else if (f == QUERY_LEVEL) c.level = (int)v; else if (f == QUERY_RANK) c.rank = (int)v; else if (f == QUERY_BASE_ATTACK) c.base_atk = (int32_t)v;
+			} else r.skip(body);
+			sz = r.get<uint16_t>();
+		}
+		out.push_back(c);
+	}
+	return out;
+}
+
 // Number of cards a player has in a location (e.g. LOCATION_SZONE).
 // Cards in one or more locations (the engine counts one location at a time, and 0 for combined ones).
 inline int count_cards(OCG_Duel duel, uint8_t player, uint32_t loc) {

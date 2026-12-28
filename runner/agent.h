@@ -33,6 +33,13 @@ struct GameView {
 	// (T.G. Wonder Magician when its Synchro Summon isn't possible) would otherwise never let the duel go on.
 	std::map<uint32_t, int> uses_this_turn[2]; int uses_turn = -1;
 	void on_chaining(uint32_t code, uint8_t player) { if (uses_turn != (int)turn) { uses_this_turn[0].clear(); uses_this_turn[1].clear(); uses_turn = (int)turn; } if (player <= 1) uses_this_turn[player][code]++; chain_codes.push_back(code); acting_code = code; acting_player = player; }
+	// Summons this turn, per player (the network sees them; valid while summons_turn is the current turn)
+	int summons[2] = {0, 0}, normal_summons[2] = {0, 0}, summons_turn = -1;
+	void on_summon(uint8_t player, bool normal) {
+		summoned_by = player;
+		if (summons_turn != turn) { summons_turn = turn; summons[0] = summons[1] = normal_summons[0] = normal_summons[1] = 0; }
+		if (player <= 1) { summons[player]++; if (normal) normal_summons[player]++; }
+	}
 	void on_chain_solving(uint8_t link) {
 		if (link >= 1 && link <= chain_codes.size()) { acting_code = chain_codes[link - 1]; acting_player = link <= chain.size() ? chain[link - 1] : 2; }
 	}

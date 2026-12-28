@@ -654,3 +654,26 @@ bigger network that sees more (its own face-down cards, what was set this turn).
 First results: gen 126 (chosen: curious) 49.5% against the best, not kept; gen 127 (chosen: patient) 51.8% +/- 1.5, published, the first
 better version since gen 105 (rating 1204 -> 1216). Average of the two generations: patient 51.4%, curious 50.6%, steady 49.7%, plain (the old
 settings) 47.8%. Merge step: 6 minutes.
+
+## The bigger network (28 Dec 2026)
+
+After 31 generations with competing settings: net of gen 152 against gen 105, 5,600 mirror games: 56.4% +/- 1.3 (about +45 rating; the
+rating in the history says +71, because it adds up lucky selections). Against gen 133: 51.8%. The gain slows down and the four ways are equal, so
+the settings are no longer the limit.
+
+New format YGN4 (runner/net.h), 135,633 -> 343,441 parameters:
+- **Card by card** (`Ent`): every card in play, in our hand and in the chain with its state now (query_now in common.h): face-down, set or
+  summoned this turn, negated, ATK/DEF/level now and change of ATK, materials, counters, position changed, effect used this turn, copies, strongest,
+  wins/loses battles. Hidden cards of the opponent stay hidden (only position, "set this turn"). f slots are full; add new ones at the end and raise F.
+- An option sees the state of its own card (`Option::at`) and looks at the other cards in play (attention, R = 32).
+- 16 more numbers about the situation (normal summon used, summons and effects this turn, own face-down cards, old and new set cards of the
+  opponent, life points after a full attack); two are free.
+- Twice as wide (H 256, H2 128).
+- `grow()`: files YGN1-3 are read as before and grown into an exact copy (checked: identical results in 336 games, 88.4%), so the league,
+  the pool and the best network simply go on. Gradients checked numerically. Lessons: YGL2 (older lesson files are skipped).
+
+Measured before use: predicting the winner of 27,000 games (error on 9,000 other games): 0.5744 at the start, 0.5736 when only the new parts learn, worse for
+old and new alike (0.577) when everything learns (too few games, it learns them by heart). So for judging a position the new information adds
+little; the hope is in choosing moves, which only the loop can show. Playing is as fast as before, the learning step about 4x slower
+(about 40% more time per round on 2 cores).
+
