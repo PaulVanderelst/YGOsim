@@ -201,7 +201,7 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, match = null) {
     ack: LS.get("play.ack", "1") === "1", paneOpen: LS.get("play.pane", "closed") === "open", skip: false, helped: 0 };
   app.innerHTML = `<div class="duel">
     <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
-    <div class="dpanel"><div id="dq" class="dq"><p class="muted">${match ? `Game ${match.games.length + 1} of the match · ${matchScore(match)}<br>` : ""}Starting… You face ${S.claude ? "Claude" : netGen ? `the computer's best player, generation ${netGen}` : "the computer"}.</p></div>
+    <div class="dpanel"><div id="drev" class="drev" hidden aria-live="polite"></div><div id="dq" class="dq"><p class="muted">${match ? `Game ${match.games.length + 1} of the match · ${matchScore(match)}<br>` : ""}Starting… You face ${S.claude ? "Claude" : netGen ? `the computer's best player, generation ${netGen}` : "the computer"}.</p></div>
       <div class="dtools"><button class="btn small" id="dauto" title="Let the computer answer this one for you" aria-label="Decide for me">${ico("bot")}<span class="lg"> Decide for me</span></button>
         <button class="btn small" id="dmore" aria-label="More" aria-expanded="false">⋯</button>
         <div class="dctl"><button class="btn small" id="dack" title="Show the opponent's moves one by one, or all at once"></button>
@@ -467,23 +467,25 @@ function logEvent(e) {
   }
 }
 // The opponent's cards that come out of a hidden place (searched, sent or banished from the deck or the Extra Deck, revealed):
-// shown at once for a few seconds, so you don't have to read the log
+// listed in a strip of the panel below the board, for the whole turn, so you don't have to read the log
 function revealPop(e) {
+  if (e.t === "turn" && e.p !== S.human) { S.revealed = []; drawRevealed(); return; } // a new turn of the opponent: a fresh strip
   if (e.p === S.human || !(e.c > 0)) return;
   let what = "";
-  if (e.t === "reveal") what = e.loc === L.HAND ? "added to their hand" : "revealed";
+  if (e.t === "reveal") what = e.loc === L.HAND ? "to hand" : "revealed";
   else if (e.t === "move" && (e.from === L.DECK || e.from === L.EXTRA) && (e.to === L.GRAVE || e.to === L.REMOVED))
-    what = `${e.to === L.GRAVE ? "sent" : "banished"} from their ${e.from === L.DECK ? "deck" : "Extra Deck"}${e.to === L.GRAVE ? " to the GY" : ""}`;
+    what = (e.to === L.GRAVE ? "to GY" : "banished") + (e.from === L.EXTRA ? " (Extra)" : "");
   if (!what) return;
-  let box = document.getElementById("rpop");
-  if (!box) { box = document.createElement("div"); box.id = "rpop"; box.setAttribute("aria-live", "polite"); document.body.appendChild(box); }
-  const id = shown(e.c), el = document.createElement("button");
-  el.type = "button"; el.className = "rpi";
-  el.innerHTML = `<img src="${img(id)}" alt="" onerror="this.style.visibility='hidden'"><span><small>Opponent</small><b>${esc(cname(e.c))}</b><small>${what}</small></span>`;
-  el.onclick = () => showCard(id);
-  box.prepend(el);
-  while (box.childElementCount > 4) box.lastElementChild.remove();
-  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 400); }, 5000);
+  (S.revealed = S.revealed || []).push({ id: shown(e.c), name: cname(e.c), what });
+  drawRevealed();
+}
+function drawRevealed() {
+  const el = $("#drev"); if (!el) return;
+  const list = S.revealed || [];
+  el.hidden = !list.length;
+  el.innerHTML = list.length ? `<span class="drt">Opponent's cards<br>out of the deck</span>${list.map(x => `<button type="button" class="drc" data-rid="${x.id}" title="${esc(x.name)}: ${esc(x.what)}"><span class="drimg"><i>${esc(x.name)}</i><img src="${img(x.id)}" alt="${esc(x.name)}" onerror="this.remove()"></span><small>${esc(x.what)}</small></button>`).join("")}` : "";
+  el.scrollLeft = el.scrollWidth;
+  $$("[data-rid]", el).forEach(b => b.onclick = () => showCard(+b.dataset.rid));
 }
 // Name of the card at a place, from the board (the one before or after the current step)
 function cardAt(con, loc, seq, withOwner) {
