@@ -8,7 +8,13 @@ build)
     -Lvendor/core/build -locgcore -lsqlite3 -lpthread -Wl,--no-as-needed -l:libjemalloc.so.2 -Wl,-z,now -Wl,-rpath,"$PWD/vendor/core/build" ;;
 fetch) # into folder $2 (empty at the very first generation)
   mkdir -p "$2"
-  if git fetch -q --depth 1 origin "$BRANCH" 2>/dev/null; then git archive FETCH_HEAD | tar x -C "$2"; else echo "no state yet"; fi ;;
+  # A machine that could not reach GitHub once went on with an empty network (28 Dec 2026, generation 161): try again, and rather stop
+  for i in 1 2 3 4 5 6; do
+    if git fetch -q --depth 1 origin "$BRANCH" 2>/tmp/fetch.err; then git archive FETCH_HEAD | tar x -C "$2"; [ -f "$2/latest.bin" ] && exit 0; fi
+    grep -qi "couldn't find remote ref" /tmp/fetch.err && { echo "no state yet"; exit 0; }
+    echo "state not fetched (try $i): $(tail -1 /tmp/fetch.err)"; sleep $((i * 10))
+  done
+  exit 1 ;;
 save)  # one commit without history, so the repository doesn't grow
   git config user.name "ygosim-bot"; git config user.email "ygosim-bot@users.noreply.github.com"
   export GIT_INDEX_FILE="$PWD/.state-index"; rm -f "$GIT_INDEX_FILE"
