@@ -1,0 +1,330 @@
+{
+ "deck": "yang-zing",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0.15,
+  "chain_vs_attack": 0.837,
+  "chain_opp_turn": 0.15,
+  "chain_own_turn": 0.257,
+  "chain_vs_summon": 0.908,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "5650082": {
+   "play": 2.052,
+   "chain": 1.0,
+   "pick": 293.459,
+   "keep": 0.0,
+   "name": "Storming Mirror Force"
+  },
+  "21495657": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -1123.864,
+   "name": "Zefraxi, Treasure of the Yang Zing"
+  },
+  "80321197": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -1141.62,
+   "keep": 0.0,
+   "name": "Crimson Blader"
+  },
+  "66500065": {
+   "play": 1.0,
+   "chain": 0.328,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Bi'an, Earth of the Yang Zing"
+  },
+  "83764718": {
+   "play": 0.839,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Monster Reborn"
+  },
+  "76774528": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -919.668,
+   "name": "Scrap Dragon"
+  }
+ },
+ "training": {
+  "list": "ed822d19",
+  "player": 3,
+  "finished": "2026-12-24T11:32:02+00:00",
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hyperion-agents",
+   "infernity",
+   "infernoid",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-ghostrick",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "naturia",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "sylvan",
+   "volcanic-control",
+   "yang-zing-scrap",
+   "zombie",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 30,
+  "kept_changes": 6,
+  "minutes": 234.2,
+  "validation": {
+   "games": 12128,
+   "win_rate_before": 0.8527,
+   "win_rate_after": 0.8594,
+   "margin95": 0.0063
+  },
+  "sessions": 1,
+  "log": [
+   {
+    "at": "2026-12-24T11:32:02+00:00",
+    "before": 0.8527,
+    "after": 0.8594,
+    "minutes": 234,
+    "opponents": 32
+   }
+  ],
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Mirror Force.chain 1.00 -> 3.16; Dimensional Prison.play 1.00 -> 2.75",
+    "old": 0.85,
+    "new": 0.8484,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Call of the Haunted.pick 0.00 -> 1716.70; Bi'an, Earth of the Yang Zing.chain 1.00 -> 0.37; set_below_atk 1500.00 -> 1795.00",
+    "old": 0.8672,
+    "new": 0.8578,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Storming Mirror Force.play 1.00 -> 2.05",
+    "old": 0.8656,
+    "new": 0.8734,
+    "kept": true
+   },
+   {
+    "iteration": 4,
+    "change": "Bixi, Water of the Yang Zing.keep 0.00 -> 1714.28",
+    "old": 0.8781,
+    "new": 0.875,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Bi'an, Earth of the Yang Zing.pick 0.00 -> 217.69",
+    "old": 0.8313,
+    "new": 0.8313,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Pulao, Wind of the Yang Zing.play 1.00 -> 1.76",
+    "old": 0.8672,
+    "new": 0.875,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "chain_vs_summon 0.75 -> 0.99",
+    "old": 0.8469,
+    "new": 0.8453,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "chain_own_turn 0.25 -> 0.26; chain_vs_attack 0.60 -> 0.84; Zefraxi, Treasure of the Yang Zing.keep 0.00 -> -1123.86",
+    "old": 0.8688,
+    "new": 0.8703,
+    "kept": true
+   },
+   {
+    "iteration": 9,
+    "change": "Yang Zing Path.chain 1.00 -> 1.21",
+    "old": 0.8281,
+    "new": 0.8281,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Jiaotu, Darkness of the Yang Zing.chain 1.00 -> 0.66",
+    "old": 0.8703,
+    "new": 0.8625,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Goyo Guardian.keep 0.00 -> 1370.84",
+    "old": 0.8688,
+    "new": 0.8688,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Pot of Duality.keep 0.00 -> -453.31; Yazi, Evil of the Yang Zing.play 1.00 -> 0.47; Stardust Dragon.play 1.00 -> 1.86",
+    "old": 0.8609,
+    "new": 0.8219,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Monster Reborn.play 1.00 -> 1.35",
+    "old": 0.8266,
+    "new": 0.8266,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Bottomless Trap Hole.pick 0.00 -> 315.96",
+    "old": 0.8703,
+    "new": 0.8672,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Chiwen, Light of the Yang Zing.pick 0.00 -> -1712.57",
+    "old": 0.8406,
+    "new": 0.8438,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Dimensional Prison.play 1.00 -> 1.10",
+    "old": 0.8469,
+    "new": 0.8453,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "set_below_atk 1500.00 -> 1553.63; Pulao, Wind of the Yang Zing.keep 0.00 -> -593.75; Yang Zing Creation.chain 1.00 -> 0.51",
+    "old": 0.8719,
+    "new": 0.875,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "chain_vs_summon 0.75 -> 0.91; Crimson Blader.pick 0.00 -> -1141.62",
+    "old": 0.8688,
+    "new": 0.8719,
+    "kept": true
+   },
+   {
+    "iteration": 19,
+    "change": "Yang Zing Creation.chain 1.00 -> 0.78; Monster Reborn.pick 0.00 -> -699.05",
+    "old": 0.8641,
+    "new": 0.8609,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Bixi, Water of the Yang Zing.chain 1.00 -> 0.62",
+    "old": 0.8656,
+    "new": 0.8625,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Bi'an, Earth of the Yang Zing.chain 1.00 -> 0.33",
+    "old": 0.8297,
+    "new": 0.8313,
+    "kept": true
+   },
+   {
+    "iteration": 22,
+    "change": "Chiwen, Light of the Yang Zing.pick 0.00 -> 809.99; chain_on_own 0.15 -> 0.34; chain_own_turn 0.26 -> 0.26",
+    "old": 0.8766,
+    "new": 0.8688,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "chain_vs_summon 0.91 -> 0.71; chain_on_own 0.15 -> 0.00; Yang Zing Path.aim -1 -> +1",
+    "old": 0.8734,
+    "new": 0.8719,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "chain_vs_summon 0.91 -> 1.00",
+    "old": 0.8469,
+    "new": 0.8469,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "battle_eagerness 1.00 -> 1.20; chain_vs_opponent 0.65 -> 0.46",
+    "old": 0.8672,
+    "new": 0.8656,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Raigeki.keep 0.00 -> 817.63",
+    "old": 0.8688,
+    "new": 0.8688,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Monster Reborn.play 1.00 -> 0.84",
+    "old": 0.8672,
+    "new": 0.8688,
+    "kept": true
+   },
+   {
+    "iteration": 28,
+    "change": "Trishula, Dragon of the Ice Barrier.play 1.00 -> 2.24; Yazi, Evil of the Yang Zing.play 1.00 -> 0.88",
+    "old": 0.8516,
+    "new": 0.8266,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Storming Mirror Force.pick 0.00 -> 293.46; Scrap Dragon.keep 0.00 -> -919.67",
+    "old": 0.8781,
+    "new": 0.8844,
+    "kept": true
+   },
+   {
+    "iteration": 30,
+    "change": "Brionac, Dragon of the Ice Barrier.keep 0.00 -> 1507.26; Yang Zing Creation.chain 1.00 -> 0.78",
+    "old": 0.8734,
+    "new": 0.8719,
+    "kept": false
+   }
+  ]
+ }
+}

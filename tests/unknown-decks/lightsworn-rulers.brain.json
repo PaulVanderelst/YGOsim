@@ -1,0 +1,1476 @@
+{
+ "deck": "lightsworn-rulers",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.716,
+  "chain_vs_opponent": 0.596,
+  "chain_on_own": 0.079,
+  "chain_vs_attack": 0.707,
+  "chain_opp_turn": 0,
+  "chain_own_turn": 0.165,
+  "chain_vs_summon": 0.859,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "95992081": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 317.279,
+   "keep": 0.0,
+   "name": "Leviair the Sea Dragon"
+  },
+  "59019082": {
+   "play": 0.295,
+   "chain": 1.0,
+   "pick": 699.133,
+   "keep": 115.514,
+   "name": "Garoth, Lightsworn Warrior"
+  },
+  "57774843": {
+   "play": 1.0,
+   "chain": 1.034,
+   "pick": 0.0,
+   "keep": -312.814,
+   "name": "Judgment Dragon"
+  },
+  "16404809": {
+   "play": 1.0,
+   "chain": 1.844,
+   "pick": 110.567,
+   "keep": 0.0,
+   "name": "Kuribandit"
+  },
+  "84968490": {
+   "play": 1.0,
+   "chain": 0.778,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Needlebug Nest"
+  },
+  "53804307": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 356.814,
+   "name": "Blaster, Dragon Ruler of Infernos"
+  },
+  "80117527": {
+   "play": 1.0,
+   "chain": 1.516,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 11: Big Eye",
+   "aim": 0
+  },
+  "691925": {
+   "play": 1.102,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Solar Recharge"
+  },
+  "4779823": {
+   "play": 1.0,
+   "chain": 0.581,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Michael, the Arch-Lightsworn"
+  },
+  "40164421": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -1365.715,
+   "keep": -680.824,
+   "name": "Minerva, Lightsworn Maiden"
+  },
+  "95503687": {
+   "play": 1.0,
+   "chain": 0.365,
+   "pick": 0.0,
+   "keep": -267.625,
+   "name": "Lumina, Lightsworn Summoner"
+  },
+  "8561192": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -375.752,
+   "name": "Leo, the Keeper of the Sacred Tree"
+  },
+  "80321197": {
+   "play": 1.274,
+   "chain": 1.0,
+   "pick": -1139.829,
+   "keep": 0.0,
+   "name": "Crimson Blader"
+  },
+  "48739166": {
+   "play": 3.795,
+   "chain": 1.0,
+   "pick": -573.744,
+   "keep": 0.0,
+   "name": "Number 101: Silent Honor ARK"
+  },
+  "89399912": {
+   "play": 1.0,
+   "chain": 1.048,
+   "pick": 0.0,
+   "keep": 485.017,
+   "name": "Tempest, Dragon Ruler of Storms"
+  },
+  "90411554": {
+   "play": 0.847,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Redox, Dragon Ruler of Boulders"
+  },
+  "51858306": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1659.232,
+   "name": "Eclipse Wyvern"
+  },
+  "34086406": {
+   "play": 1.0,
+   "chain": 0.737,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Lavalval Chain"
+  },
+  "63356631": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 989.014,
+   "name": "Phoenix Wing Wind Blast"
+  },
+  "73580471": {
+   "play": 0.352,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Black Rose Dragon"
+  },
+  "77558536": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 693.39,
+   "keep": 0.0,
+   "name": "Raiden, Hand of the Lightsworn"
+  },
+  "83764718": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 990.507,
+   "keep": 0.0,
+   "name": "Monster Reborn"
+  },
+  "22624373": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 845.399,
+   "keep": 0.0,
+   "name": "Lyla, Lightsworn Sorceress"
+  },
+  "19613556": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -282.04,
+   "name": "Heavy Storm"
+  },
+  "94886282": {
+   "play": 0.717,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Charge of the Light Brigade"
+  },
+  "96235275": {
+   "play": 1.048,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Jain, Lightsworn Paladin"
+  },
+  "30126992": {
+   "play": 0.97,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Lightray Diabolos"
+  }
+ },
+ "training": {
+  "list": "bc037141",
+  "player": 3,
+  "finished": "2026-12-22T21:31:22+00:00",
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "infernity",
+   "infernoid",
+   "lightsworn-performage",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "sylvan",
+   "volcanic-control",
+   "zombie",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 70,
+  "kept_changes": 12,
+  "minutes": 194.7,
+  "validation": {
+   "games": 11600,
+   "win_rate_before": 0.6594,
+   "win_rate_after": 0.6759,
+   "margin95": 0.0086
+  },
+  "sessions": 2,
+  "log": [
+   {
+    "at": "2026-12-22T16:28:27Z",
+    "before": 0.7088,
+    "after": 0.7327,
+    "minutes": 192,
+    "opponents": 25
+   },
+   {
+    "at": "2026-12-22T21:31:22+00:00",
+    "before": 0.6594,
+    "after": 0.6759,
+    "minutes": 195,
+    "opponents": 29
+   }
+  ],
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Raiden, Hand of the Lightsworn.play 1.00 -> 0.35; Heavy Storm.play 1.00 -> 1.62; Forbidden Lance.play 1.00 -> 1.04",
+    "old": 0.72,
+    "new": 0.706,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Jain, Lightsworn Paladin.pick 0.00 -> 845.81; Leviair the Sea Dragon.keep 0.00 -> -926.02",
+    "old": 0.748,
+    "new": 0.716,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Tidal, Dragon Ruler of Waterfalls.keep 0.00 -> 1308.63; Rainbow Kuriboh.play 1.00 -> 2.00; Crimson Blader.play 1.00 -> 1.46",
+    "old": 0.724,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Forbidden Lance.play 1.00 -> 1.98",
+    "old": 0.716,
+    "new": 0.704,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Lumina, Lightsworn Summoner.pick 0.00 -> -406.56",
+    "old": 0.728,
+    "new": 0.724,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "attack_margin 0.00 -> 400.60",
+    "old": 0.704,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "chain_on_own 0.15 -> 0.22",
+    "old": 0.7,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Lyla, Lightsworn Sorceress.pick 0.00 -> 1094.66",
+    "old": 0.768,
+    "new": 0.744,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Minerva, Lightsworn Maiden.chain 1.00 -> 1.22",
+    "old": 0.694,
+    "new": 0.692,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Garoth, Lightsworn Warrior.play 1.00 -> 1.19; chain_vs_opponent 0.65 -> 0.46",
+    "old": 0.706,
+    "new": 0.702,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Black Rose Dragon.keep 0.00 -> 720.60",
+    "old": 0.69,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Michael, the Arch-Lightsworn.pick 0.00 -> -743.33",
+    "old": 0.742,
+    "new": 0.742,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Minerva, the Exalted Lightsworn.pick 0.00 -> -2032.02; chain_own_turn 0.25 -> 0.55",
+    "old": 0.692,
+    "new": 0.696,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Lightray Diabolos.pick 0.00 -> 1826.18; Tempest, Dragon Ruler of Storms.pick 0.00 -> -92.04; chain_vs_summon 0.75 -> 0.78",
+    "old": 0.688,
+    "new": 0.696,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Blaster, Dragon Ruler of Infernos.chain 1.00 -> 0.51",
+    "old": 0.678,
+    "new": 0.678,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Forbidden Lance.pick 0.00 -> 59.59",
+    "old": 0.702,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Leviair the Sea Dragon.pick 0.00 -> 317.28; Garoth, Lightsworn Warrior.keep 0.00 -> 115.51; chain_opp_turn 0.15 -> 0.00",
+    "old": 0.728,
+    "new": 0.734,
+    "kept": true
+   },
+   {
+    "iteration": 18,
+    "change": "Judgment Dragon.chain 1.00 -> 1.03; Kuribandit.pick 0.00 -> 110.57",
+    "old": 0.704,
+    "new": 0.706,
+    "kept": true
+   },
+   {
+    "iteration": 19,
+    "change": "Number 101: Silent Honor ARK.chain 1.00 -> 1.08; Star Eater.chain 1.00 -> 1.04",
+    "old": 0.704,
+    "new": 0.704,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Eclipse Wyvern.play 1.00 -> 0.25; Monster Reborn.chain 1.00 -> 0.65",
+    "old": 0.746,
+    "new": 0.722,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Kuribandit.play 1.00 -> 0.57",
+    "old": 0.694,
+    "new": 0.694,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Star Eater.chain 1.00 -> 1.67",
+    "old": 0.718,
+    "new": 0.718,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Tempest, Dragon Ruler of Storms.pick 0.00 -> -866.96",
+    "old": 0.696,
+    "new": 0.7,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Lyla, Lightsworn Sorceress.play 1.00 -> 2.06; Leo, the Keeper of the Sacred Tree.play 1.00 -> 0.55",
+    "old": 0.702,
+    "new": 0.708,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "chain_on_own 0.15 -> 0.10; Raiden, Hand of the Lightsworn.pick 0.00 -> -139.10",
+    "old": 0.692,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "battle_eagerness 1.00 -> 1.03",
+    "old": 0.718,
+    "new": 0.718,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Crimson Blader.play 1.00 -> 0.54; Forbidden Lance.play 1.00 -> 0.53; Castel, the Skyblaster Musketeer.keep 0.00 -> 1923.01",
+    "old": 0.704,
+    "new": 0.704,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Monster Reborn.chain 1.00 -> 0.97",
+    "old": 0.718,
+    "new": 0.718,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Ehren, Lightsworn Monk.chain 1.00 -> 1.23",
+    "old": 0.706,
+    "new": 0.706,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Needlebug Nest.keep 0.00 -> -148.88; Kuribandit.keep 0.00 -> -1011.99",
+    "old": 0.722,
+    "new": 0.72,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Black Rose Dragon.play 1.00 -> 1.62",
+    "old": 0.69,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Lightray Diabolos.play 1.00 -> 0.66; chain_on_own 0.15 -> 0.06; Abyss Dweller.keep 0.00 -> 1193.50",
+    "old": 0.69,
+    "new": 0.68,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Needlebug Nest.chain 1.00 -> 0.78; Blaster, Dragon Ruler of Infernos.keep 0.00 -> 356.81; Number 11: Big Eye.chain 1.00 -> 1.52",
+    "old": 0.72,
+    "new": 0.724,
+    "kept": true
+   },
+   {
+    "iteration": 34,
+    "change": "chain_vs_summon 0.75 -> 0.72",
+    "old": 0.676,
+    "new": 0.672,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Black Rose Dragon.chain 1.00 -> 2.24",
+    "old": 0.706,
+    "new": 0.706,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "chain_opp_turn 0.00 -> 0.13",
+    "old": 0.744,
+    "new": 0.754,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Number 11: Big Eye.pick 0.00 -> -1209.24",
+    "old": 0.72,
+    "new": 0.72,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "chain_vs_attack 0.60 -> 0.61; Blaster, Dragon Ruler of Infernos.keep 356.81 -> -306.73; chain_opp_turn 0.00 -> 0.00",
+    "old": 0.722,
+    "new": 0.722,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "chain_on_own 0.15 -> 0.17",
+    "old": 0.732,
+    "new": 0.73,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Solar Recharge.play 1.00 -> 1.03; Michael, the Arch-Lightsworn.chain 1.00 -> 0.58; Minerva, Lightsworn Maiden.keep 0.00 -> -680.82",
+    "old": 0.688,
+    "new": 0.704,
+    "kept": true
+   },
+   {
+    "iteration": 41,
+    "change": "Lumina, Lightsworn Summoner.keep 0.00 -> -883.00; Leo, the Keeper of the Sacred Tree.keep 0.00 -> -375.75; Crimson Blader.pick 0.00 -> -1139.83",
+    "old": 0.692,
+    "new": 0.694,
+    "kept": true
+   },
+   {
+    "iteration": 42,
+    "change": "Tempest, Dragon Ruler of Storms.pick 0.00 -> 1424.45",
+    "old": 0.7,
+    "new": 0.698,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "chain_vs_opponent 0.65 -> 0.60",
+    "old": 0.716,
+    "new": 0.718,
+    "kept": true
+   },
+   {
+    "iteration": 44,
+    "change": "Mecha Phantom Beast Dracossack.play 1.00 -> 4.15; Black Rose Dragon.pick 0.00 -> 32.85",
+    "old": 0.702,
+    "new": 0.69,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Ehren, Lightsworn Monk.chain 1.00 -> 3.44; PSY-Framelord Omega.chain 1.00 -> 0.62",
+    "old": 0.686,
+    "new": 0.686,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Minerva, the Exalted Lightsworn.play 1.00 -> 2.84; Mecha Phantom Beast Dracossack.pick 0.00 -> -1755.21",
+    "old": 0.722,
+    "new": 0.72,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Lavalval Chain.chain 1.00 -> 3.06",
+    "old": 0.73,
+    "new": 0.73,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Michael, the Arch-Lightsworn.play 1.00 -> 0.77",
+    "old": 0.746,
+    "new": 0.746,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Heavy Storm.keep 0.00 -> 22.21",
+    "old": 0.684,
+    "new": 0.684,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Tempest, Dragon Ruler of Storms.pick 0.00 -> 465.32",
+    "old": 0.75,
+    "new": 0.75,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "chain_vs_attack 0.60 -> 0.54",
+    "old": 0.724,
+    "new": 0.722,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Solar Recharge.chain 1.00 -> 0.89",
+    "old": 0.72,
+    "new": 0.72,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "chain_vs_attack 0.60 -> 0.68; Abyss Dweller.keep 0.00 -> 1256.91",
+    "old": 0.728,
+    "new": 0.728,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Kuribandit.chain 1.00 -> 1.84; Number 101: Silent Honor ARK.play 1.00 -> 3.79",
+    "old": 0.734,
+    "new": 0.736,
+    "kept": true
+   },
+   {
+    "iteration": 55,
+    "change": "Lumina, Lightsworn Summoner.pick 0.00 -> -369.67; Raiden, Hand of the Lightsworn.chain 1.00 -> 1.21; chain_opp_turn 0.00 -> 0.15",
+    "old": 0.714,
+    "new": 0.714,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Tempest, Dragon Ruler of Storms.chain 1.00 -> 0.67; Redox, Dragon Ruler of Boulders.play 1.00 -> 0.85; Lumina, Lightsworn Summoner.keep -883.00 -> 28.41",
+    "old": 0.684,
+    "new": 0.738,
+    "kept": true
+   },
+   {
+    "iteration": 57,
+    "change": "Lumina, Lightsworn Summoner.chain 1.00 -> 2.95",
+    "old": 0.724,
+    "new": 0.724,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Raiden, Hand of the Lightsworn.play 1.00 -> 4.12; Black Rose Dragon.keep 0.00 -> -1419.90; Lightray Diabolos.chain 1.00 -> 2.63",
+    "old": 0.746,
+    "new": 0.74,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "chain_vs_attack 0.60 -> 0.65; Crimson Blader.chain 1.00 -> 1.47; Honest.play 1.00 -> 1.34",
+    "old": 0.754,
+    "new": 0.734,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Tempest, Dragon Ruler of Storms.play 1.00 -> 1.59; Raiden, Hand of the Lightsworn.keep 0.00 -> 866.36",
+    "old": 0.718,
+    "new": 0.704,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Monster Reborn.pick 0.00 -> -2056.17",
+    "old": 0.73,
+    "new": 0.73,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Judgment Dragon.keep 0.00 -> -312.81",
+    "old": 0.698,
+    "new": 0.714,
+    "kept": true
+   },
+   {
+    "iteration": 63,
+    "change": "chain_own_turn 0.25 -> 0.43",
+    "old": 0.764,
+    "new": 0.748,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Rainbow Kuriboh.keep 0.00 -> 904.59",
+    "old": 0.728,
+    "new": 0.726,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Minerva, Lightsworn Maiden.pick 0.00 -> -1365.71; chain_vs_summon 0.75 -> 0.86; Eclipse Wyvern.keep 0.00 -> 1659.23",
+    "old": 0.716,
+    "new": 0.72,
+    "kept": true
+   },
+   {
+    "iteration": 66,
+    "change": "Crimson Blader.chain 1.00 -> 7.94",
+    "old": 0.752,
+    "new": 0.752,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Charge of the Light Brigade.keep 0.00 -> -485.52",
+    "old": 0.71,
+    "new": 0.71,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Crimson Blader.pick -1139.83 -> -685.88; Tempest, Dragon Ruler of Storms.play 1.00 -> 0.25",
+    "old": 0.738,
+    "new": 0.738,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Leviair the Sea Dragon.pick 317.28 -> 939.39; chain_vs_opponent 0.60 -> 0.55; Heavy Storm.keep 0.00 -> -424.90",
+    "old": 0.74,
+    "new": 0.738,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> 1037.33; Rainbow Kuriboh.play 1.00 -> 0.82",
+    "old": 0.744,
+    "new": 0.74,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "chain_vs_summon 0.86 -> 0.72; Redox, Dragon Ruler of Boulders.pick 0.00 -> 461.44",
+    "old": 0.706,
+    "new": 0.706,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "chain_vs_summon 0.86 -> 0.83; Forbidden Lance.play 1.00 -> 1.04; Castel, the Skyblaster Musketeer.pick 0.00 -> -1459.97",
+    "old": 0.722,
+    "new": 0.726,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Lumina, Lightsworn Summoner.play 1.00 -> 1.43",
+    "old": 0.72,
+    "new": 0.716,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Crimson Blader.chain 1.00 -> 1.29; Lightray Diabolos.pick 0.00 -> 531.82; Minerva, the Exalted Lightsworn.chain 1.00 -> 0.42",
+    "old": 0.722,
+    "new": 0.722,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "Lavalval Chain.chain 1.00 -> 0.74; chain_vs_attack 0.60 -> 0.63; Lumina, Lightsworn Summoner.chain 1.00 -> 0.36",
+    "old": 0.73,
+    "new": 0.732,
+    "kept": true
+   },
+   {
+    "iteration": 76,
+    "change": "Lavalval Chain.pick 0.00 -> 801.23; chain_opp_turn 0.00 -> 0.03; Kuribandit.pick 110.57 -> 656.94",
+    "old": 0.732,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Charge of the Light Brigade.play 1.00 -> 0.48; Minerva, Lightsworn Maiden.pick -1365.71 -> -1619.19",
+    "old": 0.692,
+    "new": 0.688,
+    "kept": false
+   },
+   {
+    "iteration": 78,
+    "change": "Mecha Phantom Beast Dracossack.chain 1.00 -> 2.26; Minerva, the Exalted Lightsworn.keep 0.00 -> -292.16; chain_opp_turn 0.00 -> 0.00",
+    "old": 0.732,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 79,
+    "change": "Michael, the Arch-Lightsworn.chain 0.58 -> 7.44",
+    "old": 0.73,
+    "new": 0.73,
+    "kept": false
+   },
+   {
+    "iteration": 80,
+    "change": "Blaster, Dragon Ruler of Infernos.chain 1.00 -> 0.58; Raiden, Hand of the Lightsworn.pick 0.00 -> -374.05",
+    "old": 0.726,
+    "new": 0.716,
+    "kept": false
+   },
+   {
+    "iteration": 81,
+    "change": "Redox, Dragon Ruler of Boulders.pick 0.00 -> -157.39; Black Rose Dragon.pick 0.00 -> 1668.73",
+    "old": 0.732,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 82,
+    "change": "PSY-Framelord Omega.keep 0.00 -> 458.31; Solar Recharge.play 1.03 -> 0.84; set_below_atk 1500.00 -> 1730.52",
+    "old": 0.724,
+    "new": 0.694,
+    "kept": false
+   },
+   {
+    "iteration": 83,
+    "change": "Garoth, Lightsworn Warrior.chain 1.00 -> 0.99",
+    "old": 0.758,
+    "new": 0.758,
+    "kept": false
+   },
+   {
+    "iteration": 84,
+    "change": "Castel, the Skyblaster Musketeer.keep 0.00 -> 897.79; Blaster, Dragon Ruler of Infernos.chain 1.00 -> 2.93",
+    "old": 0.738,
+    "new": 0.738,
+    "kept": false
+   },
+   {
+    "iteration": 85,
+    "change": "Needlebug Nest.pick 0.00 -> 2244.28; Abyss Dweller.keep 0.00 -> -1163.24; Phoenix Wing Wind Blast.pick 0.00 -> -399.78",
+    "old": 0.686,
+    "new": 0.682,
+    "kept": false
+   },
+   {
+    "iteration": 86,
+    "change": "Crimson Blader.play 1.00 -> 1.27; Tempest, Dragon Ruler of Storms.keep 0.00 -> 485.02",
+    "old": 0.73,
+    "new": 0.732,
+    "kept": true
+   },
+   {
+    "iteration": 87,
+    "change": "Rainbow Kuriboh.pick 0.00 -> -357.99; chain_own_turn 0.25 -> 0.42",
+    "old": 0.754,
+    "new": 0.754,
+    "kept": false
+   },
+   {
+    "iteration": 88,
+    "change": "Castel, the Skyblaster Musketeer.keep 0.00 -> -700.50; Forbidden Lance.keep 0.00 -> -338.06; Castel, the Skyblaster Musketeer.keep -700.50 -> 72.96",
+    "old": 0.736,
+    "new": 0.736,
+    "kept": false
+   },
+   {
+    "iteration": 89,
+    "change": "chain_vs_summon 0.86 -> 1.00",
+    "old": 0.74,
+    "new": 0.738,
+    "kept": false
+   },
+   {
+    "iteration": 90,
+    "change": "Heavy Storm.pick 0.00 -> 2186.26; set_below_atk 1500.00 -> 1583.40; Redox, Dragon Ruler of Boulders.pick 0.00 -> -758.60",
+    "old": 0.762,
+    "new": 0.762,
+    "kept": false
+   },
+   {
+    "iteration": 91,
+    "change": "Lavalval Chain.play 1.00 -> 1.07",
+    "old": 0.732,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 92,
+    "change": "battle_eagerness 1.00 -> 0.80",
+    "old": 0.736,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 93,
+    "change": "Michael, the Arch-Lightsworn.keep 0.00 -> -147.45; chain_vs_summon 0.86 -> 1.00",
+    "old": 0.706,
+    "new": 0.704,
+    "kept": false
+   },
+   {
+    "iteration": 94,
+    "change": "chain_own_turn 0.25 -> 0.52; Minerva, the Exalted Lightsworn.pick 0.00 -> -658.35; Raiden, Hand of the Lightsworn.play 1.00 -> 0.20",
+    "old": 0.716,
+    "new": 0.732,
+    "kept": false
+   },
+   {
+    "iteration": 95,
+    "change": "Garoth, Lightsworn Warrior.pick 0.00 -> -447.02",
+    "old": 0.738,
+    "new": 0.752,
+    "kept": true
+   },
+   {
+    "iteration": 96,
+    "change": "Jain, Lightsworn Paladin.chain 1.00 -> 1.21",
+    "old": 0.75,
+    "new": 0.75,
+    "kept": false
+   },
+   {
+    "iteration": 97,
+    "change": "chain_vs_opponent 0.60 -> 0.60; battle_eagerness 1.00 -> 1.07; Heavy Storm.pick 0.00 -> -918.23",
+    "old": 0.762,
+    "new": 0.764,
+    "kept": false
+   },
+   {
+    "iteration": 98,
+    "change": "chain_on_own 0.15 -> 0.36; Minerva, Lightsworn Maiden.pick -1365.71 -> -2489.88; Crimson Blader.keep 0.00 -> 1262.32",
+    "old": 0.716,
+    "new": 0.716,
+    "kept": false
+   },
+   {
+    "iteration": 99,
+    "change": "Solar Recharge.chain 1.00 -> 0.48",
+    "old": 0.74,
+    "new": 0.74,
+    "kept": false
+   },
+   {
+    "iteration": 100,
+    "change": "Michael, the Arch-Lightsworn.play 1.00 -> 1.49; Minerva, the Exalted Lightsworn.keep 0.00 -> -81.66; Lumina, Lightsworn Summoner.keep 28.41 -> -1797.50",
+    "old": 0.752,
+    "new": 0.744,
+    "kept": false
+   },
+   {
+    "iteration": 101,
+    "change": "Tidal, Dragon Ruler of Waterfalls.keep 0.00 -> 1025.26",
+    "old": 0.742,
+    "new": 0.734,
+    "kept": false
+   },
+   {
+    "iteration": 102,
+    "change": "Phoenix Wing Wind Blast.keep 0.00 -> 1144.76",
+    "old": 0.724,
+    "new": 0.726,
+    "kept": true
+   },
+   {
+    "iteration": 1,
+    "change": "Charge of the Light Brigade.chain 1.00 -> 0.72",
+    "old": 0.6948,
+    "new": 0.6948,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Leviair the Sea Dragon.aim -1 -> +0",
+    "old": 0.6534,
+    "new": 0.6534,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Black Rose Dragon.play 1.00 -> 0.35",
+    "old": 0.6328,
+    "new": 0.6345,
+    "kept": true
+   },
+   {
+    "iteration": 4,
+    "change": "Heavy Storm.keep 0.00 -> 805.63",
+    "old": 0.65,
+    "new": 0.65,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Castel, the Skyblaster Musketeer.chain 1.00 -> 2.44",
+    "old": 0.6724,
+    "new": 0.6724,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Garoth, Lightsworn Warrior.play 1.00 -> 1.46",
+    "old": 0.6483,
+    "new": 0.6483,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Rainbow Kuriboh.play 1.00 -> 0.98; PSY-Framelord Omega.pick 0.00 -> -43.54; Michael, the Arch-Lightsworn.aim +1 -> +0",
+    "old": 0.6483,
+    "new": 0.6483,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Blaster, Dragon Ruler of Infernos.play 1.00 -> 1.15; Blaster, Dragon Ruler of Infernos.aim +1 -> -1",
+    "old": 0.6586,
+    "new": 0.6397,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Lightray Diabolos.pick 0.00 -> 1179.35",
+    "old": 0.6672,
+    "new": 0.6638,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "chain_on_own 0.15 -> 0.12",
+    "old": 0.6379,
+    "new": 0.6379,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Raiden, Hand of the Lightsworn.pick 0.00 -> 693.39; Number 101: Silent Honor ARK.pick 0.00 -> -573.74",
+    "old": 0.6724,
+    "new": 0.6897,
+    "kept": true
+   },
+   {
+    "iteration": 12,
+    "change": "Monster Reborn.pick 0.00 -> 990.51; Lumina, Lightsworn Summoner.keep 28.41 -> -267.62; chain_vs_opponent 0.60 -> 0.60",
+    "old": 0.6414,
+    "new": 0.6431,
+    "kept": true
+   },
+   {
+    "iteration": 13,
+    "change": "Tempest, Dragon Ruler of Storms.chain 0.67 -> 0.79",
+    "old": 0.669,
+    "new": 0.669,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Solar Recharge.play 1.03 -> 1.10; chain_on_own 0.15 -> 0.14; Tempest, Dragon Ruler of Storms.chain 0.67 -> 1.05",
+    "old": 0.6828,
+    "new": 0.6845,
+    "kept": true
+   },
+   {
+    "iteration": 15,
+    "change": "Abyss Dweller.chain 1.00 -> 1.32; chain_own_turn 0.25 -> 0.06; set_below_atk 1500.00 -> 1720.95",
+    "old": 0.7138,
+    "new": 0.6966,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "chain_vs_summon 0.86 -> 0.86",
+    "old": 0.669,
+    "new": 0.669,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Eclipse Wyvern.pick 0.00 -> -972.71; Mecha Phantom Beast Dracossack.play 1.00 -> 2.73; Redox, Dragon Ruler of Boulders.keep 0.00 -> -175.45",
+    "old": 0.681,
+    "new": 0.6621,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "chain_on_own 0.14 -> 0.08; Phoenix Wing Wind Blast.keep 1144.76 -> 989.01; Number 11: Big Eye.aim +1 -> +0",
+    "old": 0.669,
+    "new": 0.6724,
+    "kept": true
+   },
+   {
+    "iteration": 19,
+    "change": "Tempest, Dragon Ruler of Storms.keep 485.02 -> -943.71; Crimson Blader.chain 1.00 -> 0.63",
+    "old": 0.669,
+    "new": 0.669,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "chain_vs_attack 0.63 -> 0.60; Minerva, the Exalted Lightsworn.pick 0.00 -> 771.93; Tempest, Dragon Ruler of Storms.pick 0.00 -> 752.84",
+    "old": 0.6586,
+    "new": 0.6534,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Needlebug Nest.play 1.00 -> 0.98",
+    "old": 0.6741,
+    "new": 0.6724,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Minerva, the Exalted Lightsworn.pick 0.00 -> 737.89; Rainbow Kuriboh.pick 0.00 -> 943.91; Phoenix Wing Wind Blast.pick 0.00 -> 471.99",
+    "old": 0.6759,
+    "new": 0.6759,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "chain_own_turn 0.25 -> 0.44",
+    "old": 0.6776,
+    "new": 0.6586,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Lyla, Lightsworn Sorceress.pick 0.00 -> 845.40",
+    "old": 0.6845,
+    "new": 0.6862,
+    "kept": true
+   },
+   {
+    "iteration": 25,
+    "change": "set_below_atk 1500.00 -> 1158.52",
+    "old": 0.6879,
+    "new": 0.6879,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Tempest, Dragon Ruler of Storms.keep 485.02 -> 1258.73; Rainbow Kuriboh.play 1.00 -> 2.36; Garoth, Lightsworn Warrior.chain 1.00 -> 0.89",
+    "old": 0.6276,
+    "new": 0.5862,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "battle_eagerness 1.00 -> 0.70",
+    "old": 0.6517,
+    "new": 0.6397,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "chain_vs_attack 0.63 -> 0.76; Forbidden Lance.chain 1.00 -> 0.29; Michael, the Arch-Lightsworn.aim +1 -> -1",
+    "old": 0.6603,
+    "new": 0.6552,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Honest.chain 1.00 -> 0.63; chain_vs_summon 0.86 -> 0.91",
+    "old": 0.6741,
+    "new": 0.669,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Star Eater.pick 0.00 -> 489.52",
+    "old": 0.6672,
+    "new": 0.6672,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Number 11: Big Eye.chain 1.52 -> 1.95; Minerva, Lightsworn Maiden.keep -680.82 -> -1379.79",
+    "old": 0.669,
+    "new": 0.669,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Heavy Storm.keep 0.00 -> -282.04; Charge of the Light Brigade.play 1.00 -> 0.72",
+    "old": 0.6586,
+    "new": 0.6603,
+    "kept": true
+   },
+   {
+    "iteration": 33,
+    "change": "Forbidden Lance.aim +0 -> +1; attack_margin 0.00 -> -449.33; battle_eagerness 1.00 -> 0.79",
+    "old": 0.6362,
+    "new": 0.6569,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Blaster, Dragon Ruler of Infernos.pick 0.00 -> -580.44; Black Rose Dragon.aim +1 -> +0",
+    "old": 0.6655,
+    "new": 0.6707,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "chain_on_own 0.08 -> 0.14; Lightray Diabolos.chain 1.00 -> 0.76; chain_vs_summon 0.86 -> 0.82",
+    "old": 0.6517,
+    "new": 0.6534,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "chain_own_turn 0.25 -> 0.17",
+    "old": 0.6121,
+    "new": 0.6207,
+    "kept": true
+   },
+   {
+    "iteration": 37,
+    "change": "battle_eagerness 1.00 -> 0.57",
+    "old": 0.6552,
+    "new": 0.6086,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Redox, Dragon Ruler of Boulders.pick 0.00 -> 865.42",
+    "old": 0.6741,
+    "new": 0.6741,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "chain_opp_turn 0.00 -> 0.00; attack_margin 0.00 -> 56.30",
+    "old": 0.6638,
+    "new": 0.6603,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "chain_opp_turn 0.00 -> 0.00",
+    "old": 0.6241,
+    "new": 0.6241,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Michael, the Arch-Lightsworn.aim +1 -> +0",
+    "old": 0.6569,
+    "new": 0.6569,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Lightray Diabolos.aim +1 -> +0; Michael, the Arch-Lightsworn.pick 0.00 -> -215.34",
+    "old": 0.619,
+    "new": 0.619,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Rainbow Kuriboh.play 1.00 -> 1.32; chain_on_own 0.08 -> 0.18",
+    "old": 0.6362,
+    "new": 0.6293,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Needlebug Nest.play 1.00 -> 0.58",
+    "old": 0.6586,
+    "new": 0.6534,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Raiden, Hand of the Lightsworn.keep 0.00 -> -344.79; Honest.chain 1.00 -> 1.71; Rainbow Kuriboh.keep 0.00 -> -447.30",
+    "old": 0.6379,
+    "new": 0.6414,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Rainbow Kuriboh.keep 0.00 -> 356.85",
+    "old": 0.631,
+    "new": 0.631,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "PSY-Framelord Omega.pick 0.00 -> -147.72; attack_margin 0.00 -> -120.84; Leviair the Sea Dragon.chain 1.00 -> 3.43",
+    "old": 0.6517,
+    "new": 0.6379,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Castel, the Skyblaster Musketeer.aim +1 -> +0; Raiden, Hand of the Lightsworn.chain 1.00 -> 0.92",
+    "old": 0.6379,
+    "new": 0.6379,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Forbidden Lance.aim +0 -> -1",
+    "old": 0.6655,
+    "new": 0.6655,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Number 101: Silent Honor ARK.pick -573.74 -> 1195.79",
+    "old": 0.6362,
+    "new": 0.6414,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Garoth, Lightsworn Warrior.pick -447.02 -> 699.13; Jain, Lightsworn Paladin.play 1.00 -> 1.05",
+    "old": 0.6724,
+    "new": 0.6793,
+    "kept": true
+   },
+   {
+    "iteration": 52,
+    "change": "chain_on_own 0.08 -> 0.01; Leo, the Keeper of the Sacred Tree.chain 1.00 -> 6.86; Heavy Storm.keep -282.04 -> 785.52",
+    "old": 0.6569,
+    "new": 0.6569,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Solar Recharge.play 1.10 -> 1.17",
+    "old": 0.6931,
+    "new": 0.6983,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Lightray Diabolos.play 1.00 -> 0.97; chain_vs_attack 0.63 -> 0.71",
+    "old": 0.7103,
+    "new": 0.7121,
+    "kept": true
+   },
+   {
+    "iteration": 55,
+    "change": "Raiden, Hand of the Lightsworn.chain 1.00 -> 1.12; Solar Recharge.play 1.10 -> 1.81",
+    "old": 0.6655,
+    "new": 0.6741,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Garoth, Lightsworn Warrior.play 1.00 -> 0.30",
+    "old": 0.6828,
+    "new": 0.6845,
+    "kept": true
+   },
+   {
+    "iteration": 57,
+    "change": "Mecha Phantom Beast Dracossack.pick 0.00 -> 150.26",
+    "old": 0.6534,
+    "new": 0.6534,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Crimson Blader.play 1.27 -> 1.72",
+    "old": 0.6724,
+    "new": 0.6724,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Monster Reborn.pick 990.51 -> 821.92; Lightray Diabolos.chain 1.00 -> 0.41; battle_eagerness 1.00 -> 0.99",
+    "old": 0.6534,
+    "new": 0.6207,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "PSY-Framelord Omega.pick 0.00 -> 650.14; Needlebug Nest.pick 0.00 -> -63.11",
+    "old": 0.7069,
+    "new": 0.7069,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Jain, Lightsworn Paladin.chain 1.00 -> 0.66",
+    "old": 0.6466,
+    "new": 0.6466,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "Abyss Dweller.chain 1.00 -> 1.68",
+    "old": 0.6707,
+    "new": 0.6707,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Abyss Dweller.keep 0.00 -> 1065.61",
+    "old": 0.6397,
+    "new": 0.6397,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Raiden, Hand of the Lightsworn.pick 693.39 -> -405.46",
+    "old": 0.6414,
+    "new": 0.6362,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Minerva, the Exalted Lightsworn.pick 0.00 -> -654.39",
+    "old": 0.6569,
+    "new": 0.6569,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Lavalval Chain.chain 0.74 -> 1.79",
+    "old": 0.669,
+    "new": 0.669,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Forbidden Lance.aim +0 -> -1; Redox, Dragon Ruler of Boulders.chain 1.00 -> 0.58",
+    "old": 0.6534,
+    "new": 0.6483,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "Tempest, Dragon Ruler of Storms.play 1.00 -> 2.35",
+    "old": 0.6741,
+    "new": 0.669,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "Redox, Dragon Ruler of Boulders.aim -1 -> +0; Charge of the Light Brigade.keep 0.00 -> -13.63",
+    "old": 0.631,
+    "new": 0.6345,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "battle_eagerness 1.00 -> 1.72",
+    "old": 0.6931,
+    "new": 0.7155,
+    "kept": true
+   }
+  ]
+ }
+}

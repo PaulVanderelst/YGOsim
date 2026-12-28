@@ -1867,9 +1867,10 @@ pages.jobs = async (app) => {
     // ---- the computer you face (the best version, on the site) and the training beside it
     const pubs = H.filter(e => e.published), best = pubs[pubs.length - 1], when = e => new Date(e.time.replace(" ", "T") + "Z");
     let rating = null; for (const e of H) if (e.published && e.rating) rating = e.rating;
+    let unkBest = null; for (const e of H) if (e.unknown_best) unkBest = e.unknown_best;
     $("#jhero").className = "chero";
     $("#jhero").innerHTML = `${best ? `<div class="cbest"><span class="clabel">The computer you play against</span><h2>Generation ${best.generation}</h2>
-        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}<span><b>${pubs.length}</b> better versions</span><span>${ago(when(best))}</span></div><a class="cstats small" href="#/stats">${ico("chart")} All statistics</a></div>` : ""}
+        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}${unkBest ? `<span title="How often it wins with a deck whose cards it has never seen, against itself knowing them. 50% = no loss"><b>${pct(unkBest.self, 0)}</b> with unknown cards</span>` : ""}<span><b>${pubs.length}</b> better versions</span><span>${ago(when(best))}</span></div><a class="cstats small" href="#/stats">${ico("chart")} All statistics</a></div>` : ""}
       <div class="ctrain jhero ${cls}"><h3><span class="jdot"></span>${title}</h3>${text ? `<p>${text}</p>` : ""}${prog}</div>`;
     // ---- generations: wins against the old player per generation (left) and the latest contest of approaches (right)
     const NAMES = { "self-play": ["Self-play", "machines playing themselves"], together: ["All together", "every machine averaged"], lessons: ["With lessons", "all, plus the lessons"] };
@@ -1890,7 +1891,7 @@ pages.jobs = async (app) => {
       if (lc) {
         const tally = {}; for (const e of C) { const k = NAMES[e.chosen] ? e.chosen : "way"; tally[k] = (tally[k] || 0) + 1; }
         const vals = Object.values(lc.candidates), clo = Math.min(.44, ...vals) - .01, chi = Math.max(.56, ...vals) + .01, CX = v => (100 * (v - clo) / (chi - clo)).toFixed(1);
-        const res = lc.published ? ["good", "better: players use it now"] : lc.discarded ? ["bad", "weaker: the next one starts again from the best"] : ["", "as good, not clearly better: learning goes on from it"];
+        const res = lc.held_back ? ["", "better, but not published: it lost too much with unknown cards"] : lc.published ? ["good", "better: players use it now"] : lc.discarded ? ["bad", "weaker: the next one starts again from the best"] : ["", "as good, not clearly better: learning goes on from it"];
         const hunt = lc.exploiters ? Math.max(...Object.values(lc.exploiters)) : null;
         contest = `<div class="gcontest"><div class="small muted gcap">Generation ${lc.generation} · ${ago(when(lc))} · ways of learning against the best</div>
           <div class="cbars" style="--mid:${CX(.5)}%">${Object.entries(lc.candidates).map(([k, v]) => `<div class="cbar ${k === lc.chosen ? "on" : ""}" title="${(NAMES[k] || ["", ""])[1]}"><span class="cname"><b>${esc((NAMES[k] || [k.replace(/^way (.)/, (m, c) => c.toUpperCase()).replace(/-/g, " ")])[0])}</b></span><span class="ctrack"><i style="width:${CX(v)}%"></i></span><b class="cval">${pct(v, 0)}</b></div>`).join("")}</div>
@@ -2001,6 +2002,7 @@ pages.stats = async (app) => {
       <polyline points="${steps}" fill="none" stroke="var(--good)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
       <div class="row spread small muted"><span>generation ${H[RI[0][1]].generation}: ${Math.round(RI[0][0])}</span><span>now: ${Math.round(best)}</span></div>
       <p class="small muted">Started at 1000. 100 points more means winning about 64% against the older version; it adds up measured steps, so it is an estimate.</p></div>` : ""}
+    ${unknownPanel(H)}
     <div class="panel section"><h2>What the machines do</h2><div class="lroles">${STAT_ROLES.filter(([k]) => byRole[k]).map(([k, t]) => { const v = byRole[k];
       return `<div class="lrole"><b>${t}</b><div class="lnums"><span><b>${short(v.games)}</b> duels</span><span><b>${Math.round(v.minutes / 60)} h</b> computing</span>${v.lessons ? `<span><b>${short(v.lessons)}</b> lessons</span>` : ""}</div><div class="jbar thin"><i style="width:${(100 * v.minutes / Math.max(1, T.minutes)).toFixed(1)}%"></i></div><small class="muted">${pct(v.minutes / Math.max(1, T.minutes), 0)} of the computing time</small></div>`; }).join("")}</div></div>
     <div class="panel section"><h2>Better versions</h2><p class="small muted">Each one's wins against the best version before it, and against the old rule-based player.</p><div class="lscroll"><table><thead><tr><th>Generation</th><th>Found</th><th class="num">vs before</th><th class="num">vs old</th></tr></thead><tbody>${P.slice(0, 6).map(pubRow).join("")}</tbody></table></div>
@@ -2011,6 +2013,22 @@ pages.stats = async (app) => {
 };
 pages.computer = (app, arg, params) => pages.jobs(app, arg, params);
 pages.training = (app, arg, params) => pages.jobs(app, arg, params);  // old links: deck training is gone, the learning loop is on the Computer page
+
+// How well the computer plays decks whose cards it has never seen (scripts/unknown.py): per generation, and really new decks
+function unknownPanel(H) {
+  const U = H.filter(e => e.unknown); if (!U.length) return "";
+  const last = U[U.length - 1], W = 600, HH = 120, all = U.flatMap(e => [e.unknown.self, e.unknown.fixed]), lo = Math.min(...all) - .02, hi = Math.max(.52, ...all) + .01;
+  const X = i => U.length > 1 ? 6 + i * (W - 12) / (U.length - 1) : W / 2, Y = v => 8 + (hi - v) / (hi - lo) * (HH - 16), mean = (k, i) => { const v = U.slice(Math.max(0, i - 4), i + 1).map(e => e.unknown[k]); return v.reduce((a, x) => a + x, 0) / v.length; };
+  const line = (k, c) => `<polyline points="${U.map((e, i) => `${X(i).toFixed(1)},${Y(mean(k, i)).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+  const D = Object.entries(last.unknown.decks || {}).sort((a, b) => a[1] - b[1]), nm = n => esc(allDecks().length ? deckFull(n) : n), fresh = H.flatMap(e => (e.new_decks || []).map(x => ({ ...x, g: e.generation }))).slice(-6).reverse();
+  return `<div class="panel section"><h2>Decks it has never seen</h2>
+    <p class="small muted">For the test, the computer forgets a deck's own cards and must play it from what is printed on them. 50% means that costs nothing.</p>
+    <div class="jstats lstats"><div class="jstat"><b style="color:var(--gold)">${pct(mean("self", U.length - 1), 0)}</b><span>against itself, knowing the cards</span></div><div class="jstat"><b style="color:var(--accent)">${pct(mean("fixed", U.length - 1), 0)}</b><span>against the player of 28 December, which never changes</span></div></div>
+    ${U.length > 1 ? `<svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Unknown-cards score by generation"><line x1="0" x2="${W}" y1="${Y(.5)}" y2="${Y(.5)}" class="grid"/>${line("fixed", "var(--accent)")}${line("self", "var(--gold)")}</svg>
+    <div class="row spread small muted"><span>generation ${U[0].generation}</span><span>average of up to 5 generations</span><span>generation ${last.generation}</span></div>` : ""}
+    ${D.length > 5 ? `<p class="small">Hardest without knowing the cards: ${D.slice(0, 4).map(([n, v]) => `${nm(n)} <b>${pct(v, 0)}</b>`).join(", ")}. Easiest: ${D.slice(-3).reverse().map(([n, v]) => `${nm(n)} <b>${pct(v, 0)}</b>`).join(", ")}.</p>` : ""}
+    ${fresh.length ? `<p class="small">Really new decks, tried before training on them, against the old rule-based player: ${fresh.map(x => `${nm(x.deck)} <b>${pct(x.vs_rules, 0)}</b> (generation ${x.g})`).join(", ")}.</p>` : ""}</div>`;
+}
 
 // ------------------------------------------------------------------ Meta: how good is each deck?
 // Does the simulated meta look like real tournaments? Rank agreement (Spearman) with formats/real-tiers.json, and the decks the

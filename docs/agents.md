@@ -679,3 +679,18 @@ old and new alike (0.577) when everything learns (too few games, it learns them 
 little; the hope is in choosing moves, which only the loop can show. Playing is as fast as before, the learning step about 4x slower
 (about 40% more time per round on 2 cores).
 
+## Playing any deck: unknown cards (goal of 28 Dec 2026)
+
+Paul's goal: the player must play ANY deck well, also decks it never trained on; one network, the same loop, no hand-written play rules, no
+player per deck, no crash course per new deck. Plan: 1. measure, 2. teach it to read cards, 3. forget during training, 4. train on friends' decks too.
+
+**1. The unknown-cards score** (scripts/unknown.py, `learn eval --forget 1`, measured every generation by the merge step):
+- The network forgets the "own" cards of the deck it plays (cards no other family plays): they get the vector add_cards() gives a new card.
+  Mirror matches, 54 frozen decks (tests/unknown-decks; frozen because a new deck can take away another's own cards: Gadget HAT did), 40 games each.
+- `unknown.self`: against itself with full knowledge (50% = no loss). `unknown.fixed`: against state/fixed.bin, which never changes; self can also rise
+  because the full network got worse. In history.json; site: Jobs page (beside the rating) and Statistics ("Decks it has never seen").
+- Publishing: stronger than the best AND `fixed` not below the highest published score by more than the noise (about 3 points): "held_back".
+- Really new decks are played once by the best network before anything learned from them is used (400 games against the rule-based player; "new_decks").
+- **Baseline, published network of gen 152 (28 Dec): 32.9% +/- 2.1** (2,160 games; self and fixed are the same network at the start).
+  First really new deck, Gadget HAT: 93.2% of 400 games against the rule-based player before training on it; all its cards were known from other decks.
+

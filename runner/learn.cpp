@@ -276,10 +276,32 @@ static PpoStats ppo(Net& net, Adam& opt, std::vector<Decision>& data, int thread
 	return out;
 }
 
+// ---- unknown cards: how well does the network play a deck it knows only from the printed cards?
+// Its "own" cards (played by no deck of another family) get back what add_cards() gives a card nobody has seen; staples stay known.
+static std::vector<std::string> g_family;                 // per deck: its #family, or its name
+static std::string deck_family(const std::string& path, const std::string& name) {
+	std::ifstream f(path); std::string l, r = name;
+	while (std::getline(f, l)) if (l.rfind("#family ", 0) == 0) { r = l.substr(8); while (!r.empty() && (r.back() == '\r' || r.back() == ' ')) r.pop_back(); break; }
+	for (char& c : r) c = (char)std::tolower((unsigned char)c);
+	return r;
+}
+static std::vector<uint32_t> own_cards(size_t deck) {
+	std::set<uint32_t> mine, others;
+	for (size_t i = 0; i < g_decks.size(); i++) for (auto* v : {&g_decks[i].main, &g_decks[i].extra}) for (uint32_t c : *v) { if (i == deck) mine.insert(Net::canon(c)); if (g_family[i] != g_family[deck]) others.insert(Net::canon(c)); }
+	std::vector<uint32_t> r; for (uint32_t c : mine) if (!others.count(c)) r.push_back(c);
+	return r;
+}
+static Net forget(const Net& n, const std::vector<uint32_t>& cards, uint64_t seed) {
+	Net r = n; std::mt19937_64 g(seed); std::normal_distribution<float> nd(0, 0.02f);   // as in Net::add_cards
+	for (uint32_t c : cards) if (size_t i = r.idx(c)) for (int d = 0; d < nn::D; d++) r.p[Net::E].w[i * nn::D + (size_t)d] = nd(g);
+	r.refresh();
+	return r;
+}
+
 struct Eval { std::vector<double> win; std::vector<int> n; long decided = 0, differs = 0; };
 static Eval* g_eval = nullptr;
 // `a` (no exploration) against `b` (nullptr = rule-based player with brains). same = mirror matches, else random deck pairs.
-static Eval evaluate(const Net* a, const Net* b, int per_deck, bool same, const std::vector<int>& decks, int threads, uint64_t seed) {
+static Eval evaluate(const Net* a, const Net* b, int per_deck, bool same, const std::vector<int>& decks, int threads, uint64_t seed, const std::vector<Net>* per = nullptr) {   // per: player A's network for each deck
 	static Eval e; e = Eval(); g_eval = &e; e.win.assign(g_decks.size(), 0); e.n.assign(g_decks.size(), 0);
 	std::atomic<int> next{0}; std::mutex mu; int total = per_deck * (int)decks.size();
 	parallel(threads, [&](int) {
@@ -288,7 +310,7 @@ static Eval evaluate(const Net* a, const Net* b, int per_deck, bool same, const 
 			int d = decks[(size_t)(i / per_deck)], k = i % per_deck;
 			uint64_t s = seed * 1000003 + (uint64_t)(d * 100000 + k / 2);           // same cards twice, once from each side
 			uint64_t x = s; int o = same ? d : (int)(splitmix(x) % g_decks.size());
-			Seat st[2]; int me = k & 1; st[me] = {d, a, 0, nullptr}; st[1 - me] = {o, b, 0, nullptr};
+			Seat st[2]; int me = k & 1; st[me] = {d, per ? &(*per)[(size_t)d] : a, 0, nullptr}; st[1 - me] = {o, b, 0, nullptr};
 			double r = play(st, s);
 			if (r < 0) continue;
 			std::lock_guard<std::mutex> l(mu);
@@ -667,7 +689,7 @@ int main(int argc, char** argv) {
 	for (auto& f : fs::directory_iterator(dir)) if (f.path().extension() == ".ydk") names.push_back(f.path().stem().string());
 	std::sort(names.begin(), names.end());
 	for (auto& n : names) {
-		g_decks.push_back(read_ydk(dir + "/" + n + ".ydk"));
+		g_decks.push_back(read_ydk(dir + "/" + n + ".ydk")); g_family.push_back(deck_family(dir + "/" + n + ".ydk", n));
 		codes.insert(codes.end(), g_decks.back().main.begin(), g_decks.back().main.end()); codes.insert(codes.end(), g_decks.back().extra.begin(), g_decks.back().extra.end());
 		g_brains.push_back(fs::exists(dir + "/" + n + ".brain.json") ? Brain::load(dir + "/" + n + ".brain.json") : Brain());
 		g_books.push_back(fs::exists(dir + "/" + n + ".book.json") ? Book::load(dir + "/" + n + ".book.json") : Book());
@@ -696,7 +718,14 @@ int main(int argc, char** argv) {
 		};
 		g_stuck = [&] { report(*g_eval); fflush(stdout); _exit(0); };  // report the games that did finish
 		g_watch = true; watchdog(60);
-		report(evaluate(&net, b, (int)num("games", 40), same, all, threads, seed));
+		std::vector<Net> per;
+		if (num("forget", 0) > 0) {   // player A has never seen the own cards of the deck it plays; decks without own cards are left out
+			std::vector<int> keep; per.resize(g_decks.size()); size_t most = 0;
+			for (int d : all) { auto own = own_cards((size_t)d); most = std::max(most, own.size()); if (own.size() < (size_t)num("forget-least", 5)) continue; keep.push_back(d); per[(size_t)d] = forget(net, own, 77 + (uint64_t)d); }
+			all = keep; printf("unknown cards: %zu decks with at least %d own cards (most: %zu)\n", all.size(), (int)num("forget-least", 5), most);
+			if (all.empty()) return 1;
+		}
+		report(evaluate(&net, b, (int)num("games", 40), same, all, threads, seed, per.empty() ? nullptr : &per));
 		return 0;
 	}
 	if (mode == "audit") {   // --only DECKS: who is watched; the opponents are the rule-based player with random decks
