@@ -391,7 +391,7 @@ code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size:
 .fieldz { opacity: .9; }
 .dhand { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.15); min-height: var(--ch); }
 .dhand .fc { --cw: min(70px, calc((100vw - 40px) / 7)); width: var(--cw); height: calc(var(--cw) * 1.46); }
-.act, .pile.act > .fc, .pile.act > .fz { outline: 3px solid #5df0a0; outline-offset: 1px; box-shadow: 0 0 12px #5df0a0; }
+.act, .pile.act > .fc, .pile.act > .fz, .dinfo a.act { outline: 3px solid #5df0a0; outline-offset: 1px; box-shadow: 0 0 12px #5df0a0; }
 .pick { outline: 3px dashed #ffd76a; outline-offset: 1px; }
 .picked { outline: 3px solid #ffb02e !important; box-shadow: 0 0 12px #ffb02e; }
 .dhand .act:hover, .frow .act:hover { transform: translateY(-3px); }
@@ -1353,3 +1353,5 @@ body.member #setts { display: none !important; }
 .drimg i { position: absolute; inset: 0; padding: 2px; font: 600 7.5px/1.15 system-ui; font-style: normal; color: #fff; overflow: hidden; text-align: center; display: flex; align-items: center; justify-content: center; }
 .drc small { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
 @media (max-width: 700px) { .drev { border-radius: 0; border-width: 0 0 1px; padding: 5px 9px; } .drimg { width: 32px; height: 46px; } }
+
+.dinfo a.act { outline-offset: 2px; border-radius: 4px; color: #5df0a0; }

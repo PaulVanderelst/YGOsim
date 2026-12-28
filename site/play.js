@@ -602,12 +602,12 @@ function drawBoard() {
   $("#dhand").innerHTML = me.hand.map((c, i) => { const key = k(meP, L.HAND, i); return cardEl(c, { key, flat: true, cls: recentCls(key) + (act.has(key) ? "act " : "") + (S.pickKeys && S.pickKeys.has(key) ? "pick " : "") + (S.picked && S.picked.has(key) ? "picked" : "") }); }).join("");
   // piles with something to do glow too
   const pileAct = (p, loc, sel) => { if ([...act].some(x => x.startsWith(`${p}.${loc}.`))) { const el = $(sel); if (el) el.classList.add("act"); } };
-  pileAct(meP, L.GRAVE, '[data-pile="megy"]'); pileAct(meP, L.EXTRA, '[data-pile="meextra"]'); pileAct(meP, L.DECK, '[data-pile="medeck"]');
+  pileAct(meP, L.GRAVE, '[data-pile="megy"]'); pileAct(meP, L.REMOVED, '[data-view="banme"]'); pileAct(meP, L.EXTRA, '[data-pile="meextra"]'); pileAct(meP, L.DECK, '[data-pile="medeck"]');
   $(".dfield").onclick = e => {
     if (e.target.closest(".lastline") && !e.target.closest(".lc")) { $(".duel").classList.add("showlog"); $("#dlog").scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
     const lc = e.target.closest(".lc"); if (lc) return; // handled by the document listener
     const v = e.target.closest("[data-view]");
-    if (v) { e.preventDefault(); const b = v.dataset.view.endsWith("me") ? me : op; viewList("Banished", b.ban); return; }
+    if (v) { e.preventDefault(); const b = v.dataset.view.endsWith("me") ? me : op; viewList(v.dataset.view.endsWith("me") ? "Your banished cards" : "Opponent's banished cards", b.ban, v.dataset.view.endsWith("me") ? meP : opP, L.REMOVED); return; }
     const pl = e.target.closest("[data-pile]");
     if (pl) {
       const key = pl.dataset.pile, b = key.startsWith("me") ? me : op;
@@ -845,7 +845,7 @@ function ask(q) {
       r.u8(); const timely = r.u8(), forced = r.u8(), timing = r.u32() | r.u32();
       S.moment = phaseMoment(timing);
       const n = r.u32(), opts = [];
-      for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(), d = r.u64(); r.u8(); opts.push({ code, con: l.con, loc: l.loc, seq: l.seq, key: l.loc & (L.HAND | L.MZONE | L.SZONE) ? `${l.con}.${l.loc}.${l.seq}` : null, label: actLabel(d), where: where(l), resp: i32(i) }); }
+      for (let i = 0; i < n; i++) { const code = r.u32(), l = loc10(), d = r.u64(); r.u8(); opts.push({ code, con: l.con, loc: l.loc, seq: l.seq, key: l.loc & (L.HAND | L.MZONE | L.SZONE | L.GRAVE | L.REMOVED | L.EXTRA) ? `${l.con}.${l.loc}.${l.seq}` : null, label: actLabel(d), where: where(l), resp: i32(i) }); }
       // your own card or Summon: a card that would only negate it (Solemn Warning) isn't offered
       if (S.newest === S.human && !forced && !q.retry) {
         const keep = opts.filter(o => !(ENG.neg.has(o.code) && (!(ENG.cards[o.code] && ENG.cards[o.code][2] & 1) || /negat/i.test(o.label))));
