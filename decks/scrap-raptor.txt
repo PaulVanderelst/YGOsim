@@ -1,7 +1,6 @@
 # format personal
 # cover 80529459 Scrap Raptor
 # family scrap
-# era 2015
 # variant Raptor
 # parent scrap
 # creator Paul

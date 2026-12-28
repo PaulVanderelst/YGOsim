@@ -13,14 +13,13 @@ Everything you do there is saved in this repository, and tests and training run 
 - **Decks**: build decks with card search, import a text list, check against the format's banlist, duplicate, delete.
   Each deck is shown with the artwork of one of its cards; tap the image on the deck's page or in the editor to change it
   (stored as a `#cover <card id>` line in the deck file).
-  Decks marked 📦 *in my crate* are the ones you own; every player has their own crate (`decks/crate.json` for Paul, `results/crates/` for the others); they come first. The others are training opponents.
+  Every player has their own *crate*: the decks they play with, filled by themselves with any deck, whoever made it (`decks/crate.json` for Paul,
+  the relay for players with an account). It comes first on the Decks page and wherever a deck is chosen. A deck somebody else made stays in the crate as it
+  was when added (`lists`), also when its maker changes or deletes it; its page then offers the new list.
   A deck can be *archived* on its page (`decks/archive.json`): it then disappears from the deck lists, the meta and the training, and can be restored at the bottom of the Decks page.
-- **Versions**: versions of one deck form a *family*: one tile on the Decks page with a switch; the version used last (per device) is the one shown there, in Play and in the deck picker. Three levels: **era** (Volcanic 2011 vs 2015),
-  **variant**, a twist (Hero Volcanic vs pure Volcanic), and **tweak**, a slight change (more traps vs more monsters).
-  Each version is its own deck file with its own trained player. On a deck's *Versions* tab: the version tree, "New version"
-  (copies the deck and its trained player), card differences between versions, and their results side by side;
-  "Compare versions" starts a test of all versions against the field. In the files: `#family`, `#era`, `#variant`, `#tweak`
-  and `#parent` header lines in the `.ydk` (`# family Volcanic` etc. in a `.txt` list). Without them a deck is its own family.
+- **Versions**: versions of one deck share a *family* (`#family` in the file) and show together on the deck's page, whoever made them. A version has
+  one name (`#variant`); the one without is the standard version. "Make my version" on any deck copies it under your name and opens the editor.
+  The *Versions* tab lists them with their makers, the card differences, and their results side by side.
 - **Choosing decks**: every page uses the same picture picker (`pickDecks` in `site/app.js`): search by deck, version or card
   name, filter by trained / legal, recently used decks first.
 - **Play** (how am I doing?): duel the computer yourself. Pick your deck and its deck; it plays with that deck's trained player.

@@ -9,7 +9,7 @@
 //   decks/<player>/<deck>.ydk   crates/<player>.json   duels/<player>/<id>.json
 // The Durable Object keeps a copy of every file it wrote, so reading the shared data costs no call to GitHub.
 
-const MAX_DECK = 20000, MAX_DUEL = 60000, MAX_DECKS_PER_PLAYER = 60, SESSION_DAYS = 180, ITER = 10000;
+const MAX_DECK = 20000, MAX_DUEL = 60000, MAX_CRATE = 400000, MAX_DECKS_PER_PLAYER = 60, SESSION_DAYS = 180, ITER = 10000;
 
 export default {
 	async fetch(req, env) {
@@ -224,13 +224,13 @@ export class Hub {
 
 	// -------- data
 	async data() {
-		const files = await this.store.list({ prefix: "file:" }), out = { decks: [], crates: {}, duels: [], players: [] };
+		const files = await this.store.list({ prefix: "file:" }), out = { decks: [], crates: {}, crateLists: {}, duels: [], players: [] };
 		for (const [, a] of await this.store.list({ prefix: "acct:" })) if (!a.blocked) out.players.push(a.name);   // every player with an account
 		for (const [k, v] of files) {
 			const p = k.slice(5);
 			let mm;
 			if ((mm = p.match(/^decks\/([^/]+)\/([^/]+)\.ydk$/))) out.decks.push({ player: v.player, file: mm[2], text: v.text });
-			else if ((mm = p.match(/^crates\/([^/]+)\.json$/))) out.crates[v.player] = JSON.parse(v.text);
+			else if ((mm = p.match(/^crates\/([^/]+)\.json$/))) { const c = JSON.parse(v.text); out.crates[v.player] = Array.isArray(c) ? c : c.decks; out.crateLists[v.player] = Array.isArray(c) ? {} : c.lists; }
 			else if (p.startsWith("duels/")) out.duels.push(JSON.parse(v.text));
 		}
 		return json(out);
@@ -242,6 +242,8 @@ export class Hub {
 		const bad = checkDeck(text); if (bad) return fail(400, bad);
 		const path = `decks/${who.key}/${name}.ydk`;
 		if (!(await this.store.get("file:" + path))) {
+			// a deck is known by its name, so two players can't use the same one
+			for (const k of (await this.store.list({ prefix: "file:decks/" })).keys()) if (k.endsWith(`/${name}.ydk`)) return fail(409, `there is already a deck called "${name}"; choose another name`);
 			const mine = await this.store.list({ prefix: `file:decks/${who.key}/` });
 			if (mine.size >= MAX_DECKS_PER_PLAYER) return fail(400, `at most ${MAX_DECKS_PER_PLAYER} decks per player`);
 		}
@@ -261,7 +263,16 @@ export class Hub {
 	async putCrate(who, body) {
 		const list = Array.isArray(body.decks) ? body.decks.map(x => String(x).slice(0, 80)).slice(0, 300) : null;
 		if (!list) return fail(400, "a crate is a list of deck names");
-		return this.write(`crates/${who.key}.json`, JSON.stringify(list), who, `Crate of ${who.name}`);
+		// decks made by others, as they were when this player added them: they stay when their maker changes or deletes them
+		const lists = {};
+		for (const [n, text] of Object.entries(body.lists && typeof body.lists === "object" ? body.lists : {})) {
+			if (!list.includes(n)) continue;
+			const bad = checkDeck(text); if (bad) return fail(400, `${n}: ${bad}`);
+			lists[n] = text;
+		}
+		const data = JSON.stringify({ decks: list, lists });
+		if (data.length > MAX_CRATE) return fail(400, "your crate is full: take some decks out first");
+		return this.write(`crates/${who.key}.json`, data, who, `Crate of ${who.name}`);
 	}
 
 	async postDuel(who, body) {

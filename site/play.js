@@ -83,7 +83,7 @@ window.playPage = async (app, _arg, params) => {
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const decks = Store.decks;
   const last = { me: LS.get("play.me", ""), ai: LS.get("play.ai", "") };
-  const pickMe = (deckByName(params.get("deck")) || activeVersion(decks.find(d => d.name === last.me) || decks[0])).name; // the version showing on the Decks page
+  const pickMe = (deckByName(params.get("deck")) || decks.find(d => d.name === last.me) || decks.find(d => d.mine) || decks[0]).name; // the deck you played last, else one from your crate
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.name !== pickMe) || decks[0]).name);
   const sel = { me: pickMe, ai: pickAi, opp: LS.get("play.opp", "computer") === "claude" ? "claude" : "computer" };
   const claudeCfg = await fetch("claude.json" + (BUILD === "dev" ? "" : "?v=" + BUILD)).then(r => r.json()).catch(() => ({}));

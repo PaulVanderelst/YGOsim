@@ -999,7 +999,6 @@ details.fold .section { margin-top: 12px; }
   .deckcard .name { font-size: 14px; }
   .deckcard .vname { font-size: 12px; }
   .deckcard .res, .deckcard .meta { font-size: 11.5px; }
-  .deckcard .res > span:first-child { display: none; }   /* "meta –": the tier list says it; your own score stays */
   .deckcard .vart { right: 2px; bottom: 2px; border-width: 1.5px; border-radius: 5px; }
 }
 /* a version: its own picture, small, in front of its name in gold (the main picture stays the deck's) */
@@ -1367,3 +1366,22 @@ body.member #setts { display: none !important; }
 .fart.ccrate { display: flex; gap: 2px; }
 .fart.ccrate > span { flex: 1; min-width: 0; overflow: hidden; }
 .fart.ccrate .art { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+/* Deck tiles: the same places on every tile, filled or not (picture | name, version, maker | tier) */
+.deckcard { grid-template-columns: var(--tile) minmax(0, 1fr); height: calc(var(--tile) + 2px); min-height: 0; }
+.deckcard .artwrap { grid-row: 1; } .deckcard .info { grid-row: 1; grid-column: 2; }
+.deckcard .info > * { flex: none; }
+.deckcard .vbadge { height: 16px; }
+.deckcard .meta { height: 16px; align-items: center; overflow: hidden; }
+.deckcard .meta .by { margin-right: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.deckcard .tier1 { position: absolute; left: 4px; bottom: 4px; }
+.deckcard .tier1 .tbadge { width: 23px; height: 23px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 7px; font: 800 13.5px/1 system-ui; color: #1b1405; box-shadow: 0 0 0 1.5px rgba(10, 12, 18, .75), 0 2px 5px rgba(0, 0, 0, .5); }
+.tbadge.none, .deckcard .tier1 .tbadge.none { background: rgba(20, 24, 34, .8); color: #aab3c5; font-weight: 600; }
+.incrate { color: var(--gold); line-height: 1; } .deckcard .incrate { margin-left: auto; } .incrate svg { width: 14px; height: 14px; }
+/* The versions of a deck, whoever made them */
+.vrows { margin: 10px 0; display: grid; gap: 6px; }
+.vrow { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); color: var(--ink); }
+.vrow:hover { border-color: var(--accent); text-decoration: none; } .vrow.on { border-color: var(--gold); background: var(--gold-soft); }
+.vrow .grow { flex: 1; display: grid; min-width: 0; } .vrow b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vrow small { color: var(--muted); white-space: nowrap; }
+.vrow .incrate { width: 16px; }
+span.coverbtn { cursor: default; }
+.deckcard .vbadge .vpic { width: 15px; height: 15px; }

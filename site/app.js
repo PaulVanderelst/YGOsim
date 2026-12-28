@@ -308,7 +308,7 @@ function sortCards(ids) {
 
 // ------------------------------------------------------------------ decks
 function parseYdk(text, name) {
-  const d = { name, format: "", cover: 0, family: "", era: "", variant: "", tweak: "", parent: "", creator: "", main: [], extra: [], side: [] };
+  const d = { name, format: "", cover: 0, family: "", variant: "", parent: "", creator: "", main: [], extra: [], side: [] };
   let zone = "main";
   for (let line of text.split(/\r?\n/)) {
     line = line.trim();
@@ -318,7 +318,7 @@ function parseYdk(text, name) {
     if (line === "!side") { zone = "side"; continue; }
     if (line.startsWith("#format")) { d.format = line.slice(7).trim(); continue; }
     if (line.startsWith("#cover")) { d.cover = parseInt(line.slice(6), 10) || 0; continue; }
-    const vm = line.match(/^#(family|era|variant|tweak|parent|creator)\s+(.*)$/);
+    const vm = line.match(/^#(family|variant|parent|creator)\s+(.*)$/);
     if (vm) { d[vm[1]] = vm[2].trim(); continue; }
     if (line[0] === "#" || line[0] === "!") continue;
     if (/^\d+$/.test(line)) d[zone].push(+line);
@@ -326,39 +326,28 @@ function parseYdk(text, name) {
   return d;
 }
 // ------------------------------------------------------------------ deck versions
-// Versions of one deck are separate deck files sharing a #family, described on three levels:
-//   era (e.g. 2011 / 2015), variant (a twist: "Hero" vs "pure") and tweak (a slight change: "more traps").
-// #parent names the deck a version was made from (used for the card differences).
-const VERSION_KEYS = ["family", "era", "variant", "tweak", "parent"];
-const HEADER_KEYS = [...VERSION_KEYS, "creator"];   // written in the deck file; creator: who made the deck
+// Versions of one deck are separate deck files sharing a #family; whoever made them, they show together on the deck's page.
+// A version has one name (#variant, e.g. "Hero" or "more traps"); the deck without one is the standard version.
+// #parent names the deck a version was copied from (used for the card differences).
+const HEADER_KEYS = ["family", "variant", "parent", "creator"];   // written in the deck file; creator: who made the deck
 const famOf = d => d.family || d.name;
-const eraOf = d => d.era || ((d.format || "").match(/^(\d{4})/) || [])[1] || "";
-const variantOf = d => d.variant || "standard";
-const versionsOf = d => allDecks().filter(x => famOf(x) === famOf(d) && (!x.archived || x.name === d.name)).sort(versionOrder);
-function versionOrder(a, b) {
-  return eraOf(a).localeCompare(eraOf(b)) || (a.variant || "").localeCompare(b.variant || "") || (a.tweak || "").localeCompare(b.tweak || "") || a.name.localeCompare(b.name);
-}
-// Short label of a version inside its family: only the levels that differ between its versions.
+const variantOf = d => d.variant || "Standard";
+const versionsOf = d => allDecks().filter(x => famOf(x).toLowerCase() === famOf(d).toLowerCase() && (!x.archived || x.mine || x.name === d.name)).sort(versionOrder);
+function versionOrder(a, b) { return (a.variant || "").localeCompare(b.variant || "") || (a.creator || "").localeCompare(b.creator || "") || a.name.localeCompare(b.name); }
+// Name of a version; with its maker, or else the deck's own name, when two versions are called the same
 function versionLabel(d) {
-  const vs = versionsOf(d), parts = [];
-  if (new Set(vs.map(eraOf)).size > 1 || (vs.length === 1 && eraOf(d))) parts.push(eraOf(d) || "no era");
-  if (new Set(vs.map(variantOf)).size > 1 || d.variant) parts.push(variantOf(d));
-  if (d.tweak) parts.push(d.tweak);
-  return parts.join(" · ") || d.name;
+  const same = versionsOf(d).filter(x => x.name !== d.name && variantOf(x).toLowerCase() === variantOf(d).toLowerCase());
+  return !same.length ? variantOf(d) : same.some(x => sameName(x.creator || "", d.creator || "")) ? d.name : `${variantOf(d)}, ${d.creator || "?"}`;
 }
 // Versions are equal; the one you used last stands for the deck (remembered on this device), else one from your crate.
 const activeVersion = (d, among = versionsOf(d)) => { const last = LS.get("version." + famOf(d), ""); return among.find(x => x.name === last) || among.find(x => x.mine) || among[0] || d; };
 const useVersion = d => { if (d && versionsOf(d).length > 1) LS.set("version." + famOf(d), d.name); };
 const deckTitle = d => versionsOf(d).length > 1 ? famOf(d) : d.name;
-// Label on the switch: just the variant when that tells the versions apart
-function shortLabel(d) {
-  const vs = versionsOf(d);
-  return new Set(vs.map(variantOf)).size === vs.length ? variantOf(d) : versionLabel(d).replace(/^no era( · )?/, "") || "base";
-}
+const shortLabel = versionLabel;
 // Switch between the versions of a deck: buttons with data-ver, or links when `link` gives an address
 function versionTabs(d, link) {
   const vs = versionsOf(d); if (vs.length < 2) return "";
-  return `<div class="vtabs" role="group" aria-label="Versions of ${esc(famOf(d))}">${vs.map(x => { const at = `class="${x === d ? "on" : ""}" title="${esc(x.name)}"`, on = x === d;
+  return `<div class="vtabs" role="group" aria-label="Versions of ${esc(famOf(d))}">${vs.map(x => { const on = x.name === d.name, at = `class="${on ? "on" : ""}" title="${esc(x.name)}${x.creator ? `, by ${esc(x.creator)}` : ""}"`;
     return link ? `<a ${at} href="${link(x)}" ${on ? 'aria-current="true"' : ""}>${esc(shortLabel(x))}</a>` : `<button type="button" ${at} data-ver="${esc(x.name)}" aria-pressed="${on}">${esc(shortLabel(x))}</button>`; }).join("")}</div>`;
 }
 // Card differences between two decks: [{id, n}] with n > 0 = more copies in a, n < 0 = fewer.
@@ -421,7 +410,9 @@ function autoCover(d) {
   return best;
 }
 const coverOf = d => d.cover && hasCard(d, d.cover) ? d.cover : autoCover(d);
-const coverButton = d => `<button class="coverbtn" id="cover" title="Change the deck image" aria-label="Change the deck image">${coverOf(d) ? artTag(coverOf(d)) : '<span class="art"></span>'}<i>${ico("edit")}</i></button>`;
+// Who may change a deck: the owner his own decks and Claude's, a player with an account the decks they made. Everyone else copies it.
+const canEdit = d => !d.kept && (isMember() ? sameName(d.creator || "", player()) : !d.shared);
+const coverButton = d => d.name && !canEdit(d) ? `<span class="coverbtn">${coverOf(d) ? artTag(coverOf(d)) : '<span class="art"></span>'}</span>` : `<button class="coverbtn" id="cover" title="Change the deck image" aria-label="Change the deck image">${coverOf(d) ? artTag(coverOf(d)) : '<span class="art"></span>'}<i>${ico("edit")}</i></button>`;
 // Popup to choose the deck image among the deck's own cards; onPick gets a card id, or 0 for automatic.
 function pickCover(d, onPick) {
   const ids = [...new Set([...sortCards(d.extra), ...sortCards(d.main), ...sortCards(d.side)])];
@@ -442,6 +433,7 @@ function pickCover(d, onPick) {
 }
 // Save only the image choice: one line in the .ydk, and in the .txt because the .ydk is rebuilt from it.
 async function saveCover(d, id) {
+  if (isMember()) { await relay("/deck", { method: "PUT", body: { name: d.name, text: toYdk({ ...d, cover: id }) } }); d.cover = id; RELAY.data = null; return; }
   await repoTree(true);
   // the text list first: the convert workflow rebuilds the .ydk from it
   for (const [ext, line] of [["txt", `# cover ${id} ${card(id).name}`], ["ydk", `#cover ${id}`]]) {
@@ -455,17 +447,56 @@ async function saveCover(d, id) {
   d.cover = id;
 }
 const Store = { decks: null, formats: null, runs: null, runCache: new Map(), brains: new Map(), books: new Map() };
-// The crate: the decks a player owns ("my crate"); all others are the other decks of the meta. Every player has one and sees only that one:
-// decks/crate.json for the owner, results/crates/<name>.json for the others. A device without the GitHub token keeps its changes itself.
+// The crate: the decks a player plays with. Every player has one, fills it himself with any deck, and sees only that one:
+// decks/crate.json for the owner, results/crates/<name>.json for players without an account, the relay for those with one.
+// A device without the GitHub token keeps its changes itself.
+// A deck somebody else made is kept as it was when it was added (`lists`: deck name -> .ydk text): its maker can change, archive or
+// delete it without changing your crate. Decks you can edit yourself have no such copy: they are always the deck itself.
 const crateFile = who => sameName(who, OWNER) ? "decks/crate.json" : `results/crates/${encodeURIComponent(who.toLowerCase()).replace(/%/g, "_")}.json`;
+const asCrate = (names, lists) => ({ set: new Set(names || []), lists: { ...(lists || {}) } });
 async function loadCrate(who = player() || OWNER) {
-  if (isMember()) { const r = (await relayData()).crates[who]; return new Set(r || lsJSON("crate." + who, [])); }   // kept by the relay
-  const c = await getJSON(crateFile(who)).catch(() => null), here = lsJSON("crate." + who, null);
-  return new Set(here && (!cfg.token || !c) ? here : (c && c.decks) || []);
+  const here = lsJSON("crate." + who, null), hereLists = lsJSON("crateLists." + who, {});
+  if (isMember()) { const R = await relayData(), r = R.crates[who]; return r ? asCrate(r, (R.crateLists || {})[who]) : asCrate(here, hereLists); }   // kept by the relay
+  const c = await getJSON(crateFile(who)).catch(() => null);
+  return here && (!cfg.token || !c) ? asCrate(here, hereLists) : asCrate(c && c.decks, c && c.lists);
 }
-async function applyCrate() { // after another player took over
-  const who = player(), set = await loadCrate();
-  if (who === player()) for (const d of allDecks()) d.mine = set.has(d.name);
+async function applyCrate() { Store.crate = await loadCrate(); placeCrate(); } // also after another player took over
+// The decks as this player sees them: Store.base (every deck as its maker has it now) with the lists of their crate
+function placeCrate() {
+  const { set, lists } = Store.crate, list = d => [d.main, d.extra, d.side].map(z => [...z].sort((a, b) => a - b).join()).join("|");
+  const all = Store.base.map(b => {
+    b.mine = set.has(b.name);
+    if (!b.mine || !lists[b.name] || canEdit(b)) return b;
+    const old = parseYdk(lists[b.name], b.name);
+    return list(old) === list(b) ? b : { ...b, main: old.main, extra: old.extra, side: old.side, format: old.format, cover: old.cover, newer: b };
+  });
+  const have = new Set(all.map(d => d.name));
+  for (const n of set) if (!have.has(n) && lists[n]) all.push(Object.assign(parseYdk(lists[n], n), { shared: true, kept: true, mine: true, archived: false })); // deleted by its maker
+  Store.all = all.sort((a, b) => a.name.localeCompare(b.name));
+  Store.decks = Store.all.filter(d => !d.archived || d.mine);
+  famCovers.clear();
+}
+// change(set) edits the newest saved list of deck names; renew: a deck to take over again as its maker has it now
+async function saveCrate(change, message, renew = "") {
+  const who = player() || OWNER, live = n => (Store.base || []).find(d => d.name === n), names = c => [...c.set].sort();
+  const edit = c => { change(c.set);
+    for (const n of Object.keys(c.lists)) if (!c.set.has(n) || (live(n) && canEdit(live(n)))) delete c.lists[n];
+    for (const n of c.set) { const d = live(n); if (d && !canEdit(d) && (n === renew || !c.lists[n])) c.lists[n] = toYdk(d); }
+    return c; };
+  let c;
+  if (isMember()) {
+    RELAY.data = null; c = edit(await loadCrate(who));
+    await relay("/crate", { method: "PUT", body: { decks: names(c), lists: c.lists } });
+    if (RELAY.data) { RELAY.data.crates[who] = names(c); (RELAY.data.crateLists = RELAY.data.crateLists || {})[who] = c.lists; }
+  } else if (cfg.token) {
+    await repoTree(true);
+    const path = crateFile(who), f = await getFile(path), j = f ? JSON.parse(f.text) : { decks: lsJSON("crate." + who, []), lists: lsJSON("crateLists." + who, {}) }; // no file: chosen before this device was connected
+    c = edit(asCrate(j.decks, j.lists));
+    const text = JSON.stringify({ decks: names(c), ...(Object.keys(c.lists).length ? { lists: c.lists } : {}) }, null, 1) + "\n";
+    if (!f || f.text !== text) await putFile(path, text, sameName(who, OWNER) ? message : `${message} (${who})`);
+  } else c = edit(await loadCrate(who));
+  if (isMember() || !cfg.token) { LS.set("crate." + who, JSON.stringify(names(c))); LS.set("crateLists." + who, JSON.stringify(c.lists)); }
+  if (who === (player() || OWNER)) { Store.crate = c; placeCrate(); }
 }
 // change(set) edits the newest saved list of deck names
 async function saveDeckNames(path, change, message) {
@@ -476,26 +507,14 @@ async function saveDeckNames(path, change, message) {
   if (!f || f.text !== text) await putFile(path, text, message);
   return set;
 }
-async function saveCrate(change, message) {
-  const who = player() || OWNER; let set;
-  if (isMember()) {
-    set = await loadCrate(who); change(set); const list = [...set].sort();
-    await relay("/crate", { method: "PUT", body: { decks: list } }); LS.set("crate." + who, JSON.stringify(list));
-    if (RELAY.data) RELAY.data.crates[who] = list;
-  } else if (cfg.token) {
-    const here = lsJSON("crate." + who, null), path = crateFile(who), first = here && !(await getFile(path)); // chosen before this device was connected
-    set = await saveDeckNames(path, s => { if (first) here.forEach(n => s.add(n)); change(s); }, sameName(who, OWNER) ? message : `${message} (${who})`);
-  } else { set = await loadCrate(who); change(set); LS.set("crate." + who, JSON.stringify([...set].sort())); }
-  if (who === (player() || OWNER)) for (const d of allDecks()) d.mine = set.has(d.name);
-}
 // decks/archive.json lists the decks put away: Store.decks (lists, pickers, meta) leaves them out,
 // allDecks() and deckByName() still know them, for old duels and tests.
 const allDecks = () => Store.all || Store.decks || [];
 async function setArchived(d, on) {
   if (on && (Store.decks || []).length < 3) throw new Error("keep at least two decks");
   const set = await saveDeckNames("decks/archive.json", s => on ? s.add(d.name) : s.delete(d.name), `${on ? "Archive" : "Restore"} ${d.name}`);
-  for (const x of allDecks()) x.archived = set.has(x.name);
-  Store.decks = allDecks().filter(x => !x.archived);
+  for (const x of Store.base) x.archived = set.has(x.name);
+  if (on && Store.crate.set.has(d.name)) await saveCrate(s => s.delete(d.name), `Take ${d.name} out of my crate`); else placeCrate();
   Store.meta = Store.metaP = null;
 }
 async function loadDecks(force = false) {
@@ -505,22 +524,24 @@ async function loadDecks(force = false) {
   const brainSet = new Set(files.filter(f => f.name.endsWith(".brain.json")).map(f => f.name.slice(0, -11)));
   const txtSet = new Set(files.filter(f => f.name.endsWith(".txt")).map(f => f.name.slice(0, -4)));
   const bookSet = new Set(files.filter(f => f.name.endsWith(".book.json")).map(f => f.name.slice(0, -10)));
-  const crate = await loadCrate(), away = new Set(((await getJSON("decks/archive.json").catch(() => null)) || {}).decks || []);
+  const away = new Set(((await getJSON("decks/archive.json").catch(() => null)) || {}).decks || []);
   const decks = await Promise.all(names.map(async n => {
     const f = await getFile(`decks/${n}.ydk`);
     const d = parseYdk(f ? f.text : "", n);
-    d.sha = f && f.sha; d.hasBrain = brainSet.has(n); d.hasTxt = txtSet.has(n); d.mine = crate.has(n); d.hasBook = bookSet.has(n); d.archived = away.has(n);
+    d.sha = f && f.sha; d.hasBrain = brainSet.has(n); d.hasTxt = txtSet.has(n); d.hasBook = bookSet.has(n); d.archived = away.has(n);
     return d;
   }));
   // decks the other players shared (through the relay): playable by everyone, edited only by their creator
   const have = new Set(decks.map(d => d.name));
   for (const x of (await relayData()).decks || []) {
     if (have.has(x.file)) continue;
-    const d = parseYdk(x.text, x.file); d.creator = x.player; d.shared = true; d.mine = crate.has(x.file); d.archived = false;
+    const d = parseYdk(x.text, x.file); d.creator = x.player; d.shared = true; d.archived = false;
     have.add(x.file); decks.push(d);
   }
-  Store.all = decks.sort((a, b) => a.name.localeCompare(b.name));
-  Store.decks = Store.all.filter(d => !d.archived);
+  Store.base = decks;
+  await applyCrate();
+  // decks added before crates kept the lists (28 Dec 2026): keep them from now on
+  if (isMember() && !loadDecks.kept && [...Store.crate.set].some(n => !Store.crate.lists[n] && decks.some(d => d.name === n && !canEdit(d)))) { loadDecks.kept = true; saveCrate(() => {}, "").catch(() => {}); }
   return Store.decks;
 }
 async function loadFormats(force = false) {
@@ -826,7 +847,7 @@ const rulesOf = d => ((d && formatOf(d)) || (Store.formats || [])[0] || {}).rule
 
 // ------------------------------------------------------------------ the meta: newest result of every matchup, over all tests
 async function loadMeta() {
-  const ids = await loadRunList(), decks = Store.decks;
+  const ids = await loadRunList(), decks = Store.decks.filter(d => !d.kept && !d.archived);
   const tests = (await Promise.all(ids.slice(0, 40).map(id => loadSummary(id).catch(() => null)))).filter(r => r && r.brains);
   // Only games of the strongest player count, as soon as they cover most decks well enough to rank them; until then the older tests.
   const by = k => tests.filter(r => (r.agent === "search") === (k === "search") && r.agent !== "net");
@@ -868,6 +889,7 @@ function metaLine(meta, name) {
 const TIERS = [["S", 0.6, "60% or more"], ["A", 0.55, "55–60%"], ["B", 0.5, "50–55%"], ["C", 0.4, "40–50%"], ["D", 0, "under 40%"]];
 const tierOf = rate => TIERS.findIndex(t => rate >= t[1]);
 const tierBadge = m => { const t = tierOf(m.rate); return `<span class="tbadge t${t}" title="Tier: ${TIERS[t][0]}, ${TIERS[t][2]}">${TIERS[t][0]}</span>`; };
+const NO_TIER = '<span class="tbadge none" title="No tier yet: not tested in the meta">–</span>';
 const timeText = m => m < 100 ? `${m} min` : `${Math.round(m / 60)} h`;
 // thinking players: 13.7 s per game and machine, measured on the test of 25 Dec 2026 (55,000 games, 209 machine hours), on at most 15 machines
 const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + pairs * games * 13.7 / 60 / Math.min(15, Math.max(1, Math.ceil(pairs / 4)))) : Math.max(4, Math.round(4 + pairs * games / 5000));
@@ -875,15 +897,16 @@ const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + pairs * games 
 // ------------------------------------------------------------------ choosing decks
 // One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
 const deckByName = n => allDecks().find(d => d.name === n);
-const DECK_FILTERS = [["all", "All", () => true], ["mine", "My crate", d => d.mine], ["others", "Other decks", d => !d.mine],
-  ["legal", "Legal", d => !validate(d).length], ["illegal", "Not legal", d => validate(d).length > 0],
-  ["by-paul", "By Paul", d => d.creator === "Paul"], ["by-claude", "By Claude", d => d.creator === "Claude"]];
+const deckFilters = () => { const me = player() || OWNER, by = c => ["by-" + slug(c), "By " + c, d => sameName(d.creator || "", c)];
+  return [["mine", "My crate", d => d.mine], ["all", "All decks", () => true], ["made", "Made by me", d => sameName(d.creator || "", me)],
+    ...[...new Set((Store.decks || []).map(d => d.creator).filter(c => c && !sameName(c, me)))].sort().map(by),
+    ["legal", "Legal", d => !validate(d).length], ["illegal", "Not legal", d => validate(d).length > 0]]; };
 const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 // null: no match; "": the deck itself matches; else the name of a card in the deck that matches
 function deckMatch(d, query) {
   const words = plain(query).split(" ").filter(Boolean);
   if (!words.length) return "";
-  const own = plain([d.name, d.family, d.era, d.variant, d.tweak, d.creator, formatOf(d)?.name || d.format].join(" "));
+  const own = plain([d.name, d.family, d.variant, d.creator, formatOf(d)?.name || d.format].join(" "));
   if (words.every(w => own.includes(w))) return "";
   for (const id of new Set([...d.main, ...d.extra])) { const nm = plain(card(id).name); if (words.every(w => nm.includes(w))) return card(id).name; }
   return null;
@@ -905,6 +928,8 @@ const deckArt = d => { const id = d && famCover(d); return id ? artTag(id) : '<s
 const verBadge = d => { if (!d || versionsOf(d).length < 2) return ""; const id = coverOf(d) === famCover(d) ? 0 : coverOf(d);
   return `<span class="vbadge">${id ? `<span class="vpic">${artTag(id)}</span>` : ""}<span class="vlab">${esc(shortLabel(d))}</span></span>`; };
 const deckThumb = name => { const d = deckByName(name); return d ? `<span class="dthumb">${deckArt(d)}</span>` : ""; };
+const diffCount = (a, b) => { const x = deckDiff(a, b), n = f => x.filter(f).reduce((t, y) => t + Math.abs(y.n), 0); return Math.max(n(y => y.n > 0), n(y => y.n < 0)); };
+const deckThumbOwn = d => { const id = coverOf(d); return `<span class="dthumb">${id ? artTag(id) : '<span class="art"></span>'}</span>`; };   // a version's own picture
 const deckSub = d => (versionsOf(d).length > 1 ? versionLabel(d) : "") || formatOf(d)?.name || d.format || `${d.main.length} cards`;
 // The format most decks use: the deck list only names a deck's format when it is a different one.
 const usualFormat = () => { const n = {}; for (const d of Store.decks || []) n[d.format] = (n[d.format] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
@@ -924,13 +949,13 @@ function rememberDeck(name) { LS.set("recentDecks", [name, ...LS.get("recentDeck
 function pickDecks({ title, selected = [], multi = false, exclude = [], random = false, vs = "", vsIsMine = false, onPick }) {
   const decks = Store.decks.filter(d => !exclude.includes(d.name)), chosen = new Set(selected.filter(n => decks.some(d => d.name === n)));
   const m = document.createElement("div"), opener = document.activeElement;
-  let query = "", filter = "all", shown = [];
+  let query = "", filter = !multi && decks.some(d => d.mine) ? "mine" : "all", shown = [];   // choosing a deck starts in your own crate
   const close = () => { m.remove(); document.removeEventListener("keydown", key); window.removeEventListener("hashchange", close); document.body.style.overflow = ""; if (opener && opener.isConnected) opener.focus(); };
   const key = e => { if (e.key === "Escape") close(); };
   m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", title);
   m.innerHTML = `<div class="box picker"><div class="phead"><div class="row spread"><h2>${esc(title)}</h2><button type="button" class="btn sm" data-close>${multi ? "Cancel" : "Close"}</button></div>
       <input type="search" id="pq" placeholder="Search a deck, version or card…" autocomplete="off" aria-label="Search decks">
-      <div class="fchips">${DECK_FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div></div>
+      <div class="fchips">${deckFilters().map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div></div>
     <div class="pbody"></div>
     ${multi ? `<div class="pfoot"><span class="row"><button type="button" class="btn sm" data-all>Select shown</button><button type="button" class="btn sm" data-none>Clear</button></span><button type="button" class="btn primary" data-done></button></div>`
       : random ? `<div class="pfoot"><button type="button" class="btn" data-random>${ico("dice")} Surprise me</button></div>` : ""}</div>`;
@@ -944,10 +969,10 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
   const perDeck = list => [...groupBy(list, famOf).values()].flatMap(v => [...v].sort(versionOrder));
   const group = (name, list, fam) => list.length ? `<div class="pgroup">${name ? `<h3>${esc(name)}${fam && multi ? ` <button type="button" class="link" data-fam="${esc(fam)}">select all ${list.length}</button>` : ""}</h3>` : ""}<div class="pgrid">${list.map(multi ? item : one).join("")}</div></div>` : "";
   const draw = () => {
-    const f = DECK_FILTERS.find(x => x[0] === filter)[2];
-    shown = decks.filter(d => f(d) && deckMatch(d, query) !== null);
+    const f = deckFilters().find(x => x[0] === filter)[2];
+    shown = decks.filter(d => (query && filter === "mine" ? true : f(d)) && deckMatch(d, query) !== null);
     // decks whose own name matches come before decks that only contain a matching card
-    if (query) shown.sort((a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0));
+    if (query) shown.sort((a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0));
     let html;
     if (query) html = group("", multi ? shown : perDeck(shown));
     else if (!multi) {
@@ -995,7 +1020,7 @@ pages.decks = async (app) => {
   app.innerHTML = `
     <div class="deckbar"><input type="search" id="dq" placeholder="Search ${decks.length} decks…" autocomplete="off" aria-label="Search a deck, version or card">
       <button class="btn" id="dopt" aria-expanded="false" aria-controls="dopts">Filter</button><a class="btn primary" href="#/edit/">${ico("plus")} New</a></div>
-    <div id="dopts" class="dopts" hidden><div class="fchips">${DECK_FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div>
+    <div id="dopts" class="dopts" hidden><div class="fchips">${deckFilters().map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div>
       <label class="small muted">Sort <select id="dsort"><option value="rate">By tier</option><option value="name">By name</option><option value="mine">My best win rate</option><option value="played">My most played</option></select></label></div>
     ${decks.length ? `<div id="dlist"></div>`
       : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
@@ -1004,22 +1029,22 @@ pages.decks = async (app) => {
   const rateOf = m => m && m.ranked ? m.rate : -1; // no tier yet: at the end
   const drawList = () => {
     const box = $("#dlist", app); if (!box) return;
-    const list = decks.filter(d => DECK_FILTERS.find(x => x[0] === filter)[2](d) && deckMatch(d, query) !== null);
+    const list = decks.filter(d => deckFilters().find(x => x[0] === filter)[2](d) && deckMatch(d, query) !== null);
     const my = d => tally(mine.get(d.name) || []), rate = d => sort === "played" ? my(d).n : sort === "mine" ? my(d).rate ?? -1 : meta ? rateOf(meta.byDeck.get(d.name)) : lastRates[d.name] ?? -1;
     const byCard = d => query && deckMatch(d, query) ? 1 : 0; // decks found by their name come before those that only have the card
     const order = (a, b) => byCard(a) - byCard(b) || (sort === "name" ? 0 : rate(b) - rate(a));
-    const away = allDecks().filter(d => d.archived && deckMatch(d, query) !== null);
-    // two tabs: "My decks" (made by me, then the others' decks in my crate) and "Other decks"; a search or a filter shows everything
-    const made = d => !!d.creator && sameName(d.creator, player()), split = filter === "all" && !query;
-    const madeList = list.filter(made), crateList = list.filter(d => !made(d) && d.mine), others = list.filter(d => !made(d) && !d.mine);
-    const tab = LS.get("decks.tab", "mine") === "others" ? "others" : "mine";
+    const away = allDecks().filter(d => d.archived && !d.mine && deckMatch(d, query) !== null);
+    // two tabs. My decks: my crate (any deck I put in it), then the other decks I made. All decks: every deck. Searching looks in all of them.
+    const made = d => sameName(d.creator || "", player() || OWNER), split = filter === "all" && !query;
+    const crateList = list.filter(d => d.mine), madeList = list.filter(d => made(d) && !d.mine);
+    const tab = LS.get("decks.tab", "mine") === "mine" ? "mine" : "all";
     const plain = l => `<div class="decks">${[...l].sort(order).map(deckCardHtml).join("")}</div>`;
-    box.innerHTML = (!split ? (list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>')
-      : `<div class="seg dtabs" role="tablist"><button type="button" data-tab="mine" aria-pressed="${tab === "mine"}">My decks <small>${madeList.length + crateList.length}</small></button><button type="button" data-tab="others" aria-pressed="${tab === "others"}">Other decks <small>${others.length}</small></button></div>`
-        + (tab === "mine" ? `<h3 class="group">${ico("user")} Created by me <span class="muted small">${madeList.length}</span></h3>${madeList.length ? plain(madeList) : '<p class="small muted">Decks you create show here. <a href="#/edit/">Create one</a>, or copy a deck from Other decks.</p>'}
-            <h3 class="group">${ico("crate")} In my crate <span class="muted small">${crateList.length}</span> <button class="link" id="crate">change</button></h3>${crateList.length ? plain(crateList) : '<p class="small muted">Decks of others you add to your crate show here: open a deck and tap “Add to my crate”.</p>'}`
-          : plain(others)))
-      + (away.length ? `<details class="archived" ${query ? "open" : ""}><summary>${ico("files")} Archived <span class="muted small">${away.length}</span></summary>${away.map(d => `<div class="trow"><a class="dname" href="#/deck/${encodeURIComponent(d.name)}">${deckThumb(d.name)}<b>${esc(d.name)}</b></a><span class="grow"></span><button class="btn sm" data-restore="${esc(d.name)}">Restore</button></div>`).join("")}</details>` : "");
+    const awayHtml = away.length && !isMember() ? `<details class="archived" ${query ? "open" : ""}><summary>${ico("files")} Archived <span class="muted small">${away.length}</span></summary>${away.map(d => `<div class="trow"><a class="dname" href="#/deck/${encodeURIComponent(d.name)}">${deckThumb(d.name)}<b>${esc(d.name)}</b></a><span class="grow"></span><button class="btn sm" data-restore="${esc(d.name)}">Restore</button></div>`).join("")}</details>` : "";
+    box.innerHTML = !split ? (list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>') + awayHtml
+      : `<div class="seg dtabs" role="tablist"><button type="button" data-tab="mine" aria-pressed="${tab === "mine"}">My decks <small>${madeList.length + crateList.length}</small></button><button type="button" data-tab="all" aria-pressed="${tab === "all"}">All decks <small>${list.length}</small></button></div>`
+        + (tab === "mine" ? `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${crateList.length}</span> <button class="link" id="crate">change</button></h3>${crateList.length ? plain(crateList) : '<p class="small muted">Empty. Put the decks you want to play with in it: tap “change”, or “Add to my crate” on a deck’s page. Any deck can go in, whoever made it.</p>'}</section>
+            ${madeList.length ? `<h3 class="group">${ico("user")} Other decks I made <span class="muted small">${madeList.length}</span></h3>${plain(madeList)}` : crateList.some(made) ? "" : '<p class="small muted">Decks you make show here. <a href="#/edit/">Make one</a>, or open any deck and tap “Make my version”.</p>'}`
+          : decksByFamily(list, order) + awayHtml);
     $$("[data-filter]", app).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
     const opt = $("#dopt", app); opt.classList.toggle("on", filter !== "all" || sort !== "rate");
     const pick = $("#crate", app); if (pick) pick.onclick = chooseCrate;
@@ -1031,14 +1056,13 @@ pages.decks = async (app) => {
       const btn = $("#crate"), before = new Set(decks.filter(d => d.mine).map(d => d.name)); if (btn) btn.disabled = true;
       try {
         await saveCrate(set => { before.forEach(n => set.delete(n)); names.forEach(n => set.add(n)); }, "Update my crate");
-        for (const d of decks) d.mine = names.includes(d.name);
-        toast(`${names.length} deck${names.length === 1 ? "" : "s"} in your crate${cfg.token ? "" : ", on this device"}`); drawList();
+        toast(`${names.length} deck${names.length === 1 ? "" : "s"} in your crate${cfg.token || isMember() ? "" : ", on this device"}`); route(); return;
       } catch (e) { toast("Could not save your crate: " + e.message, true); }
       if (btn) btn.disabled = false;
     } });
   };
   if (decks.length) {
-    $("#dlist").onclick = async e => { // switch the version shown on a tile, in place
+    $("#dlist").onclick = async e => {
       const back = e.target.closest("[data-restore]");
       if (back) {
         if (needToken()) return;
@@ -1047,48 +1071,31 @@ pages.decks = async (app) => {
         catch (err) { toast("Could not save: " + err.message, true); back.disabled = false; }
         return;
       }
-      const b = e.target.closest("[data-ver]"); if (!b) return;
-      const d = deckByName(b.dataset.ver), box = document.createElement("template");
-      useVersion(d); box.innerHTML = deckCardHtml(d).trim();
-      const tile = box.content.firstChild; b.closest(".deckcard").replaceWith(tile); $(".vtabs .on", tile).focus(); fillLatest();
     };
     $("#dopt").onclick = e => { const box = $("#dopts"); box.hidden = !box.hidden; e.currentTarget.setAttribute("aria-expanded", !box.hidden); };
     $("#dq").oninput = e => { query = e.target.value; drawList(); };
     $("#dsort").onchange = e => { sort = e.target.value; drawList(); };
     $$("[data-filter]", app).forEach(b => b.onclick = () => { filter = b.dataset.filter; drawList(); });
   }
-  // One tile per deck. A deck with several versions shows one of them: the one used last, or one that matches the search or filter.
-  function decksByFamily(list, order, restLabel = "Other decks") {
-    // families in order (by their best version), each version its own tile, side by side; your versions in the crate block
-    const fams = [...groupBy(list, famOf).values()].map(v => ({ all: [...v].sort(versionOrder), key: [...v].sort((a, b) => order(a, b))[0] }));
+  // One tile per version, the versions of a deck side by side; decks in order of their best version.
+  function decksByFamily(list, order) {
+    const fams = [...groupBy(list, d => famOf(d).toLowerCase()).values()].map(v => ({ all: [...v].sort(versionOrder), key: [...v].sort((a, b) => order(a, b))[0] }));
     fams.sort((a, b) => order(a.key, b.key) || famOf(a.key).localeCompare(famOf(b.key)));
-    const tiles = pick => fams.flatMap(f => f.all.filter(pick));
-    const html = list => `<div class="decks">${list.map(deckCardHtml).join("")}</div>`;
-    const own = tiles(d => d.mine), rest = tiles(d => !d.mine);
-    if (!own.length) return (decks.some(d => d.mine) || query ? "" : `<button class="btn cratehint" id="crate">${ico("crate")} Add decks to my crate</button>`) + html(rest);
-    // your decks in one block (no mark on each deck), then the others
-    return `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${own.length}</span> <button class="link" id="crate">change</button></h3>${html(own)}</section>${rest.length ? `<h3 class="group">${restLabel}</h3>${html(rest)}` : ""}`;
+    return `<div class="decks">${fams.flatMap(f => f.all).map(deckCardHtml).join("")}</div>`;
   }
-  const myScore = d => mine.has(d.name) ? ` <span title="Your duels with this deck: wins–losses">you <b>${score(tally(mine.get(d.name)))}</b></span>` : "";
+  // Every tile has the same places, filled or not: picture, name, version, maker, and the tier letter in the corner of the picture
   function deckCardHtml(d) {
-      const issues = validate(d), id = coverOf(d), why = deckMatch(d, query);
-      // one tile per version: the family's picture, the version's own picture small in the corner, its name under the deck's
-      const several = versionsOf(d).length > 1, own = d.mine ? "mine" : "", link = `href="#/deck/${encodeURIComponent(d.name)}"`;
-      return `<a class="deckcard ${several ? "ver" : ""} ${own}" ${link}>
-        <span class="artwrap">${deckArt(d)}</span>
-        <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>${verBadge(d)}
-          <span class="res"><span data-latest="${esc(d.name)}"><span class="muted">…</span></span>${myScore(d)}</span>
-          <span class="meta">${d.creator && d.creator !== player() ? `<span class="by">${playerPic(d.creator, "tiny")}${esc(d.creator)}</span>` : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${ico("alert")} ${issues.length}</span>` : ""}<span class="fmt" title="${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side">${esc(why ? "has " + why : d.format && d.format !== usualFormat() ? formatOf(d)?.name || d.format : "")}</span></span></span>
+      const issues = validate(d), why = deckMatch(d, query), fmt = why ? "has " + why : d.format && d.format !== usualFormat() ? formatOf(d)?.name || d.format : "";
+      return `<a class="deckcard" href="#/deck/${encodeURIComponent(d.name)}">
+        <span class="artwrap">${deckArt(d)}<span class="tier1" data-latest="${esc(d.name)}">${NO_TIER}</span></span>
+        <span class="info"><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span>${verBadge(d) || '<span class="vbadge">&nbsp;</span>'}
+          <span class="meta"><span class="by">${d.creator ? playerPic(d.creator, "tiny") + esc(d.creator) : "&nbsp;"}</span>${d.newer || d.kept ? `<span title="${d.kept ? "Its maker deleted this deck; you keep your list" : "Its maker has a newer list"}">${ico("alert")}</span>` : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${ico("alert")} ${issues.length}</span>` : ""}${fmt ? `<span class="fmt">${esc(fmt)}</span>` : ""}${d.mine && !(filter === "all" && !query && LS.get("decks.tab", "mine") === "mine") ? `<span class="incrate" title="In my crate">${ico("crate")}</span>` : ""}</span></span>
       </a>`;
   }
-  // place in the meta, filled in once the tests have loaded
+  // tier in the meta, filled in once the tests have loaded
   function fillLatest() {
     if (!meta) return;
-    $$("[data-latest]", app).forEach(el => {
-      const m = meta.byDeck.get(el.dataset.latest);
-      el.innerHTML = m && m.ranked ? `${tierBadge(m)} <b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank}</span>` : '<span class="muted" title="Not ranked in the meta yet">meta –</span>';
-      if (m && m.ranked) el.title = `Meta: average win rate against ${m.opp.length} decks, number ${m.rank} of ${meta.ranked}`;
-    });
+    $$("[data-latest]", app).forEach(el => { const m = meta.byDeck.get(el.dataset.latest); el.innerHTML = m && m.ranked ? tierBadge(m) : NO_TIER; });
   }
   drawList();
   meta = await loadMeta().catch(() => null);
@@ -1101,7 +1108,7 @@ pages.edit = async (app, name) => {
   if (Store.treePromise || !Store.tree || Date.now() - Store.treeAt > 60000) { await (Store.treePromise || repoTree(true)).catch(() => {}); Store.decks = null; }
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const existing = name ? deckByName(name) : null;
-  if (existing && isMember() && existing.creator !== player()) { app.innerHTML = `<div class="panel empty">This deck is ${esc(existing.creator || OWNER)}'s. <button class="btn" id="copydeck">${ico("files")} Copy to my decks</button> and edit the copy.</div>`; $("#copydeck").onclick = () => copyToMine(existing); return; }
+  if (existing && !canEdit(existing)) { app.innerHTML = `<div class="panel empty"><p>This deck is ${esc(existing.creator || OWNER)}'s. Make your own version and change that one.</p><button class="btn primary" id="copydeck">${ico("files")} Make my version</button></div>`; $("#copydeck").onclick = () => makeVersion(existing); return; }
   if (name && !existing) { app.innerHTML = `<div class="panel empty">Deck “${esc(name)}” not found.</div>`; return; }
   const d = existing ? JSON.parse(JSON.stringify(existing)) : { name: "", format: (Store.formats[0] || {}).id || "", main: [], extra: [], side: [] };
   let dirty = false, query = "", filter = "all";
@@ -1111,18 +1118,16 @@ pages.edit = async (app, name) => {
     <div class="head" style="margin-bottom:10px">
       <div class="row"><span id="coverbox"></span>
         <label class="field">Deck name<input id="dname" type="text" value="${esc(d.name)}" placeholder="my-deck" ${existing ? "disabled" : ""}></label>
-        <label class="field" title="Who made the deck">Creator<input id="dcreator" list="creatorlist" value="${esc(d.creator || (existing ? "" : player() || ""))}" placeholder="e.g. Paul"><datalist id="creatorlist">${[...new Set(["Paul", "Claude", ...Store.decks.map(x => x.creator).filter(Boolean)])].map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
+        ${isMember() ? "" : `<label class="field" title="Who made the deck">Creator<input id="dcreator" type="text" list="creatorlist" value="${esc(d.creator || (existing ? "" : player() || ""))}" placeholder="e.g. Paul"><datalist id="creatorlist">${[...new Set(["Paul", "Claude"])].map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>`}
         <label class="field">Format<select id="dformat"><option value="">(none)</option>${Store.formats.map(f => `<option value="${esc(f.id)}" ${f.id === d.format ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
-        <details class="vedit"><summary>Version${d.family || d.variant || d.tweak ? `: ${esc([d.family, d.era, d.variant, d.tweak].filter(Boolean).join(" · "))}` : ""}</summary><div class="vform">
-          <label class="field" title="Decks with the same family are versions of one deck">Family<input data-v="family" list="famlist" value="${esc(d.family)}" placeholder="${esc(d.name || "e.g. volcanic")}"></label>
-          <label class="field" title="Period of the deck. Empty: taken from the format">Era<input data-v="era" value="${esc(d.era)}" placeholder="${esc(eraOf(d) || "e.g. 2011")}"></label>
-          <label class="field" title="A twist on the deck, e.g. Hero vs pure">Variant<input data-v="variant" value="${esc(d.variant)}" placeholder="standard"></label>
-          <label class="field" title="A slight change, e.g. more traps">Tweak<input data-v="tweak" value="${esc(d.tweak)}" placeholder="base"></label>
+        <details class="vedit" ${d.variant ? "open" : ""}><summary>Version of a deck</summary><div class="vform">
+          <label class="field" title="Decks with the same name here are versions of one deck">Deck<input data-v="family" list="famlist" value="${esc(d.family)}" placeholder="${esc(d.name || "e.g. volcanic")}"></label>
+          <label class="field" title="What this version is called on the deck's page">Version name<input data-v="variant" maxlength="40" value="${esc(d.variant)}" placeholder="Standard"></label>
           <datalist id="famlist">${[...new Set(Store.decks.map(famOf))].sort().map(f => `<option value="${esc(f)}">`).join("")}</datalist></div></details>
       </div>
       <div class="row">
         <button class="btn" id="import">Import list</button>
-        ${existing ? `<a class="btn" href="#/deck/${encodeURIComponent(d.name)}">Cancel</a><button class="btn" id="dup">Duplicate</button><button class="btn danger" id="del">Delete</button>` : ""}
+        ${existing ? `<a class="btn" href="#/deck/${encodeURIComponent(d.name)}">Cancel</a><button class="btn danger" id="del">Delete</button>` : ""}
         <button class="btn primary" id="save">Save deck</button>
       </div>
     </div>
@@ -1194,7 +1199,7 @@ pages.edit = async (app, name) => {
   $$("input[name=flt]").forEach(r => r.onchange = () => { filter = r.value; drawResults(); });
   $("#dformat").onchange = e => { d.format = e.target.value; dirty = true; drawDeck(); drawResults(); };
   $$("[data-v]").forEach(i => i.oninput = () => { d[i.dataset.v] = i.value.trim(); dirty = true; });
-  $("#dcreator").oninput = e => { d.creator = e.target.value.trim(); dirty = true; };
+  if ($("#dcreator")) $("#dcreator").oninput = e => { d.creator = e.target.value.trim(); dirty = true; };
   $("#import").onclick = () => { $("#importbox").hidden = false; $("#importtext").focus(); };
   $("#cancelimport").onclick = () => $("#importbox").hidden = true;
   $("#doimport").onclick = () => {
@@ -1209,7 +1214,7 @@ pages.edit = async (app, name) => {
     if (needToken()) return;
     const nm = existing ? d.name : slug($("#dname").value);
     if (!nm) { toast("Give the deck a name", true); return; }
-    if (!existing && deckByName(nm)) { toast(`A deck called “${nm}” already exists`, true); return; }
+    if (!existing && await nameTaken(nm)) { toast(`A deck called “${nm}” already exists`, true); return; }
     const btn = $("#save"); btn.disabled = true; btn.textContent = "Saving…";
     try {
       d.name = nm;
@@ -1223,28 +1228,15 @@ pages.edit = async (app, name) => {
   };
   if (existing) {
     $("#del").onclick = async () => {
-      if (isMember()) { if (!confirm(`Delete your deck “${d.name}”?`)) return;
-        try { await relay("/deck/" + encodeURIComponent(d.name), { method: "DELETE" }); RELAY.data = null; Store.decks = Store.all = null; dirty = false; toast("Deleted " + d.name); location.hash = "#/decks"; }
+      if (isMember()) { if (!confirm(`Delete your deck “${d.name}”? Players who have it in their crate keep it there.`)) return;
+        try { if (existing.mine) await saveCrate(x => x.delete(d.name), ""); await relay("/deck/" + encodeURIComponent(d.name), { method: "DELETE" }); RELAY.data = null; Store.decks = Store.all = null; dirty = false; toast("Deleted " + d.name); location.hash = "#/decks"; }
         catch (err) { toast("Delete failed: " + err.message, true); } return; }
-      if (needToken() || !confirm(`Delete deck “${d.name}”? Results of past tests stay.`)) return;
+      if (needToken() || !confirm(`Delete deck “${d.name}”? Results of past tests stay, and players who have it in their crate keep it there.`)) return;
       try {
         for (const ext of [".ydk", ".txt", ".brain.json"]) await deleteFile(`decks/${d.name}${ext}`, `Delete deck ${d.name}`);
-        if (existing.archived) await setArchived(existing, false);
+        if (existing.archived) await setArchived(existing, false); else if (existing.mine) await saveCrate(x => x.delete(d.name), `Take ${d.name} out of my crate`);
         Store.decks = null; dirty = false; toast("Deleted " + d.name); location.hash = "#/decks";
       } catch (err) { toast("Delete failed: " + err.message, true); }
-    };
-    $("#dup").onclick = async () => {
-      if (isMember()) return copyToMine(d);
-      if (needToken()) return;
-      const nm = slug(prompt("Name for the copy:", d.name + "-v2") || "");
-      if (!nm) return;
-      if (deckByName(nm)) { toast("That name is taken", true); return; }
-      try {
-        const copy = { ...d, name: nm, family: famOf(d), parent: d.name };
-        await putFile(`decks/${nm}.ydk`, toYdk(copy), `Add deck ${nm} (copy of ${d.name})`);
-        await putFile(`decks/${nm}.txt`, toTxt(copy), `Add decklist ${nm}`);
-        Store.decks = null; toast("Created " + nm); location.hash = "#/edit/" + encodeURIComponent(nm);
-      } catch (err) { toast("Copy failed: " + err.message, true); }
     };
   }
   drawResults(); drawDeck();
@@ -1252,56 +1244,18 @@ pages.edit = async (app, name) => {
 
 // ------------------------------------------------------------------ versions tab
 async function versionsTab(el, d) {
-  const vs = versionsOf(d), others = vs.filter(x => x !== d);
-  const eras = [...new Set(vs.map(eraOf))];
-  const chip = x => `<a class="vchip ${x === d ? "on" : ""}" href="#/deck/${encodeURIComponent(x.name)}?tab=versions" title="${esc(x.name)}">${esc(x.tweak || "base")}</a>`;
-  const tree = eras.map(e => { const inEra = vs.filter(x => eraOf(x) === e);
-    return `<div class="vera"><b>${esc(e || "no era")}</b>${[...new Set(inEra.map(variantOf))].map(v => `<div class="vvar"><span>${esc(v)}</span><div class="vlist">${inEra.filter(x => variantOf(x) === v).map(chip).join("")}</div></div>`).join("")}</div>`; }).join("");
-  const def = others.find(x => x.name === d.parent) || vs.find(x => x.name === d.parent) || others[0];
-  el.innerHTML = `<div class="grid2">
-    <div class="panel"><h3>${esc(famOf(d))}: versions</h3><div class="vtree">${tree}</div>
-      <p class="small muted">Three levels: <b>era</b> (e.g. 2011 vs 2015), <b>variant</b> – a twist like Hero Volcanic vs pure Volcanic – and <b>tweak</b>, a slight change like more traps. Each version is its own deck.</p>
-      ${vs.length > 1 ? `<a class="btn primary" href="#/test?decks=${encodeURIComponent(vs.map(x => x.name).join(","))}">${ico("test")} Compare all ${vs.length} versions</a>` : ""}</div>
-    <div class="panel"><h3>New version of ${esc(d.name)}</h3>
-      <div class="vform">
-        <label class="field">What changes<select id="vlevel"><option value="tweak">Tweak – a slight change</option><option value="variant">Variant – a twist</option><option value="era">Era – another period</option></select></label>
-        <label class="field">Label<input id="vlabel" type="text" placeholder="e.g. more traps"></label>
-        <label class="field" id="vfmtw" hidden>Format<select id="vfmt"><option value="">(none)</option>${Store.formats.map(f => `<option value="${esc(f.id)}" ${f.id === d.format ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
-        <label class="field">Deck name<input id="vname" type="text"></label>
-        <button class="btn primary" id="vcreate">Create and edit</button>
-      </div><p class="small muted">The new version starts as a copy of this one, then opens in the editor.</p></div></div>
+  const vs = versionsOf(d), others = vs.filter(x => x.name !== d.name);
+  const row = x => { const n = x.name === d.name ? 0 : diffCount(x, d);
+    return `<a class="vrow ${x.name === d.name ? "on" : ""}" href="#/deck/${encodeURIComponent(x.name)}?tab=versions" title="${esc(x.name)}">${deckThumbOwn(x)}<span class="grow"><b>${esc(versionLabel(x))}</b><small>${x.creator ? `by ${esc(x.creator)}` : "&nbsp;"}</small></span>
+      <small>${x.name === d.name ? "this one" : n ? `${n} card${n > 1 ? "s" : ""} different` : "same cards"}</small><span class="incrate">${x.mine ? `<span title="In my crate">${ico("crate")}</span>` : ""}</span></a>`; };
+  const def = others.find(x => x.name === d.parent) || others[0];
+  el.innerHTML = `<div class="panel"><div class="row spread"><h3 style="margin:0">${esc(famOf(d))}: ${vs.length} version${vs.length > 1 ? "s" : ""}</h3><button class="btn" id="vnew">${ico("files")} Make my version</button></div>
+      <div class="vrows">${vs.map(row).join("")}</div>
+      ${vs.length > 1 && !isMember() ? `<a class="btn" href="#/test?decks=${encodeURIComponent(vs.filter(x => !x.kept).map(x => x.name).join(","))}">${ico("test")} Test them against the field</a>` : ""}</div>
     ${others.length ? `<div class="panel" style="margin-top:12px"><div class="row spread"><h3 style="margin:0">Card differences</h3>
-      <div class="vcmp">${others.map(x => `<button type="button" class="vpick" data-cmp="${esc(x.name)}" title="${esc(x.name)}">${deckThumb(x.name)}${esc(versionLabel(x))}</button>`).join("")}</div></div><div id="vdiff"></div></div>
+      <div class="vcmp">${others.map(x => `<button type="button" class="vpick" data-cmp="${esc(x.name)}" title="${esc(x.name)}">${deckThumbOwn(x)}${esc(versionLabel(x))}</button>`).join("")}</div></div><div id="vdiff"></div></div>
     <div class="panel" style="margin-top:12px"><h3>Results side by side</h3><div id="vres"><p class="muted">Loading results…</p></div></div>` : ""}`;
-  const placeholders = { tweak: "e.g. more traps", variant: "e.g. Hero, pure", era: "e.g. 2011" };
-  const suggest = () => {
-    const lvl = $("#vlevel").value, lab = $("#vlabel").value.trim();
-    $("#vlabel").placeholder = placeholders[lvl]; $("#vfmtw").hidden = lvl !== "era";
-    const era = lvl === "era" ? lab : eraOf(d), variant = lvl === "variant" ? lab : lvl === "era" ? d.variant : d.variant, tweak = lvl === "tweak" ? lab : "";
-    let nm = slug([famOf(d), era, variant, tweak].filter(Boolean).join(" ")) || d.name + "-v2", base = nm, i = 2;
-    while (deckByName(nm)) nm = base + "-" + i++;
-    $("#vname").value = nm;
-  };
-  $("#vlevel").onchange = suggest; $("#vlabel").oninput = suggest; suggest();
-  $("#vcreate").onclick = async () => {
-    if (needToken()) return;
-    const lvl = $("#vlevel").value, lab = $("#vlabel").value.trim(), nm = slug($("#vname").value);
-    if (!lab) return toast("Give the version a label", true);
-    if (!nm || deckByName(nm)) return toast("Pick another deck name", true);
-    const v = { ...d, name: nm, family: famOf(d), parent: d.name, era: eraOf(d), main: [...d.main], extra: [...d.extra], side: [...d.side] };
-    if (lvl === "era") { v.era = lab; v.tweak = ""; v.format = $("#vfmt").value; }
-    else if (lvl === "variant") { v.variant = lab; v.tweak = ""; }
-    else v.tweak = lab;
-    $("#vcreate").disabled = true;
-    try {
-      await putFile(`decks/${nm}.ydk`, toYdk(v), `Add deck ${nm} (new version of ${d.name})`);
-      await putFile(`decks/${nm}.txt`, toTxt(v), `Add decklist ${nm}`);
-      // copy the parent's per-deck card data (the old rule-based player's, frozen): the network reads it, so versions are compared on equal terms
-      const brain = d.hasBrain ? await loadBrain(d.name) : null;
-      if (brain) await putFile(`decks/${nm}.brain.json`, JSON.stringify({ ...brain, deck: nm, from: d.name }, null, 1) + "\n", `Card data for ${nm} (from ${d.name})`);
-      Store.decks = null; toast("Created " + nm + " – now edit the cards"); location.hash = "#/edit/" + encodeURIComponent(nm);
-    } catch (e) { toast("Could not create: " + e.message, true); $("#vcreate").disabled = false; }
-  };
+  $("#vnew").onclick = () => makeVersion(d);
   if (!others.length) return;
   let cmp = def.name;
   const drawDiff = () => {
@@ -1321,7 +1275,7 @@ async function versionsTab(el, d) {
   const names = new Set(vs.map(x => x.name));
   let best = null, bestN = 0;
   for (const r of loaded) { const n = (r.ranking || []).filter(x => names.has(x.deck)).length; if (n > bestN) { best = r; bestN = n; } }
-  if (!best || bestN < 2) { $("#vres").innerHTML = `<p class="muted">No test with two or more of these versions yet.</p><a class="btn" href="#/test?decks=${encodeURIComponent(vs.map(x => x.name).join(","))}">${ico("test")} Compare the versions</a>`; return; }
+  if (!best || bestN < 2) { $("#vres").innerHTML = `<p class="muted">No test with two or more of these versions yet.</p>`; return; }
   const rows = best.ranking.filter(x => names.has(x.deck));
   const top = Math.max(...rows.map(x => x.win_rate));
   $("#vres").innerHTML = `<div class="small muted" style="margin-bottom:6px">From <a href="#/run/${encodeURIComponent(best.id)}">${esc(best.name)}</a> · ${fmtDate(best.created)} · ${bestN} of ${vs.length} versions</div>
@@ -1339,16 +1293,27 @@ pages.deck = async (app, name, params) => {
   const issues = validate(d);
   app.innerHTML = `<div class="head" style="margin-bottom:8px"><div class="deckhead">${coverButton(d)}<div><h1>${esc(d.name)}</h1>
       <div class="muted small">${versionsOf(d).length > 1 || d.family ? `<a href="${link("versions")}">${esc(famOf(d))}: ${esc(versionLabel(d))}</a> · ` : ""}${d.creator ? `by ${esc(d.creator)} · ` : ""}${d.format ? esc(formatOf(d)?.name || d.format) : "no format"} · ${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${issues.length} issue${issues.length > 1 ? "s" : ""}</span>` : '<span class="pos">legal</span>'}</div><div class="small" id="dtier">&nbsp;</div></div></div>
-    <div class="row deckbtns"><button class="btn" id="crate"></button>${isMember() && d.creator !== player() ? `<button class="btn" id="copydeck">${ico("files")} Copy to my decks</button>` : `<a class="btn" href="#/edit/${encodeURIComponent(d.name)}">${ico("edit")} Edit</a>`}${isMember() ? "" : '<button class="btn" id="archive"></button>'}<a class="btn primary" href="#/play?deck=${encodeURIComponent(d.name)}">${ico("play")} Play</a></div></div>
+    <div class="row deckbtns"><button class="btn" id="crate"></button><button class="btn" id="copydeck">${ico("files")} Make my version</button>${canEdit(d) ? `<a class="btn" href="#/edit/${encodeURIComponent(d.name)}">${ico("edit")} Edit</a>${isMember() ? "" : '<button class="btn" id="archive"></button>'}` : ""}</div></div>
     ${versionTabs(d, x => `#/deck/${encodeURIComponent(x.name)}${tab === "deck" ? "" : "?tab=" + tab}`)}
-    <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My duels</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
+    <nav class="tabs"><a href="${link("deck")}" class="${tab === "deck" ? "on" : ""}">Deck</a><a href="${link("duels")}" class="${tab === "duels" ? "on" : ""}">My results</a><a href="${link("stats")}" class="${tab === "stats" ? "on" : ""}">Meta</a><a href="${link("versions")}" class="${tab === "versions" ? "on" : ""}">Versions${versionsOf(d).length > 1 ? ` (${versionsOf(d).length})` : ""}</a></nav>
     <div id="tab"></div>`;
-  if (d.archived) $(".head", app).insertAdjacentHTML("afterend", `<div class="notice" id="archnote">${ico("archive")} This deck is archived: it is left out of the deck lists and the meta.</div>`);
+  if (d.archived && d.mine) $(".head", app).insertAdjacentHTML("afterend", `<div class="notice">${ico("archive")} ${esc(d.creator || OWNER)} put this deck away; you keep it in your crate.</div>`);
+  else if (d.archived) $(".head", app).insertAdjacentHTML("afterend", `<div class="notice" id="archnote">${ico("archive")} This deck is archived: it is left out of the deck lists and the meta.</div>`);
   else loadMeta().then(meta => {
     const m = meta.byDeck.get(d.name), box = $("#dtier", app); if (!box || !m) return;
     box.innerHTML = m.ranked ? `${tierBadge(m)} <b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank} of ${meta.ranked}${m.changed ? " · list changed since" : ""}</span>` : '<span class="muted">Not ranked in the meta yet</span>';
   }).catch(() => {});
-  if ($("#copydeck")) $("#copydeck").onclick = () => copyToMine(d);
+  $("#copydeck").onclick = () => makeVersion(d);
+  if (d.kept || d.newer) {
+    const by = esc(d.creator || "its maker"), diff = d.newer ? diffCount(d.newer, d) : 0;
+    $(".head", app).insertAdjacentHTML("afterend", `<div class="notice info" id="keptnote">${d.kept ? `${by} deleted this deck. You keep the list you added to your crate.`
+      : `${by} changed this deck since you added it to your crate${diff ? ` (${diff} card${diff > 1 ? "s" : ""})` : ""}. This is the list you added.<div class="row" style="margin-top:8px"><button class="btn sm" id="seenew">See the changes</button><button class="btn sm" id="takenew">Take the new list</button></div><div id="newdiff"></div>`}</div>`);
+    if (d.newer) {
+      $("#seenew").onclick = () => { const x = deckDiff(d.newer, d), g = (l, cls) => `<div class="diffgrid">${l.map(y => tile(y.id, { badge: (y.n > 0 ? "+" : "−") + Math.abs(y.n), badgeCls: cls })).join("")}</div>`;
+        $("#newdiff").innerHTML = x.length ? g(x.filter(y => y.n > 0), "pos") + g(x.filter(y => y.n < 0), "neg") : '<p class="small">Only the side deck, the order or the format changed.</p>'; $$("#newdiff .tile").forEach(t => t.onclick = () => showCard(+t.dataset.id)); };
+      $("#takenew").onclick = async e => { e.target.disabled = true; try { await saveCrate(() => {}, `Newer list of ${d.name} in my crate`, d.name); toast("Your crate has the new list"); route(); } catch (err) { toast("Could not save: " + err.message, true); e.target.disabled = false; } };
+    }
+  }
   const archBtn = $("#archive") || document.createElement("button");
   archBtn.innerHTML = ico("archive") + (d.archived ? " Restore" : " Archive");
   archBtn.title = d.archived ? "Put it back in the deck lists" : "Put this deck away; you can restore it at any time";
@@ -1359,17 +1324,18 @@ pages.deck = async (app, name, params) => {
     catch (e) { toast("Could not save: " + e.message, true); archBtn.disabled = false; }
   };
   const crateBtn = $("#crate");
-  if (d.archived) crateBtn.hidden = true;
+  if (d.archived && !d.mine) crateBtn.hidden = true;
   const drawCrate = () => { crateBtn.innerHTML = ico("crate") + (d.mine ? " In my crate" : " Add to my crate"); crateBtn.title = d.mine ? "Tap to take it out" : ""; crateBtn.classList.toggle("mine", d.mine); };
   drawCrate();
   crateBtn.onclick = async () => {
     const mine = !d.mine; crateBtn.disabled = true;
-    try { await saveCrate(set => mine ? set.add(d.name) : set.delete(d.name), mine ? `Add ${d.name} to my crate` : `Take ${d.name} out of my crate`); d.mine = mine; drawCrate(); toast((mine ? "Added to your crate" : "Taken out of your crate") + (cfg.token ? "" : ", on this device")); }
+    if (!mine && d.kept && !confirm(`${d.creator || "Its maker"} deleted this deck: if you take it out of your crate, it is gone. Take it out?`)) { crateBtn.disabled = false; return; }
+    try { await saveCrate(set => mine ? set.add(d.name) : set.delete(d.name), mine ? `Add ${d.name} to my crate` : `Take ${d.name} out of my crate`); toast((mine ? "Added to your crate" : "Taken out of your crate") + (cfg.token || isMember() ? "" : ", on this device")); if (d.kept) location.hash = "#/decks"; else route(); return; }
     catch (e) { toast("Could not save: " + e.message, true); }
     crateBtn.disabled = false;
   };
-  $("#cover").onclick = () => {
-    if (needToken()) return;
+  if ($("#cover")) $("#cover").onclick = () => {
+    if (!isMember() && needToken()) return;
     pickCover(d, async id => {
       const btn = $("#cover"); btn.disabled = true;
       try {
@@ -1387,7 +1353,7 @@ pages.deck = async (app, name, params) => {
   } else if (tab === "duels") {
     const show = async () => {
       const duels = (await loadDuels()).filter(x => x.me === name);
-      if (!duels.length) { el.innerHTML = `<div class="panel empty">You haven't finished a duel with this deck yet.<p><a class="btn primary" href="#/play?deck=${encodeURIComponent(name)}">${ico("run")} Play it</a></p></div>`; return; }
+      if (!duels.length) { el.innerHTML = `<div class="panel empty">You haven't finished a duel with this deck yet.</div>`; return; }
       duelsView(el, duels, [["ai", "Against"]], show);
       const cur = duels.filter(x => x.list === deckSig(d));
       if (cur.length !== duels.length) el.insertAdjacentHTML("afterbegin", `<div class="notice">With the current list: ${cur.length ? `<b>${score(tally(cur))}</b> (${pct(tally(cur).rate, 0)})` : "no duels yet"}. The numbers below also count duels with earlier versions of the list.</div>`);
@@ -1397,7 +1363,7 @@ pages.deck = async (app, name, params) => {
     el.innerHTML = '<p class="muted">Loading results…</p>';
     const meta = await loadMeta(), m = meta.byDeck.get(name) || { opp: [] }, rows = [];
     for (const r of await Promise.all((await loadRunList()).map(id => loadSummary(id).catch(() => null)))) if (r && r.ranking.some(x => x.deck === name)) rows.push(r);
-    const test = `<a class="btn" href="#/test?deck=${encodeURIComponent(name)}">${ico("test")} Test this deck</a>`;
+    const test = isMember() || d.kept ? "" : `<a class="btn" href="#/test?deck=${encodeURIComponent(name)}">${ico("test")} Test this deck</a>`;
     if (!rows.length) { el.innerHTML = `<div class="panel empty">This deck has not been tested against the others yet.<p>${test}</p></div>`; return; }
     el.innerHTML = `${m.opp.length ? `<div class="panel"><div class="row spread"><div class="stats"><div class="stat"><b>${pct(m.rate)}</b><span>average win rate</span></div><div class="stat"><b>${m.ranked ? `#${m.rank} of ${meta.ranked}` : "–"}</b><span>${m.ranked ? "in the meta" : "not ranked yet"}</span></div>
         <div class="stat"><b>${m.opp.filter(o => o.rate > 0.5).length}–${m.opp.filter(o => o.rate <= 0.5).length}</b><span>good–bad matchups</span></div></div>${test}</div>
@@ -1456,7 +1422,7 @@ function deckStats(el, run, name) {
 
 pages.test = async (app, _, params) => {
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
-  const decks = Store.decks;
+  const decks = Store.decks.filter(d => !d.kept && !d.archived);
   const preList = (params.get("decks") || "").split(",").filter(n => decks.some(d => d.name === n));
   const pre = params.get("deck") || preList[0];
   const tested0 = preList.length ? preList : pre ? [pre] : [];
@@ -2413,7 +2379,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instal
 async function saveMine(d, existing, rawName, done) {
   const nm = existing ? d.name : slug(rawName || "");
   if (!nm) { toast("Give the deck a name", true); return; }
-  if (!existing && deckByName(nm)) { toast(`A deck called “${nm}” already exists`, true); return; }
+  if (!existing && await nameTaken(nm)) { toast(`A deck called “${nm}” already exists`, true); return; }
   const btn = $("#save"); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
   try {
     d.name = nm; d.creator = player();
@@ -2423,13 +2389,43 @@ async function saveMine(d, existing, rawName, done) {
     toast("Saved " + nm); location.hash = "#/deck/" + encodeURIComponent(nm);
   } catch (err) { toast("Save failed: " + err.message, true); if (btn) { btn.disabled = false; btn.textContent = "Save deck"; } }
 }
-async function copyToMine(d) {
-  const nm = slug(prompt("Name for your copy:", `${d.name}-${slug(player())}`) || "");
-  if (!nm) return;
-  if (deckByName(nm)) { toast("That name is taken", true); return; }
-  const copy = { ...d, name: nm, family: famOf(d), parent: d.name, creator: player(), variant: d.variant || "", mine: false };
-  try { await relay("/deck", { method: "PUT", body: { name: nm, text: toYdk(copy) } }); RELAY.data = null; Store.decks = Store.all = null; toast("Copied: " + nm); location.hash = "#/edit/" + encodeURIComponent(nm); }
-  catch (err) { toast("Copy failed: " + err.message, true); }
+// is there a deck with this name already? Asked to the newest saved data: two players may make one at the same time
+async function nameTaken(nm) {
+  if (deckByName(nm)) return true;
+  if (((await relayData(true)).decks || []).some(x => x.file === nm)) return true;
+  await repoTree(true).catch(() => {}); return !!(await getFile(`decks/${nm}.ydk`).catch(() => null));
+}
+// Everyone makes a new version the same way: a copy of a deck under their own name, opened in the editor
+function makeVersion(d) {
+  if (!isMember() && needToken()) return;
+  const m = document.createElement("div"), me = player() || OWNER, used = new Set(versionsOf(d).map(x => variantOf(x).toLowerCase()));
+  let def = `${me}'s version`, i = 2; while (used.has(def.toLowerCase())) def = `${me}'s version ${i++}`;
+  const close = () => { m.remove(); document.removeEventListener("keydown", key); }, key = e => { if (e.key === "Escape") close(); };
+  m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Make my version");
+  m.innerHTML = `<div class="box one"><form><h2>Make my version</h2><p class="small muted">A copy of ${esc(deckTitle(d))} (${esc(versionLabel(d))}) that is yours to change. It shows with the other versions of the deck, and in My decks.</p>
+    <label class="field">Name of your version<input id="mvname" type="text" maxlength="40" required value="${esc(def)}" placeholder="e.g. more traps"></label>
+    <p class="small neg" id="mverr" role="alert"></p><div class="row"><button class="btn primary">Make it and edit</button><button type="button" class="btn" data-close>Cancel</button></div></form></div>`;
+  m.onclick = e => { if (e.target === m || e.target.closest("[data-close]")) close(); };
+  document.addEventListener("keydown", key); document.body.appendChild(m); $("#mvname", m).select();
+  $("form", m).onsubmit = async e => {
+    e.preventDefault(); const label = $("#mvname", m).value.replace(/\s+/g, " ").trim(), err = t => { $("#mverr", m).textContent = t; }, btn = $("button.primary", m);
+    if (!label) return err("Give your version a name.");
+    if (used.has(label.toLowerCase())) return err("This deck already has a version with that name.");
+    btn.disabled = true; err("");
+    try {
+      const base = slug(`${famOf(d)} ${label}`.replace(/['’]/g, "")).slice(0, 46) || slug(d.name + "-2"); let nm = base, k = 2; while (await nameTaken(nm)) nm = `${base}-${k++}`;
+      const copy = { ...d, name: nm, family: famOf(d), variant: label, parent: d.name, creator: me };
+      if (isMember()) { await relay("/deck", { method: "PUT", body: { name: nm, text: toYdk(copy) } }); RELAY.data = null; }
+      else {
+        await putFile(`decks/${nm}.ydk`, toYdk(copy), `Add deck ${nm} (version of ${d.name})`);
+        await putFile(`decks/${nm}.txt`, toTxt(copy), `Add decklist ${nm}`);
+        // copy the parent's per-deck card data (the old rule-based player's, frozen): the network reads it, so versions are compared on equal terms
+        const brain = d.hasBrain ? await loadBrain(d.name) : null;
+        if (brain) await putFile(`decks/${nm}.brain.json`, JSON.stringify({ ...brain, deck: nm, from: d.name }, null, 1) + "\n", `Card data for ${nm} (from ${d.name})`);
+      }
+      Store.decks = null; close(); toast("Your version is ready: now change the cards"); location.hash = "#/edit/" + encodeURIComponent(nm);
+    } catch (x) { err("Could not make it: " + x.message); btn.disabled = false; }
+  };
 }
 // ------------------------------------------------------------------ the Meta page for the other players
 // The current meta only (with where it comes from), and a test of one of their decks against it, played in their own browser
@@ -2521,7 +2517,7 @@ async function relay(path, { method = "GET", body } = {}) {
 // everything the players shared: { decks: [{ player, file, text }], crates: { name: [...] }, duels: [...] }
 async function relayData(force = false) {
   if (RELAY.data && !force) return RELAY.data;
-  const none = { decks: [], crates: {}, duels: [] };
+  const none = { decks: [], crates: {}, crateLists: {}, duels: [] };
   if (!(await relayUrl()) || (!cfg.token && !sessionKey())) return (RELAY.data = none);
   try { RELAY.data = await relay("/data"); try { LS.set("relayData", JSON.stringify(RELAY.data)); } catch {} }
   catch { RELAY.data = lsJSON("relayData", none); }

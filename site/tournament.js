@@ -192,7 +192,7 @@ window.tournamentPage = async (app, params) => {
 
 async function setup(app) {
   keepAwake(false);
-  const mineFirst = deckByName(LS.get("play.me", "")) || Store.decks[0]; let deck = activeVersion(mineFirst), rounds = +LS.get("tournament.rounds", "3") || 3;
+  let deck = Store.decks.find(d => d.name === LS.get("play.me", "")) || Store.decks.find(d => d.mine) || Store.decks[0], rounds = +LS.get("tournament.rounds", "3") || 3;
   app.innerHTML = `${playTabs("tournament")}<div class="tour"><div class="duelset"><div id="tpick"></div>
     <div class="popts"><div class="popt tsize"><span>Rounds</span><div class="seg" id="trounds" role="group">${ROUNDS.map(([r]) => `<button type="button" data-v="${r}" aria-pressed="${r === rounds}">${r}</button>`).join("")}</div></div></div>
     <p class="tinfo muted small" id="tinfo"></p>
