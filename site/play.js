@@ -455,6 +455,7 @@ function logEvent(e) {
   if (e.c > 0 && e.p === 1 - S.human) S.seen.add(shown(e.c)); // the opponent's cards you have seen
   const t = eventText(e);
   if (!t) return;
+  revealPop(e);
   S.log.push(t);
   const el = $("#dlog");
   if (el) {
@@ -465,6 +466,25 @@ function logEvent(e) {
     while (el.childElementCount > 300) el.lastElementChild.remove();
   }
 }
+// The opponent's cards that come out of a hidden place (searched, sent or banished from the deck or the Extra Deck, revealed):
+// shown at once for a few seconds, so you don't have to read the log
+function revealPop(e) {
+  if (e.p === S.human || !(e.c > 0)) return;
+  let what = "";
+  if (e.t === "reveal") what = e.loc === L.HAND ? "added to their hand" : "revealed";
+  else if (e.t === "move" && (e.from === L.DECK || e.from === L.EXTRA) && (e.to === L.GRAVE || e.to === L.REMOVED))
+    what = `${e.to === L.GRAVE ? "sent" : "banished"} from their ${e.from === L.DECK ? "deck" : "Extra Deck"}${e.to === L.GRAVE ? " to the GY" : ""}`;
+  if (!what) return;
+  let box = document.getElementById("rpop");
+  if (!box) { box = document.createElement("div"); box.id = "rpop"; box.setAttribute("aria-live", "polite"); document.body.appendChild(box); }
+  const id = shown(e.c), el = document.createElement("button");
+  el.type = "button"; el.className = "rpi";
+  el.innerHTML = `<img src="${img(id)}" alt="" onerror="this.style.visibility='hidden'"><span><small>Opponent</small><b>${esc(cname(e.c))}</b><small>${what}</small></span>`;
+  el.onclick = () => showCard(id);
+  box.prepend(el);
+  while (box.childElementCount > 4) box.lastElementChild.remove();
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 400); }, 5000);
+}
 // Name of the card at a place, from the board (the one before or after the current step)
 function cardAt(con, loc, seq, withOwner) {
   const look = b => { if (!b || !b[con]) return undefined; const z = loc === L.MZONE ? b[con].m : loc === L.SZONE ? b[con].s : loc === L.HAND ? b[con].hand : loc === L.GRAVE ? b[con].gy : loc === L.REMOVED ? b[con].ban : null; return z ? z[seq] : undefined; };
@@ -473,7 +493,7 @@ function cardAt(con, loc, seq, withOwner) {
   const own = withOwner ? (con === S.human ? "your " : "opponent's ") : "";
   return c.c ? `${own}<a class="lc" data-id="${shown(c.c)}">${esc(cname(c.c))}</a>` : `${own}set card`;
 }
-const MEANINGFUL = ["chain", "summon", "spsummon", "flip", "set", "attack", "target", "damage", "recover", "move"];
+const MEANINGFUL = ["chain", "summon", "spsummon", "flip", "set", "attack", "target", "damage", "recover", "move", "reveal"];
 // Field markers and "Last:" line for a batch of events
 function noteRecent(events) {
   const ev = events.filter(e => MEANINGFUL.includes(e.t));
@@ -534,6 +554,7 @@ function eventText(e) {
     case "damage": t = `${V(e.p, "take")} <b class="neg">${e.v}</b> damage`; break;
     case "cost": t = `${V(e.p, "pay")} ${e.v} LP`; break;
     case "recover": t = `${V(e.p, "gain")} ${e.v} LP`; break;
+    case "reveal": t = `Opponent ${e.loc === L.HAND ? "adds" : "reveals"} ${c(e.c)}${e.loc === L.HAND ? " to their hand" : ""}`; break;
     case "move": if (e.to === L.GRAVE) t = `${c(e.c)} → ${e.p === S.human ? "your" : "opponent's"} GY`; else if (e.to === L.REMOVED) t = `${c(e.c)} is banished`; break;
     case "hint": if (e.h === 4 && e.p !== S.human) t = `Opponent chose: ${esc(descText(e.d))}`; else if (e.h === 8 && e.p !== S.human) t = `Opponent declared ${c(e.d)}`; else if (e.h === 9 && e.p !== S.human) t = `Opponent declared ${e.d}`; break;
     case "win": break;

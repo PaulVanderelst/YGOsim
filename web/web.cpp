@@ -361,6 +361,15 @@ static void handle_message(uint8_t t, const uint8_t* pl, size_t pln) {
 		break;
 	}
 	case MSG_LPUPDATE: { uint8_t p = r.get<uint8_t>() & 1; G.lp[p] = (int)r.get<uint32_t>(); break; }
+	case MSG_CONFIRM_CARDS: { // cards shown to a player (a searched card, a revealed hand...): the opponent's ones are shown to you
+		uint8_t viewer = r.get<uint8_t>(); uint32_t n = r.get<uint32_t>();
+		for (uint32_t i = 0; i < n && r.ok && i < 60; i++) {
+			uint32_t code = r.get<uint32_t>(); uint8_t con = r.get<uint8_t>(), loc = r.get<uint8_t>(); r.get<uint32_t>();
+			if (r.ok && viewer == G.human && con != G.human && code)
+				event("{\"t\":\"reveal\",\"p\":" + std::to_string(con) + ",\"c\":" + std::to_string(code) + ",\"loc\":" + std::to_string(loc) + "}");
+		}
+		break;
+	}
 	case MSG_MOVE: {
 		uint32_t code = r.get<uint32_t>(); Loc from = read_loc(r), to = read_loc(r);
 		if (!r.ok) break;

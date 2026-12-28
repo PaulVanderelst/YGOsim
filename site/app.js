@@ -2621,6 +2621,7 @@ async function setAppPassword(pass) {
 async function route() {
   touched = false;
   window.onbeforeunload = null;
+  const rp = document.getElementById("rpop"); if (rp && !location.hash.startsWith("#/play")) rp.remove(); // the duel's pop-ups
   const app = $("#app"); app.onclick = null;
   const [path, query] = location.hash.slice(1).split("?");
   const parts = (path || "/decks").split("/").filter(Boolean);
