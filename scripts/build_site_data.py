@@ -2,7 +2,9 @@
 """Export the card database for the web interface: site/data/cards.json (+ cards-text.json).
 
 Usage: build_site_data.py <cdb_dir> <out_file>
-cards.json: each card [id, name, type, atk, def, level, race, attribute] (small, loaded at start)
+cards.json: each card [id, name, type, atk, def, level, race, attribute, archetypes, TCG release] (small, loaded at start)
+  archetypes: list of setcodes; release: yyyymmdd or 0 (formats/card-dates.json). "sets": [[name, setcode], ...], the archetypes' names,
+  from the engine's own list (vendor/scripts/archetype_setcode_constants.lua; without that file the site hides the archetype filter)
 cards-text.json: {id: card text} (loaded only when a card is opened or text is searched)
   type/race/attribute are the engine's bit flags; level holds level/rank/link rating
 """
@@ -17,20 +19,47 @@ out = sys.argv[2] if len(sys.argv) > 2 else "site/data/cards.json"
 TYPE_TOKEN = 0x4000
 con = sqlite3.connect(os.path.join(cdb_dir, "cards.cdb"))
 rows = con.execute(
-    "select d.id, t.name, d.type, d.atk, d.def, d.level, d.race, d.attribute, t.desc, d.alias "
+    "select d.id, t.name, d.type, d.atk, d.def, d.level, d.race, d.attribute, t.desc, d.alias, d.setcode "
     "from datas d join texts t on t.id = d.id order by t.name").fetchall()
 cards = []
 texts = {}
-for cid, name, typ, atk, df, lv, race, attr, desc, alias in rows:
+members = {}   # setcode -> names of its cards
+try:
+    dates = json.load(open("formats/card-dates.json"))["tcg"]
+except OSError:
+    dates = {}
+for cid, name, typ, atk, df, lv, race, attr, desc, alias, setcode in rows:
     if alias or typ & TYPE_TOKEN:
         continue  # alternate artworks and tokens
     if typ & 0x4000000:  # link monster: def column holds link arrows
         df = None
-    cards.append([cid, name, typ, atk, df, lv & 0xff, race, attr])
+    codes = [c for c in ((setcode >> (16 * k)) & 0xffff for k in range(4)) if c]
+    for c in codes:
+        members.setdefault(c, []).append(name)
+    cards.append([cid, name, typ, atk, df, lv & 0xff, race, attr, codes, int((dates.get(str(cid)) or "0").replace("-", ""))])
     texts[cid] = desc
+
+
+def set_names(path="vendor/scripts/archetype_setcode_constants.lua"):
+    """SET_BLUE_EYES = 0xdd -> ["Blue-Eyes", 0xdd]: spelled as in the names of its cards"""
+    if not os.path.exists(path):
+        return []
+    res = []
+    for const, val in re.findall(r"^SET_(\w+)\s*=\s*(0x[0-9a-fA-F]+)", open(path, encoding="utf8").read(), re.M):
+        code, words = int(val, 16), const.split("_")
+        mine = [n for c, l in members.items() if c & 0xfff == code & 0xfff and c & code & 0xf000 == code & 0xf000 for n in l]
+        if not mine:
+            continue
+        rx = re.compile(r"(?<![a-z0-9])" + r"[^a-z0-9]{0,2}".join(re.sub("s$", "['’]?s", w.lower()) for w in words) + r"(?![a-z0-9])", re.I)
+        found = [m.group(0) for n in mine for m in [rx.search(n)] if m]
+        res.append([max(sorted(set(found)), key=found.count) if found else " ".join(w if w in ("HERO", "LV") else w.capitalize() for w in words), code])
+    return sorted(res, key=lambda x: x[0].lower())
+
+
+sets = set_names()
 os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w") as f:
-    json.dump({"cards": cards}, f, separators=(",", ":"), ensure_ascii=False)
+    json.dump({"cards": cards, "sets": sets}, f, separators=(",", ":"), ensure_ascii=False)
 tout = os.path.join(os.path.dirname(out), "cards-text.json")
 with open(tout, "w") as f:
     json.dump(texts, f, separators=(",", ":"), ensure_ascii=False)

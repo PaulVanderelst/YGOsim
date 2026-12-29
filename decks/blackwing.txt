@@ -1,51 +1,51 @@
 # format personal
 # cover 58820853 Blackwing - Shura the Blue Flame
 # family Blackwing
-# creator Paul
+# creator Claude
 # main
-3 Blackwing - Kris the Crack of Dawn
-3 Blackwing - Shura the Blue Flame
-3 Blackwing - Bora the Spear
-1 Blackwing - Zephyros the Elite
-3 Blackwing - Kalut the Moon Shadow
-2 Blackwing - Gale the Whirlwind
-2 Blackwing - Pinaki the Waxing Moon
 2 Blackwing - Blizzard the Far North
+3 Blackwing - Bora the Spear
+2 Blackwing - Gale the Whirlwind
+3 Blackwing - Kalut the Moon Shadow
+3 Blackwing - Kris the Crack of Dawn
 1 Blackwing - Oroshi the Squall
-1 Monster Reborn
-1 Raigeki
-1 Dark Hole
+2 Blackwing - Pinaki the Waxing Moon
+3 Blackwing - Shura the Blue Flame
+1 Blackwing - Zephyros the Elite
+1 Allure of Darkness
 3 Black Whirlwind
+1 Dark Hole
+1 Monster Reborn
 3 Mystical Space Typhoon
 2 Pot of Duality
-1 Allure of Darkness
-1 Delta Crow - Anti Reverse
-1 Solemn Warning
-1 Compulsory Evacuation Device
-2 Fiendish Chain
+1 Raigeki
 2 Black Sonic
+1 Compulsory Evacuation Device
+1 Delta Crow - Anti Reverse
+2 Fiendish Chain
 2 Icarus Attack
+1 Solemn Warning
 # extra
-1 Blackwing - Silverwind the Ascendant
 1 Abyss Dweller
-2 Blackwing Tamer - Obsidian Hawk Joe
-1 Blackwing Armor Master
-2 Blackwing - Nothung the Starlight
-1 Goyo Guardian
 1 Armades, Keeper of Boundaries
-1 Number 101: Silent Honor ARK
+2 Blackwing - Nothung the Starlight
+1 Blackwing - Silverwind the Ascendant
+1 Blackwing Armor Master
+2 Blackwing Tamer - Obsidian Hawk Joe
 1 Castel, the Skyblaster Musketeer
-1 Ice Beast Zerofyne
-1 Number 103: Ragnazero
-1 Gagaga Cowboy
 1 Diamond Dire Wolf
+1 Gagaga Cowboy
+1 Goyo Guardian
+1 Ice Beast Zerofyne
+1 Number 101: Silent Honor ARK
+1 Number 103: Ragnazero
 # side
+2 D.D. Crow
+1 Dimensional Fissure
 2 Twin Twisters
+2 Bottomless Trap Hole
 1 Dust Tornado
 2 Light-Imprisoning Mirror
-1 Dimensional Fissure
 1 Macro Cosmos
-2 D.D. Crow
-2 Bottomless Trap Hole
-2 Trap Stun
 2 Mind Crush
+2 Trap Stun

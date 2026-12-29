@@ -7,6 +7,10 @@ gets (runner/learn.cpp, forget()). Mirror matches, so deck strength cancels out;
   fixed  against a network that never changes (state/fixed.bin, the best one of 28 Dec 2026), which knows all cards.
          self can also rise because the full network got worse; fixed cannot. The publishing rule uses fixed.
 
+The decks in tests/unknown-decks/reserved.txt are the honest part ("reserved"): when training starts to practise with forgotten cards, their cards
+are never forgotten. On the other decks the player can learn the descriptions by heart without being able to read a new card (seen on 28 Dec:
+35% -> 48% on practised decks, 30% -> 28% on reserved ones).
+
 state/unknown.json: {"best": the published network's scores, "top": highest fixed score of a published network}
 state/seen-decks.json: decks that were in training before; a new one is tried once first (new_decks).
 """
@@ -21,8 +25,10 @@ def measure(net, state, games=GAMES):
     fixed = os.path.join(state, "fixed.bin")
     if not os.path.exists(fixed): shutil.copy(os.path.join(state, "published.bin"), fixed)
     a = ["--in", net, "--decks", DECKS, "--forget", "1", "--games", str(games), "--mirror", "1", "--seed", str(SEED)]
-    s, n, decks = run(a + ["--against", net]); f, m, _ = run(a + ["--against", fixed])
-    return {"self": round(s, 4), "fixed": round(f, 4), "games": m, "decks": decks}
+    s, n, decks = run(a + ["--against", net]); f, m, fdecks = run(a + ["--against", fixed])
+    keep = {l.strip() for l in open(os.path.join(DECKS, "reserved.txt")) if l.strip() and l[0] != "#"}
+    part = lambda d: round(sum(v for k, v in d.items() if k in keep) / max(1, sum(k in keep for k in d)), 4)
+    return {"self": round(s, 4), "fixed": round(f, 4), "games": m, "reserved": {"self": part(decks), "fixed": part(fdecks)}, "decks": decks}
 
 def fixed_score(net, state, games=20):
     """only the score against the fixed network, on fewer games: to compare the ways of learning"""

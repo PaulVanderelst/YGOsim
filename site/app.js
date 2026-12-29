@@ -272,10 +272,12 @@ async function readCards() {
     if (c) c.put(url, r.clone()).catch(() => {});
     return r;
   };
-  const { cards } = await (have || await get()).json();
-  if (have) setTimeout(() => get().catch(() => {}), 5000);
-  for (const [id, name, type, atk, def, level, race, attr] of cards) {
-    const c = { id, name, type, atk, def, level, race, attr, text: "", lname: name.toLowerCase() };
+  let { cards, sets } = await (have || await get()).json(), old = have && !sets;
+  if (old) { try { ({ cards, sets } = await (await get()).json()); } catch { /* offline: the kept list will do */ } } // kept before archetypes were in it (29 Dec 2026)
+  DB.sets = sets || [];
+  if (have && !old) setTimeout(() => get().catch(() => {}), 5000);
+  for (const [id, name, type, atk, def, level, race, attr, sets, date] of cards) {
+    const c = { id, name, type, atk, def, level, race, attr, sets: sets || [], date: date || 0, text: "", lname: name.toLowerCase() };
     DB.byId.set(id, c); DB.list.push(c);
   }
   DB.loaded = true;
@@ -1109,6 +1111,73 @@ pages.decks = async (app) => {
   if (sort === "rate") drawList(); else fillLatest();
 };
 
+// ---- card filters of the deck editor. Within one group any choice will do (Level 3 or 4), the groups go together (DARK and Level 4).
+const FLT = {
+  mtype: [["normal", "Normal", T.NORMAL], ["effect", "Effect", T.EFFECT], ["tuner", "Tuner", T.TUNER], ["flip", "Flip", T.FLIP], ["spirit", "Spirit", T.SPIRIT], ["union", "Union", 0x400], ["gemini", "Gemini", 0x800], ["toon", "Toon", 0x400000], ["ritual", "Ritual", T.RITUAL], ["pendulum", "Pendulum", T.PENDULUM]],
+  xtype: [["fusion", "Fusion", T.FUSION], ["synchro", "Synchro", T.SYNCHRO], ["xyz", "Xyz", T.XYZ], ["link", "Link", T.LINK]],
+  stype: [["normal", "Normal", 0], ["quick", "Quick-Play", T.QUICK], ["cont", "Continuous", T.CONT], ["equip", "Equip", T.EQUIP], ["field", "Field", T.FIELD], ["ritual", "Ritual", T.RITUAL]],
+  ttype: [["normal", "Normal", 0], ["cont", "Continuous", T.CONT], ["counter", "Counter", T.COUNTER]],
+};
+const SUBTYPES = T.QUICK | T.CONT | T.EQUIP | T.FIELD | T.RITUAL | T.COUNTER;
+const F_SETS = ["mtype", "xtype", "attr", "race", "level", "rank", "stype", "ttype", "limit"], F_MON = ["mtype", "xtype", "attr", "race", "level", "rank"], F_NUM = ["atk0", "atk1", "def0", "def1"];
+const noFilters = () => ({ ...Object.fromEntries(F_SETS.map(k => [k, new Set()])), atk0: null, atk1: null, def0: null, def1: null, set: 0, setText: "", legal: true, sort: "" });
+const filterCount = F => F_SETS.filter(k => F[k].size).length + (F.atk0 !== null || F.atk1 !== null) + (F.def0 !== null || F.def1 !== null) + !!F.set;
+// another kind of card: choices that mean nothing for it go
+function keepFor(F, kind) {
+  const no = { all: [], monster: ["xtype", "rank", "stype", "ttype"], extra: ["stype", "ttype"], spell: [...F_MON, "ttype"], trap: [...F_MON, "stype"] }[kind], n = { ...F };
+  for (const k of no) n[k] = new Set();
+  if (kind === "spell" || kind === "trap") for (const k of F_NUM) n[k] = null;
+  return n;
+}
+// Cards that came out after the format's time are not playable (as in deck searches): official lists up to the next list, Personal up to 2016;
+// a format's "specially allowed" cards always are.
+function formatCutoff(fm) {
+  const m = /^(\d{4})-(\d\d)-tcg$/.exec(fm.id); if (!m) return 20160101;
+  const later = (Store.formats || []).map(f => /^(\d{4})-(\d\d)-tcg$/.exec(f.id)).filter(Boolean).map(x => +(x[1] + x[2] + "01")).filter(x => x > +(m[1] + m[2] + "01")).sort((a, b) => a - b);
+  return later[0] || 20160101;
+}
+function cardFilter(F, fm) {
+  const cut = fm ? formatCutoff(fm) : 0, allow = new Set((fm && fm.allow || []).map(n => n.toLowerCase()));
+  const mon = F_MON.some(k => F[k].size) || F_NUM.some(k => F[k] !== null), spell = F.stype.size > 0, trap = F.ttype.size > 0, only = mon || spell || trap;
+  const one = (k, type) => FLT[k].some(([id, , bit]) => F[k].has(id) && (bit ? type & bit : !(type & SUBTYPES)));
+  return c => {
+    if (F.legal && fm && (limitIn(fm, c.id) === 0 || !(allow.has(c.lname) || (c.date && c.date < cut)) && DB.sets.length)) return false;
+    if (F.limit.size && !F.limit.has(String(limitIn(fm, c.id)))) return false;
+    if (F.set && !c.sets.some(s => (s & 0xfff) === (F.set & 0xfff) && (s & F.set & 0xf000) === (F.set & 0xf000))) return false;
+    if (!only) return true;
+    if (c.type & T.SPELL) return spell && one("stype", c.type);
+    if (c.type & T.TRAP) return trap && one("ttype", c.type);
+    if (!mon) return false;
+    if ((F.mtype.size || F.xtype.size) && !one("mtype", c.type) && !one("xtype", c.type)) return false;
+    if (F.attr.size && !F.attr.has(String(c.attr))) return false;
+    if (F.race.size && !F.race.has(raceName(c.race))) return false;
+    if ((F.level.size || F.rank.size) && !(c.type & T.LINK ? false : (c.type & T.XYZ ? F.rank : F.level).has(String(c.level)))) return false;
+    if (F.atk0 !== null && c.atk < F.atk0 || F.atk1 !== null && (c.atk < 0 || c.atk > F.atk1)) return false;
+    if ((F.def0 !== null || F.def1 !== null) && c.def === null) return false;
+    return !(F.def0 !== null && c.def < F.def0 || F.def1 !== null && (c.def < 0 || c.def > F.def1));
+  };
+}
+function filterPanel(F, kind, fm) {
+  const chips = (k, list) => `<div class="fchips">${list.map(([v, t]) => `<button type="button" data-f="${k}" data-val="${esc(v)}" aria-pressed="${F[k].has(String(v))}">${esc(t)}</button>`).join("")}</div>`;
+  const group = (t, html) => `<div class="fgroup"><h4>${t}</h4>${html}</div>`, nums = n => Array.from({ length: n }, (_, i) => [i + 1, i + 1]);
+  const range = k => `<div class="frange"><input type="number" inputmode="numeric" step="100" min="0" data-n="${k}0" value="${F[k + "0"] ?? ""}" placeholder="from" aria-label="${k.toUpperCase()} from"><span>to</span><input type="number" inputmode="numeric" step="100" min="0" data-n="${k}1" value="${F[k + "1"] ?? ""}" placeholder="to" aria-label="${k.toUpperCase()} to"></div>`;
+  const mon = ["all", "monster", "extra"].includes(kind), out = [];
+  if (fm) out.push(`<label class="check fcheck"><input type="checkbox" data-n="legal" ${F.legal ? "checked" : ""}> <span>Only playable in ${esc(fm.name)}<small class="muted">Hides forbidden cards and cards that came out later</small></span></label>`);
+  if (mon) {
+    out.push(group("Monster card", chips("mtype", kind === "extra" ? FLT.mtype.filter(x => ["effect", "tuner", "pendulum"].includes(x[0])) : FLT.mtype) + (kind === "monster" ? "" : chips("xtype", FLT.xtype))));
+    out.push(group("Attribute", chips("attr", Object.entries(ATTR).map(([v, t]) => [v, t]))));
+    if (kind !== "extra") out.push(group("Level", chips("level", nums(12)))); else out.push(group("Level <small>Fusion, Synchro</small>", chips("level", nums(12))));
+    if (kind !== "monster") out.push(group("Rank <small>Xyz</small>", chips("rank", nums(12))));
+    out.push(group("Type", chips("race", RACES.filter(r => DB.list.some(c => raceName(c.race) === r)).sort().map(r => [r, r]))));
+    out.push(`<div class="fpair">${group("ATK", range("atk"))}${group("DEF", range("def"))}</div>`);
+  }
+  if (kind === "all" || kind === "spell") out.push(group("Spell", chips("stype", FLT.stype)));
+  if (kind === "all" || kind === "trap") out.push(group("Trap", chips("ttype", FLT.ttype)));
+  if (fm) out.push(group(`Copies allowed <small>${esc(fm.name)}</small>`, chips("limit", [[0, "Forbidden"], [1, "Limited (1)"], [2, "Semi-limited (2)"], [3, "Unlimited (3)"]])));
+  if (DB.sets.length) out.push(group("Archetype", `<input type="search" data-n="set" list="setlist" value="${esc(F.setText)}" placeholder="e.g. Blackwing" autocomplete="off"><datalist id="setlist">${DB.sets.map(x => `<option value="${esc(x[0])}">`).join("")}</datalist>`));
+  return out.join("");
+}
+
 pages.edit = async (app, name) => {
   // Edit the newest version, never the saved one. (Not Store.refreshing: that waits for this page to be drawn.)
   if (Store.treePromise || !Store.tree || Date.now() - Store.treeAt > 60000) { await (Store.treePromise || repoTree(true)).catch(() => {}); Store.decks = null; }
@@ -1117,7 +1186,7 @@ pages.edit = async (app, name) => {
   if (existing && !canEdit(existing)) { app.innerHTML = `<div class="panel empty"><p>This deck is ${esc(existing.creator || OWNER)}'s. Make your own version and change that one.</p><button class="btn primary" id="copydeck">${ico("files")} Make my version</button></div>`; $("#copydeck").onclick = () => makeVersion(existing); return; }
   if (name && !existing) { app.innerHTML = `<div class="panel empty">Deck “${esc(name)}” not found.</div>`; return; }
   const d = existing ? JSON.parse(JSON.stringify(existing)) : { name: "", format: (Store.formats[0] || {}).id || "", main: [], extra: [], side: [] };
-  let dirty = false, query = "", filter = "all";
+  let dirty = false, query = "", filter = "all", shown = 60, F = noFilters();
   window.onbeforeunload = () => dirty ? true : undefined;
 
   app.innerHTML = `
@@ -1144,8 +1213,12 @@ pages.edit = async (app, name) => {
     </div>
     <div class="builder">
       <div class="panel search">
-        <input id="q" type="text" placeholder="Search card name or text…" autocomplete="off">
-        <div class="row small" style="margin-top:8px">${["all", "monster", "spell", "trap", "extra"].map(f => `<label class="check"><input type="radio" name="flt" value="${f}" ${f === "all" ? "checked" : ""}>${f}</label>`).join("")}</div>
+        <input id="q" type="search" placeholder="Search card name or text…" autocomplete="off">
+        <div class="seg fkind" role="group" aria-label="Kind of card">${[["all", "All"], ["monster", "Monster"], ["spell", "Spell"], ["trap", "Trap"], ["extra", "Extra"]].map(([f, t]) => `<button type="button" data-kind="${f}" aria-pressed="${f === "all"}">${t}</button>`).join("")}</div>
+        <div class="fbar"><button type="button" class="btn sm" id="fopen" aria-expanded="false" aria-controls="filters">${ico("filter")} Filters<b id="fcount" hidden></b></button><button type="button" class="link" id="fclear" hidden>Clear</button><span class="grow"></span>
+          <label class="small muted">Sort <select id="fsort">${[["", "Name"], ["level", "Level / Rank"], ["atk", "ATK"], ["def", "DEF"], ["new", "Newest"]].map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label></div>
+        <div class="fbox" id="fbox" hidden><div id="filters" class="filters"></div><button type="button" class="btn primary" id="fshow">Show cards</button></div>
+        <div class="fsum small muted" id="fsum" aria-live="polite"></div>
         <div class="results" id="results"></div>
       </div>
       <div><div class="issuebar" id="issues"></div><div id="decklist"></div>
@@ -1158,9 +1231,9 @@ pages.edit = async (app, name) => {
     const c = card(id);
     if (zone !== "side") zone = isExtra(c) ? "extra" : "main";
     if (count(id) >= 3) { toast(`Already 3 copies of ${c.name}`, true); return; }
-    d[zone].push(id); dirty = true; drawDeck();
+    d[zone].push(id); dirty = true; drawDeck(); drawCopies();
   };
-  const remove = (id, zone) => { const i = d[zone].lastIndexOf(id); if (i >= 0) { d[zone].splice(i, 1); dirty = true; drawDeck(); } };
+  const remove = (id, zone) => { const i = d[zone].lastIndexOf(id); if (i >= 0) { d[zone].splice(i, 1); dirty = true; drawDeck(); drawCopies(); } };
   const open = (id, zone) => {
     const c = card(id);
     const acts = zone
@@ -1168,26 +1241,57 @@ pages.edit = async (app, name) => {
       : `<button class="btn primary" data-act="add" data-keep="1">+ ${isExtra(c) ? "Extra" : "Main"}</button><button class="btn" data-act="side" data-keep="1">+ Side</button>`;
     showCard(id, { limit: limitIn(fm(), id), actions: acts, onAction: a => {
       if (a === "minus") remove(id, zone); else if (a === "plus") add(id, zone); else if (a === "add") add(id, "main"); else if (a === "side") add(id, "side");
-      else if (a === "toSide") { remove(id, zone); d.side.push(id); drawDeck(); } else if (a === "toDeck") { remove(id, "side"); add(id, "main"); }
+      else if (a === "toSide") { remove(id, zone); d.side.push(id); drawDeck(); drawCopies(); } else if (a === "toDeck") { remove(id, "side"); add(id, "main"); }
     } });
   };
+  // copies of each found card that are in the deck, updated in place so the list keeps its position
+  const drawCopies = () => $$("#results [data-have]").forEach(b => { const n = count(+b.dataset.have); b.textContent = n ? "×" + n : ""; b.hidden = !n; });
   const drawResults = () => {
-    const q = query.toLowerCase().trim();
-    let list = DB.list;
-    if (filter !== "all") list = list.filter(c => kind(c) === filter);
+    const q = query.toLowerCase().trim(), n = filterCount(F), any = q || n || filter !== "all";
+    $("#fcount").hidden = !n; $("#fcount").textContent = n; $("#fclear").hidden = !n && !q && filter === "all";
+    $("#fshow").textContent = "Show cards";
+    if (!any) { $("#fsum").textContent = ""; $("#results").innerHTML = '<div class="empty small">Type a card name, or use the filters.</div>'; return; }
+    const fits = cardFilter(F, fm()); let list = DB.list.filter(c => (filter === "all" || kind(c) === filter) && fits(c));
     if (q) {
       const starts = [], name = [], text = [];
       for (const c of list) {
         if (c.lname.startsWith(q)) starts.push(c);
         else if (c.lname.includes(q)) name.push(c);
-        else if (q.length > 3 && DB.textsLoaded && c.ltext.includes(q)) text.push(c);
-        if (starts.length + name.length > 60) break;
+        else if (q.length > 3 && DB.textsLoaded && c.ltext && c.ltext.includes(q)) text.push(c);
       }
       list = [...starts, ...name, ...text];
     }
-    $("#results").innerHTML = (q || filter !== "all") ? (list.length ? `<div class="searchgrid">${list.slice(0, 60).map(c => `<div>${tile(c.id, { limit: limitIn(fm(), c.id), extra: `<button class="add" data-add="${c.id}" title="Add">+</button>` })}<div class="cap">${esc(c.name)}</div></div>`).join("")}</div>` : '<div class="empty">No cards found</div>')
-      : '<div class="empty small">Type a card name to search.</div>';
+    const S = F.sort, by = { level: c => c.level, atk: c => c.atk, def: c => c.def ?? -9, new: c => c.date }[S];
+    if (by) list = list.filter(c => S === "new" || c.type & T.MONSTER).concat(S === "new" ? [] : list.filter(c => !(c.type & T.MONSTER))).sort((a, b) => S !== "new" && !(a.type & b.type & T.MONSTER) ? (b.type & T.MONSTER) - (a.type & T.MONSTER) : by(b) - by(a));
+    $("#fsum").textContent = `${list.length} card${list.length === 1 ? "" : "s"}${F.legal && fm() ? " playable in " + fm().name : ""}`;
+    $("#fshow").textContent = list.length ? `Show ${list.length} card${list.length === 1 ? "" : "s"}` : "No cards found";
+    $("#results").innerHTML = list.length ? `<div class="searchgrid">${list.slice(0, shown).map(c => `<div>${tile(c.id, { limit: limitIn(fm(), c.id), extra: `<b class="have" data-have="${c.id}" hidden></b><button class="add" data-add="${c.id}" title="Add" aria-label="Add ${esc(c.name)}">+</button>` })}<div class="cap">${esc(c.name)}</div></div>`).join("")}</div>${list.length > shown ? `<p style="text-align:center;margin:4px 0 14px"><button type="button" class="btn sm" id="fmore">Show more</button></p>` : ""}`
+      : `<div class="empty small">No cards found.${F.legal && fm() ? " Cards that are forbidden or came out later are hidden: turn off “Only playable” in the filters to see them." : ""}</div>`;
+    drawCopies();
+    if ($("#fmore")) $("#fmore").onclick = () => { const at = $("#results").scrollTop; shown += 60; drawResults(); $("#results").scrollTop = at; };
   };
+  const refind = () => { shown = 60; $("#results").scrollTop = 0; drawResults(); };
+  const drawFilters = () => { $("#filters").innerHTML = filterPanel(F, filter, fm()); };
+  $("#filters").onclick = e => {
+    const b = e.target.closest("[data-f]"); if (!b) return;
+    const k = b.dataset.f, v = b.dataset.val; F[k].has(v) ? F[k].delete(v) : F[k].add(v);
+    b.setAttribute("aria-pressed", F[k].has(v));
+    if (k === "limit" && v === "0" && F[k].has(v) && F.legal) { F.legal = false; $('[data-n="legal"]').checked = false; }   // asked for forbidden cards: show them
+    refind();
+  };
+  $("#filters").oninput = e => {
+    const k = e.target.dataset.n; if (!k) return;
+    if (k === "legal") F.legal = e.target.checked;
+    else if (k === "set") { const x = DB.sets.find(y => y[0].toLowerCase() === e.target.value.trim().toLowerCase()); F.set = x ? x[1] : 0; F.setText = e.target.value; e.target.classList.toggle("bad", !!e.target.value.trim() && !x); }
+    else F[k] = e.target.value.trim() === "" ? null : +e.target.value;
+    refind();
+  };
+  $("#fopen").onclick = () => { const box = $("#fbox"); box.hidden = !box.hidden; $("#fopen").setAttribute("aria-expanded", !box.hidden); if (!box.hidden) drawFilters(); };
+  $("#fshow").onclick = () => { $("#fopen").click(); $("#q").scrollIntoView({ block: "center" }); };
+  $("#fclear").onclick = () => { const sort = F.sort; F = noFilters(); F.sort = sort; query = ""; $("#q").value = ""; filter = "all"; drawKinds(); drawFilters(); refind(); };
+  $("#fsort").onchange = e => { F.sort = e.target.value; refind(); };
+  const drawKinds = () => $$("[data-kind]").forEach(b => b.setAttribute("aria-pressed", b.dataset.kind === filter));
+  $$("[data-kind]").forEach(b => b.onclick = () => { filter = b.dataset.kind; F = keepFor(F, filter); drawKinds(); drawFilters(); refind(); });
   const drawDeck = () => {
     const issues = validate(d);
     $("#issues").innerHTML = issues.length ? issues.map(i => `<span class="tag bad">${esc(i)}</span>`).join("") : `<span class="tag good">✓ Legal${fm() ? " in " + esc(fm().name) : ""}</span>`;
@@ -1201,9 +1305,8 @@ pages.edit = async (app, name) => {
     else if (rm) { e.stopPropagation(); remove(+rm.dataset.rm, rm.dataset.z); }
     else if (t) open(+t.dataset.id, t.dataset.z);
   };
-  $("#q").oninput = e => { query = e.target.value; drawResults(); if (query.trim().length > 3 && !DB.textsLoaded) loadTexts().then(drawResults); };
-  $$("input[name=flt]").forEach(r => r.onchange = () => { filter = r.value; drawResults(); });
-  $("#dformat").onchange = e => { d.format = e.target.value; dirty = true; drawDeck(); drawResults(); };
+  $("#q").oninput = e => { query = e.target.value; refind(); if (query.trim().length > 3 && !DB.textsLoaded) loadTexts().then(drawResults); };
+  $("#dformat").onchange = e => { d.format = e.target.value; dirty = true; drawDeck(); drawFilters(); drawResults(); };
   $$("[data-v]").forEach(i => i.oninput = () => { d[i.dataset.v] = i.value.trim(); dirty = true; });
   if ($("#dcreator")) $("#dcreator").oninput = e => { d.creator = e.target.value.trim(); dirty = true; };
   $("#import").onclick = () => { $("#importbox").hidden = false; $("#importtext").focus(); };
@@ -1211,7 +1314,7 @@ pages.edit = async (app, name) => {
   $("#doimport").onclick = () => {
     const { deck, problems } = parseTextList($("#importtext").value);
     if (!deck.main.length && !deck.extra.length) { $("#importmsg").innerHTML = '<span class="neg">Nothing recognised.</span>'; return; }
-    Object.assign(d, deck); dirty = true; drawDeck();
+    Object.assign(d, deck); dirty = true; drawDeck(); drawCopies();
     $("#importmsg").innerHTML = problems.length ? `<span class="neg">${esc(problems.join("; "))}</span>` : '<span class="pos">Imported.</span>';
     if (!problems.length) $("#importbox").hidden = true;
   };
@@ -2023,7 +2126,7 @@ function unknownPanel(H) {
   const D = Object.entries(last.unknown.decks || {}).sort((a, b) => a[1] - b[1]), nm = n => esc(allDecks().length ? deckFull(n) : n), fresh = H.flatMap(e => (e.new_decks || []).map(x => ({ ...x, g: e.generation }))).slice(-6).reverse();
   return `<div class="panel section"><h2>Decks it has never seen</h2>
     <p class="small muted">For the test, the computer forgets a deck's own cards and must play it from what is printed on them. 50% means that costs nothing.</p>
-    <div class="jstats lstats"><div class="jstat"><b style="color:var(--gold)">${pct(mean("self", U.length - 1), 0)}</b><span>against itself, knowing the cards</span></div><div class="jstat"><b style="color:var(--accent)">${pct(mean("fixed", U.length - 1), 0)}</b><span>against the player of 28 December, which never changes</span></div></div>
+    <div class="jstats lstats"><div class="jstat"><b style="color:var(--gold)">${pct(mean("self", U.length - 1), 0)}</b><span>against itself, knowing the cards</span></div><div class="jstat"><b style="color:var(--accent)">${pct(mean("fixed", U.length - 1), 0)}</b><span>against the player of 28 December, which never changes</span></div>${last.unknown.reserved ? `<div class="jstat"><b>${pct(U.slice(-5).filter(e => e.unknown.reserved).reduce((a, e, i, l) => a + e.unknown.reserved.self / l.length, 0), 0)}</b><span>on the 17 decks it never practises forgetting</span></div>` : ""}</div>
     ${U.length > 1 ? `<svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Unknown-cards score by generation"><line x1="0" x2="${W}" y1="${Y(.5)}" y2="${Y(.5)}" class="grid"/>${line("fixed", "var(--accent)")}${line("self", "var(--gold)")}</svg>
     <div class="row spread small muted"><span>generation ${U[0].generation}</span><span>average of up to 5 generations</span><span>generation ${last.generation}</span></div>` : ""}
     ${D.length > 5 ? `<p class="small">Hardest without knowing the cards: ${D.slice(0, 4).map(([n, v]) => `${nm(n)} <b>${pct(v, 0)}</b>`).join(", ")}. Easiest: ${D.slice(-3).reverse().map(([n, v]) => `${nm(n)} <b>${pct(v, 0)}</b>`).join(", ")}.</p>` : ""}
