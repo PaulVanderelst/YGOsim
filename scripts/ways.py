@@ -19,25 +19,13 @@ START = [
     {"name": "curious", "set": {"lr": 0.0005, "lr-end": 0.00005, "average-from": 0.5, "entropy": 0.01, "games": 512, "lambda": 0.8}},
     {"name": "patient", "set": {"lr": 0.0002, "lr-end": 0.00003, "average-from": 0.5, "entropy": 0.0, "games": 2048, "lambda": 0.95}},
 ]
-LIMITS = {"lr": (0.00003, 0.002), "lr-end": (0.00001, 0.002), "average-from": (0.2, 1.0), "entropy": (0.0, 0.03), "games": (256, 4096), "lambda": (0.6, 0.98), "forget": (0.0, 0.6)}
-UNKNOWN = 0.5        # a way's result = win rate against the best + this x its lead on the unknown-cards score (scripts/unknown.py)
+LIMITS = {"lr": (0.00003, 0.002), "lr-end": (0.00001, 0.002), "average-from": (0.2, 1.0), "entropy": (0.0, 0.03), "games": (256, 4096), "lambda": (0.6, 0.98)}
 
 def load(state):
     try: d = json.load(open(os.path.join(state, "ways.json")))
     except Exception: d = {"ways": json.loads(json.dumps(START)), "made": 0}
     for w in d["ways"]:
         for k in ("weight", "sum", "generations"): w.setdefault(k, 0)
-        w["set"].setdefault("forget", 0.0)
-    # 29 Dec 2026: reading cards. Two ways that forget cards during training (runner/learn.cpp, --forget) join; the two weakest leave.
-    if not d.get("forgetting"):
-        d["forgetting"] = True
-        if len(d["ways"]) >= 4:
-            top = best(d["ways"])
-            for f in (0.25, 0.5):
-                low = min((w for w in d["ways"] if w is not top and w["set"]["forget"] == 0), key=score)
-                d["ways"][d["ways"].index(low)] = {"name": "forget %d" % round(100 * f), "from": top["name"], "set": dict(top["set"], forget=f), "weight": 0, "sum": 0, "generations": 0}
-            # the others start again too: results now also count unknown cards
-            for w in d["ways"]: w["weight"] = w["sum"] = w["generations"] = 0
     return d
 def save(state, d): json.dump(d, open(os.path.join(state, "ways.json"), "w"), indent=1)
 def score(w): return w["sum"] / w["weight"] if w["weight"] else 0.5
@@ -52,7 +40,6 @@ def variation(way, rng, number):
     for k in rng.sample(sorted(LIMITS), rng.choice([1, 2])):
         lo, hi = LIMITS[k]
         if k == "entropy": v = rng.choice([0.0, 0.002, 0.005, 0.01, 0.02]) if s[k] == 0 else s[k] * rng.choice([0, 0.5, 2])
-        elif k == "forget": v = rng.choice([x for x in (0.0, 0.15, 0.25, 0.35, 0.5) if x != s[k]])
         elif k == "average-from": v = rng.choice([0.3, 0.5, 0.7, 1.0])
         elif k == "lambda": v = s[k] + rng.choice([-0.1, -0.05, 0.05, 0.1])
         else: v = s[k] * rng.choice([0.4, 0.6, 1.7, 2.5])
@@ -61,7 +48,7 @@ def variation(way, rng, number):
     return {"name": "variation %d" % number, "from": way["name"], "set": s, "weight": 0, "sum": 0, "generations": 0}
 
 def record(d, results, games, rng=random):
-    """results: {name: win rate against the best network + UNKNOWN x lead on unknown cards}, all measured with the same number of machines and games.
+    """results: {name: win rate against the best network}, all measured with the same number of machines and games.
     Returns what changed, in words (or None)."""
     ways = d["ways"]
     for w in ways:

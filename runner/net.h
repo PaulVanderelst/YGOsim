@@ -197,6 +197,14 @@ struct Net {
 		for (size_t i = 0; i < vocab.size(); i++) fill_attr(i);
 		if (!p.empty()) { refresh(); if (!fresh.empty()) { for (size_t i : fresh) as_read(i); refresh(); } }
 	}
+	void strip(size_t C) {     // only the first C cards (the others were just for practice)
+		if (vocab.size() <= C) return;
+		for (size_t i = C; i < vocab.size(); i++) index.erase(vocab[i]);
+		vocab.resize(C); p[E].n = C * D; p[E].w.resize(C * D);
+		attr.assign(C * A, 0.0f); for (size_t i = 0; i < C; i++) fill_attr(i);
+		refresh();
+	}
+	static bool reads(int k) { return k == V || k == U || k == TR || k == WFR || k == KR || k == WAR || k == KA; }   // the card reader's own weights
 	void as_read(size_t i) {   // a card nobody has seen starts as the card reader sees it
 		for (int d = 0; d < D; d++) p[E].w[i * D + (size_t)d] += emb[(vocab.size() + i) * D + (size_t)d] - emb[i * D + (size_t)d];
 	}

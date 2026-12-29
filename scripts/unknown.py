@@ -30,9 +30,11 @@ def measure(net, state, games=GAMES):
     part = lambda d: round(sum(v for k, v in d.items() if k in keep) / max(1, sum(k in keep for k in d)), 4)
     return {"self": round(s, 4), "fixed": round(f, 4), "games": m, "reserved": {"self": part(decks), "fixed": part(fdecks)}, "decks": decks}
 
-def fixed_score(net, state, games=20):
-    """only the score against the fixed network, on fewer games: to compare the ways of learning"""
-    return run(["--in", net, "--decks", DECKS, "--forget", "1", "--games", str(games), "--mirror", "1", "--seed", str(SEED + 1), "--against", os.path.join(state, "fixed.bin")])[0]
+def reserved(net, state, games=120):
+    """(score, games) on the reserved decks only, against the fixed network, with more games: how well does it read cards it never practised?"""
+    keep = ",".join(l.strip() for l in open(os.path.join(DECKS, "reserved.txt")) if l.strip() and l[0] != "#")
+    s, n, _ = run(["--in", net, "--decks", DECKS, "--only", keep, "--forget", "1", "--games", str(games), "--mirror", "1", "--seed", str(SEED + 2), "--against", os.path.join(state, "fixed.bin")])
+    return round(s, 4), n
 
 def noise(games): return 1.96 * math.sqrt(2 * 0.25 / games)       # of the difference between two scores
 def load(state):
