@@ -8,6 +8,8 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <map>
+#include <cstdio>
 #include "agent.h"
 
 namespace ygosim {
@@ -41,6 +43,27 @@ struct ClaudeConfig {
 	}
 };
 inline ClaudeConfig g_claude;
+
+// Claude's game plans (site/claude-plans.json): for the cards of its decks, what a card is worth beyond the usual count, by where
+// it is (hand, field, graveyard, banished, set in the Spell & Trap Zone), and whether its options are always tried.
+// Example: an Infernoid deck wants Infernoids and Lightsworn in the graveyard (fuel for its summons).
+struct PlanCard { double hand = 0, field = 0, grave = 0, banished = 0, set = 0; bool keep = false; };
+inline std::map<uint32_t, PlanCard> g_plan;
+inline double g_plan_weight = 1.0;   // for measuring: 0 = no plan
+inline bool claude_keep(uint32_t code) { auto it = g_plan.find(code); return it != g_plan.end() && it->second.keep; }
+// One card per line: "code hand field grave banished set keep"
+inline void claude_plan_line(const std::string& line) {
+	PlanCard c; unsigned long code = 0; int keep = 0;
+	if (std::sscanf(line.c_str(), "%lu %lf %lf %lf %lf %lf %d", &code, &c.hand, &c.field, &c.grave, &c.banished, &c.set, &keep) >= 6) { c.keep = keep != 0; g_plan[(uint32_t)code] = c; }
+}
+inline double claude_plan_score(OCG_Duel duel, uint8_t p) {
+	if (g_plan.empty()) return 0;
+	double s = 0;
+	auto add = [&](uint32_t loc, double PlanCard::*f) { for (uint32_t c : query_codes(duel, p, loc)) { auto it = g_plan.find(c); if (it != g_plan.end()) s += it->second.*f; } };
+	add(LOCATION_HAND, &PlanCard::hand); add(LOCATION_MZONE, &PlanCard::field); add(LOCATION_GRAVE, &PlanCard::grave);
+	add(LOCATION_REMOVED, &PlanCard::banished); add(LOCATION_SZONE, &PlanCard::set);
+	return s;
+}
 
 // What one card is worth where it is. Monsters: by strength and by what they cost to make.
 inline double claude_monster_worth(const FieldCard& m) {
@@ -81,6 +104,7 @@ inline double claude_value(OCG_Duel duel, const GameView& view, uint8_t me, cons
 		if (deck < 6) worth[side] -= (6 - deck) * 0.6;                // running out of cards
 	}
 	s += k.cards * (worth[0] - worth[1]);
+	s += k.cards * g_plan_weight * claude_plan_score(duel, me);   // its own game plan (the opponent's is unknown)
 	// the field: strongest attacker of each side against the other's monsters
 	auto best_atk = [](const std::vector<FieldCard>& v) { int b = 0; for (auto& m : v) if (m.present && (m.pos & POS_FACEUP) && (m.pos & POS_ATTACK)) b = std::max(b, m.atk); return b; };
 	auto can_beat = [](const std::vector<FieldCard>& v, int atk) {  // monsters an attacker of this ATK runs over

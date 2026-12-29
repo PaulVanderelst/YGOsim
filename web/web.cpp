@@ -450,7 +450,7 @@ static void run() {
 			}
 			G.view.lp[0] = G.lp[0]; G.view.lp[1] = G.lp[1];
 			std::vector<uint8_t> resp = a->respond(G.req_type, G.req.data(), G.req.size(), G.attempts, G.view);
-			if (search) { drop_implausible(G.opts, resp, player->plausible); search = G.opts.size() >= 2; }
+			if (search) { drop_implausible(G.opts, resp, player->plausible, G.req_type, G.req.data(), G.req.size()); search = G.opts.size() >= 2; }
 			if (search) {
 				G.base = resp;
 				splitmix(G.think_seed);

@@ -79,6 +79,9 @@ inline double position_value(OCG_Duel duel, uint8_t me, const int lp[2]) {
 
 // Another judge of positions, for a separate player (Claude's computer, runner/claude.h). Empty for the learned players.
 inline double (*g_judge_hook)(OCG_Duel, const GameView&, uint8_t, const int*) = nullptr;
+// Claude's computer: cards of its game plans are always tried, even when the network finds them implausible (it may never have
+// seen them). Empty for the learners.
+inline bool (*g_keep_hook)(uint32_t code) = nullptr;
 // With the hook and a network (Claude's computer, hybrid): share of the hook in the score, the rest is the network's guess. 1 = hook only.
 inline double g_judge_mix = 1.0;
 // Same, judged by the learned network when there is one: its estimate of the chance to win, mixed with a little of the hand-written score.
@@ -95,10 +98,11 @@ inline double judge_position(OCG_Duel duel, GameView& view, uint8_t me, const in
 }
 
 // Leaves out what the network finds implausible, so that the play-outs go to the real candidates. `base` always stays.
-inline void drop_implausible(std::vector<std::vector<uint8_t>>& opts, const std::vector<uint8_t>& base, const std::map<std::vector<uint8_t>, double>& plausible) {
+inline void drop_implausible(std::vector<std::vector<uint8_t>>& opts, const std::vector<uint8_t>& base, const std::map<std::vector<uint8_t>, double>& plausible,
+                             uint8_t type = 0, const uint8_t* p = nullptr, size_t n = 0) {
 	if (!g_search.net || g_search.min_prob <= 0 || plausible.empty()) return;
 	std::vector<std::vector<uint8_t>> keep;
-	for (auto& o : opts) { auto it = plausible.find(o); if (o == base || it == plausible.end() || it->second >= g_search.min_prob) keep.push_back(o); }
+	for (auto& o : opts) { auto it = plausible.find(o); if (o == base || it == plausible.end() || it->second >= g_search.min_prob || (g_keep_hook && p && g_keep_hook(option_card(type, p, n, o)))) keep.push_back(o); }
 	opts.swap(keep);
 }
 
@@ -306,7 +310,7 @@ struct SearchAgent : NetAgent {
 		searched++;
 		// the rule-based choice gets a small bonus: it wins ties and close calls
 		std::vector<uint8_t> base = NetAgent::respond(type, p, n, attempt, v);
-		drop_implausible(opts, base, plausible);
+		drop_implausible(opts, base, plausible, type, p, n);
 		if (opts.size() < 2) return base;
 		std::vector<double> score(opts.size(), 0);
 		std::vector<int> count(opts.size(), 0);

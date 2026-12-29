@@ -315,6 +315,7 @@ static PpoStats ppo(Net& net, Adam& opt, std::vector<Decision>& data, int thread
 // ---- unknown cards: how well does the network play a deck it knows only from the printed cards?
 // Its "own" cards (played by no deck of another family) get back what add_cards() gives a card nobody has seen; staples stay known.
 static std::vector<std::string> g_family;                 // per deck: its #family, or its name
+static std::vector<std::string> g_names_all;              // per deck: its file name
 static std::string deck_family(const std::string& path, const std::string& name) {
 	std::ifstream f(path); std::string l, r = name;
 	while (std::getline(f, l)) if (l.rfind("#family ", 0) == 0) { r = l.substr(8); while (!r.empty() && (r.back() == '\r' || r.back() == ' ')) r.pop_back(); break; }
@@ -556,6 +557,13 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	}
 	if (a["a"] == "claude-net") {  // Claude's computer, hybrid: the network plays the play-outs and picks the options to try; the score mixes Claude's judge and the network's
 		g_judge_hook = claude_value; g_judge_mix = num("mix", 0.5); g_search.horizon = (int)num("horizon", 1);
+		if (a.count("plan")) {   // Claude's game plans: {"deck": [[code, hand, field, grave, banished, set, keep], ...]}
+			std::ifstream f(a["plan"]); nlohmann::json j = nlohmann::json::parse(f, nullptr, false);
+			if (j.is_object()) for (auto& [deck, rows] : j.items()) if (rows.is_array()) for (auto& r : rows) if (r.is_array() && r.size() >= 7) {
+				PlanCard c; c.hand = r[1]; c.field = r[2]; c.grave = r[3]; c.banished = r[4]; c.set = r[5]; c.keep = r[6].get<int>() != 0; g_plan[r[0].get<uint32_t>()] = c; }
+			g_plan_weight = num("plan-weight", 1.0); g_keep_hook = claude_keep;
+			printf("Claude's game plans: %zu cards (weight %.2f)\n", g_plan.size(), g_plan_weight);
+		}
 		if (a.count("claude-w")) g_claude.set(a["claude-w"]);
 		printf("player A: Claude's computer, hybrid (%.0f%% Claude's judge, network play-outs, %d per option, horizon %d)\n", 100 * g_judge_mix, g_search.rollouts, g_search.horizon);
 		a["b"] = "net";
@@ -565,10 +573,14 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	else if (g_expert.per_option > 0) printf("expert, search style (%d play-outs per option, guesser %s) vs search (%d play-outs per option)\n", g_expert.per_option, g_belief ? "on" : "off", g_search.rollouts);
 	else printf("expert (%d play-outs, %d options, guesser %s) vs search (%d play-outs per option)\n", g_expert.sims, g_expert.consider, g_belief ? "on" : "off", g_search.rollouts);
 	fflush(stdout);
+	std::vector<int> adecks;
+	if (a.count("a-decks")) for (auto& nm : split_list(a["a-decks"])) for (size_t i = 0; i < g_decks.size(); i++) if (g_names_all[i] == nm) adecks.push_back((int)i);
+	if (a.count("a-decks")) printf("player A plays: %s (%zu decks)\n", a["a-decks"].c_str(), adecks.size());
 	for (int gi = 0; gi < games && secs() < minutes * 60; gi++) {
 		uint64_t x = seed * 1000003 + (uint64_t)gi * 7919;
 		Seat st[2]; int ex = gi & 1;   // seat of the expert; seat 0 plays first
 		st[0].deck = all[(size_t)(splitmix(x) % all.size())]; st[1].deck = all[(size_t)(splitmix(x) % all.size())];
+		if (!adecks.empty()) st[ex].deck = adecks[(size_t)(splitmix(x) % adecks.size())];   // --a-decks: player A plays only these
 		for (int pl = 0; pl < 2; pl++) {
 			st[pl].net = &net; st[pl].temp = 0; st[pl].rec = nullptr;
 			if (pl != ex && a["b"] == "net") continue;   // player B: the network alone, no thinking (its best option every time)
@@ -732,6 +744,7 @@ int main(int argc, char** argv) {
 	std::vector<std::string> names; std::vector<uint32_t> codes;
 	for (auto& f : fs::directory_iterator(dir)) if (f.path().extension() == ".ydk") names.push_back(f.path().stem().string());
 	std::sort(names.begin(), names.end());
+	g_names_all = names;
 	for (auto& n : names) {
 		g_decks.push_back(read_ydk(dir + "/" + n + ".ydk")); g_family.push_back(deck_family(dir + "/" + n + ".ydk", n));
 		codes.insert(codes.end(), g_decks.back().main.begin(), g_decks.back().main.end()); codes.insert(codes.end(), g_decks.back().extra.begin(), g_decks.back().extra.end());
