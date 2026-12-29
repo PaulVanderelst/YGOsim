@@ -28,9 +28,12 @@ try:
     dates = json.load(open("formats/card-dates.json"))["tcg"]
 except OSError:
     dates = {}
+name_of = {r[0]: r[1] for r in rows}
 for cid, name, typ, atk, df, lv, race, attr, desc, alias, setcode in rows:
-    if alias or typ & TYPE_TOKEN:
-        continue  # alternate artworks and tokens
+    # alternate artworks (same name as the card they copy) and tokens; a card whose name is only *treated as* another
+    # (Fusion Substitute is always treated as "Polymerization") is a card of its own and stays
+    if (alias and name_of.get(alias) == name) or typ & TYPE_TOKEN:
+        continue
     if typ & 0x4000000:  # link monster: def column holds link arrows
         df = None
     codes = [c for c in ((setcode >> (16 * k)) & 0xffff for k in range(4)) if c]

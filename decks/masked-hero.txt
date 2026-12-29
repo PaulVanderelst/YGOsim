@@ -3,7 +3,7 @@
 # family Masked HERO
 # creator Claude
 # main
-1 #74335036
+1 Fusion Substitute
 1 Black Luster Soldier - Envoy of the Beginning
 2 Elemental HERO Bubbleman
 3 Elemental HERO Neos Alius
