@@ -715,3 +715,7 @@ Where unknown cards cost games (reserved decks, one kind of choice at a time): c
 Special Summon 48%, activating 48%, chains and battle 50%. Practising on more families helps the unpractised ones a little each time it doubles
 (same choice as the knowing network: 82.0% before, 82.6 / 83.1 / 83.3% with a quarter / half / all of 28 families).
 
+
+**Baseline with the bigger network, before reading cards joins (29 Dec, generations 161-179, 18 machines, no failed round):** no better version published. Against
+the best network (still gen 152) the rounds average 50.1%, the last five 50.4%; gen 179 directly: 50.9% +/- 1.3 of 5,700 games. So the bigger network did not
+bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last five alike), reserved decks about 30% / 29%.
