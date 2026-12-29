@@ -32,7 +32,8 @@ struct GameView {
 	// How often each player activated a card this turn: an effect that can be used again and again without doing anything
 	// (T.G. Wonder Magician when its Synchro Summon isn't possible) would otherwise never let the duel go on.
 	std::map<uint32_t, int> uses_this_turn[2]; int uses_turn = -1;
-	void on_chaining(uint32_t code, uint8_t player) { if (uses_turn != (int)turn) { uses_this_turn[0].clear(); uses_this_turn[1].clear(); uses_turn = (int)turn; } if (player <= 1) uses_this_turn[player][code]++; chain_codes.push_back(code); acting_code = code; acting_player = player; }
+	uint64_t acting_desc = 0; std::vector<uint64_t> chain_descs;   // which effect of the card (the engine's description)
+	void on_chaining(uint32_t code, uint8_t player, uint64_t desc = 0) { chain_descs.resize(chain_codes.size()); chain_descs.push_back(desc); acting_desc = desc; if (uses_turn != (int)turn) { uses_this_turn[0].clear(); uses_this_turn[1].clear(); uses_turn = (int)turn; } if (player <= 1) uses_this_turn[player][code]++; chain_codes.push_back(code); acting_code = code; acting_player = player; }
 	// Summons this turn, per player (the network sees them; valid while summons_turn is the current turn)
 	int summons[2] = {0, 0}, normal_summons[2] = {0, 0}, summons_turn = -1;
 	void on_summon(uint8_t player, bool normal) {
@@ -41,7 +42,7 @@ struct GameView {
 		if (player <= 1) { summons[player]++; if (normal) normal_summons[player]++; }
 	}
 	void on_chain_solving(uint8_t link) {
-		if (link >= 1 && link <= chain_codes.size()) { acting_code = chain_codes[link - 1]; acting_player = link <= chain.size() ? chain[link - 1] : 2; }
+		if (link >= 1 && link <= chain_codes.size()) { acting_code = chain_codes[link - 1]; acting_desc = link <= chain_descs.size() ? chain_descs[link - 1] : 0; acting_player = link <= chain.size() ? chain[link - 1] : 2; }
 	}
 	void on_chain_solved() { acting_code = 0; acting_player = 2; }
 	// Cards everybody has seen going to a player's hand (searched, or returned from field, GY or banished) and that are still there.
@@ -52,7 +53,7 @@ struct GameView {
 		bool seen = (from.loc & (LOCATION_DECK | LOCATION_GRAVE)) || ((from.loc & (LOCATION_ONFIELD | LOCATION_REMOVED)) && !(from.pos & POS_FACEDOWN));
 		if (to.loc == LOCATION_HAND && to.con <= 1 && from.loc != LOCATION_HAND && seen) known_hand[to.con].push_back(code);
 	}
-	void on_chain_end() { chain_codes.clear(); acting_code = 0; acting_player = 2; }
+	void on_chain_end() { chain_codes.clear(); chain_descs.clear(); acting_desc = 0; acting_code = 0; acting_player = 2; }
 };
 
 // Selection purposes (HINTMSG_* in the card scripts)

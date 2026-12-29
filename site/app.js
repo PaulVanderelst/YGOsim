@@ -2047,15 +2047,15 @@ pages.jobs = async (app) => {
   poll(draw);
 };
 // what each machine of a generation does (learning.json roles)
-const ROLE_WORDS = { expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing itself and earlier versions", "machines playing themselves and earlier versions"], exploit: ["weakness hunter", "weakness hunters"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
+const ROLE_WORDS = { expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing itself and earlier versions", "machines playing themselves and earlier versions"], exploit: ["weakness hunter", "weakness hunters"], practice: ["machine learning to read cards", "machines learning to read cards"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
 const MACHINES = 20; // GitHub runs about this many jobs at a time
 const roleCount = r => (r || "").split(",").reduce((s, p) => s + (+p.split(":")[1] || 0), 0);
-const rolesFor = n => { const e = Math.round(n / 6); return `league:${n - e - 1},expert:${e},exploit:1`; };
+const rolesFor = n => { const e = Math.round(n / 6), p = Math.round(n * 5 / 18); return `league:${n - e - p - 1},expert:${e},exploit:1,practice:${p}`; };
 const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ") || "the usual machines";
 // ------------------------------------------------------------------ training statistics (#/stats)
 // history.json (branch learned-player) has one entry per generation; "played" says what the machines played. Generations from before
 // that was recorded are in learning-played.json (recounted from GitHub's logs).
-const STAT_ROLES = [["league", "Plays itself and earlier versions"], ["exploit", "Hunts for weaknesses of the best version"], ["belief", "Learns to guess hidden cards"], ["expert", "Thinks ahead and writes lessons"]];
+const STAT_ROLES = [["league", "Plays itself and earlier versions"], ["exploit", "Hunts for weaknesses of the best version"], ["belief", "Learns to guess hidden cards"], ["expert", "Thinks ahead and writes lessons"], ["practice", "Practises with generated decks, to learn to read cards"]];
 const big = n => n >= 1e9 ? (n / 1e9).toFixed(2) + " billion" : n >= 1e6 ? (n / 1e6).toFixed(1) + " million" : Math.round(n).toLocaleString("en-GB");
 const short = n => n >= 1e9 ? (n / 1e9).toFixed(1) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(Math.round(n));
 pages.stats = async (app) => {
@@ -2123,12 +2123,14 @@ function unknownPanel(H) {
   const last = U[U.length - 1], W = 600, HH = 120, all = U.flatMap(e => [e.unknown.self, e.unknown.fixed]), lo = Math.min(...all) - .02, hi = Math.max(.52, ...all) + .01;
   const X = i => U.length > 1 ? 6 + i * (W - 12) / (U.length - 1) : W / 2, Y = v => 8 + (hi - v) / (hi - lo) * (HH - 16), mean = (k, i) => { const v = U.slice(Math.max(0, i - 4), i + 1).map(e => e.unknown[k]); return v.reduce((a, x) => a + x, 0) / v.length; };
   const line = (k, c) => `<polyline points="${U.map((e, i) => `${X(i).toFixed(1)},${Y(mean(k, i)).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+  const pr = H.filter(e => e.practice);
   const D = Object.entries(last.unknown.decks || {}).sort((a, b) => a[1] - b[1]), nm = n => esc(allDecks().length ? deckFull(n) : n), fresh = H.flatMap(e => (e.new_decks || []).map(x => ({ ...x, g: e.generation }))).slice(-6).reverse();
   return `<div class="panel section"><h2>Decks it has never seen</h2>
     <p class="small muted">For the test, the computer forgets a deck's own cards and must play it from what is printed on them. 50% means that costs nothing.</p>
     <div class="jstats lstats"><div class="jstat"><b style="color:var(--gold)">${pct(mean("self", U.length - 1), 0)}</b><span>against itself, knowing the cards</span></div><div class="jstat"><b style="color:var(--accent)">${pct(mean("fixed", U.length - 1), 0)}</b><span>against the player of 28 December, which never changes</span></div>${last.unknown.reserved ? `<div class="jstat"><b>${pct(U.slice(-5).filter(e => e.unknown.reserved).reduce((a, e, i, l) => a + e.unknown.reserved.self / l.length, 0), 0)}</b><span>on the 17 decks it never practises forgetting</span></div>` : ""}</div>
     ${U.length > 1 ? `<svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Unknown-cards score by generation"><line x1="0" x2="${W}" y1="${Y(.5)}" y2="${Y(.5)}" class="grid"/>${line("fixed", "var(--accent)")}${line("self", "var(--gold)")}</svg>
     <div class="row spread small muted"><span>generation ${U[0].generation}</span><span>average of up to 5 generations</span><span>generation ${last.generation}</span></div>` : ""}
+    ${pr.length ? `<p class="small">Since generation ${pr[0].generation}, some machines practise with generated decks. On test decks whose cards are never practised: <b>${pct(pr.slice(-5).reduce((s, e) => s + e.practice.reserved, 0) / Math.min(5, pr.length), 1)}</b> now, ${pct(pr[0].practice.before, 1)} before (±2).</p>` : ""}
     ${D.length > 5 ? `<p class="small">Hardest without knowing the cards: ${D.slice(0, 4).map(([n, v]) => `${nm(n)} <b>${pct(v, 0)}</b>`).join(", ")}. Easiest: ${D.slice(-3).reverse().map(([n, v]) => `${nm(n)} <b>${pct(v, 0)}</b>`).join(", ")}.</p>` : ""}
     ${fresh.length ? `<p class="small">Really new decks, tried before training on them, against the old rule-based player: ${fresh.map(x => `${nm(x.deck)} <b>${pct(x.vs_rules, 0)}</b> (generation ${x.g})`).join(", ")}.</p>` : ""}</div>`;
 }

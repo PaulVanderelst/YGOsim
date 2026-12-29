@@ -696,7 +696,7 @@ player per deck, no crash course per new deck. Plan: 1. measure, 2. teach it to 
 - `unknown.reserved`: the same score on 17 decks (whole families drawn at random, tests/unknown-decks/reserved.txt) whose cards must never be forgotten in
   training. They are trained on normally. Only there is the score honest once training practises with forgotten cards (see below).
 
-**2 + 3. Reading cards and forgetting: first trials (28 Dec, branch `read-cards`, not in the loop yet).** Built and checked: runner/cardfx.h reads every effect
+**2 + 3. Reading cards and forgetting: first trials (28 Dec).** Built and checked: runner/cardfx.h reads every effect
 from the card's own Lua script (what it does, kind, when, from where, once per turn, cost, which places, which cards it names), 1,273 effects of
 the 668 cards in the decks, about 90% with something known; relations "same archetype" and "named by this effect" counted in deck, hand, field and GY; options
 carry the effect they activate; format YGN5 starts as an exact copy (same 342 games). Trials on one 2-core machine, from the network of gen 160:
@@ -719,3 +719,18 @@ Special Summon 48%, activating 48%, chains and battle 50%. Practising on more fa
 **Baseline with the bigger network, before reading cards joins (29 Dec, generations 161-179, 18 machines, no failed round):** no better version published. Against
 the best network (still gen 152) the rounds average 50.1%, the last five 50.4%; gen 179 directly: 50.9% +/- 1.3 of 5,700 games. So the bigger network did not
 bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last five alike), reserved decks about 30% / 29%.
+
+**In the loop since 29 Dec: practice decks (5 of 18 machines, role `practice`; Paul's decision).** Instead of forgetting cards of our own decks:
+- scripts/practice_decks.py builds 300 new decks per machine and generation from the card database (148 archetypes, 56 type + attribute themes, staples of our
+  own decks, Personal format), about 1,900 cards the network doesn't know. They are only for training: not in the app, meta, history or tests. Cards of the
+  reserved decks are left out.
+- `learn train --practice DIR --read-only 1`: these cards are always played from what is printed on them; wins and losses, and the knowing side on our own
+  cards (`--read`), teach the card reader, which has its own weights. Nothing about the practice cards is saved.
+- The merge step averages the practice machines' readers and puts the result into the chosen network (`learn graft`). Known cards are played exactly as before.
+  state/reader.bin goes on every generation; clearly worse than state/reader-best.bin: back to that one.
+- `practice` in history.json: score on the reserved decks (120 games each, 2,040 in all, +/- 2.2, against state/fixed.bin), and `before`, the same for the best
+  network without practice. Rule agreed with Paul: if it is not clearly higher after about 20 generations, stop and look for the cause.
+- Trial on 2 cores, 45 min, 66,560 games: wins with practice decks against the rule-based player 62% -> 71%, reserved decks 29.5% -> 30.2% (+/- 2.7: no
+  change yet). Five machines play several times that every generation.
+- The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
+
