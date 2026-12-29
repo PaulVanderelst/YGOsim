@@ -28,3 +28,9 @@ Paul starts meta tests by hand (learning.json `heavy_window`: false), with the b
 machines learn (learning.json `workers` and `roles`). Rules in scripts/window.py. Don't start long heavy jobs casually: each one pauses the learning.
 
 Deck searches are worth it once the player is strong; a list tuned against a weak player may be wrong a month later.
+
+Claude's computer (runner/claude.h, docs/agents.md "Claude's computer"), agreed with Paul on 29 Dec 2026: it gets stronger through the
+learning network it uses for its play-outs, not by hand-tuning. Measured: judge weights, the judge's share and per-deck game plans
+(branch claude-plans) change nothing beyond chance; decks of cards the network has never played stay weak (Monarch 17%) until the
+self-play loop has practised them. A deck joins Claude's crate (site/claude.json) once it reaches about 50% against the network alone.
+Re-measure with versus.yml (player claude-net, `--a-decks`) rather than guess.

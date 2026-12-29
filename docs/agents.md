@@ -734,3 +734,9 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
   change yet). Five machines play several times that every generation.
 - The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
 
+
+**29 Dec: what improves it.** Measured against the network alone (versus.yml, about 1,300-3,000 games each): judge with a 75% share
+58.1%, stronger danger terms 59.2%, sharper judge 57.8% (current 58.8%); per-deck game plans (site/claude-plans.json on branch
+claude-plans: card values by location, plan cards always tried) crate decks 70.8% with / 71.6% without, Monarch 18.4% / 16.7%.
+Decision with Paul: improve it through the learning network, not by hand-tuning. Monarch (made by Claude, no Extra Deck) is in
+decks/ so the self-play loop practises it; it joins the crate at about 50%. Next check 5 Jan 2027.
