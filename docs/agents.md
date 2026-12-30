@@ -741,7 +741,7 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
   shares of the cards; compare within a row.)
 - **Second trial, from 30 Dec (Paul agreed): practise every card of the format, 5 machines, about 20 generations.** The generated decks now also contain the cards of the
   reserved decks (167; OUT_DIR/reserved-cards.txt), played as unknown cards and only when two generated decks meet; the real reserved lists are never
-  practised, neither by playing nor by the knowing side. It starts again from the reader from before (generation 210 had no practice machines, because of other tests, and
+  practised, neither by playing nor by the knowing side. It starts again from the reader from before (generation 211 had no practice machines, because of other tests, and
   went back to it). `practice.all_cards` in history.json marks these generations;
   `before` is still the 29.7% without any practice. The question is no longer "can it read a card it never saw" but "does it play a real new deck better when
   it has practised the cards in generated decks". Same rule: not clearly higher after about 20 generations = stop. When it stops, the first generation without practice
