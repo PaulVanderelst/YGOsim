@@ -902,7 +902,7 @@ function metaLine(meta, name) {
   const m = meta && meta.byDeck.get(name);
   return m && m.ranked ? `${tierBadge(m)} <b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank}</span>` : meta ? '<span class="muted">meta –</span>' : "";
 }
-const TIERS = [["S", 0.6, "60% or more"], ["A", 0.55, "55–60%"], ["B", 0.5, "50–55%"], ["C", 0.4, "40–50%"], ["D", 0, "under 40%"]];
+const TIERS = [["S", 0.65, "65% or more"], ["A", 0.58, "58–65%"], ["B", 0.5, "50–58%"], ["C", 0.4, "40–50%"], ["D", 0, "under 40%"]];
 const tierOf = rate => TIERS.findIndex(t => rate >= t[1]);
 const tierBadge = m => { const t = tierOf(m.rate); return `<span class="tbadge t${t}" title="Tier: ${TIERS[t][0]}, ${TIERS[t][2]}">${TIERS[t][0]}</span>`; };
 const NO_TIER = '<span class="tbadge none" title="No tier yet: not tested in the meta">–</span>';

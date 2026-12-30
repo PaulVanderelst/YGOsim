@@ -526,10 +526,14 @@
         {
           "date": "2026-12-30",
           "text": "Trial of 2 games per matchup ran from start to finish; far too few games to rank decks."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "First full list (generation 218, 55 decks, 100 games per matchup, 148,500 games): 45 minutes on one machine; the learning round beside it took its normal 44 minutes. Order against the thinking test of 25 Dec: rank agreement 0.82 on the 33 decks in both, 0.91 on the 21 whose list didn't change. The network also improved in between, so this compares both at once. Agreement with real tournaments: -0.10."
         }
       ],
-      "now": "Just started: we still have to compare its order with the test where both sides think ahead.",
-      "next": "Compare the full list (100 games per matchup) with the thinking test of 25 Dec and with real tournaments.",
+      "now": "It works: same order as the slow test for most decks, in 45 minutes. It doesn't look like the real tournaments yet.",
+      "next": "Watch the nightly lists: do the tiers stay stable, and does the agreement with real tournaments rise?",
       "decide": "2027-01-06"
     }
   ]
