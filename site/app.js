@@ -2212,7 +2212,7 @@ pages.ideas = async (app) => {
     return out; };
   const draw = N => {
     if (!location.hash.startsWith("#/ideas")) return;
-    const open = new Set($$(".irow[open]", app).map(x => x.dataset.id)), LV = live(N.history), eff = x => LV[x.id] || x.effect;
+    const open = new Set($$(".irow[open]", app).map(x => x.dataset.id)), wasOpen = new Set($$(".igr[open]", app).map(x => x.id)), LV = live(N.history), eff = x => LV[x.id] || x.effect;
     // 1. the result of every measured idea: one bar each, coloured only when it is more than luck
     const E = j.ideas.filter(eff).map(x => { const e = eff(x), sure = e.pm != null && Math.abs(e.v) > e.pm; return { x, e, c: !sure ? "" : e.v > 0 ? "good" : "bad" }; }).sort((a, b) => b.e.v - a.e.v);
     const LIM = 6, px = v => 50 + 50 * Math.max(-LIM, Math.min(LIM, v)) / LIM;
@@ -2240,14 +2240,14 @@ pages.ideas = async (app) => {
       const say = e ? Math.abs(e.v) <= e.pm ? `${signed(e.v)} points after ${e.n} round${e.n > 1 ? "s" : ""}: still within luck (±${e.pm.toFixed(1)})` : `${signed(e.v)} points after ${e.n} rounds: more than luck` : x.now;
       return `<div class="panel tcard"><div class="tch"><b>${esc(x.short)}</b><span class="small muted">decide ${d(x.decide)}</span></div><p>${esc(x.plain || x.what)}</p>${g}<p class="tsay">${esc(say)}</p></div>`; };
     // 4. everything, one line each; the full notes (also for the AI) are folded away
-    const item = x => { const e = eff(x); return `<details class="irow" data-id="${x.id}" id="idea-${x.id}"${open.has(x.id) ? " open" : ""}><summary><span class="it"><b>${esc(x.short || x.title)}</b><small>${esc(x.now || "")}</small></span>${chip(x)}</summary>
+    const item = x => { const e = eff(x); return `<details class="irow" data-id="${x.id}" id="idea-${x.id}"${open.has(x.id) ? " open" : ""}><summary><span class="it"><b>${esc(x.short || x.title)}</b><small>${esc(x.now || "")}</small></span>${["waiting", "idea"].includes(x.status) ? chip(x) : !done(x) && x.decide ? `<span class="iwhen" title="We decide">${d(x.decide)}</span>` : ""}</summary>
       <div class="ibody"><p class="small muted">${esc(x.area)}${x.started ? ` · since ${d(x.started)}` : ""}${!done(x) && x.next ? ` · next check ${d(x.next)}` : ""}${!done(x) && x.decide ? ` · we decide ${d(x.decide)}` : ""}</p><p>${esc(x.what)}</p>${x.decision ? `<p class="idec"><b>${x.status === "dropped" ? "Why not" : "Decision"}:</b> ${esc(x.decision)}</p>` : ""}
       ${x.results.length ? `<h4>All measurements</h4><ul class="ires">${x.results.map(r => `<li><span class="muted">${d(r.date)}</span> ${esc(r.text)}</li>`).join("")}</ul>` : ""}</div></details>`; };
-    const GROUPS = [["Learning computer", "How the computer learns"], ["Claude's computer", "Claude's computer"], ["Decks", "Decks"]], testing = j.ideas.filter(x => x.status === "testing");
-    const cnt = f => j.ideas.filter(f).length;
+    const GROUPS = [["test", "Testing now", ["testing"]], ["run", "In use", ["running", "kept"]], ["re", "No gain yet", ["retest"]], ["wait", "Waiting", ["waiting", "idea"]], ["drop", "Stopped", ["dropped"]]], testing = j.ideas.filter(x => x.status === "testing");
+    const cnt = k => j.ideas.filter(x => GROUPS.find(g => g[0] === k)[2].includes(x.status)).length;
     app.innerHTML = `${cpuTabs("ideas")}
-      <div class="isum"><div><b>${testing.length}</b><span>testing now</span></div><div><b>${cnt(x => ["running", "kept"].includes(x.status))}</b><span>in use</span></div><div><b>${cnt(x => x.status === "retest")}</b><span>no gain yet</span></div><div><b>${cnt(x => ["waiting", "idea"].includes(x.status))}</b><span>waiting</span></div></div>
-      ${testing.length ? `<h2 class="ih">Testing now</h2><div class="tcards">${testing.map(testCard).join("")}</div>` : ""}
+      <div class="isum">${GROUPS.slice(0, 4).map(([k, t]) => `<button type="button" data-jump="${k}" ${cnt(k) ? "" : "disabled"}><b>${cnt(k)}</b><span>${t.toLowerCase()}</span></button>`).join("")}</div>
+      ${testing.length ? `<h2 class="ih" id="itest">Testing now</h2><div class="tcards">${testing.map(testCard).join("")}</div>` : ""}
       <div class="panel section"><h2>What did each idea bring?</h2><p class="small muted">Change in wins, in points. ${clear ? `Only coloured bars are more than luck.` : "Nothing is more than luck yet."}</p>
         <div class="efh small muted"><span></span><span class="efax"><i>−${LIM}</i><i>0</i><i>+${LIM}</i></span><span></span></div>${E.map(effect).join("")}
         <p class="efleg small muted"><span><i class="efb good"></i>helps</span><span><i class="efb bad"></i>hurts</span><span><i class="efb"></i>could be luck</span><span><i class="efw"></i>margin</span></p></div>
@@ -2256,8 +2256,10 @@ pages.ideas = async (app) => {
         ${pubs.length ? `<div class="tlr"><span class="tln">Better versions</span><span class="tlt">${pubs.map(t => `<i class="tlp" style="left:${tx(t)}%"></i>`).join("")}</span></div>` : ""}${T.map(row).join("")}</div>
         <p class="efleg small muted"><span><i class="tlc in"></i>check</span><span><i class="tld in"></i>we decide</span><span><i class="tlb test"></i>testing</span><span><i class="tlb run"></i>in use</span><span><i class="tlb wait"></i>waiting</span><span><i class="tlb re"></i>no gain yet</span></p>
         <ol class="iday">${days.map(dayRow).join("")}</ol></div>
-      <h2 class="ih">All ideas</h2>${GROUPS.map(([a, t]) => { const xs = j.ideas.filter(x => x.area === a); return xs.length ? `<details class="panel igr"${open.size && xs.some(x => open.has(x.id)) ? " open" : ""}><summary><b>${t}</b><span class="muted small">${xs.length}</span></summary>${xs.map(item).join("")}</details>` : ""; }).join("")}
+      <h2 class="ih">All ideas</h2>${GROUPS.map(([k, t, st]) => { const xs = j.ideas.filter(x => st.includes(x.status)); return xs.length ? `<details class="panel igr" id="ig-${k}"${wasOpen.has("ig-" + k) || xs.some(x => open.has(x.id)) ? " open" : ""}><summary><b>${t}</b><span class="muted small">${xs.length}</span></summary>${xs.map(item).join("")}</details>` : ""; }).join("")}
       <p class="small muted">Nothing is given up after one test: every idea has a date on which we decide.</p>`;
+    // the blocks at the top: the tests have their own cards, the others their list under "All ideas"
+    $$("[data-jump]", app).forEach(b => b.onclick = () => { const x = b.dataset.jump === "test" ? $("#itest") : $("#ig-" + b.dataset.jump); if (!x) return; if (x.matches("details")) x.open = true; x.scrollIntoView({ behavior: "smooth", block: "start" }); });
     $$("[data-go]", app).forEach(a => a.onclick = () => { const x = $("#idea-" + a.dataset.go); x.closest(".igr").open = true; x.open = true; x.scrollIntoView({ behavior: "smooth", block: "center" }); });
   };
   draw(lsJSON("cpuNow", null) || { history: [] });
