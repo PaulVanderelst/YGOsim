@@ -192,7 +192,7 @@ window.tournamentPage = async (app, params) => {
 
 async function setup(app) {
   keepAwake(false);
-  const mineFirst = deckByName(LS.get("play.me", "")) || Store.decks[0]; let deck = activeVersion(mineFirst), rounds = +LS.get("tournament.rounds", "3") || 3;
+  let deck = Store.decks.find(d => d.name === LS.get("play.me", "")) || Store.decks.find(d => d.mine) || Store.decks[0], rounds = +LS.get("tournament.rounds", "3") || 3;
   app.innerHTML = `${playTabs("tournament")}<div class="tour"><div class="duelset"><div id="tpick"></div>
     <div class="popts"><div class="popt tsize"><span>Rounds</span><div class="seg" id="trounds" role="group">${ROUNDS.map(([r]) => `<button type="button" data-v="${r}" aria-pressed="${r === rounds}">${r}</button>`).join("")}</div></div></div>
     <p class="tinfo muted small" id="tinfo"></p>
@@ -215,7 +215,7 @@ function bracket(P, rounds, ms, r, open) {
   // the decks you beat yourself are shown; the other players' decks stay hidden until the tournament is over
   const out = new Set(); for (const rd of ms) for (const m of rd) if (m.win && m.a !== null && m.b !== null && P[m[m.win]].you) out.add(m.win === "a" ? m.b : m.a);
   const side = (m, s) => { const i = m[s], p = i === null ? null : P[i], shown = p && (open || p.you || out.has(i)), d = shown && deckByName(p.deck);
-    return `<div class="tp ${p && p.you ? "you" : ""} ${m.win ? (m.win === s ? "won" : "lost") : ""}">${!p ? '<span class="emb none"></span>' : d ? `<span class="tdk ${p.you ? "you" : ""}" title="${esc(p.deck)}">${deckArt(d)}</span>` : emblem(p.n, i)}<span class="tn"><b>${p ? (p.you ? "You" : esc(p.n)) : "?"}</b>${shown && !p.you ? `<small>${esc(p.deck)}</small>` : ""}</span><b class="ts">${p && m.b !== null && m.a !== null && (m.wa || m.wb) ? m[s === "a" ? "wa" : "wb"] : ""}</b></div>`; };
+    return `<div class="tp ${p && p.you ? "you" : ""} ${m.win ? (m.win === s ? "won" : "lost") : ""}">${!p ? '<span class="emb none"></span>' : d ? `<span class="tdk ${p.you ? "you" : ""}" title="${esc(deckFull(p.deck))}">${deckArt(d)}</span>` : emblem(p.n, i)}<span class="tn"><b>${p ? (p.you ? "You" : esc(p.n)) : "?"}</b>${shown && !p.you ? `<small>${esc(deckFull(p.deck))}</small>` : ""}</span><b class="ts">${p && m.b !== null && m.a !== null && (m.wa || m.wb) ? m[s === "a" ? "wa" : "wb"] : ""}</b></div>`; };
   const match = m => `<div class="tslot"><div class="tm ${m.you ? "mine" : ""} ${m.win ? "over" : ""}" data-k="${m.k}">${side(m, "a")}${side(m, "b")}<div class="tstate small muted">${m.state || ""}</div></div></div>`;
   const cols = ms.map((rd, ri) => `<div class="tcol ${ri === r ? "now" : ""}" data-r="${ri}"><div class="tcolh">${roundName(2 ** (rounds - 1 - ri), true)}</div><div class="tcolb">${
     ri === rounds - 1 ? match(rd[0]) : Array.from({ length: rd.length / 2 }, (_, j) => `<div class="tpair">${match(rd[2 * j])}${match(rd[2 * j + 1])}</div>`).join("")}</div></div>`).join("");
@@ -236,7 +236,7 @@ function draw() {
   const app = $("#app"), you = T.players.find(p => p.you), next = T.done ? null : myMatch(), still = youIn(), left = all().filter(({ m }) => !m.win && !mine(m)).length, doneN = all().filter(({ m }) => m.win).length;
   const now = next ? next.ri : T.done ? T.rounds - 1 : T.m.findIndex(r => r.some(m => !m.win)), r = now;
   let head;
-  if (T.done) { const c = T.players[T.champion]; head = `<div class="jhero ${c.you ? "on" : ""} thero">${cup(reached(), T.rounds)}<div class="grow"><h2>${c.you ? "You won the tournament!" : `${esc(c.n)} wins the tournament`}</h2><p>${c.you ? `${T.rounds} matches won in a row with ${esc(you.deck.name)}.` : `With ${esc(c.deck.name)}. You: ${placeText({ reached: reached(), rounds: T.rounds }).toLowerCase()}.`}</p><button class="btn primary" id="tnew">New tournament</button></div></div>`; }
+  if (T.done) { const c = T.players[T.champion]; head = `<div class="jhero ${c.you ? "on" : ""} thero">${cup(reached(), T.rounds)}<div class="grow"><h2>${c.you ? "You won the tournament!" : `${esc(c.n)} wins the tournament`}</h2><p>${c.you ? `${T.rounds} matches won in a row with ${esc(deckFull(you.deck.name))}.` : `With ${esc(deckFull(c.deck.name))}. You: ${placeText({ reached: reached(), rounds: T.rounds }).toLowerCase()}.`}</p><button class="btn primary" id="tnew">New tournament</button></div></div>`; }
   else if (next) { const o = T.players[T.players[next.m.a].you ? next.m.b : next.m.a], s = next.m.g.length, me = T.players[next.m.a].you ? "a" : "b", op = me === "a" ? "b" : "a";
     head = `<div class="jhero on thero"><div class="grow"><h2>${roundName(2 ** (T.rounds - 1 - next.ri))} against ${esc(o.n)}</h2><p>${s ? `The match stands at ${wins(next.m, me)}–${wins(next.m, op)}.` : "Best of 3. You don't know this deck yet."}</p><button class="btn primary" id="tplay">${ico("run")} ${s ? `Continue with game ${s + 1}` : "Play your match"}</button></div></div>`; }
   else head = `<div class="jhero ${T.paused ? "pause" : ""} thero"><div class="grow"><h2>${T.paused ? "Paused" : still ? "Waiting for your next opponent" : "You're out"}</h2><p>${still ? "It's the winner of a match that isn't over yet." : "The others play on until there is a winner, then you see every deck."} ${T.paused ? "" : "Keep the app open."}</p></div></div>`;
@@ -259,7 +259,7 @@ async function showPast(app, id) {
   const P = s.players.map(([n, deck, you]) => ({ n, deck, you: !!you && own })), ms = s.m.map((rd, ri) => rd.map(([a, b, win, wa, wb], mi) => ({ a, b, win, wa, wb, k: ri + "." + mi, you: P[a].you || P[b].you })));
   let r = s.rounds - 1; const c = P[s.champion];
   const show = () => {
-    app.innerHTML = `${playTabs("tournament")}<p class="small"><a href="${own ? "#/play/tournament" : "#/record?player=" + encodeURIComponent(s.who)}">‹ ${own ? "Tournaments" : esc(s.who)}</a></p><div class="jhero ${c.you ? "on" : ""} thero">${cup(s.reached, s.rounds)}<div class="grow"><h2>${c.you ? "You won" : esc(c.n) + " won"}</h2><p>With ${esc(c.deck)}, ${new Date(s.at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.${c.you || (!own && c.n === s.who) ? "" : ` ${own ? "You" : esc(s.who)}: ${placeText(s).toLowerCase()}.`}</p></div></div>
+    app.innerHTML = `${playTabs("tournament")}<p class="small"><a href="${own ? "#/play/tournament" : "#/record?player=" + encodeURIComponent(s.who)}">‹ ${own ? "Tournaments" : esc(s.who)}</a></p><div class="jhero ${c.you ? "on" : ""} thero">${cup(s.reached, s.rounds)}<div class="grow"><h2>${c.you ? "You won" : esc(c.n) + " won"}</h2><p>With ${esc(deckFull(c.deck))}, ${new Date(s.at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.${c.you || (!own && c.n === s.who) ? "" : ` ${own ? "You" : esc(s.who)}: ${placeText(s).toLowerCase()}.`}</p></div></div>
       <div class="panel section">${bracket(P, s.rounds, ms, r, true)}</div>`;
     scrollTree(app, r);
   };

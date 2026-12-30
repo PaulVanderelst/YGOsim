@@ -83,7 +83,7 @@ window.playPage = async (app, _arg, params) => {
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const decks = Store.decks;
   const last = { me: LS.get("play.me", ""), ai: LS.get("play.ai", "") };
-  const pickMe = (deckByName(params.get("deck")) || activeVersion(decks.find(d => d.name === last.me) || decks[0])).name; // the version showing on the Decks page
+  const pickMe = (deckByName(params.get("deck")) || decks.find(d => d.name === last.me) || decks.find(d => d.mine) || decks[0]).name; // the deck you played last, else one from your crate
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.name !== pickMe) || decks[0]).name);
   const sel = { me: pickMe, ai: pickAi, opp: LS.get("play.opp", "computer") === "claude" ? "claude" : "computer" };
   const claudeCfg = await fetch("claude.json" + (BUILD === "dev" ? "" : "?v=" + BUILD)).then(r => r.json()).catch(() => ({}));
@@ -127,7 +127,7 @@ window.playPage = async (app, _arg, params) => {
   };
   // matchup of the two chosen decks in the meta tests: your chance
   const matchHtml = () => { if (sel.opp === "claude") return ""; const mu = matchupOf(Store.meta, sel.me, aiName());
-    return mu ? `<span class="fmu" title="Win rate of ${esc(sel.me)} against ${esc(aiName())}: ${mu.games} computer-vs-computer games in the meta tests"><b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b><small>${mu.rate >= 0.5 ? "you're favoured" : "they're favoured"}</small></span>` : ""; };
+    return mu ? `<span class="fmu" title="Win rate of ${esc(deckFull(sel.me))} against ${esc(deckFull(aiName()))}: ${mu.games} computer-vs-computer games in the meta tests"><b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b><small>${mu.rate >= 0.5 ? "you're favoured" : "they're favoured"}</small></span>` : ""; };
   let duels = [];
   const notes = () => {
     const el = $("[data-note=me]", app); if (!el) return;
@@ -406,7 +406,7 @@ async function saveDuelLog(id, won, draw) {
 function duelLog(id, won, draw) {
   if (!S.cfg) return null;
   const text = h => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
-  const rec = { id, at: new Date().toISOString(), player: S.who, ...(S.match ? { match: S.match.games[0].id, game: S.match.games.length } : {}), me: S.me.name, ai: S.ai.name, result: draw ? "draw" : won ? "won" : "lost", agent: "think",
+  const rec = { id, at: new Date().toISOString(), player: S.who, ...(S.match ? { match: S.match.games[0].id, game: S.match.games.length } : {}), me: S.me.name, ai: S.ai.name, result: draw ? "draw" : won ? "won" : "lost", agent: S.claude ? "claude" : "think",
     rules: S.rules, turns: S.turn, cfg: S.cfg, resps: S.resps, log: S.log.map(text) };
   return { path: `results/duels/${id}.json`, text: JSON.stringify(rec) + "\n", message: `Duel log: ${S.me.name} vs ${S.ai.name}` };
 }
@@ -417,7 +417,7 @@ async function saveDuel(duel) {
   const list = await loadDuels(S.who).catch(() => [duel]), box = $("#drec");
   if (!box) return;
   const a = tally(list.filter(x => x.me === duel.me)), b = tally(list.filter(x => x.me === duel.me && x.ai === duel.ai));
-  box.innerHTML = `<div>${esc(duel.me)}: <b>${score(a)}</b> · against ${esc(duel.ai)}: <b>${score(b)}</b> · <a href="#/record">My results</a></div><div class="muted" id="dsaved">Saving…</div>`;
+  box.innerHTML = `<div>${esc(deckFull(duel.me))}: <b>${score(a)}</b> · against ${esc(deckFull(duel.ai))}: <b>${score(b)}</b> · <a href="#/record">My results</a></div><div class="muted" id="dsaved">Saving…</div>`;
   fitPane();
   const ok = await saving, el = $("#dsaved");
   if (el) el.textContent = ok ? "✓ Saved to your results" : cfg.token ? "Saved in this browser; it will be sent to GitHub later" : S.who === OWNER ? "Saved on this device only. Connect it in Settings to save automatically" : `Saved on this device. Send your results to ${OWNER} from My results`;

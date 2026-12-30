@@ -1,48 +1,49 @@
 # format personal
-# creator Paul
 # cover 91279700 Evilswarm Ophion
+# family Evilswarm
+# creator Claude
 # main
-1 Rescue Rabbit
-3 Evilswarm Kerykeion
 3 Evilswarm Castor
-2 Evilswarm Thunderbird
-3 Evilswarm Mandragora
 3 Evilswarm Heliotrope
+3 Evilswarm Kerykeion
+3 Evilswarm Mandragora
+2 Evilswarm Thunderbird
+1 Rescue Rabbit
 1 Summoner Monk
 1 Allure of Darkness
-1 Monster Reborn
-1 Raigeki
-3 Mystical Space Typhoon
-3 Infestation Pandemic
 2 Forbidden Dress
+3 Infestation Pandemic
+1 Monster Reborn
+3 Mystical Space Typhoon
+1 Raigeki
 1 Reinforcement of the Army
-1 Solemn Warning
-1 Wiretap
+1 Bottomless Trap Hole
+3 Breakthrough Skill
+1 Compulsory Evacuation Device
 1 Dimensional Prison
 3 Fiendish Chain
-3 Breakthrough Skill
+1 Solemn Warning
 1 Torrential Tribute
-1 Bottomless Trap Hole
-1 Compulsory Evacuation Device
+1 Wiretap
 # extra
+1 Abyss Dweller
+1 Castel, the Skyblaster Musketeer
+1 Dark Rebellion Xyz Dragon
 1 Evigishki Merrowgeist
-1 Evilswarm Ouroboros
 2 Evilswarm Bahamut
 3 Evilswarm Ophion
-1 Number 103: Ragnazero
-1 Castel, the Skyblaster Musketeer
-1 Lavalval Chain
-1 Number 66: Master Key Beetle
+1 Evilswarm Ouroboros
 1 Gagaga Cowboy
-1 Abyss Dweller
+1 Lavalval Chain
 1 Number 101: Silent Honor ARK
-1 Dark Rebellion Xyz Dragon
+1 Number 103: Ragnazero
+1 Number 66: Master Key Beetle
 # side
-2 Light-Imprisoning Mirror
+2 D.D. Crow
 1 Dimensional Fissure
-1 Macro Cosmos
 2 Twin Twisters
 2 Dust Tornado
-2 D.D. Crow
+2 Light-Imprisoning Mirror
+1 Macro Cosmos
 2 Mind Crush
 3 Trap Stun

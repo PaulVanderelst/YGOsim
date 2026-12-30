@@ -1,5 +1,6 @@
 # format personal
 # cover 33198837 Naturia Beast
+# family Naturia
 # creator Claude
 # main
 3 Naturia Cliff

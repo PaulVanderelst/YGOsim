@@ -25,6 +25,8 @@ jobs:
       - name: Card list for the deck builder
         run: |
           git clone -q --depth 1 https://github.com/ProjectIgnis/BabelCDB vendor/cdb
+          mkdir -p vendor/scripts   # the archetypes' names; without them the site only misses that filter
+          curl -fsSL --retry 3 -o vendor/scripts/archetype_setcode_constants.lua https://raw.githubusercontent.com/ProjectIgnis/CardScripts/master/archetype_setcode_constants.lua || rm -f vendor/scripts/archetype_setcode_constants.lua
           python3 scripts/build_site_data.py vendor/cdb site/data/cards.json
       - name: Mark the version, so browsers never mix or keep old files
         run: |

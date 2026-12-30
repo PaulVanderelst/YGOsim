@@ -1,0 +1,594 @@
+{
+ "deck": "infernity",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.906,
+  "chain_on_own": 0.15,
+  "chain_vs_attack": 0.888,
+  "chain_opp_turn": 0.15,
+  "chain_own_turn": 0.25,
+  "chain_vs_summon": 0.75,
+  "set_below_atk": 1075.537
+ },
+ "cards": {
+  "41420027": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -165.747,
+   "name": "Solemn Judgment"
+  },
+  "72896720": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 1014.604,
+   "keep": 0.0,
+   "name": "Infernity Doom Dragon"
+  },
+  "1475311": {
+   "play": 1.0,
+   "chain": 0.766,
+   "pick": 0.0,
+   "keep": 1074.707,
+   "name": "Allure of Darkness"
+  },
+  "48739166": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 101: Silent Honor ARK",
+   "aim": -1
+  },
+  "44508094": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1323.146,
+   "name": "Stardust Dragon"
+  },
+  "83764718": {
+   "play": 2.561,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Monster Reborn"
+  },
+  "10802915": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 1048.502,
+   "name": "Tour Guide From the Underworld"
+  },
+  "51566770": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 842.066,
+   "name": "Infernity Guardian"
+  },
+  "99177923": {
+   "play": 1.0,
+   "chain": 1.307,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Infernity Archfiend"
+  }
+ },
+ "training": {
+  "list": "e119f6c3",
+  "player": 3,
+  "finished": "2026-12-22T21:25:48+00:00",
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hero-volcanic",
+   "hyperion-agents",
+   "infernoid",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "sylvan",
+   "volcanic-control",
+   "zombie",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 65,
+  "kept_changes": 7,
+  "minutes": 194.5,
+  "validation": {
+   "games": 11600,
+   "win_rate_before": 0.5708,
+   "win_rate_after": 0.587,
+   "margin95": 0.009
+  },
+  "sessions": 1,
+  "log": [
+   {
+    "at": "2026-12-22T21:25:48+00:00",
+    "before": 0.5708,
+    "after": 0.587,
+    "minutes": 195,
+    "opponents": 29
+   }
+  ],
+  "history": [
+   {
+    "iteration": 1,
+    "change": "battle_eagerness 1.00 -> 0.96; Infernity Doom Dragon.pick 0.00 -> -129.94; Infernity Break.chain 1.00 -> 2.17",
+    "old": 0.5914,
+    "new": 0.569,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Infernity Launcher.chain 1.00 -> 0.82; Stardust Dragon.play 1.00 -> 0.28; battle_eagerness 1.00 -> 1.62",
+    "old": 0.5759,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "battle_eagerness 1.00 -> 1.48",
+    "old": 0.5862,
+    "new": 0.5862,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "chain_vs_opponent 0.65 -> 0.91; Solemn Judgment.keep 0.00 -> -165.75",
+    "old": 0.5897,
+    "new": 0.5948,
+    "kept": true
+   },
+   {
+    "iteration": 5,
+    "change": "Infernity Mirage.play 1.00 -> 1.82",
+    "old": 0.6155,
+    "new": 0.5638,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "chain_vs_summon 0.75 -> 0.72; Dark Rebellion Xyz Dragon.chain 1.00 -> 0.68; Stygian Street Patrol.pick 0.00 -> -371.66",
+    "old": 0.5759,
+    "new": 0.5707,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "Solemn Warning.pick 0.00 -> 664.79",
+    "old": 0.5741,
+    "new": 0.5741,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Castel, the Skyblaster Musketeer.keep 0.00 -> -814.69; Void Ogre Dragon.play 1.00 -> 1.05",
+    "old": 0.5552,
+    "new": 0.5552,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Infernity Break.play 1.00 -> 0.28; set_below_atk 1500.00 -> 1859.15",
+    "old": 0.5983,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "chain_on_own 0.15 -> 0.19; Leviair the Sea Dragon.keep 0.00 -> 1223.27; Infernity Archfiend.pick 0.00 -> 1018.64",
+    "old": 0.5724,
+    "new": 0.5724,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Scrap Dragon.chain 1.00 -> 1.10",
+    "old": 0.5655,
+    "new": 0.5655,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Dimensional Prison.aim +1 -> -1; chain_own_turn 0.25 -> 0.37",
+    "old": 0.6121,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Infernity Barrier.chain 1.00 -> 1.43; battle_eagerness 1.00 -> 0.54; Void Ogre Dragon.play 1.00 -> 0.80",
+    "old": 0.5931,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "chain_vs_attack 0.60 -> 0.89; Infernity Doom Dragon.pick 0.00 -> 1014.60; Allure of Darkness.chain 1.00 -> 0.77",
+    "old": 0.5776,
+    "new": 0.5879,
+    "kept": true
+   },
+   {
+    "iteration": 15,
+    "change": "set_below_atk 1500.00 -> 1812.89; Stygian Street Patrol.pick 0.00 -> -612.74; Infernity Beetle.chain 1.00 -> 0.92",
+    "old": 0.5914,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Dark Rebellion Xyz Dragon.aim +1 -> +0; Reinforcement of the Army.keep 0.00 -> 1005.99",
+    "old": 0.5983,
+    "new": 0.5983,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Infernity Barrier.keep 0.00 -> 513.12",
+    "old": 0.6224,
+    "new": 0.6224,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Dark Rebellion Xyz Dragon.chain 1.00 -> 0.65; Infernity Launcher.keep 0.00 -> -1683.86; Infernity Launcher.keep -1683.86 -> -1054.25",
+    "old": 0.5879,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Infernity Guardian.keep 0.00 -> 106.19; Infernity Barrier.chain 1.00 -> 3.13; Castel, the Skyblaster Musketeer.play 1.00 -> 4.90",
+    "old": 0.6103,
+    "new": 0.5638,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Bottomless Trap Hole.pick 0.00 -> 1737.95",
+    "old": 0.6172,
+    "new": 0.6155,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Infernity Doom Dragon.pick 1014.60 -> 416.32; Reinforcement of the Army.chain 1.00 -> 1.82",
+    "old": 0.5862,
+    "new": 0.5862,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Raigeki.play 1.00 -> 1.71",
+    "old": 0.5879,
+    "new": 0.5983,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Trishula, Dragon of the Ice Barrier.keep 0.00 -> 1666.43",
+    "old": 0.5948,
+    "new": 0.5948,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "chain_opp_turn 0.15 -> 0.19; Reinforcement of the Army.pick 0.00 -> 266.98; Void Ogre Dragon.pick 0.00 -> -176.43",
+    "old": 0.6052,
+    "new": 0.6017,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "chain_own_turn 0.25 -> 0.19",
+    "old": 0.5776,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Monster Reborn.play 1.00 -> 2.13",
+    "old": 0.5879,
+    "new": 0.5862,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Infernity Break.pick 0.00 -> 927.97; Scrap Dragon.aim +1 -> -1",
+    "old": 0.5845,
+    "new": 0.5776,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Infernity Archfiend.keep 0.00 -> 726.79; Dimensional Prison.aim +1 -> +0",
+    "old": 0.5586,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Leviair the Sea Dragon.aim -1 -> +0; Solemn Judgment.keep -165.75 -> -830.57; Lavalval Chain.play 1.00 -> 1.31",
+    "old": 0.6086,
+    "new": 0.5534,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Hundred Eyes Dragon.play 1.00 -> 3.51; Infernity Break.aim +1 -> -1",
+    "old": 0.5914,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Dimensional Prison.aim +1 -> -1; Infernity Barrier.play 1.00 -> 1.13; Black Rose Dragon.play 1.00 -> 0.49",
+    "old": 0.5879,
+    "new": 0.5603,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Stardust Dragon.play 1.00 -> 1.34",
+    "old": 0.6138,
+    "new": 0.6121,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Leviair the Sea Dragon.aim -1 -> +0",
+    "old": 0.5776,
+    "new": 0.5776,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Number 101: Silent Honor ARK.aim +1 -> -1",
+    "old": 0.5983,
+    "new": 0.6017,
+    "kept": true
+   },
+   {
+    "iteration": 35,
+    "change": "Raigeki.pick 0.00 -> 998.48",
+    "old": 0.5586,
+    "new": 0.5586,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Dark Hole.keep 0.00 -> -844.87; Armageddon Knight.pick 0.00 -> 1306.85; Lavalval Chain.keep 0.00 -> -1644.70",
+    "old": 0.5707,
+    "new": 0.5776,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Infernity Launcher.play 1.00 -> 0.68; chain_on_own 0.15 -> 0.43; Infernity Archfiend.play 1.00 -> 1.47",
+    "old": 0.5776,
+    "new": 0.569,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Hundred Eyes Dragon.keep 0.00 -> -619.71; Allure of Darkness.chain 0.77 -> 0.26",
+    "old": 0.5983,
+    "new": 0.5983,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Solemn Warning.pick 0.00 -> -373.83",
+    "old": 0.6017,
+    "new": 0.6017,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Infernity Launcher.chain 1.00 -> 0.42",
+    "old": 0.6155,
+    "new": 0.6155,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Leviair the Sea Dragon.pick 0.00 -> 233.36; Black Rose Dragon.keep 0.00 -> -1011.81; Infernity Barrier.keep 0.00 -> -461.19",
+    "old": 0.5776,
+    "new": 0.5776,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "set_below_atk 1500.00 -> 1075.54; Stardust Dragon.keep 0.00 -> 1323.15",
+    "old": 0.5672,
+    "new": 0.5741,
+    "kept": true
+   },
+   {
+    "iteration": 43,
+    "change": "Raigeki.play 1.00 -> 1.64",
+    "old": 0.619,
+    "new": 0.6155,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Scrap Dragon.keep 0.00 -> 403.07; Infernity Barrier.chain 1.00 -> 0.87; set_below_atk 1075.54 -> 915.27",
+    "old": 0.6017,
+    "new": 0.6052,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Dark Grepher.play 1.00 -> 4.12",
+    "old": 0.5569,
+    "new": 0.5448,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Stygian Street Patrol.pick 0.00 -> 811.32",
+    "old": 0.6224,
+    "new": 0.6224,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Scrap Dragon.keep 0.00 -> 582.21; Scrap Dragon.play 1.00 -> 0.64",
+    "old": 0.6121,
+    "new": 0.6121,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Allure of Darkness.keep 0.00 -> 1074.71; Monster Reborn.play 1.00 -> 2.56",
+    "old": 0.5966,
+    "new": 0.6,
+    "kept": true
+   },
+   {
+    "iteration": 49,
+    "change": "Solemn Warning.play 1.00 -> 0.86",
+    "old": 0.5759,
+    "new": 0.5741,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Dark Rebellion Xyz Dragon.play 1.00 -> 1.53; Dark Rebellion Xyz Dragon.keep 0.00 -> 258.17",
+    "old": 0.5741,
+    "new": 0.5741,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Stardust Dragon.chain 1.00 -> 0.64; Infernity Launcher.pick 0.00 -> -811.24; Dimensional Prison.pick 0.00 -> -558.70",
+    "old": 0.6138,
+    "new": 0.6121,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Tour Guide From the Underworld.keep 0.00 -> 1048.50; Infernity Guardian.keep 0.00 -> 842.07",
+    "old": 0.5983,
+    "new": 0.6069,
+    "kept": true
+   },
+   {
+    "iteration": 53,
+    "change": "set_below_atk 1075.54 -> 792.02",
+    "old": 0.6086,
+    "new": 0.6086,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Solemn Warning.keep 0.00 -> -742.47; Infernity Launcher.keep 0.00 -> -2289.96",
+    "old": 0.5655,
+    "new": 0.5655,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Tour Guide From the Underworld.play 1.00 -> 0.63",
+    "old": 0.6,
+    "new": 0.5948,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Tour Guide From the Underworld.keep 1048.50 -> 1074.65",
+    "old": 0.5914,
+    "new": 0.5914,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "Dark Grepher.keep 0.00 -> 100.41; Trishula, Dragon of the Ice Barrier.chain 1.00 -> 0.76; Brionac, Dragon of the Ice Barrier.aim +1 -> +0",
+    "old": 0.5897,
+    "new": 0.5879,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Infernity Archfiend.chain 1.00 -> 0.31; Infernity Mirage.aim -1 -> +0",
+    "old": 0.6103,
+    "new": 0.6103,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Void Ogre Dragon.chain 1.00 -> 1.49",
+    "old": 0.5776,
+    "new": 0.5776,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Infernity Archfiend.chain 1.00 -> 1.31",
+    "old": 0.6,
+    "new": 0.6052,
+    "kept": true
+   },
+   {
+    "iteration": 61,
+    "change": "Infernity Necromancer.keep 0.00 -> -310.23",
+    "old": 0.569,
+    "new": 0.5603,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "chain_on_own 0.15 -> 0.18; Infernity Beetle.keep 0.00 -> -265.25",
+    "old": 0.5828,
+    "new": 0.5828,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "Abyss Dweller.play 1.00 -> 0.35",
+    "old": 0.5776,
+    "new": 0.581,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "Number 101: Silent Honor ARK.aim -1 -> +1; Castel, the Skyblaster Musketeer.chain 1.00 -> 1.11; set_below_atk 1075.54 -> 1267.94",
+    "old": 0.5534,
+    "new": 0.5431,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "set_below_atk 1075.54 -> 1096.73; Number 101: Silent Honor ARK.pick 0.00 -> -290.69; Dimensional Prison.pick 0.00 -> -585.72",
+    "old": 0.5897,
+    "new": 0.5897,
+    "kept": false
+   }
+  ]
+ }
+}

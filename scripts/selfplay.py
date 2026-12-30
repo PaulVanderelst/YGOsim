@@ -9,12 +9,16 @@ state/history.json   one entry per generation
 state/publish.bin    written when the new network is better than the published one
 state/belief.bin     guesser of the opponent's hidden cards (role "belief")
 state/exploiter-K.bin  weakness hunters in progress (role "exploit"); one that clearly beats the best network joins the pool
+state/reader.bin     the card reader as the practice machines left it; it is put into every new network (state/reader-best.bin: its best score)
 state/ways.json      the settings of the self-play machines that compete, with their results (scripts/ways.py)
+state/unknown.json   unknown-cards score of the best network; state/fixed.bin: the network it is measured against (scripts/unknown.py)
+state/seen-decks.json  decks that were in training before (a new one is tried once first)
 state/rating.json    rating of the best network (each better network: + its measured edge, in Elo points)
 """
 import glob, json, math, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ways as W
+import unknown as U
 state, parts = sys.argv[1], sys.argv[2]
 games = sys.argv[sys.argv.index("--games") + 1] if "--games" in sys.argv else "24"
 # Games per deck of the comparisons with the best network. A generation gains about one point at most, so short series picked by luck
@@ -27,11 +31,19 @@ if not files: sys.exit("no networks to merge")
 def learn(*a): return subprocess.run(["./learn", *a], capture_output=True, text=True, check=True).stdout
 hist = json.load(open(P("history.json"))) if os.path.exists(P("history.json")) else []
 gen = len(hist) + 1
+def cards_of(f):   # the card numbers a network knows, in its order
+    b = open(f, "rb").read(); n = int.from_bytes(b[8:12], "little"); return b[12:12 + 4 * n]
+known = [cards_of(f) for f in files]; usual = max(set(known), key=known.count)
+odd = [f for f, k in zip(files, known) if k != usual]     # a machine that went wrong must not stop the others
+if odd: print("left out, not made from the same network:", ", ".join(map(os.path.basename, odd))); files = [f for f in files if f not in odd]
 roles = {}     # networks of each role
 for f in files:
     m = re.search(r"net-([a-z]+)-\d+\.bin$", f)
     roles.setdefault(m.group(1) if m else "league", []).append(f)
 best_net = P("published.bin") if os.path.exists(P("published.bin")) else None
+
+fresh_decks = U.new_decks(state) if best_net else []   # before anything of this generation is used: the best network has never seen these decks
+for x in fresh_decks: print("new deck %s, never trained on: %.1f%% of %d games against the rule-based player" % (x["deck"], 100 * x["vs_rules"], x["games"]))
 
 # The approaches compete: every generation builds one candidate per way of learning and keeps the strongest.
 #   self-play : average of the machines that played against themselves and the league
@@ -81,6 +93,31 @@ chosen = max(screen, key=screen.get) if screen else next(iter(cands))
 shutil.copy(cands[chosen], P("new.bin"))
 print("chosen: %s" % chosen)
 
+# The practice machines (role "practice") only train the card reader, the part of the network that plays cards it doesn't know. It has its own
+# weights: put into the chosen network it changes nothing for known cards. If it got clearly worse, the best reader so far comes back.
+practice = None; readers = sorted(glob.glob(parts + "/reader-*.bin")); rstate = json.load(open(P("reader.json"))) if os.path.exists(P("reader.json")) else {}
+def graft(reader): learn("graft", "--in", P("new.bin"), "--reader", reader, "--out", "/tmp/grafted.bin"); shutil.copy("/tmp/grafted.bin", P("new.bin"))
+if best_net and not os.path.exists(P("fixed.bin")): shutil.copy(best_net, P("fixed.bin"))
+try:
+    if readers:
+        if "before" not in rstate: rstate["before"] = U.reserved(best_net, state)[0]
+        same_cards = [cards_of(f) for f in readers]; usual = max(set(same_cards), key=same_cards.count); readers = [f for f, k in zip(readers, same_cards) if k == usual]
+        learn("average", "--out", P("reader.bin"), *readers); graft(P("reader.bin"))
+        s, n = U.reserved(P("new.bin"), state); practice = {"machines": len(readers), "reserved": s, "games": n, "before": rstate["before"]}
+        print("practice: %.1f%% of %d games on the reserved decks (%.1f%% before the practice started)" % (100 * s, n, 100 * rstate["before"]))
+        if s >= rstate.get("best", 0): rstate["best"] = s; shutil.copy(P("reader.bin"), P("reader-best.bin"))
+        elif s < rstate["best"] - U.noise(n): practice["back"] = True; shutil.copy(P("reader-best.bin"), P("reader.bin")); graft(P("reader.bin")); print("clearly worse: back to the best card reader")
+        json.dump(rstate, open(P("reader.json"), "w"))
+    elif best_net:   # no practice: the card reader stays as it was before (30 Dec: the practised one was no better on the reserved decks)
+        graft(P("fixed.bin"))
+        if os.path.exists(P("reader.bin")):   # first generation after the practice: the publishing rule compares with the best network with that same reader
+            learn("graft", "--in", best_net, "--reader", P("fixed.bin"), "--out", "/tmp/best-old-reader.bin")
+            d = U.load(state); d["best"] = U.measure("/tmp/best-old-reader.bin", state); d["top"] = d["best"]["fixed"]; d["best"].pop("decks"); U.save(state, d)
+            for f in ("reader.bin", "reader-best.bin", "reader.json"):
+                if os.path.exists(P(f)): os.remove(P(f))
+            print("practice stopped: card reader back to the one before; unknown cards of the best network with it: %.1f%%" % (100 * d["top"]))
+except Exception as e: print("card reader not updated:", e)
+
 def measure(against, mirror="1"):
     learn("eval", "--in", P("new.bin"), "--against", against, "--games", games, "--mirror", mirror, "--seed", str(gen), "--json", "/tmp/e.json")
     j = json.load(open("/tmp/e.json"))
@@ -95,6 +132,7 @@ if "expert" in roles and "league" in roles:
     except Exception as e: print("no comparison:", e)
 entry = {"generation": gen, "time": time.strftime("%Y-%m-%d %H:%M"), "machines": len(files), "roles": {k: len(v) for k, v in roles.items()},
          "vs_rules": round(w / n, 4), "games": n, "expert_vs_league": compare, "decks": decks, "chosen": chosen}
+if practice: entry["practice"] = practice
 if screen: entry["candidates"] = screen
 if way_scores: entry["ways"] = way_scores
 if way_note: entry["way_change"] = way_note
@@ -104,6 +142,18 @@ if best_net:
     r2, n2 = against_best(P("new.bin"), final_games, gen); w2 = r2 * n2
     entry["vs_published"] = round(w2 / n2, 4); entry["vs_published_games"] = n2
     better = w2 / n2 > 0.5 + 0.8 / n2 ** 0.5   # clearly more than half: only then does it replace the best
+# The unknown-cards score may not drop by more than the noise, else the network is not published (it is still learned on)
+unk = U.load(state)
+if best_net:
+    try:
+        if "best" not in unk: unk["best"] = U.measure(best_net, state); unk["top"] = unk["best"]["fixed"]
+        entry["unknown"] = U.measure(P("new.bin"), state)
+        if better and not U.allowed(entry["unknown"], unk): better = False; entry["held_back"] = "unknown cards"
+        if better: unk["best"] = {k: v for k, v in entry["unknown"].items() if k != "decks"}; unk["top"] = max(unk["top"], entry["unknown"]["fixed"])
+        entry["unknown_best"] = {k: unk["best"][k] for k in ("self", "fixed")}
+        U.save(state, unk)
+    except Exception as e: print("unknown cards not measured:", e)
+if fresh_decks: entry["new_decks"] = fresh_decks
 # Only a network at least as good as the best one is learned on; otherwise the next generation starts again from the best,
 # so that learning cannot drift downhill (generations 34-73 did: each started from a slightly worse one).
 entry["discarded"] = "vs_published" in entry and entry["vs_published"] < 0.5
@@ -163,6 +213,8 @@ json.dump(hist, open(P("history.json"), "w"), indent=0)
 print("## Generation %d\n\nAgainst the rule-based player (same deck, %d games): **%.1f%%**" % (gen, n, 100 * w / n))
 if "vs_published" in entry: print("\nAgainst the best network so far: %.1f%%" % (100 * entry["vs_published"]))
 if entry.get("rating"): print("\nRating: %.0f (best so far %.0f)" % (entry["rating"], rating["published"]))
+if entry.get("unknown"): u = entry["unknown"]; print("\nDecks with unknown cards: %.1f%% against itself with full knowledge (50%% = no loss), %.1f%% against the fixed network of 28 Dec (%d games each)%s" % (100 * u["self"], 100 * u["fixed"], u["games"], ". Not published: too low on unknown cards" if entry.get("held_back") else ""))
+if practice: print("\nCards it never practised (reserved decks): %.1f%% of %d games; %.1f%% before the practice" % (100 * practice["reserved"], practice["games"], 100 * practice["before"]))
 if entry.get("belief"): b = entry["belief"]; print("\nHidden-card guesser: error %.3f, equal chances %.3f" % (b.get("guess_error", 0), b.get("equal_chances_error", 0)))
 if entry["exploiters"]: print("\nWeakness hunters against the best network: " + ", ".join("%.0f%%" % (100 * v) for v in entry["exploiters"].values()))
 if way_note: print("\nLearning settings: " + way_note)

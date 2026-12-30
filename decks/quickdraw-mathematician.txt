@@ -1,5 +1,5 @@
 # format personal
-# family quickdraw
+# family Quickdraw
 # variant Mathematician
 # parent quickdraw
 # cover 9742784 Jet Synchron

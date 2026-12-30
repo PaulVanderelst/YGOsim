@@ -1,5 +1,6 @@
 # format personal
-# creator Paul
+# family Hand Worm
+# creator Paulext
 # main
 3 Fire Hand
 3 Ice Hand
@@ -36,11 +37,11 @@
 1 Stardust Dragon
 1 Starliege Paladynamo
 # side
+2 Thunder King Rai-Oh
+1 Dimensional Fissure
+2 System Down
 3 Twin Twisters
 2 Dust Tornado
-2 Trap Stun
-2 Thunder King Rai-Oh
-2 Shadow-Imprisoning Mirror
-1 Dimensional Fissure
 1 Macro Cosmos
-2 System Down
+2 Shadow-Imprisoning Mirror
+2 Trap Stun

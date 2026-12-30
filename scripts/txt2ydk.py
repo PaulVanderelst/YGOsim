@@ -76,6 +76,14 @@ for txt in sorted(glob.glob(os.path.join(deck_dir, "*.txt"))):
             problems.append("cannot read line: " + line)
             continue
         qty, name = int(m.group(1)), m.group(2).strip()
+        if re.fullmatch(r"#\d+", name):  # a card written by its number (the app does that for a card it has no name for)
+            cid = int(name[1:])
+            hit = next(((k, v) for k, v in names.items() if v[1] == cid), None)
+            if not hit:
+                problems.append("unknown card: " + name)
+                continue
+            zones[section].extend([(cid, hit[0])] * qty)
+            continue
         key = norm(name)
         if key not in names:
             problems.append("unknown card: " + name)

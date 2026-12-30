@@ -8,6 +8,9 @@ service, the relay (worker/, a Cloudflare Worker with one Durable Object, free p
   (decks/<player>/<deck>.ydk, crates/<player>.json, duels/<player>/<id>.json) and serves them back to the app;
 - recognises the owner by his GitHub token (asked to GitHub) for the admin requests: club password, reset a password, block.
 
+A crate file is `{decks: [names], lists: {name: .ydk text}}`: `lists` keeps the decks made by others as they were when the player added them.
+A deck name can be used by one player only.
+
 Passwords are stored only as PBKDF2 fingerprints inside the relay; the token that writes the data repository is a Worker secret.
 The relay cannot touch this repository (the app's code). Other players see Decks, Play, Meta and Formats (read-only) and a recap of
 the Computer page; they edit only their own decks and can copy any deck.

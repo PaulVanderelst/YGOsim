@@ -1,5 +1,5 @@
 # format personal
-# family quickdraw
+# family Quickdraw
 # variant 2015 tournament
 # cover 92676637 Tuningware
 # creator Paul

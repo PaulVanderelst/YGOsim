@@ -1,6 +1,7 @@
 # format personal
 # cover 34230233 Grapha, Dragon Lord of Dark World
-# creator Paul
+# family Dark World
+# creator Claude
 # main
 1 Beiige, Vanguard of Dark World
 3 Broww, Huntsman of Dark World

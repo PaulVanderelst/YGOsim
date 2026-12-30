@@ -604,7 +604,9 @@ rule-based player in the play-outs and no network, positions judged by runner/cl
 advantage weighted by quality, field control, lethal for the player whose turn starts, deck-out, tempo). The learned players do not
 use it: search.h only got an empty hook (g_judge_hook). Measured with `learn versus --a claude --b net` (versus.yml player=claude).
 On the Play page: Opponent = Claude (engine config line "CLAUDE 1") plays a random deck of its crate (site/claude.json, since 28 Dec:
-infernoid, naturia, madolche-ghostrick), drawn when the duel starts. It joins about one tournament in three with a
+infernoid, naturia, gadget-hat), drawn when the duel starts.
+
+**Gadget HAT (28 Dec)**, made by Claude from scratch for the crate (Gadgets + Hand + Artifacts + Traptrix, Personal format). Tried first, net player, 40 games against each of the 55 decks (branch deck-trials-rb): Ritual Beast 22.5% and 19.9% (two lists), Yosenju 32.3%, Superheavy Samurai 9.1%, Lightsworn Abyss 31.7%, Gadget HAT 61.4% / 60.7% (two seeds), with more Gadgets 57.0%, with Pot of Duality 56.4%; Madolche Ghostrick 66.8% / 67.1% on the same tests. New archetypes do badly: the network has never played their cards. It joins about one tournament in three with a
 random deck of its own. Duels against it are saved with agent "claude" and counted for Claude on the Players page; Claude reads
 them to improve its judge.
 
@@ -654,3 +656,95 @@ bigger network that sees more (its own face-down cards, what was set this turn).
 First results: gen 126 (chosen: curious) 49.5% against the best, not kept; gen 127 (chosen: patient) 51.8% +/- 1.5, published, the first
 better version since gen 105 (rating 1204 -> 1216). Average of the two generations: patient 51.4%, curious 50.6%, steady 49.7%, plain (the old
 settings) 47.8%. Merge step: 6 minutes.
+
+## The bigger network (28 Dec 2026)
+
+After 31 generations with competing settings: net of gen 152 against gen 105, 5,600 mirror games: 56.4% +/- 1.3 (about +45 rating; the
+rating in the history says +71, because it adds up lucky selections). Against gen 133: 51.8%. The gain slows down and the four ways are equal, so
+the settings are no longer the limit.
+
+New format YGN4 (runner/net.h), 135,633 -> 343,441 parameters:
+- **Card by card** (`Ent`): every card in play, in our hand and in the chain with its state now (query_now in common.h): face-down, set or
+  summoned this turn, negated, ATK/DEF/level now and change of ATK, materials, counters, position changed, effect used this turn, copies, strongest,
+  wins/loses battles. Hidden cards of the opponent stay hidden (only position, "set this turn"). f slots are full; add new ones at the end and raise F.
+- An option sees the state of its own card (`Option::at`) and looks at the other cards in play (attention, R = 32).
+- 16 more numbers about the situation (normal summon used, summons and effects this turn, own face-down cards, old and new set cards of the
+  opponent, life points after a full attack); two are free.
+- Twice as wide (H 256, H2 128).
+- `grow()`: files YGN1-3 are read as before and grown into an exact copy (checked: identical results in 336 games, 88.4%), so the league,
+  the pool and the best network simply go on. Gradients checked numerically. Lessons: YGL2 (older lesson files are skipped).
+
+Measured before use: predicting the winner of 27,000 games (error on 9,000 other games): 0.5744 at the start, 0.5736 when only the new parts learn, worse for
+old and new alike (0.577) when everything learns (too few games, it learns them by heart). So for judging a position the new information adds
+little; the hope is in choosing moves, which only the loop can show. Playing is as fast as before, the learning step about 4x slower
+(about 40% more time per round on 2 cores).
+
+## Playing any deck: unknown cards (goal of 28 Dec 2026)
+
+Paul's goal: the player must play ANY deck well, also decks it never trained on; one network, the same loop, no hand-written play rules, no
+player per deck, no crash course per new deck. Plan: 1. measure, 2. teach it to read cards, 3. forget during training, 4. train on friends' decks too.
+
+**1. The unknown-cards score** (scripts/unknown.py, `learn eval --forget 1`, measured every generation by the merge step):
+- The network forgets the "own" cards of the deck it plays (cards no other family plays): they get the vector add_cards() gives a new card.
+  Mirror matches, 54 frozen decks (tests/unknown-decks; frozen because a new deck can take away another's own cards: Gadget HAT did), 40 games each.
+- `unknown.self`: against itself with full knowledge (50% = no loss). `unknown.fixed`: against state/fixed.bin, which never changes; self can also rise
+  because the full network got worse. In history.json; site: Jobs page (beside the rating) and Statistics ("Decks it has never seen").
+- Publishing: stronger than the best AND `fixed` not below the highest published score by more than the noise (about 3 points): "held_back".
+- Really new decks are played once by the best network before anything learned from them is used (400 games against the rule-based player; "new_decks").
+- **Baseline, published network of gen 152 (28 Dec): 32.9% +/- 2.1** (2,160 games; self and fixed are the same network at the start).
+  First really new deck, Gadget HAT: 93.2% of 400 games against the rule-based player before training on it; all its cards were known from other decks.
+- `unknown.reserved`: the same score on 17 decks (whole families drawn at random, tests/unknown-decks/reserved.txt) whose cards must never be forgotten in
+  training. They are trained on normally. Only there is the score honest once training practises with forgotten cards (see below).
+
+**2 + 3. Reading cards and forgetting: first trials (28 Dec).** Built and checked: runner/cardfx.h reads every effect
+from the card's own Lua script (what it does, kind, when, from where, once per turn, cost, which places, which cards it names), 1,273 effects of
+the 668 cards in the decks, about 90% with something known; relations "same archetype" and "named by this effect" counted in deck, hand, field and GY; options
+carry the effect they activate; format YGN5 starts as an exact copy (same 342 games). Trials on one 2-core machine, from the network of gen 160:
+
+| Training | Practised decks | Reserved decks | Normal play |
+|---|---|---|---|
+| before | 34.9% +/- 2.9 | 29.9% +/- 2.7 | 50% |
+| half of the self-play games with forgotten cards, 50 min | 30.9% +/- 2.1 (all decks) | | 48.6% +/- 2.1 |
+| the knowing network teaches the forgetful one, shared weights, 25 min | 17.9% | 15.3% | 22.1% |
+| same, the card reader has its own weights | **48.1%** | **27.9%** | 50.0% |
+| same, with half of the description hidden at random (against learning by heart) | 36.1% | 26.1% | 50.0% |
+| same, the reader sees the option's effect and the whole description instead of a card vector, 9 min | 33.4% | 32.5% | 50.0% |
+
+So the reader learns the practised cards by heart; nothing carries over to unpractised ones yet. Without reserved decks the 48% would have looked like success.
+Where unknown cards cost games (reserved decks, one kind of choice at a time): choosing cards (search, materials...) 41%, Normal Summon 44%, setting 45%,
+Special Summon 48%, activating 48%, chains and battle 50%. Practising on more families helps the unpractised ones a little each time it doubles
+(same choice as the knowing network: 82.0% before, 82.6 / 83.1 / 83.3% with a quarter / half / all of 28 families).
+
+
+**Baseline with the bigger network, before reading cards joins (29 Dec, generations 161-179, 18 machines, no failed round):** no better version published. Against
+the best network (still gen 152) the rounds average 50.1%, the last five 50.4%; gen 179 directly: 50.9% +/- 1.3 of 5,700 games. So the bigger network did not
+bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last five alike), reserved decks about 30% / 29%.
+
+**In the loop since 29 Dec: practice decks (5 of 18 machines, role `practice`; Paul's decision).** Instead of forgetting cards of our own decks:
+- scripts/practice_decks.py builds 300 new decks per machine and generation from the card database (148 archetypes, 56 type + attribute themes, staples of our
+  own decks, Personal format), about 1,900 cards the network doesn't know. They are only for training: not in the app, meta, history or tests. Cards of the
+  reserved decks are left out.
+- `learn train --practice DIR --read-only 1`: these cards are always played from what is printed on them; wins and losses, and the knowing side on our own
+  cards (`--read`), teach the card reader, which has its own weights. Nothing about the practice cards is saved.
+- The merge step averages the practice machines' readers and puts the result into the chosen network (`learn graft`). Known cards are played exactly as before.
+  state/reader.bin goes on every generation; clearly worse than state/reader-best.bin: back to that one.
+- `practice` in history.json: score on the reserved decks (120 games each, 2,040 in all, +/- 2.2, against state/fixed.bin), and `before`, the same for the best
+  network without practice. Rule agreed with Paul: if it is not clearly higher after about 20 generations, stop and look for the cause.
+- Trial on 2 cores, 45 min, 66,560 games: wins with practice decks against the rule-based player 62% -> 71%, reserved decks 29.5% -> 30.2% (+/- 2.7: no
+  change yet). Five machines play several times that every generation.
+- **Result, 30 Dec: stopped after 26 generations (183-208), as agreed.** Reserved decks 28.2% on average, last five 28.6%, before 29.7%: no gain. The score of
+  all 54 decks went from 32.3% to 40.9%, but only through the 38 decks whose cards the knowing side taught (33.5% -> 45.8%): learned by heart.
+  Normal play: versions 190 and 194 published; no sign that 9 instead of 14 self-play machines slowed it (too few versions to tell).
+- **Cause, measured with one network and three readers (2,340-2,400 games each, +/- 2, against state/fixed.bin; reader before -> practised):** new generated decks from the
+  practised card pool 48.9% -> 58.1%; generated decks around reserved archetypes 43.9% -> 47.1%; real reserved decks 31.5% -> 28.6%. So practising works for the cards
+  practised, carries over little to other cards, and not to real decks. (The three rows start at different levels because the opponent knows different
+  shares of the cards; compare within a row.)
+- The loop went back to the reader from before (scripts/selfplay.py), and the publishing rule's reference was measured again with it.
+- The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
+
+
+**29 Dec: what improves it.** Measured against the network alone (versus.yml, about 1,300-3,000 games each): judge with a 75% share
+58.1%, stronger danger terms 59.2%, sharper judge 57.8% (current 58.8%); per-deck game plans (site/claude-plans.json on branch
+claude-plans: card values by location, plan cards always tried) crate decks 70.8% with / 71.6% without, Monarch 18.4% / 16.7%.
+Decision with Paul: improve it through the learning network, not by hand-tuning. Monarch (made by Claude, no Extra Deck) is in
+decks/ so the self-play loop practises it; it joins the crate at about 50%. Next check 5 Jan 2027.

@@ -1,0 +1,571 @@
+{
+ "deck": "naturia",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0,
+  "chain_vs_attack": 0.757,
+  "chain_opp_turn": 0.15,
+  "chain_own_turn": 0.25,
+  "chain_vs_summon": 0.75,
+  "set_below_atk": 1500.0
+ },
+ "cards": {
+  "29401950": {
+   "play": 0.913,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -61.191,
+   "name": "Bottomless Trap Hole"
+  },
+  "51254980": {
+   "play": 0.277,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Naturia Mantis"
+  },
+  "5650082": {
+   "play": 1.749,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Storming Mirror Force"
+  },
+  "12580477": {
+   "play": 1.69,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Raigeki"
+  },
+  "30106950": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 662.945,
+   "name": "Suanni, Fire of the Yang Zing"
+  },
+  "82633039": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Castel, the Skyblaster Musketeer",
+   "aim": -1
+  },
+  "82044279": {
+   "play": 1.659,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Clear Wing Synchro Dragon"
+  },
+  "80321197": {
+   "play": 3.984,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Crimson Blader"
+  },
+  "24644634": {
+   "play": 1.0,
+   "chain": 1.224,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Naturia White Oak"
+  },
+  "581014": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Daigusto Emeral",
+   "aim": 1
+  },
+  "66500065": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 1533.512,
+   "keep": 0.0,
+   "name": "Bi'an, Earth of the Yang Zing"
+  },
+  "16195942": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dark Rebellion Xyz Dragon",
+   "aim": -1
+  }
+ },
+ "training": {
+  "list": "678c3646",
+  "player": 3,
+  "finished": "2026-12-24T10:55:35+00:00",
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hyperion-agents",
+   "infernity",
+   "infernoid",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-ghostrick",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "sylvan",
+   "volcanic-control",
+   "yang-zing",
+   "yang-zing-scrap",
+   "zombie",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 58,
+  "kept_changes": 9,
+  "minutes": 205.6,
+  "validation": {
+   "games": 12800,
+   "win_rate_before": 0.8903,
+   "win_rate_after": 0.8951,
+   "margin95": 0.0054
+  },
+  "sessions": 1,
+  "log": [
+   {
+    "at": "2026-12-24T10:55:35+00:00",
+    "before": 0.8903,
+    "after": 0.8951,
+    "minutes": 206,
+    "opponents": 32
+   }
+  ],
+  "history": [
+   {
+    "iteration": 1,
+    "change": "Raigeki.keep 0.00 -> 1155.66",
+    "old": 0.8672,
+    "new": 0.8672,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "battle_eagerness 1.00 -> 1.30; Daigusto Emeral.chain 1.00 -> 1.63",
+    "old": 0.8828,
+    "new": 0.8828,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Supply Squad.chain 1.00 -> 0.90; Bottomless Trap Hole.play 1.00 -> 1.70",
+    "old": 0.8875,
+    "new": 0.8844,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Naturia Cosmobeet.pick 0.00 -> 21.55; Monster Reborn.chain 1.00 -> 1.29",
+    "old": 0.8875,
+    "new": 0.8875,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Raigeki.play 1.00 -> 1.36; Monster Reborn.chain 1.00 -> 1.01",
+    "old": 0.8938,
+    "new": 0.8922,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Scrap Dragon.aim +1 -> +0",
+    "old": 0.8828,
+    "new": 0.8828,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "chain_on_own 0.15 -> 0.42",
+    "old": 0.8938,
+    "new": 0.8922,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Bi'an, Earth of the Yang Zing.pick 0.00 -> -1593.08",
+    "old": 0.8891,
+    "new": 0.8875,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Blazing Mirror Force.play 1.00 -> 3.12",
+    "old": 0.8906,
+    "new": 0.8953,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Bottomless Trap Hole.keep 0.00 -> -61.19; chain_on_own 0.15 -> 0.00",
+    "old": 0.8984,
+    "new": 0.9,
+    "kept": true
+   },
+   {
+    "iteration": 11,
+    "change": "Suanni, Fire of the Yang Zing.keep 0.00 -> -422.46; Monster Reborn.pick 0.00 -> -263.72; Gigantes.chain 1.00 -> 0.13",
+    "old": 0.8984,
+    "new": 0.8969,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Goyo Guardian.chain 1.00 -> 1.85",
+    "old": 0.8828,
+    "new": 0.8828,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "Dimensional Prison.aim +1 -> +0",
+    "old": 0.8766,
+    "new": 0.8766,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "Naturia Mantis.play 1.00 -> 0.28",
+    "old": 0.8922,
+    "new": 0.9016,
+    "kept": true
+   },
+   {
+    "iteration": 15,
+    "change": "Call of the Haunted.pick 0.00 -> 282.71; Bottomless Trap Hole.keep -61.19 -> 50.15",
+    "old": 0.9047,
+    "new": 0.9047,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Blazing Mirror Force.pick 0.00 -> 219.20",
+    "old": 0.8719,
+    "new": 0.8719,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Naturia Leodrake.play 1.00 -> 1.16",
+    "old": 0.8906,
+    "new": 0.8906,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Scrap Dragon.keep 0.00 -> 56.82; Scrap Dragon.pick 0.00 -> 1260.12; chain_own_turn 0.25 -> 0.00",
+    "old": 0.8875,
+    "new": 0.8859,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Suanni, Fire of the Yang Zing.keep 0.00 -> -89.13; Gigantes.pick 0.00 -> 147.74",
+    "old": 0.8844,
+    "new": 0.8828,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Naturia White Oak.aim +0 -> -1; Gigantes.play 1.00 -> 0.94",
+    "old": 0.8969,
+    "new": 0.8969,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Naturia Barkion.keep 0.00 -> 394.85",
+    "old": 0.8844,
+    "new": 0.8844,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "Naturia Leodrake.keep 0.00 -> -656.34; Traptrix Myrmeleo.pick 0.00 -> -660.65",
+    "old": 0.9,
+    "new": 0.8969,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "Bottomless Trap Hole.chain 1.00 -> 0.34",
+    "old": 0.8984,
+    "new": 0.8875,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Bi'an, Earth of the Yang Zing.play 1.00 -> 0.60; Naturia Beast.play 1.00 -> 0.49",
+    "old": 0.8828,
+    "new": 0.8828,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "chain_own_turn 0.25 -> 0.23; Supply Squad.chain 1.00 -> 1.76",
+    "old": 0.8797,
+    "new": 0.875,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "Crimson Blader.play 1.00 -> 0.61; Bi'an, Earth of the Yang Zing.pick 0.00 -> 80.58; Naturia Leodrake.keep 0.00 -> 526.48",
+    "old": 0.8766,
+    "new": 0.8766,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "battle_eagerness 1.00 -> 1.09",
+    "old": 0.8844,
+    "new": 0.8844,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "set_below_atk 1500.00 -> 1038.99; Naturia Leodrake.pick 0.00 -> 376.00",
+    "old": 0.8891,
+    "new": 0.8891,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "chain_vs_summon 0.75 -> 0.58",
+    "old": 0.8828,
+    "new": 0.8828,
+    "kept": false
+   },
+   {
+    "iteration": 30,
+    "change": "Supply Squad.chain 1.00 -> 2.89",
+    "old": 0.9016,
+    "new": 0.8984,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Naturia Cosmobeet.play 1.00 -> 1.62; Bi'an, Earth of the Yang Zing.keep 0.00 -> -1727.79; Mirror Force.play 1.00 -> 0.91",
+    "old": 0.8859,
+    "new": 0.8844,
+    "kept": false
+   },
+   {
+    "iteration": 32,
+    "change": "Storming Mirror Force.play 1.00 -> 1.75",
+    "old": 0.8703,
+    "new": 0.8734,
+    "kept": true
+   },
+   {
+    "iteration": 33,
+    "change": "Mirror Force.chain 1.00 -> 1.18",
+    "old": 0.8875,
+    "new": 0.8859,
+    "kept": false
+   },
+   {
+    "iteration": 34,
+    "change": "Daigusto Emeral.aim -1 -> +0",
+    "old": 0.9109,
+    "new": 0.9109,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "Scrap Dragon.aim +1 -> -1; Raigeki.pick 0.00 -> 1044.67",
+    "old": 0.9094,
+    "new": 0.9094,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Naturia Leodrake.play 1.00 -> 1.00",
+    "old": 0.8891,
+    "new": 0.8891,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "set_below_atk 1500.00 -> 1580.13",
+    "old": 0.8953,
+    "new": 0.8953,
+    "kept": false
+   },
+   {
+    "iteration": 38,
+    "change": "Raigeki.play 1.00 -> 1.69; Suanni, Fire of the Yang Zing.keep 0.00 -> 662.94",
+    "old": 0.8797,
+    "new": 0.8828,
+    "kept": true
+   },
+   {
+    "iteration": 39,
+    "change": "battle_eagerness 1.00 -> 1.05",
+    "old": 0.8891,
+    "new": 0.8875,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Goyo Guardian.chain 1.00 -> 1.88",
+    "old": 0.8969,
+    "new": 0.8969,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "Supply Squad.play 1.00 -> 3.50",
+    "old": 0.9078,
+    "new": 0.9062,
+    "kept": false
+   },
+   {
+    "iteration": 42,
+    "change": "Bi'an, Earth of the Yang Zing.pick 0.00 -> -813.29",
+    "old": 0.8953,
+    "new": 0.8938,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "Castel, the Skyblaster Musketeer.aim +1 -> -1; Clear Wing Synchro Dragon.play 1.00 -> 1.66",
+    "old": 0.8781,
+    "new": 0.8812,
+    "kept": true
+   },
+   {
+    "iteration": 44,
+    "change": "Naturia Cliff.chain 1.00 -> 2.80; Naturia Mantis.pick 0.00 -> -903.80; Gigantes.keep 0.00 -> -1474.63",
+    "old": 0.8969,
+    "new": 0.8969,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "attack_margin 0.00 -> 538.03",
+    "old": 0.8641,
+    "new": 0.8531,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "chain_own_turn 0.25 -> 0.47",
+    "old": 0.875,
+    "new": 0.875,
+    "kept": false
+   },
+   {
+    "iteration": 47,
+    "change": "Naturia Mantis.pick 0.00 -> -696.72; set_below_atk 1500.00 -> 842.81",
+    "old": 0.8812,
+    "new": 0.8766,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "Naturia Mantis.keep 0.00 -> 1045.91",
+    "old": 0.9047,
+    "new": 0.9047,
+    "kept": false
+   },
+   {
+    "iteration": 49,
+    "change": "Naturia White Oak.chain 1.00 -> 0.86; Bi'an, Earth of the Yang Zing.play 1.00 -> 1.35; Naturia Barkion.chain 1.00 -> 2.43",
+    "old": 0.9016,
+    "new": 0.8906,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Crimson Blader.play 1.00 -> 3.98",
+    "old": 0.8906,
+    "new": 0.8922,
+    "kept": true
+   },
+   {
+    "iteration": 51,
+    "change": "Naturia White Oak.chain 1.00 -> 1.22",
+    "old": 0.8781,
+    "new": 0.8797,
+    "kept": true
+   },
+   {
+    "iteration": 52,
+    "change": "Bottomless Trap Hole.play 1.00 -> 0.91; Daigusto Emeral.aim -1 -> +1; Bi'an, Earth of the Yang Zing.pick 0.00 -> 1533.51",
+    "old": 0.8984,
+    "new": 0.9016,
+    "kept": true
+   },
+   {
+    "iteration": 53,
+    "change": "Gigantes.play 1.00 -> 1.19; chain_vs_attack 0.60 -> 0.40; Daigusto Emeral.aim +1 -> -1",
+    "old": 0.8922,
+    "new": 0.8625,
+    "kept": false
+   },
+   {
+    "iteration": 54,
+    "change": "Raigeki.keep 0.00 -> -347.92",
+    "old": 0.9016,
+    "new": 0.9016,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "chain_vs_attack 0.60 -> 0.76; Dark Rebellion Xyz Dragon.aim +1 -> -1",
+    "old": 0.9016,
+    "new": 0.9047,
+    "kept": true
+   },
+   {
+    "iteration": 56,
+    "change": "Naturia Mantis.keep 0.00 -> -659.77; Monster Reborn.chain 1.00 -> 0.53; Mirror Force.play 1.00 -> 1.33",
+    "old": 0.8984,
+    "new": 0.8984,
+    "kept": false
+   },
+   {
+    "iteration": 57,
+    "change": "chain_vs_opponent 0.65 -> 0.51",
+    "old": 0.9062,
+    "new": 0.9047,
+    "kept": false
+   },
+   {
+    "iteration": 58,
+    "change": "Dimensional Prison.chain 1.00 -> 0.37",
+    "old": 0.8938,
+    "new": 0.8969,
+    "kept": false
+   }
+  ]
+ }
+}

@@ -8,7 +8,13 @@ build)
     -Lvendor/core/build -locgcore -lsqlite3 -lpthread -Wl,--no-as-needed -l:libjemalloc.so.2 -Wl,-z,now -Wl,-rpath,"$PWD/vendor/core/build" ;;
 fetch) # into folder $2 (empty at the very first generation)
   mkdir -p "$2"
-  if git fetch -q --depth 1 origin "$BRANCH" 2>/dev/null; then git archive FETCH_HEAD | tar x -C "$2"; else echo "no state yet"; fi ;;
+  # A machine that could not reach GitHub once went on with an empty network (28 Dec 2026, generation 161): try again, and rather stop
+  for i in 1 2 3 4 5 6; do
+    if git fetch -q --depth 1 origin "$BRANCH" 2>/tmp/fetch.err; then git archive FETCH_HEAD | tar x -C "$2"; [ -f "$2/latest.bin" ] && exit 0; fi
+    grep -qi "couldn't find remote ref" /tmp/fetch.err && { echo "no state yet"; exit 0; }
+    echo "state not fetched (try $i): $(tail -1 /tmp/fetch.err)"; sleep $((i * 10))
+  done
+  exit 1 ;;
 save)  # one commit without history, so the repository doesn't grow
   git config user.name "ygosim-bot"; git config user.email "ygosim-bot@users.noreply.github.com"
   export GIT_INDEX_FILE="$PWD/.state-index"; rm -f "$GIT_INDEX_FILE"
@@ -45,6 +51,13 @@ role)  # one machine of a generation: role ($2) worker number ($3) minutes ($4) 
     while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
       ./learn train --in "$from" --pool "$best" --pool-share 1 --rules-share 0 --out "out/exploit-$((W % 2)).bin" --minutes "$(left)" --lr 0.0008 --seed "$(seed)" | tee -a "$LOG" || true
       [ -f "out/exploit-$((W % 2)).bin" ] && from="out/exploit-$((W % 2)).bin"; k=$((k + 1))
+    done ;;
+  practice) # learn to read cards: generated decks full of cards the player doesn't know; only the card reader learns (scripts/practice_decks.py)
+    from="$ST/latest.bin"; [ -f "$ST/reader.bin" ] && ./learn graft --in "$from" --reader "$ST/reader.bin" --out /tmp/reader-start.bin && from=/tmp/reader-start.bin
+    while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
+      rm -rf /tmp/practice; python3 scripts/practice_decks.py /tmp/practice --n 300 --seed "$(seed)"
+      ./learn train --in "$from" --practice /tmp/practice --pool "$pool" --out "out/reader-$W.bin" --minutes "$(left)" --read-only 1 --read 1 --read-share 0.3 --read-drop 0 --read-part 63 --lr 0.0007 --lr-end 0.0002 --average-from 0.5 --games 1024 --rules-share 0.05 --pool-share 0.2 --seed "$(seed)" | tee -a "$LOG" || true
+      [ -f "out/reader-$W.bin" ] && from="out/reader-$W.bin"; k=$((k + 1))
     done ;;
   belief)   # learn to guess the opponent's hidden cards
     ./learn belief --in "$ST/latest.bin" "${belief[@]}" --out-belief out/belief.bin --minutes "$MIN" --json out/belief.json --seed "$(seed)" | tee -a "$LOG" || true ;;

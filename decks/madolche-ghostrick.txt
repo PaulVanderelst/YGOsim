@@ -2,7 +2,7 @@
 # cover 80885284 Ghostrick Jiangshi
 # family Madolche
 # variant Ghostrick
-# creator Claude
+# creator Paul
 # main
 3 Ghostrick Jackfrost
 3 Ghostrick Jiangshi

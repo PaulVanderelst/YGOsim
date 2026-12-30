@@ -1,0 +1,677 @@
+{
+ "deck": "dark-world",
+ "global": {
+  "attack_margin": 0.0,
+  "battle_eagerness": 1.0,
+  "chain_vs_opponent": 0.65,
+  "chain_on_own": 0.15,
+  "chain_vs_attack": 0.641,
+  "chain_opp_turn": 0.15,
+  "chain_own_turn": 0.25,
+  "chain_vs_summon": 0.764,
+  "set_below_atk": 1274.647
+ },
+ "cards": {
+  "12580477": {
+   "play": 1.206,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 3230.155,
+   "name": "Raigeki"
+  },
+  "70342110": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 386.104,
+   "name": "Dimensional Prison",
+   "aim": 0
+  },
+  "29669359": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Number 61: Volcasaurus",
+   "aim": 0
+  },
+  "60228941": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Snoww, Unlight of Dark World",
+   "aim": 0
+  },
+  "16195942": {
+   "play": 6.999,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Dark Rebellion Xyz Dragon"
+  },
+  "5650082": {
+   "play": 0.589,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": 0.0,
+   "name": "Storming Mirror Force"
+  },
+  "29401950": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": -466.563,
+   "keep": 0.0,
+   "name": "Bottomless Trap Hole"
+  },
+  "33017655": {
+   "play": 1.0,
+   "chain": 1.0,
+   "pick": 0.0,
+   "keep": -356.92,
+   "name": "The Gates of Dark World"
+  }
+ },
+ "training": {
+  "list": "a3a5e669",
+  "player": 3,
+  "finished": "2026-12-24T10:34:53+00:00",
+  "opponents": [
+   "bujin",
+   "burning-abyss",
+   "dragon-rulers",
+   "fire-fist",
+   "gadget",
+   "geargia",
+   "hand-worm",
+   "hat",
+   "hyperion-agents",
+   "infernity",
+   "infernoid",
+   "lightsworn-performage",
+   "lightsworn-rulers",
+   "madolche-ghostrick",
+   "madolche-speedroid",
+   "madolche-tg",
+   "mermail",
+   "naturia",
+   "nekroz",
+   "qliphort",
+   "quickdraw",
+   "quickdraw-mathematician",
+   "satellarknight",
+   "scrap",
+   "scrap-raptor",
+   "shaddoll",
+   "six-samurai",
+   "sylvan",
+   "volcanic-control",
+   "yang-zing",
+   "yang-zing-scrap",
+   "zombie",
+   "zombie-gogogo"
+  ],
+  "rules": "mr3-draw",
+  "games_per_eval": 20,
+  "iterations": 77,
+  "kept_changes": 10,
+  "minutes": 78.5,
+  "validation": {
+   "games": 3300,
+   "win_rate_before": 0.8,
+   "win_rate_after": 0.8103,
+   "margin95": 0.0136
+  },
+  "sessions": 1,
+  "log": [
+   {
+    "at": "2026-12-24T10:34:53+00:00",
+    "before": 0.8,
+    "after": 0.8103,
+    "minutes": 79,
+    "opponents": 33
+   }
+  ],
+  "history": [
+   {
+    "iteration": 1,
+    "change": "The Gates of Dark World.chain 1.00 -> 1.67; Storming Mirror Force.play 1.00 -> 2.52; Graff, Malebranche of the Burning Abyss.play 1.00 -> 0.17",
+    "old": 0.7985,
+    "new": 0.7985,
+    "kept": false
+   },
+   {
+    "iteration": 2,
+    "change": "Tour Guide From the Underworld.pick 0.00 -> -266.95; Abyss Dweller.pick 0.00 -> 1291.37; Number 47: Nightmare Shark.aim -1 -> +1",
+    "old": 0.7682,
+    "new": 0.7652,
+    "kept": false
+   },
+   {
+    "iteration": 3,
+    "change": "Dark Rebellion Xyz Dragon.aim +1 -> -1; Number 47: Nightmare Shark.pick 0.00 -> 652.84",
+    "old": 0.7985,
+    "new": 0.7985,
+    "kept": false
+   },
+   {
+    "iteration": 4,
+    "change": "Raigeki.play 1.00 -> 0.34; Raigeki.chain 1.00 -> 0.57",
+    "old": 0.7985,
+    "new": 0.7955,
+    "kept": false
+   },
+   {
+    "iteration": 5,
+    "change": "Blazing Mirror Force.chain 1.00 -> 1.39; Blazing Mirror Force.keep 0.00 -> 274.54; Beiige, Vanguard of Dark World.keep 0.00 -> -576.79",
+    "old": 0.7985,
+    "new": 0.8015,
+    "kept": false
+   },
+   {
+    "iteration": 6,
+    "change": "Alchemic Magician.chain 1.00 -> 1.60",
+    "old": 0.8106,
+    "new": 0.8106,
+    "kept": false
+   },
+   {
+    "iteration": 7,
+    "change": "chain_vs_summon 0.75 -> 0.70; Dark Rebellion Xyz Dragon.aim +1 -> +0",
+    "old": 0.8212,
+    "new": 0.8212,
+    "kept": false
+   },
+   {
+    "iteration": 8,
+    "change": "Gagaga Cowboy.keep 0.00 -> -1028.27; Daigusto Emeral.pick 0.00 -> 1006.27; attack_margin 0.00 -> 393.17",
+    "old": 0.8167,
+    "new": 0.8045,
+    "kept": false
+   },
+   {
+    "iteration": 9,
+    "change": "Number 39: Utopia.aim +1 -> +0; Storming Mirror Force.pick 0.00 -> -1433.17",
+    "old": 0.797,
+    "new": 0.7939,
+    "kept": false
+   },
+   {
+    "iteration": 10,
+    "change": "Diamond Dire Wolf.play 1.00 -> 1.38; The Gates of Dark World.chain 1.00 -> 1.62",
+    "old": 0.7803,
+    "new": 0.7591,
+    "kept": false
+   },
+   {
+    "iteration": 11,
+    "change": "Leviair the Sea Dragon.aim -1 -> +0",
+    "old": 0.7879,
+    "new": 0.7879,
+    "kept": false
+   },
+   {
+    "iteration": 12,
+    "change": "Daigusto Emeral.aim -1 -> +1",
+    "old": 0.803,
+    "new": 0.803,
+    "kept": false
+   },
+   {
+    "iteration": 13,
+    "change": "chain_opp_turn 0.15 -> 0.00",
+    "old": 0.8045,
+    "new": 0.8045,
+    "kept": false
+   },
+   {
+    "iteration": 14,
+    "change": "chain_vs_opponent 0.65 -> 0.85; Number 47: Nightmare Shark.pick 0.00 -> 1116.42",
+    "old": 0.8167,
+    "new": 0.8152,
+    "kept": false
+   },
+   {
+    "iteration": 15,
+    "change": "Number 20: Giga-Brilliant.keep 0.00 -> -2563.23; Alchemic Magician.play 1.00 -> 3.09",
+    "old": 0.8303,
+    "new": 0.8303,
+    "kept": false
+   },
+   {
+    "iteration": 16,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -405.56",
+    "old": 0.8076,
+    "new": 0.8076,
+    "kept": false
+   },
+   {
+    "iteration": 17,
+    "change": "Dark Rebellion Xyz Dragon.aim +1 -> +0",
+    "old": 0.8167,
+    "new": 0.8167,
+    "kept": false
+   },
+   {
+    "iteration": 18,
+    "change": "Raigeki.chain 1.00 -> 4.00",
+    "old": 0.8,
+    "new": 0.8,
+    "kept": false
+   },
+   {
+    "iteration": 19,
+    "change": "Number 39: Utopia.pick 0.00 -> 1100.69; Monster Reborn.chain 1.00 -> 0.96; Blazing Mirror Force.play 1.00 -> 1.06",
+    "old": 0.7985,
+    "new": 0.797,
+    "kept": false
+   },
+   {
+    "iteration": 20,
+    "change": "Storming Mirror Force.keep 0.00 -> 852.66",
+    "old": 0.8136,
+    "new": 0.8136,
+    "kept": false
+   },
+   {
+    "iteration": 21,
+    "change": "Storming Mirror Force.chain 1.00 -> 0.72; Number 61: Volcasaurus.keep 0.00 -> 541.88",
+    "old": 0.8212,
+    "new": 0.8091,
+    "kept": false
+   },
+   {
+    "iteration": 22,
+    "change": "chain_opp_turn 0.15 -> 0.00; Gagaga Cowboy.chain 1.00 -> 1.73",
+    "old": 0.7924,
+    "new": 0.7924,
+    "kept": false
+   },
+   {
+    "iteration": 23,
+    "change": "set_below_atk 1500.00 -> 2006.53",
+    "old": 0.7848,
+    "new": 0.7818,
+    "kept": false
+   },
+   {
+    "iteration": 24,
+    "change": "Beiige, Vanguard of Dark World.pick 0.00 -> 327.84; Terraforming.pick 0.00 -> 310.34",
+    "old": 0.8061,
+    "new": 0.8061,
+    "kept": false
+   },
+   {
+    "iteration": 25,
+    "change": "Daigusto Emeral.chain 1.00 -> 1.31",
+    "old": 0.8121,
+    "new": 0.8121,
+    "kept": false
+   },
+   {
+    "iteration": 26,
+    "change": "The Gates of Dark World.pick 0.00 -> 316.88; Beiige, Vanguard of Dark World.chain 1.00 -> 0.73",
+    "old": 0.8273,
+    "new": 0.8242,
+    "kept": false
+   },
+   {
+    "iteration": 27,
+    "change": "Number 47: Nightmare Shark.keep 0.00 -> 795.48; Trance Archfiend.play 1.00 -> 1.95; Blazing Mirror Force.chain 1.00 -> 0.59",
+    "old": 0.8,
+    "new": 0.7621,
+    "kept": false
+   },
+   {
+    "iteration": 28,
+    "change": "Number 39: Utopia.keep 0.00 -> 1129.80",
+    "old": 0.8197,
+    "new": 0.8197,
+    "kept": false
+   },
+   {
+    "iteration": 29,
+    "change": "Raigeki.keep 0.00 -> 961.06",
+    "old": 0.7773,
+    "new": 0.7788,
+    "kept": true
+   },
+   {
+    "iteration": 30,
+    "change": "Broww, Huntsman of Dark World.pick 0.00 -> -1486.13",
+    "old": 0.7909,
+    "new": 0.7758,
+    "kept": false
+   },
+   {
+    "iteration": 31,
+    "change": "Dimensional Prison.keep 0.00 -> 386.10",
+    "old": 0.8015,
+    "new": 0.803,
+    "kept": true
+   },
+   {
+    "iteration": 32,
+    "change": "chain_opp_turn 0.15 -> 0.00",
+    "old": 0.8061,
+    "new": 0.8061,
+    "kept": false
+   },
+   {
+    "iteration": 33,
+    "change": "Number 61: Volcasaurus.aim +1 -> +0; Raigeki.play 1.00 -> 1.21; Raigeki.keep 961.06 -> 3230.15",
+    "old": 0.797,
+    "new": 0.8,
+    "kept": true
+   },
+   {
+    "iteration": 34,
+    "change": "Dark World Dealings.chain 1.00 -> 0.85",
+    "old": 0.7894,
+    "new": 0.7894,
+    "kept": false
+   },
+   {
+    "iteration": 35,
+    "change": "attack_margin 0.00 -> -357.50; chain_own_turn 0.25 -> 0.26",
+    "old": 0.8152,
+    "new": 0.803,
+    "kept": false
+   },
+   {
+    "iteration": 36,
+    "change": "Scarm, Malebranche of the Burning Abyss.pick 0.00 -> 53.87",
+    "old": 0.7985,
+    "new": 0.7985,
+    "kept": false
+   },
+   {
+    "iteration": 37,
+    "change": "Snoww, Unlight of Dark World.aim +1 -> +0",
+    "old": 0.8061,
+    "new": 0.8091,
+    "kept": true
+   },
+   {
+    "iteration": 38,
+    "change": "Blazing Mirror Force.keep 0.00 -> 1824.83",
+    "old": 0.7894,
+    "new": 0.7879,
+    "kept": false
+   },
+   {
+    "iteration": 39,
+    "change": "Trance Archfiend.pick 0.00 -> -612.21; Number 39: Utopia.play 1.00 -> 0.79; Dark Rebellion Xyz Dragon.chain 1.00 -> 3.05",
+    "old": 0.7909,
+    "new": 0.7879,
+    "kept": false
+   },
+   {
+    "iteration": 40,
+    "change": "Trance Archfiend.keep 0.00 -> 1678.15",
+    "old": 0.797,
+    "new": 0.797,
+    "kept": false
+   },
+   {
+    "iteration": 41,
+    "change": "chain_vs_summon 0.75 -> 0.76",
+    "old": 0.8136,
+    "new": 0.8152,
+    "kept": true
+   },
+   {
+    "iteration": 42,
+    "change": "Number 61: Volcasaurus.aim +0 -> +1",
+    "old": 0.803,
+    "new": 0.803,
+    "kept": false
+   },
+   {
+    "iteration": 43,
+    "change": "battle_eagerness 1.00 -> 0.55; chain_opp_turn 0.15 -> 0.06; Mirror Force.pick 0.00 -> -1372.25",
+    "old": 0.7803,
+    "new": 0.7879,
+    "kept": false
+   },
+   {
+    "iteration": 44,
+    "change": "Scarm, Malebranche of the Burning Abyss.chain 1.00 -> 0.21",
+    "old": 0.8212,
+    "new": 0.8212,
+    "kept": false
+   },
+   {
+    "iteration": 45,
+    "change": "Trance Archfiend.keep 0.00 -> -125.04",
+    "old": 0.797,
+    "new": 0.797,
+    "kept": false
+   },
+   {
+    "iteration": 46,
+    "change": "Dark Rebellion Xyz Dragon.play 1.00 -> 7.00; Dimensional Prison.aim +1 -> +0",
+    "old": 0.7712,
+    "new": 0.7727,
+    "kept": true
+   },
+   {
+    "iteration": 47,
+    "change": "Terraforming.chain 1.00 -> 0.42",
+    "old": 0.8197,
+    "new": 0.8197,
+    "kept": false
+   },
+   {
+    "iteration": 48,
+    "change": "set_below_atk 1500.00 -> 1274.65",
+    "old": 0.7955,
+    "new": 0.7985,
+    "kept": true
+   },
+   {
+    "iteration": 49,
+    "change": "Crimson Blader.keep 0.00 -> 46.49",
+    "old": 0.8333,
+    "new": 0.8333,
+    "kept": false
+   },
+   {
+    "iteration": 50,
+    "change": "Storming Mirror Force.chain 1.00 -> 2.13",
+    "old": 0.8045,
+    "new": 0.7985,
+    "kept": false
+   },
+   {
+    "iteration": 51,
+    "change": "Number 101: Silent Honor ARK.aim +1 -> -1; chain_own_turn 0.25 -> 0.31; chain_vs_attack 0.60 -> 0.51",
+    "old": 0.8091,
+    "new": 0.7939,
+    "kept": false
+   },
+   {
+    "iteration": 52,
+    "change": "Abyss Dweller.play 1.00 -> 1.31; Number 20: Giga-Brilliant.pick 0.00 -> -809.27",
+    "old": 0.7955,
+    "new": 0.7955,
+    "kept": false
+   },
+   {
+    "iteration": 53,
+    "change": "Storming Mirror Force.play 1.00 -> 0.59",
+    "old": 0.7939,
+    "new": 0.797,
+    "kept": true
+   },
+   {
+    "iteration": 54,
+    "change": "Grapha, Dragon Lord of Dark World.pick 0.00 -> 652.05; Dark World Dealings.play 1.00 -> 1.11; Tour Guide From the Underworld.chain 1.00 -> 1.11",
+    "old": 0.7879,
+    "new": 0.7879,
+    "kept": false
+   },
+   {
+    "iteration": 55,
+    "change": "Leviair the Sea Dragon.pick 0.00 -> -344.79; chain_opp_turn 0.15 -> 0.21; Number 39: Utopia.chain 1.00 -> 1.13",
+    "old": 0.7712,
+    "new": 0.7712,
+    "kept": false
+   },
+   {
+    "iteration": 56,
+    "change": "Bottomless Trap Hole.pick 0.00 -> -466.56; The Gates of Dark World.keep 0.00 -> -356.92",
+    "old": 0.8167,
+    "new": 0.8212,
+    "kept": true
+   },
+   {
+    "iteration": 57,
+    "change": "chain_vs_attack 0.60 -> 0.64",
+    "old": 0.8227,
+    "new": 0.8258,
+    "kept": true
+   },
+   {
+    "iteration": 58,
+    "change": "Monster Reborn.chain 1.00 -> 0.54",
+    "old": 0.8015,
+    "new": 0.8015,
+    "kept": false
+   },
+   {
+    "iteration": 59,
+    "change": "Number 61: Volcasaurus.aim +0 -> -1",
+    "old": 0.8152,
+    "new": 0.8152,
+    "kept": false
+   },
+   {
+    "iteration": 60,
+    "change": "Daigusto Emeral.play 1.00 -> 0.41; battle_eagerness 1.00 -> 2.01; attack_margin 0.00 -> 31.25",
+    "old": 0.7955,
+    "new": 0.7909,
+    "kept": false
+   },
+   {
+    "iteration": 61,
+    "change": "Daigusto Emeral.play 1.00 -> 0.40",
+    "old": 0.8242,
+    "new": 0.8242,
+    "kept": false
+   },
+   {
+    "iteration": 62,
+    "change": "chain_on_own 0.15 -> 0.36",
+    "old": 0.8045,
+    "new": 0.8045,
+    "kept": false
+   },
+   {
+    "iteration": 63,
+    "change": "chain_vs_attack 0.64 -> 0.51; Dark World Dealings.play 1.00 -> 2.85; Raigeki.chain 1.00 -> 1.98",
+    "old": 0.8227,
+    "new": 0.8152,
+    "kept": false
+   },
+   {
+    "iteration": 64,
+    "change": "chain_own_turn 0.25 -> 0.23; Number 101: Silent Honor ARK.pick 0.00 -> -69.64",
+    "old": 0.7985,
+    "new": 0.7985,
+    "kept": false
+   },
+   {
+    "iteration": 65,
+    "change": "Grapha, Dragon Lord of Dark World.aim +1 -> +0; Monster Reborn.pick 0.00 -> -976.23; chain_own_turn 0.25 -> 0.21",
+    "old": 0.7727,
+    "new": 0.7712,
+    "kept": false
+   },
+   {
+    "iteration": 66,
+    "change": "Number 101: Silent Honor ARK.pick 0.00 -> -410.52; Number 20: Giga-Brilliant.play 1.00 -> 0.89",
+    "old": 0.7894,
+    "new": 0.7894,
+    "kept": false
+   },
+   {
+    "iteration": 67,
+    "change": "Dimensional Prison.aim +0 -> +1",
+    "old": 0.8258,
+    "new": 0.8258,
+    "kept": false
+   },
+   {
+    "iteration": 68,
+    "change": "battle_eagerness 1.00 -> 0.52; Daigusto Emeral.play 1.00 -> 0.77; Snoww, Unlight of Dark World.keep 0.00 -> 1281.17",
+    "old": 0.8152,
+    "new": 0.7758,
+    "kept": false
+   },
+   {
+    "iteration": 69,
+    "change": "battle_eagerness 1.00 -> 1.10; Terraforming.chain 1.00 -> 1.69; Trance Archfiend.pick 0.00 -> -1556.19",
+    "old": 0.8152,
+    "new": 0.8045,
+    "kept": false
+   },
+   {
+    "iteration": 70,
+    "change": "Dante, Traveler of the Burning Abyss.aim -1 -> +1; Number 61: Volcasaurus.pick 0.00 -> -369.30; Monster Reborn.keep 0.00 -> -558.50",
+    "old": 0.7848,
+    "new": 0.7788,
+    "kept": false
+   },
+   {
+    "iteration": 71,
+    "change": "Leviair the Sea Dragon.aim -1 -> +1; Dante, Traveler of the Burning Abyss.pick 0.00 -> -1354.77",
+    "old": 0.8152,
+    "new": 0.8152,
+    "kept": false
+   },
+   {
+    "iteration": 72,
+    "change": "Diamond Dire Wolf.aim -1 -> +0; Diamond Dire Wolf.chain 1.00 -> 1.53",
+    "old": 0.8,
+    "new": 0.8,
+    "kept": false
+   },
+   {
+    "iteration": 73,
+    "change": "Blazing Mirror Force.chain 1.00 -> 1.32",
+    "old": 0.8106,
+    "new": 0.8091,
+    "kept": false
+   },
+   {
+    "iteration": 74,
+    "change": "Number 47: Nightmare Shark.aim -1 -> +1",
+    "old": 0.8061,
+    "new": 0.8061,
+    "kept": false
+   },
+   {
+    "iteration": 75,
+    "change": "chain_own_turn 0.25 -> 0.07",
+    "old": 0.7803,
+    "new": 0.7803,
+    "kept": false
+   },
+   {
+    "iteration": 76,
+    "change": "chain_vs_summon 0.76 -> 0.87; Number 101: Silent Honor ARK.pick 0.00 -> 64.82; Number 47: Nightmare Shark.play 1.00 -> 0.75",
+    "old": 0.8227,
+    "new": 0.8258,
+    "kept": false
+   },
+   {
+    "iteration": 77,
+    "change": "Dark Rebellion Xyz Dragon.pick 0.00 -> 1310.31; Goldd, Wu-Lord of Dark World.pick 0.00 -> -188.29",
+    "old": 0.803,
+    "new": 0.803,
+    "kept": false
+   }
+  ]
+ }
+}

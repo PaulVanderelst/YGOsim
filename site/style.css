@@ -931,7 +931,7 @@ details.fold[open] > summary .chev .ico { transform: rotate(90deg); }
 details.fold:not([open]) { padding-bottom: 4px; }
 details.fold .panel { box-shadow: none; border: 0; padding: 0; background: transparent; }
 details.fold .section { margin-top: 12px; }
-.fbar { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; margin-bottom: 10px; }
+.fbar { flex: none; display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; margin-bottom: 10px; }
 .fbar select { flex: 1 1 auto; min-width: 0; }
 .fbar .btn { white-space: nowrap; flex: none; }
 @media (max-width: 700px) { details.fold { padding: 2px 12px 12px; } .fbar .btn { padding: 7px 9px; font-size: 13px; } .fbar select { font-size: 13px; padding: 6px 6px; } }
@@ -999,7 +999,6 @@ details.fold .section { margin-top: 12px; }
   .deckcard .name { font-size: 14px; }
   .deckcard .vname { font-size: 12px; }
   .deckcard .res, .deckcard .meta { font-size: 11.5px; }
-  .deckcard .res > span:first-child { display: none; }   /* "meta –": the tier list says it; your own score stays */
   .deckcard .vart { right: 2px; bottom: 2px; border-width: 1.5px; border-radius: 5px; }
 }
 /* a version: its own picture, small, in front of its name in gold (the main picture stays the deck's) */
@@ -1367,3 +1366,43 @@ body.member #setts { display: none !important; }
 .fart.ccrate { display: flex; gap: 2px; }
 .fart.ccrate > span { flex: 1; min-width: 0; overflow: hidden; }
 .fart.ccrate .art { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+/* Deck tiles: the same places on every tile, filled or not (picture | name, version, maker | tier) */
+.deckcard { grid-template-columns: var(--tile) minmax(0, 1fr); height: calc(var(--tile) + 2px); min-height: 0; }
+.deckcard .artwrap { grid-row: 1; } .deckcard .info { grid-row: 1; grid-column: 2; }
+.deckcard .info > * { flex: none; }
+.deckcard .vbadge { height: 16px; }
+.deckcard .meta { height: 16px; align-items: center; overflow: hidden; }
+.deckcard .meta .by { margin-right: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.deckcard .nrow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.deckcard .nrow .name { min-width: 0; }
+.deckcard .tier1 { flex: none; display: flex; }
+.deckcard .tier1 .tbadge { width: 20px; height: 20px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 6px; font: 800 12px/1 system-ui; color: #1b1405; }
+.tbadge.none, .deckcard .tier1 .tbadge.none { background: var(--soft); color: var(--muted); font-weight: 600; }
+.incrate { color: var(--gold); line-height: 1; } .deckcard .incrate { margin-left: auto; } .incrate svg { width: 14px; height: 14px; }
+/* The versions of a deck, whoever made them */
+.vrows { margin: 10px 0; display: grid; gap: 6px; }
+.vrow { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); color: var(--ink); }
+.vrow:hover { border-color: var(--accent); text-decoration: none; } .vrow.on { border-color: var(--gold); background: var(--gold-soft); }
+.vrow .grow { flex: 1; display: grid; min-width: 0; } .vrow b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vrow small { color: var(--muted); white-space: nowrap; }
+.vrow .incrate { width: 16px; }
+span.coverbtn { cursor: default; }
+.deckcard .vbadge .vpic { width: 15px; height: 15px; }
+/* Card filters in the deck editor */
+.search .fkind { display: flex; margin-top: 8px; flex: none; } .search .fkind button { flex: 1; padding-left: 4px; padding-right: 4px; }
+.fbar { flex: none; display: flex; align-items: center; gap: 10px; margin-top: 8px; } .fbar select { width: auto; } .fbar .ico { width: 15px; height: 15px; }
+#fcount { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px; background: var(--gold); color: #1b1405; font-size: 11px; } #fcount[hidden] { display: none; }
+#fclear { border: 0; background: none; padding: 4px; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+.fbox { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); overflow: hidden; flex: none; } .fbox[hidden] { display: none; }
+.filters { padding: 10px; overflow-y: auto; max-height: 44vh; } #fshow { display: none; }
+.filters input[type="search"] { width: 100%; max-width: none; }
+.fgroup { margin-top: 10px; } .fgroup h4 { margin: 0 0 5px; font-size: 12px; } .fgroup h4 small { color: var(--muted); font-weight: 500; }
+.fcheck { font-size: 13px; } .fcheck { display: flex; align-items: flex-start; gap: 8px; } .fcheck small { display: block; }
+.fchips { display: flex; flex-wrap: wrap; gap: 5px; } .fchips + .fchips { margin-top: 5px; }
+.fchips button { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: 500 12.5px/1 system-ui, sans-serif; padding: 7px 9px; min-width: 32px; cursor: pointer; }
+.fchips button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1b1405; font-weight: 700; }
+.fchips button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fpair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .frange { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .frange input { min-width: 0; width: 100%; }
+.filters input.bad { border-color: var(--bad, #c0392b); }
+.fsum { min-height: 18px; margin-top: 6px; }
+.searchgrid .have { position: absolute; left: 3px; bottom: 3px; padding: 2px 5px; border-radius: 7px; background: rgba(10, 12, 18, .85); color: #ffd76a; font: 700 11.5px/1.2 system-ui; } .searchgrid .have[hidden] { display: none; }
+@media (max-width: 720px) { .filters { max-height: 56vh; } #fshow { display: block; width: 100%; border-radius: 0; } .fchips button { padding: 9px 10px; } }

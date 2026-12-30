@@ -323,7 +323,7 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 				Loc l = read_loc(r);
 				if (r.ok) {
 					use(l.con, code);
-					if (t != MSG_SET && l.con <= 1) view.summoned_by = l.con;
+					if (t != MSG_SET && l.con <= 1) view.on_summon(l.con, t == MSG_SUMMONING);
 					if (l.con <= 1) {
 						acted[l.con] = true;
 						if (t == MSG_SPSUMMONING && extra_codes[l.con].count(code)) dg[l.con].extra_summons++;
@@ -346,7 +346,7 @@ static GameResult play_game(const Deck& A, const Deck& B, const std::string& kin
 					if (tc <= 1) acted[tc] = true;
 					if (trace) fprintf(trace, "   * P%d activates %s\n", tc <= 1 ? tc : l.con, card_name(code).c_str());
 					view.chain.push_back(tc <= 1 ? tc : l.con);
-					view.on_chaining(code, tc <= 1 ? tc : l.con);
+					r.skip(5); view.on_chaining(code, tc <= 1 ? tc : l.con, r.get<uint64_t>());
 					view.summoned_by = 2;
 					chain_codes.push_back(code);
 				}
