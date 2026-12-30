@@ -2656,26 +2656,35 @@ async function relayData(force = false) {
 }
 function accountScreen(app, mode = "login", name = "") {
   $$("[data-nav]").forEach(a => a.classList.remove("on"));
-  const su = mode === "signup";
-  app.innerHTML = `<div class="who1 lock"><h1>${ico("shield")} YGOsim</h1><div class="panel">
+  document.body.classList.add("gate");   // no menu and no player name while nobody is logged in
+  const su = mode === "signup", sw = !!LS.get("ownerToken", "") && !!name && !su;   // sw: the owner switching to a player's account
+  const done = () => document.body.classList.remove("gate");
+  if (sw) app.innerHTML = `<div class="who1 lock"><div class="panel">
+    <h1 class="pwho">${playerPic(name, "big")}${esc(name)}</h1>
+    <p class="small muted" style="margin-top:0">Enter ${esc(name)}'s password to use the app as ${esc(name)} does. Your own view comes back when you log out.</p>
+    <form id="acctf" class="form1"><input id="aname" type="hidden" value="${esc(name)}">
+      <label class="field">${esc(name)}'s password<input id="apass" type="password" autocomplete="current-password" required></label>
+      <p id="acctm" class="small neg" role="alert"></p><button class="btn primary">Log in as ${esc(name)}</button></form>
+    <p class="small"><a href="#" id="acancel">${ico("back")} Cancel, stay ${OWNER}</a></p></div></div>`;
+  else app.innerHTML = `<div class="who1 lock"><h1>${ico("shield")} YGOsim</h1><div class="panel">
     <div class="seg acctseg"><button type="button" data-m="login" aria-pressed="${!su}">Log in</button><button type="button" data-m="signup" aria-pressed="${su}">Create an account</button></div>
     <form id="acctf" class="form1">
       ${su ? `<label class="field">Club password<input id="aclub" type="password" autocomplete="off" required placeholder="The password ${OWNER} gave you"></label>` : ""}
       <label class="field">Player name<input id="aname" type="text" autocomplete="username" maxlength="24" required value="${esc(name)}" placeholder="${su ? "First name or nickname" : "Your player name"}"></label>
       <label class="field">${su ? "Choose your password" : "Password"}<input id="apass" type="password" autocomplete="${su ? "new-password" : "current-password"}" required minlength="${su ? 6 : 1}"></label>
       <p id="acctm" class="small neg" role="alert"></p><button class="btn primary">${su ? "Create my account" : "Log in"}</button></form>
-    <p class="small muted">${su ? "Your decks and results are kept under this name and follow you on every device. Names and results are seen by the other players." : "New here? Choose “Create an account” and use the club password you were given."}</p></div></div>`;
+    <p class="small muted">${su ? "Your decks and results are kept under this name and follow you on every device. Names and results are seen by the other players." : "New here? Choose “Create an account” and use the club password you were given."}</p>
+    ${LS.get("ownerToken", "") ? `<p class="small"><a href="#" id="acancel">${ico("back")} Cancel, stay ${OWNER}</a></p>` : ""}</div></div>`;
   $$("[data-m]", app).forEach(b => b.onclick = () => accountScreen(app, b.dataset.m));
   $(su ? "#aclub" : name ? "#apass" : "#aname").focus();
-  if (LS.get("ownerToken", "")) { const c = document.createElement("p"); c.className = "small"; c.innerHTML = `<a href="#" id="acancel">${ico("back")} Back to ${OWNER}'s view</a>`; $(".panel", app).appendChild(c);
-    $("#acancel").onclick = e => { e.preventDefault(); logOut(); }; }
+  if ($("#acancel")) $("#acancel").onclick = e => { e.preventDefault(); done(); logOut(); };
   $("#acctf").onsubmit = async e => {
     e.preventDefault(); const btn = $("#acctf button.primary"), m = $("#acctm"); btn.disabled = true; m.textContent = "";
     try {
       const j = await relay(su ? "/signup" : "/login", { method: "POST", body: { club: su ? $("#aclub").value : undefined, name: $("#aname").value, password: $("#apass").value } });
-      LS.set("session", j.session); setPlayer(j.name); RELAY.data = null; Store.decks = Store.all = null;
+      LS.set("session", j.session); setPlayer(j.name); RELAY.data = null; Store.decks = Store.all = null; done();
       toast(su ? `Welcome, ${j.name}` : `Logged in as ${j.name}`); location.hash = "#/decks"; route();
-    } catch (err) { m.textContent = err.message; btn.disabled = false; }
+    } catch (err) { m.textContent = err.message === "wrong name or password" ? "Wrong password" : err.message; btn.disabled = false; }
   };
 }
 // The owner can see the app as a friend does: the GitHub key is put aside on this device while logged in to an account,
@@ -2690,7 +2699,9 @@ async function logOut() {
   try { await relay("/logout", { method: "POST" }); } catch {}
   const back = LS.get("ownerToken", "");
   if (back) { LS.set("token", back); LS.set("ownerToken", ""); cfg.token = back; Object.assign(Store, { formats: null, runs: null, tree: null }); }
-  LS.set("session", ""); LS.set("player", back ? OWNER : ""); LS.set("relayData", ""); RELAY.data = null; Store.decks = Store.all = null; location.hash = "#/decks"; route();
+  LS.set("session", ""); LS.set("player", back ? OWNER : ""); LS.set("relayData", ""); RELAY.data = null; Store.decks = Store.all = null;
+  document.body.classList.remove("gate"); updateConn(); if (back) toast(`Back to ${OWNER}'s view`);
+  location.hash = "#/decks"; route();
 }
 // a player's own account page (the owner has Settings instead)
 function accountPage(app) {
@@ -2776,6 +2787,7 @@ async function setAppPassword(pass) {
 }
 
 async function route() {
+  document.body.classList.remove("gate");
   touched = false;
   window.onbeforeunload = null;
   const app = $("#app"); app.onclick = null;

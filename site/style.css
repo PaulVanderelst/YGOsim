@@ -1406,3 +1406,6 @@ span.coverbtn { cursor: default; }
 .fsum { min-height: 18px; margin-top: 6px; }
 .searchgrid .have { position: absolute; left: 3px; bottom: 3px; padding: 2px 5px; border-radius: 7px; background: rgba(10, 12, 18, .85); color: #ffd76a; font: 700 11.5px/1.2 system-ui; } .searchgrid .have[hidden] { display: none; }
 @media (max-width: 720px) { .filters { max-height: 56vh; } #fshow { display: block; width: 100%; border-radius: 0; } .fchips button { padding: 9px 10px; } }
+
+/* nobody logged in yet (login screen): no menu, no player name */
+body.gate header.top nav, body.gate #conn { visibility: hidden; }
