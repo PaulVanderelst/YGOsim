@@ -1328,7 +1328,7 @@ h2.pwho { display: flex; }
 /* players with an account (not the owner): read-only Meta and Formats, Computer page as a recap */
 body.member [data-nav="settings"] { display: none; }
 body.member .mtest, body.member #mjobs, body.member a[href^="#/test"], body.member #newf, body.member #importb, body.member #fsave,
-body.member #aq, body.member #ares, body.member .jwork, body.member .ctrain, body.member #jother, body.member .jtabs, body.member .cstats { display: none !important; }
+body.member #aq, body.member #ares, body.member .jwork, body.member .ctrain, body.member #jother, body.member .jtabs, body.member .clinks { display: none !important; }
 body.member .chero { grid-template-columns: 1fr; }
 .acctseg { width: 100%; margin-bottom: 14px; display: flex; } .acctseg button { flex: 1; }
 .form1 { display: flex; flex-direction: column; gap: 10px; }
@@ -1430,3 +1430,25 @@ body.gate header.top nav, body.gate #conn { visibility: hidden; }
 .ires { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; } .ires li { margin: 3px 0; }
 .idec { font-size: 13.5px; }
 .igroup.no .it b { color: var(--muted); }
+
+/* Computer page: the two links under the computer you play against */
+.clinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.clinks .btn { flex: 1 1 auto; justify-content: center; }
+
+/* Progress and statistics */
+.sprog h2 { margin: 0 0 6px; }
+.sverdict { font-size: 15px; margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--good); background: var(--soft); border-radius: 0 8px 8px 0; }
+.sverdict.warn { border-left-color: var(--gold); }
+.sprogn { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.sprogn div { display: flex; flex-direction: column; } .sprogn b { font-size: 22px; line-height: 1.1; } .sprogn b.pos { color: var(--good); } .sprogn span { font-size: 12px; color: var(--muted); }
+@media (max-width: 520px) { .sprogn { grid-template-columns: repeat(2, 1fr); } }
+.schart { height: 150px; }
+.sticks { position: relative; height: 16px; } .sticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.smarks { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 3px; }
+.smarks i { display: inline-block; width: 14px; border-top: 2px dashed var(--gold); vertical-align: middle; margin-right: 6px; }
+.sroles { height: 14px; margin: 4px 0 8px; }
+.sroles i.r0, .sroleleg i.r0 { background: #3fbf6f; } .sroles i.r1, .sroleleg i.r1 { background: #e6a93a; } .sroles i.r2, .sroleleg i.r2 { background: #4f8fe0; }
+.sroles i.r3, .sroleleg i.r3 { background: #9a7be0; } .sroles i.r4, .sroleleg i.r4 { background: #d9675f; } .sroles i.r5, .sroleleg i.r5 { background: #7fc6c6; }
+.sroleleg { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 4px; }
+.sroleleg li { display: grid; grid-template-columns: 12px 1fr auto; gap: 2px 8px; align-items: center; }
+.sroleleg li i { width: 10px; height: 10px; border-radius: 3px; } .sroleleg li small { grid-column: 2 / 4; }

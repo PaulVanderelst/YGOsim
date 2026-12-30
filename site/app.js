@@ -1973,7 +1973,7 @@ pages.jobs = async (app) => {
     let unkBest = null; for (const e of H) if (e.unknown_best) unkBest = e.unknown_best;
     $("#jhero").className = "chero";
     $("#jhero").innerHTML = `${best ? `<div class="cbest"><span class="clabel">The computer you play against</span><h2>Generation ${best.generation}</h2>
-        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}${unkBest ? `<span title="How often it wins with a deck whose cards it has never seen, against itself knowing them. 50% = no loss"><b>${pct(unkBest.self, 0)}</b> with unknown cards</span>` : ""}<span><b>${pubs.length}</b> better versions</span><span>${ago(when(best))}</span></div><a class="cstats small" href="#/stats">${ico("chart")} All statistics</a> <a class="cstats small" href="#/ideas">${ico("bulb")} Ideas and tests</a></div>` : ""}
+        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}${unkBest ? `<span title="How often it wins with a deck whose cards it has never seen, against itself knowing them. 50% = no loss"><b>${pct(unkBest.self, 0)}</b> with unknown cards</span>` : ""}<span><b>${pubs.length}</b> better versions</span><span>${ago(when(best))}</span></div><div class="clinks"><a class="btn sm" href="#/stats">${ico("chart")} Progress and statistics</a><a class="btn sm" href="#/ideas">${ico("bulb")} Ideas and tests</a></div></div>` : ""}
       <div class="ctrain jhero ${cls}"><h3><span class="jdot"></span>${title}</h3>${text ? `<p>${text}</p>` : ""}${prog}</div>`;
     // ---- generations: wins against the old player per generation (left) and the latest contest of approaches (right)
     const NAMES = { "self-play": ["Self-play", "machines playing themselves"], together: ["All together", "every machine averaged"], lessons: ["With lessons", "all, plus the lessons"], lines: ["Full turns", "self-play, plus good full turns"] };
@@ -2016,7 +2016,7 @@ pages.jobs = async (app) => {
         <div class="jstats">${games ? `<div class="jstat"><b>${games >= 1e6 ? (games / 1e6).toFixed(1) + "M" : Math.round(games / 1e3) + "k"}</b><span>training duels played</span></div>
           <div class="jstat"><b>${Math.round(years).toLocaleString("en-GB")}</b><span>years of non-stop play for one person</span></div>` : ""}
           ${dk.length ? `<div class="jstat"><b>${nm(dk[0][0])}</b><span>the deck it plays best</span></div><div class="jstat"><b>${nm(dk[dk.length - 1][0])}</b><span>the deck it plays worst</span></div>` : ""}</div>
-        <p class="lstats-link"><a class="btn" href="#/stats">${ico("chart")} All statistics</a> <a class="btn" href="#/ideas">${ico("bulb")} Ideas and tests</a></p></div>`;
+        <p class="lstats-link clinks"><a class="btn" href="#/stats">${ico("chart")} Progress and statistics</a><a class="btn" href="#/ideas">${ico("bulb")} Ideas and tests</a></p></div>`;
     }
     // ---- other jobs running now
     const others = active.filter(x => x !== loop && x !== waits);
@@ -2062,6 +2062,7 @@ pages.stats = async (app) => {
   const [H, old] = await Promise.all([
     fetch(`${cfg.raw}/${cfg.owner}/${cfg.repo}/learned-player/history.json`, { cache: "no-store" }).then(x => { if (!x.ok) throw new Error("The training history could not be read (" + x.status + ")"); return x.json(); }),
     getFile("learning-played.json").then(f => f ? JSON.parse(f.text).generations : {}).catch(() => ({})), loadDecks().catch(() => null)]);
+  const IDEAS = await fetch("ideas.json" + (BUILD === "dev" ? "" : "?v=" + BUILD)).then(r => r.json()).then(j => j.ideas || []).catch(() => []);
   if (!H.length) { app.innerHTML = '<div class="notice">No training yet.</div>'; return; }
   const KEYS = ["games", "decisions", "lessons", "playouts", "minutes", "machines"], zero = () => Object.fromEntries(KEYS.map(k => [k, 0]));
   const add = (a, b) => { for (const k of KEYS) a[k] += b[k] || 0; return a; };
@@ -2091,27 +2092,59 @@ pages.stats = async (app) => {
     return `<div class="sdeck">${d ? `<span class="tdk">${deckArt(d)}</span>` : ""}<span class="sdn">${d ? esc(d.family || q.n) : esc(q.n)}${d && d.variant ? `<small>${esc(d.variant)}</small>` : ""}</span><span class="sdbar"><i style="width:${Math.round(100 * q.now)}%"></i></span><b>${pct(q.now, 0)}</b><span class="sdg ${q.gain == null ? "muted" : q.gain >= .09 ? "pos" : q.gain <= -.09 ? "neg" : "muted"}">${q.gain == null ? "new" : (q.gain >= 0 ? "+" : "−") + Math.abs(100 * q.gain).toFixed(0)}</span></div>`; };
   const pubRow = e => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${pct(e.vs_published, 1)}</td><td class="num">${pct(e.vs_rules, 0)}</td></tr>`;
   const P = [...pubs].reverse();
+  // ---- how it is going: rating now against 1 and 7 days ago, better versions, time since the last one
+  const tNow = Date.now(), ratingAt = t => { let r = null; for (const e of H) { if (when(e) > t) break; if (e.published && e.rating) r = e.rating; } return r; };
+  const rNow = best, r1d = ratingAt(new Date(tNow - 864e5)), r7d = ratingAt(new Date(tNow - 7 * 864e5)) ?? RI[0]?.[0];
+  const pub7 = pubs.filter(e => tNow - when(e) < 7 * 864e5).length, pub1 = pubs.filter(e => tNow - when(e) < 864e5).length;
+  const lastPub = pubs.length ? when(pubs[pubs.length - 1]) : null, hSince = lastPub ? (tNow - lastPub) / 36e5 : null;
+  const gaps = pubs.slice(1).map((e, k) => (when(e) - when(pubs[k])) / 36e5).slice(-8), usual = gaps.length ? gaps.sort((a, b) => a - b)[Math.floor(gaps.length / 2)] : null;
+  const sign = v => v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(Math.round(v));
+  const stalled = hSince != null && usual != null && hSince > Math.max(24, 3 * usual);
+  const verdict = rNow == null ? "Not rated yet." : stalled ? `No better version for ${Math.round(hSince / 24) >= 2 ? Math.round(hSince / 24) + " days" : Math.round(hSince) + " hours"} (usually one every ${usual < 24 ? Math.round(usual) + " h" : Math.round(usual / 24) + " days"}). Learning goes on; a pause is normal, a long one is worth a look.`
+    : r7d != null && rNow - r7d >= 20 ? `Getting stronger: ${sign(rNow - r7d)} rating points this week, ${pub7} better version${pub7 === 1 ? "" : "s"}.` : `About as strong as a week ago (${sign(rNow - (r7d ?? rNow))} points). Learning goes on.`;
+  // ---- rating over time (by date), each better version a dot, and the start of each learning idea as a marker
+  const pts = H.filter(e => e.published && e.rating).map(e => ({ t: +when(e), r: e.rating, g: e.generation }));
+  const tA = pts.length ? Math.min(pts[0].t, +when(H[0])) : 0, tB = tNow, TX = t => 8 + (t - tA) / Math.max(1, tB - tA) * (W - 16);
+  const rA = pts.length ? Math.min(1000, ...pts.map(q => q.r)) - 10 : 0, rB = pts.length ? Math.max(...pts.map(q => q.r)) + 10 : 1, TY = v => HH - 10 - (v - rA) / Math.max(1, rB - rA) * (HH - 24);
+  let path = pts.length ? `${TX(tA).toFixed(1)},${TY(1000).toFixed(1)}` : "", prevR = 1000;
+  for (const q of pts) { path += ` ${TX(q.t).toFixed(1)},${TY(prevR).toFixed(1)} ${TX(q.t).toFixed(1)},${TY(q.r).toFixed(1)}`; prevR = q.r; }
+  if (pts.length) path += ` ${TX(tB).toFixed(1)},${TY(prevR).toFixed(1)}`;
+  const marks = IDEAS.filter(x => x.area === "Learning computer" && /^\d{4}-\d\d-\d\d$/.test(x.started || "") && !["dropped"].includes(x.status)).map(x => ({ x, t: +new Date(x.started + "T12:00:00") })).filter(m => m.t >= tA && m.t <= tB).sort((a, b) => a.t - b.t);
+  const dayTicks = []; for (let t = new Date(new Date(tA).toDateString()).getTime() + 864e5; t < tB; t += 864e5 * Math.max(1, Math.ceil((tB - tA) / 864e5 / 6))) dayTicks.push(t);
+  const M = Object.entries(byRole).sort((a, b) => b[1].minutes - a[1].minutes), roleName = k => (STAT_ROLES.find(r => r[0] === k) || [k, k])[1];
   app.innerHTML = `<p class="small"><a href="#/computer">‹ Computer</a></p>
-    <div class="jhero on lhero"><div class="grow"><h2>${big(T.games)} training duels</h2>
-      <p>About ${Math.round(years).toLocaleString("en-GB")} years of non-stop play for one person, at 20 minutes a duel, since ${day(when(H[0]))}.</p>
-      <div class="small muted">Up to generation ${last.generation}, ${ago(when(last))}${unknown ? ` · ${unknown} early generation${unknown === 1 ? " is" : "s are"} not counted` : ""}</div></div></div>
-    <div class="panel section"><div class="jstats lstats">
-      ${stat(Math.round(T.minutes / 60).toLocaleString("en-GB") + " h", "of computing", "all machines added up")}
-      ${stat(N, "generations", `${short(d24.games)} duels in the last 24 h`)}
-      ${stat(pubs.length, "better versions found", thrown ? `${thrown} generations not kept` : "")}
-      ${stat(Object.keys(last.decks || {}).length, "decks it learns")}
-    </div></div>
-    ${RI.length ? `<div class="panel section"><h2>Rating of the version in use</h2><svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Rating by generation">
-      <polyline points="${steps}" fill="none" stroke="var(--good)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
-      <div class="row spread small muted"><span>generation ${H[RI[0][1]].generation}: ${Math.round(RI[0][0])}</span><span>now: ${Math.round(best)}</span></div>
-      <p class="small muted">Started at 1000. 100 points more means winning about 64% against the older version; it adds up measured steps, so it is an estimate.</p></div>` : ""}
+    <h1>Progress and statistics</h1>
+    <div class="panel section sprog"><h2>How it's going</h2><p class="sverdict ${stalled ? "warn" : ""}">${verdict}</p>
+      <div class="sprogn">
+        <div><b>${rNow != null ? Math.round(rNow) : "–"}</b><span>rating now</span></div>
+        <div><b class="${r1d != null && rNow - r1d > 0 ? "pos" : ""}">${r1d != null ? sign(rNow - r1d) : "–"}</b><span>last 24 h</span></div>
+        <div><b class="${r7d != null && rNow - r7d > 0 ? "pos" : ""}">${r7d != null ? sign(rNow - r7d) : "–"}</b><span>last 7 days</span></div>
+        <div><b>${pub7}</b><span>better versions this week${pub1 ? ` (${pub1} today)` : ""}</span></div>
+      </div>
+      ${pts.length ? `<svg viewBox="0 0 ${W} ${HH}" class="jchart schart" preserveAspectRatio="none" role="img" aria-label="Rating over time">
+        ${dayTicks.map(t => `<line x1="${TX(t).toFixed(1)}" x2="${TX(t).toFixed(1)}" y1="0" y2="${HH}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`).join("")}
+        ${marks.map(m => `<line x1="${TX(m.t).toFixed(1)}" x2="${TX(m.t).toFixed(1)}" y1="0" y2="${HH}" stroke="var(--gold)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`).join("")}
+        <polyline points="${path}" fill="none" stroke="var(--good)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+        <div class="sticks small muted">${dayTicks.map(t => `<span style="left:${(100 * (TX(t) / W)).toFixed(1)}%">${day(new Date(t))}</span>`).join("")}</div>
+        ${marks.length ? `<ul class="smarks small">${marks.map((m, k) => `<li><i></i><b>${day(new Date(m.t))}</b> ${esc(m.x.short || m.x.title)}</li>`).join("")}</ul>` : ""}
+        <p class="small muted">Rating of the version you play against: it only rises when a better version is found (100 points ≈ winning 64% against the older one). Dashed lines: when a change to the learning started, to see whether it helped. <a href="#/ideas">Ideas and tests</a></p>` : ""}
+    </div>
     ${unknownPanel(H)}
-    <div class="panel section"><h2>What the machines do</h2><div class="lroles">${STAT_ROLES.filter(([k]) => byRole[k]).map(([k, t]) => { const v = byRole[k];
-      return `<div class="lrole"><b>${t}</b><div class="lnums"><span><b>${short(v.games)}</b> duels</span><span><b>${Math.round(v.minutes / 60)} h</b> computing</span>${v.lessons ? `<span><b>${short(v.lessons)}</b> lessons</span>` : ""}</div><div class="jbar thin"><i style="width:${(100 * v.minutes / Math.max(1, T.minutes)).toFixed(1)}%"></i></div><small class="muted">${pct(v.minutes / Math.max(1, T.minutes), 0)} of the computing time</small></div>`; }).join("")}</div></div>
+    <div class="panel section"><h2>What the machines do</h2>
+      <div class="mbar sroles" role="img" aria-label="Share of computing time">${M.map(([k, v], n) => `<i class="r${n % 6}" style="flex:${v.minutes}"></i>`).join("")}</div>
+      <ul class="sroleleg small">${M.map(([k, v], n) => `<li><i class="r${n % 6}"></i><span>${esc(roleName(k))}</span><b>${pct(v.minutes / Math.max(1, T.minutes), 0)}</b><small class="muted">${short(v.games)} duels${v.lessons ? `, ${short(v.lessons)} lessons` : ""}</small></li>`).join("")}</ul>
+      <div class="jstats lstats">
+        ${stat(big(T.games), "training duels", `about ${Math.round(years).toLocaleString("en-GB")} years of play for one person`)}
+        ${stat(Math.round(T.minutes / 60).toLocaleString("en-GB") + " h", "of computing", `${short(d24.games)} duels in the last 24 h`)}
+        ${stat(N, "generations", `${pubs.length} better, ${thrown} not kept`)}
+        ${stat(Object.keys(last.decks || {}).length, "decks it learns")}
+      </div>
+      <p class="small muted">Since ${day(when(H[0]))}, up to generation ${last.generation} (${ago(when(last))})${unknown ? `; ${unknown} early generation${unknown === 1 ? " is" : "s are"} not counted` : ""}.</p></div>
     <div class="panel section"><h2>Better versions</h2><p class="small muted">Each one's wins against the best version before it, and against the old rule-based player.</p><div class="lscroll"><table><thead><tr><th>Generation</th><th>Found</th><th class="num">vs before</th><th class="num">vs old</th></tr></thead><tbody>${P.slice(0, 6).map(pubRow).join("")}</tbody></table></div>
       ${P.length > 6 ? `<details class="smore"><summary class="small">${P.length - 6} older ones</summary><table><tbody>${P.slice(6).map(pubRow).join("")}</tbody></table></details>` : ""}</div>
     <div class="panel section"><h2>How well it plays each deck</h2><p class="small muted">Wins against the old rule-based player with the same deck, last ${LAST} generations (±9 points). Weakest first; the change is against the deck's first ${LAST} generations.</p>
-      <div class="sdecks" style="--rows:${Math.ceil(decks.length / 2)}">${decks.map(deckRow).join("")}</div></div>
+      <div class="sdecks" style="--rows:${Math.ceil(Math.min(8, decks.length) / 2)}">${decks.slice(0, 8).map(deckRow).join("")}</div>
+      ${decks.length > 8 ? `<details class="smore"><summary class="small">All ${decks.length} decks</summary><div class="sdecks" style="--rows:${Math.ceil((decks.length - 8) / 2)}">${decks.slice(8).map(deckRow).join("")}</div></details>` : ""}</div>
     <details class="panel section"><summary><b>All ${N} generations</b></summary><div class="lscroll"><table><thead><tr><th>#</th><th>Finished</th><th class="num">Duels</th><th>Approach</th><th class="num">vs best</th><th>Result</th></tr></thead><tbody>${[...G].reverse().map(({ e, p, sum }) => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${p ? short(sum.games) : "–"}</td><td>${e.chosen ? chName(e.chosen) : '<span class="muted">–</span>'}</td><td class="num">${pct(e.vs_published, 1)}</td><td>${outcome(e)}</td></tr>`).join("")}</tbody></table></div></details>`;
 };
 pages.computer = (app, arg, params) => pages.jobs(app, arg, params);
