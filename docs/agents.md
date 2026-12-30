@@ -759,3 +759,24 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
 claude-plans: card values by location, plan cards always tried) crate decks 70.8% with / 71.6% without, Monarch 18.4% / 16.7%.
 Decision with Paul: improve it through the learning network, not by hand-tuning. Monarch (made by Claude, no Extra Deck) is in
 decks/ so the self-play loop practises it; it joins the crate at about 50%. Next check 5 Jan 2027.
+
+## Remembering good lines of play: the plan test (30 Dec 2026)
+
+Paul's idea: chess programs remember lines over several turns; can the player do that without depending on the deck? Test on branch `plans`
+(`learn plans`, runner/plans.h, scripts/plans.py; not in the loop). At the start of a turn: 32 play-outs with more variety, each remembering its own choices of
+this turn and the next own turn; the best 5 by the network's judgement are played 16 times with other draws and hidden cards next to normal play; the best
+one is measured 64 times with fresh luck, to the end of the duel, against normal play with the same luck. 639 positions of 347 duels, 55 minutes, 2 cores,
+fixed engine (normal play wins 50.9%, the network expected 51.1%). Points of win chance against normal play, +/- 95% (positions counted as independent):
+
+| Plans | Share | Only its first turn | Second turn adds |
+|---|---|---|---|
+| all | 100% | +1.7 +/- 0.7 | -0.9 +/- 0.3 |
+| 10+ points better in the 16 check games | 34% | +4.7 +/- 1.8 | -1.1 +/- 0.7 |
+| 20+ points better in the check | 10% | +12.1 +/- 5.2 | -1.1 +/- 1.2 |
+| not better in the check | 42% | +0.3 +/- 0.6 | -0.8 +/- 0.4 |
+
+- Remembering the line of the **next** turn hurts: other draws and the opponent's answer make it outdated (only 20% of its steps could be followed).
+- A whole **turn** as one line is worth remembering when it holds up in the check. The check itself promises +7.9 on average, of which +1.7 is real, so
+  its number must never be used as the lesson's size, only to choose. The limits of 10 and 20 points were looked at afterwards, not fixed beforehand.
+- Whether the network can learn from such lines is not tested yet.
+- After the engine fix: search (20 play-outs) against the network alone 50.0% of 148 duels, with the old engine 54.5% of 133 (+/- 8 each): no visible difference.
