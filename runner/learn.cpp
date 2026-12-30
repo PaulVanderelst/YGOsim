@@ -842,7 +842,7 @@ int main(int argc, char** argv) {
 	// from what is printed on them. Only what reads cards learns from those cards, their learned vectors stay as they are (net.h, refresh()).
 	// Practice (--practice DIR): decks of cards the player doesn't know (scripts/practice_decks.py). It never gets to know them: they are always
 	// played from what is printed on them, only the card reader learns, and nothing about these cards is saved.
-	const size_t real = g_decks.size(), known_cards = net.vocab.size(); std::vector<uint8_t> strange; std::vector<int> open_decks;
+	const size_t real = g_decks.size(), known_cards = net.vocab.size(); std::vector<uint8_t> strange, strange_too;
 	if (a.count("practice")) {
 		std::vector<uint32_t> more; std::vector<std::string> pn;
 		for (auto& f : fs::directory_iterator(a["practice"])) if (f.path().extension() == ".ydk") pn.push_back(f.path().string());
@@ -850,7 +850,9 @@ int main(int argc, char** argv) {
 		for (auto& f : pn) { g_decks.push_back(read_ydk(f)); g_family.push_back(fs::path(f).stem().string()); names.push_back(g_family.back()); g_brains.push_back(Brain()); g_books.push_back(Book()); for (auto* v : {&g_decks.back().main, &g_decks.back().extra}) more.insert(more.end(), v->begin(), v->end()); }
 		net.add_cards(more); for (Net& x : pool) x.add_cards(more);
 		strange.assign(net.vocab.size(), 0); for (size_t i = known_cards; i < strange.size(); i++) strange[i] = 1;
-		g_read.practice = true; printf("practice: %zu decks, %zu cards it doesn't know\n", pn.size(), net.vocab.size() - known_cards);
+		// Cards of the reserved test decks: unknown as well, but only while two practice decks play, so that the real lists are never practised
+		strange_too = strange; int extra_cards = 0; { std::ifstream f(a["practice"] + "/reserved-cards.txt"); uint32_t c; while (f >> c) if (uint16_t i = net.known(c)) if (!strange_too[i]) { strange_too[i] = 1; extra_cards++; } }
+		g_read.practice = true; printf("practice: %zu decks, %zu cards it doesn't know, %d of the reserved decks\n", pn.size(), net.vocab.size() - known_cards, extra_cards);
 	}
 	const double p_forget = num("forget", 0); long forgetful = 0;
 	std::vector<std::vector<uint16_t>> special(g_decks.size()), deck_cards(g_decks.size());   // cards of at most two deck families; all cards
@@ -905,7 +907,7 @@ int main(int argc, char** argv) {
 					const double k = u(); auto strange_deck = [&] { return (int)(real + (size_t)(u() * (double)(g_decks.size() - real))); };
 					if (k > 0.2) { st[learner].deck = strange_deck(); if (k < 0.65) st[1 - learner].deck = st[learner].deck; else if (k < 0.9) st[1 - learner].deck = strange_deck(); else st[1 - learner].deck = (int)(u() * (double)real); }
 					else st[1 - learner].deck = (int)(u() * (double)real);
-					for (int p = 0; p < 2; p++) if (st[p].net == &net) st[p].forgot = &strange;
+					for (int p = 0; p < 2; p++) if (st[p].net == &net) st[p].forgot = st[0].deck >= (int)real && st[1].deck >= (int)real ? &strange_too : &strange;
 				}
 				if (u() < p_forget) {
 					const size_t d = (size_t)st[u() < 0.6 ? learner : 1 - learner].deck; const double part = u() < 0.75 ? 1 : 0.3 + 0.7 * u();   // mostly a deck's own cards, sometimes any part of it

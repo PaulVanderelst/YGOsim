@@ -739,7 +739,12 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
   practised card pool 48.9% -> 58.1%; generated decks around reserved archetypes 43.9% -> 47.1%; real reserved decks 31.5% -> 28.6%. So practising works for the cards
   practised, carries over little to other cards, and not to real decks. (The three rows start at different levels because the opponent knows different
   shares of the cards; compare within a row.)
-- The loop went back to the reader from before (scripts/selfplay.py), and the publishing rule's reference was measured again with it.
+- **Second trial, from 30 Dec (Paul agreed): practise every card of the format, 5 machines, about 20 generations.** The generated decks now also contain the cards of the
+  reserved decks (167; OUT_DIR/reserved-cards.txt), played as unknown cards and only when two generated decks meet; the real reserved lists are never
+  practised, neither by playing nor by the knowing side. It goes on from the practised reader. `practice.all_cards` in history.json marks these generations;
+  `before` is still the 29.7% without any practice. The question is no longer "can it read a card it never saw" but "does it play a real new deck better when
+  it has practised the cards in generated decks". Same rule: not clearly higher after about 20 generations = stop. When it stops, the first generation without practice
+  machines goes back to the reader from before and measures the publishing rule's reference again (scripts/selfplay.py).
 - The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
 
 
