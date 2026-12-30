@@ -12,13 +12,17 @@
         {
           "date": "2026-12-28",
           "text": "Published generations since the change: 76, 77, 80, 83, 91, 105, 127, 128, 133, 139, 142. Rating about 1275."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "Better versions since then: 152, 180, 190, 194, 214. Now 17 in all since the change; the last one won 51.3% against the one before (generation 214)."
         }
       ],
       "next": "2027-01-02",
       "decide": "2027-01-16",
       "decision": "",
       "short": "Keep only better versions",
-      "now": "Running. The computer keeps improving: 11 better versions since it started."
+      "now": "Working: 17 better versions since it started, the last one on 30 Dec. The steps are small now, about 1 to 1.5% each."
     },
     {
       "id": "machines",
@@ -27,12 +31,44 @@
       "what": "Set up by the other Claude session: 18 machines learn, the 'way' settings adapt to what works, no automatic heavy tests (Paul starts meta tests by hand).",
       "status": "running",
       "started": "2026-12-27",
-      "results": [],
+      "results": [
+        {
+          "date": "2026-12-28",
+          "text": "Old settings: after 22 minutes of learning the network lost to its own start (47.4%). Small steps kept it level (50%). So four sets of settings now compete, and a clearly worse one is replaced by a variation of the best."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "Now: 9 machines play themselves, 5 practise with generated decks, 3 look for strong full turns, 1 hunts for weaknesses. A round takes about 45 minutes."
+        }
+      ],
       "next": "2027-01-02",
       "decide": "2027-01-16",
       "decision": "",
       "short": "18 machines, self-adjusting",
-      "now": "Running, set up by the other Claude session."
+      "now": "Working. Four sets of learning settings compete; the machines are now 9 + 5 + 3 + 1."
+    },
+    {
+      "id": "bigger-network",
+      "area": "Learning computer",
+      "title": "A bigger network that sees every card on the field",
+      "what": "The network grew from 135,633 to 343,441 numbers and now looks at each card separately.",
+      "status": "running",
+      "started": "2026-12-28",
+      "results": [
+        {
+          "date": "2026-12-29",
+          "text": "19 rounds: no better version, 50.9% (+/- 1.3) against the best one. More room alone gave no jump."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "Since then 4 better versions, of 1.3 to 1.4% each. We can't tell how much of that comes from the size."
+        }
+      ],
+      "next": "2027-01-16",
+      "decide": "2027-02-02",
+      "decision": "",
+      "short": "Bigger network",
+      "now": "In use. No clear jump from the size alone."
     },
     {
       "id": "lessons",
@@ -62,7 +98,7 @@
       "area": "Learning computer",
       "title": "Learn from strong full turns",
       "what": "At the start of a turn the computer tries 32 lines for that whole turn. A line that clearly beats its normal play, also when played again with other draws and hidden cards, becomes a lesson. 3 of the 18 machines (role lines).",
-      "status": "running",
+      "status": "testing",
       "started": "2026-12-30",
       "results": [
         {
@@ -108,7 +144,7 @@
       "area": "Learning computer",
       "title": "Practise with generated decks, to play any deck",
       "what": "5 of the 18 machines play decks put together by the computer from all cards of the format, always as unknown cards. Judged on 17 real decks whose lists are never practised.",
-      "status": "running",
+      "status": "testing",
       "started": "2026-12-29",
       "results": [
         {
@@ -125,6 +161,39 @@
       "decision": "",
       "short": "Practise with every card",
       "now": "Second version running since 30 Dec. Too early to say."
+    },
+    {
+      "id": "friends-decks",
+      "area": "Learning computer",
+      "title": "Friends' decks in the training",
+      "what": "Add the private decks of Paul's friends to the self-play, without showing their lists anywhere public.",
+      "status": "idea",
+      "started": "2026-12-30",
+      "results": [],
+      "next": "2027-01-02",
+      "decide": "2027-01-16",
+      "decision": "",
+      "short": "Friends' decks in training",
+      "now": "Not started. Comes after the decision on practising with every card."
+    },
+    {
+      "id": "forget-cards",
+      "area": "Learning computer",
+      "title": "Learn to read cards by forgetting its own",
+      "what": "During training the network plays its own decks as if it had never seen the cards, and has to choose the same from what is printed on them.",
+      "status": "retest",
+      "started": "2026-12-28",
+      "results": [
+        {
+          "date": "2026-12-28",
+          "text": "On decks it practised this way 48%, on decks it never practised 28% (30% before). It learned the cards by heart instead of reading them."
+        }
+      ],
+      "next": "2027-02-02",
+      "decide": "2027-02-02",
+      "decision": "",
+      "short": "Learn by forgetting cards",
+      "now": "No gain on new decks so far. The practice with generated decks replaced it."
     },
     {
       "id": "lookahead-fix",
