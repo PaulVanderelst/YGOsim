@@ -2050,7 +2050,7 @@ pages.jobs = async (app) => {
 const ROLE_WORDS = { expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing itself and earlier versions", "machines playing themselves and earlier versions"], exploit: ["weakness hunter", "weakness hunters"], practice: ["machine learning to read cards", "machines learning to read cards"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
 const MACHINES = 20; // GitHub runs about this many jobs at a time
 const roleCount = r => (r || "").split(",").reduce((s, p) => s + (+p.split(":")[1] || 0), 0);
-const rolesFor = n => { const e = Math.round(n / 6), p = Math.round(n * 5 / 18); return `league:${n - e - p - 1},expert:${e},exploit:1,practice:${p}`; };
+const rolesFor = n => { const e = Math.round(n / 6); return `league:${n - e - 1},expert:${e},exploit:1`; };
 const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ") || "the usual machines";
 // ------------------------------------------------------------------ training statistics (#/stats)
 // history.json (branch learned-player) has one entry per generation; "played" says what the machines played. Generations from before
