@@ -2652,11 +2652,65 @@ function drawOfflineStatus() {
   const el = $("#offstatus"); if (!el) return;
   const at = LS.get("offline.at", ""), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   el.innerHTML = `${at ? `✓ Ready offline: ${esc(LS.get("offline.decks", "?"))} decks, ${esc(LS.get("offline.cards", "?"))} cards (scripts and pictures). Updated ${ago(at)}.` : "Not downloaded yet."}
-    ${standalone ? "" : `<br><b>Install it:</b> on iPhone, Safari → Share → <i>Add to Home Screen</i>; on Android, Chrome menu → <i>Install app</i>${installPrompt ? ' or <button class="btn sm" id="install">Install</button>' : ""}. On iPhone the offline copy is only kept for the installed app.`}`;
-  const b = $("#install", el); if (b) b.onclick = async () => { installPrompt.prompt(); installPrompt = null; drawOfflineStatus(); };
+    ${standalone ? "" : `<br><button type="button" class="btn sm" id="install">${ico("install")} Install the app</button>${DEVICE.ios ? " On iPhone the offline copy is only kept for the installed app." : ""}`}`;
+  const b = $("#install", el); if (b) b.onclick = () => installSheet();
 }
-let installPrompt = null;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; drawOfflineStatus(); });
+// ---- installing the app. Android and desktop Chrome/Edge let the page ask (one tap, then the phone's own question); iPhones have no such
+// button, there the steps are shown; the browser inside WhatsApp, Instagram... can't install at all: from there the page opens in the real browser.
+let installPrompt = null, installing = false;
+const inApp = () => matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || !!navigator.standalone;
+const DEVICE = (() => { const u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1), android = /Android/.test(u);
+  return { ios, android, phone: ios || android, inside: /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|TikTok|musical_ly|Messenger|Discord|Telegram|; wv\)/i.test(u) || (ios && /AppleWebKit/.test(u) && !/Safari\//.test(u)), firefox: /Firefox/.test(u), samsung: /SamsungBrowser/.test(u), safari: ios && !/CriOS|FxiOS|EdgiOS/.test(u) }; })();
+const canInstall = () => !inApp() && (!!installPrompt || (DEVICE.phone && (DEVICE.ios || LS.get("installed", "") !== "1")));
+function drawInstallButton() { const b = $("#getapp"); if (b) { b.hidden = !canInstall(); b.onclick = () => installSheet(); } }
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; LS.set("installed", ""); drawOfflineStatus(); drawInstallButton(); if (installSheet.draw) installSheet.draw(); });
+window.addEventListener("appinstalled", () => { installPrompt = null; installing = false; LS.set("installed", "1"); drawInstallButton(); if (installSheet.draw) installSheet.draw("done"); else toast("YGOsim is on your home screen. Open it from there."); });
+function installSheet(first = false) {
+  if ($(".isheet")) return;
+  const el = document.createElement("div"); el.className = "isheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Install YGOsim");
+  const close = () => { el.remove(); installSheet.draw = null; LS.set("installSeen", String(Date.now())); }, url = location.origin + location.pathname;
+  const step = (n, icon, text) => `<li><span class="isn">${n}</span><span class="isi"><svg class="ico" aria-hidden="true"><use href="#i-${icon}"/></svg></span><span>${text}</span></li>`;
+  const manual = () => DEVICE.ios ? `<ol class="isteps">${step(1, "ios-share", DEVICE.safari ? "Tap <b>Share</b> in Safari's bar. Not there? Tap <b>•••</b> first, then <b>Share</b>." : "Tap <b>Share</b>, next to the address.")}${step(2, "ios-add", "Scroll down and tap <b>Add to Home Screen</b>.")}${step(3, "install", "Tap <b>Add</b>. Then open YGOsim from your home screen.")}</ol>
+      ${DEVICE.ios && !cfg.token ? '<p class="small muted">On iPhone the app keeps its own data, so log in once more in the app.</p>' : ""}`
+    : `<ol class="isteps">${step(1, "dots", DEVICE.firefox || DEVICE.samsung ? "Open the browser's <b>menu</b>." : "Tap the <b>⋮</b> menu at the top right.")}${step(2, "ios-add", "Tap <b>Install app</b> or <b>Add to Home screen</b>.")}${step(3, "install", "Tap <b>Install</b>. Then open YGOsim from your home screen.")}</ol><p class="small muted">Does the menu say <b>Open in Chrome</b>? Tap that first.</p>`;
+  let hand = false;   // the steps by hand, after the button couldn't do it
+  const draw = installSheet.draw = state => {
+    const done = state === "done" || (!installPrompt && !installing && !DEVICE.ios && LS.get("installed", "") === "1");
+    let body, act = "";
+    if (done) { body = '<p class="isbig">Done! YGOsim is on your home screen.</p><p class="muted">Close the browser and open the app from there.</p>'; }
+    else if (installing) { body = '<p class="isbig">Installing…</p><div class="jbar"><i class="isgo"></i></div><p class="muted">The icon appears on your home screen in a few seconds.</p>'; }
+    else if (DEVICE.inside) {
+      const open = DEVICE.android ? `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end` : `x-safari-${url}`;
+      body = `<p>You opened YGOsim inside another app. Open it in ${DEVICE.android ? "Chrome" : "Safari"} first; there you can install it.</p>`;
+      act = `<a class="btn primary big" href="${esc(open)}">Open in ${DEVICE.android ? "Chrome" : "Safari"}</a><button type="button" class="btn" data-copy>Copy the link</button>`;
+    } else if (installPrompt) { act = '<button type="button" class="btn primary big" data-install>Install the app</button>'; body = '<p class="small muted">Free, no app store. Your phone asks once to confirm.</p>'.replace("phone", DEVICE.phone ? "phone" : "computer"); }
+    else if (DEVICE.android && !DEVICE.firefox && !hand) { act = '<button type="button" class="btn primary big" data-install>Install the app</button>'; body = ""; }
+    else body = manual();
+    el.innerHTML = `<div class="ispanel"><img class="islogo" src="icons/app-192.png" alt="" width="72" height="72"><h2>${done ? "Installed" : "Get the YGOsim app"}</h2>
+      ${done || installing ? "" : `<ul class="iswhy"><li>${ico("run")}<span>Opens at once, full screen</span></li><li>${ico("offline")}<span>Duels work without internet</span></li><li>${ico("play")}<span>More room for the duel field</span></li></ul>`}
+      ${body}${act ? `<div class="isact">${act}</div>` : ""}<button type="button" class="link isskip" data-close>${done ? "Close" : first ? "Continue in the browser" : "Not now"}</button></div>`;
+    $("[data-close]", el).onclick = close;
+    const c = $("[data-copy]", el); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it in your browser."); } catch { prompt("Copy this link:", url); } };
+    const b = $("[data-install]", el); if (b) b.onclick = async () => {
+      if (!installPrompt) { b.disabled = true; b.textContent = "One moment…"; for (let i = 0; i < 12 && !installPrompt; i++) await new Promise(r => setTimeout(r, 250)); }   // the browser is still checking the app
+      if (!installPrompt) { hand = true; draw(); return; }
+      const e = installPrompt; installPrompt = null; e.prompt(); const { outcome } = await e.userChoice;
+      if (outcome === "accepted") { installing = true; draw(); setTimeout(() => { if (installing) { installing = false; LS.set("installed", "1"); drawInstallButton(); draw("done"); } }, 20000); } else { hand = true; draw(); }
+    };
+  };
+  draw(); document.body.append(el); el.onclick = e => { if (e.target === el) close(); };
+  const k = e => { if (e.key === "Escape") { close(); removeEventListener("keydown", k); } }; addEventListener("keydown", k);
+}
+// The first time on a phone, before logging in (an iPhone app keeps its own login): once, and again after two weeks in the browser.
+async function offerInstall() {
+  drawInstallButton();
+  if (inApp()) { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); return; }
+  const page = location.hash.slice(2).split(/[/?]/)[0]; if (!DEVICE.phone || ["import", "connect"].includes(page) || $(".duel")) return;
+  // the browser knows when the app is already on this phone
+  if (navigator.getInstalledRelatedApps) try { if ((await navigator.getInstalledRelatedApps()).length) { LS.set("installed", "1"); drawInstallButton(); } } catch {}
+  if (Date.now() - +LS.get("installSeen", "0") < 14 * 864e5 || LS.get("installed", "") === "1") return;
+  installSheet(true);
+}
 
 // a player's own deck, saved through the relay (creator: the player)
 async function saveMine(d, existing, rawName, done) {
@@ -2991,7 +3045,7 @@ async function checkBuild() {
   const r = await fetch("version.txt", { cache: "no-store" }).catch(() => null), v = r && r.ok ? (await r.text()).trim() : "";
   if (!v || v === BUILD) return;
   newBuild = v;
-  if (!touched && !$(".modal") && !$(".duel")) updateSite();
+  if (!touched && !$(".modal, .isheet") && !$(".duel")) updateSite();
 }
 document.addEventListener("visibilitychange", checkBuild);
 window.addEventListener("hashchange", () => { if (newBuild && updateSite()) return; routing = route(); });
@@ -3006,6 +3060,7 @@ drawTheme();
   loadCards().catch(() => {});
   if (await readSnapshot()) refreshTree();
   routing = route();
+  offerInstall();
   checkBuild();
   await routing;
   await syncDuels(); await flushOutbox(); updateConn();
