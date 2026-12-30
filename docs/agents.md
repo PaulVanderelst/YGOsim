@@ -780,3 +780,9 @@ fixed engine (normal play wins 50.9%, the network expected 51.1%). Points of win
   its number must never be used as the lesson's size, only to choose. The limits of 10 and 20 points were looked at afterwards, not fixed beforehand.
 - Whether the network can learn from such lines is not tested yet.
 - After the engine fix: search (20 play-outs) against the network alone 50.0% of 148 duels, with the old engine 54.5% of 133 (+/- 8 each): no visible difference.
+
+**30 Dec: Naturia.** Net player, 40 games against each deck (branch deck-trials-rb): Naturia 63.7% / 62.0% (two seeds); with 3 Solemn
+Strike and Fiendish Chain for 2 Storming Mirror Force 63.9% (same); Marron for Gigantes 61.6%; Lonefire Blossom for Myrmeleo with
+Marron 56.4% / 57.9%; with Pumpkin and Rosewhip 49.6%. Naturia stays as it is. Naturia Plants (Lonefire, Marron, Pumpkin, Naturia
+tuners; made by Claude) 25-26% in two versions: most of its cards are new to the network. It is in decks/ so the self-play loop
+practises it; Claude re-tests and tunes it (and Monarch) once the network knows its cards, starting 5 Jan 2027.
