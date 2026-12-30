@@ -123,7 +123,7 @@ window.playPage = async (app, _arg, params) => {
     $("#pdecks").innerHTML = side("me", "Your deck") + `<div class="fvs"><span>VS</span>${matchHtml()}</div>` + (sel.opp === "claude" ? claudeSide() : side("ai", "Computer"));
     // the odds shown are against the deck you will face; "Claude picks" chooses after you, so no odds then
     $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: aiName(), onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });
-    $("#pai").onclick = () => sel.opp === "claude" ? toast(`Claude's crate: ${crate.map(deckTitle).join(", ")}. It plays one of them at random.`) : pickDecks({ title: "Computer's deck", selected: [sel.ai], random: true, vs: sel.me, vsIsMine: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
+    $("#pai").onclick = () => sel.opp === "claude" ? toast(`Claude's crate: ${crate.map(deckTitle).join(", ")}. It plays one of them at random.`) : pickDecks({ title: "Play against", selected: [sel.ai], against: true, random: true, vs: sel.me, vsIsMine: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
   };
   // matchup of the two chosen decks in the meta tests: your chance
   const matchHtml = () => { if (sel.opp === "claude") return ""; const mu = matchupOf(Store.meta, sel.me, aiName());

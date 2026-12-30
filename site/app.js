@@ -914,7 +914,7 @@ const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + pairs * games 
 const deckByName = n => allDecks().find(d => d.name === n);
 const deckFilters = () => { const me = player() || OWNER, by = c => ["by-" + slug(c), "By " + c, d => sameName(d.creator || "", c)];
   return [["mine", "My crate", d => d.mine], ["all", "All decks", () => true], ["made", "Made by me", d => sameName(d.creator || "", me)],
-    ...[...new Set((Store.decks || []).map(d => d.creator).filter(c => c && !sameName(c, me)))].sort().map(by),
+    ...[...new Set((Store.decks || []).map(d => d.creator).filter(c => c && !sameName(c, me) && !sameName(c, "Claude")))].sort().map(by),
     ["legal", "Legal", d => !validate(d).length], ["illegal", "Not legal", d => validate(d).length > 0]]; };
 const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 // null: no match; "": the deck itself matches; else the name of a card in the deck that matches
@@ -961,56 +961,74 @@ function deckTiles(names, { max = 12, add = "Choose" } = {}) {
 }
 function rememberDeck(name) { LS.set("recentDecks", [name, ...LS.get("recentDecks", "").split(",").filter(n => n && n !== name)].slice(0, 6).join(",")); }
 // Opens the picker. Single: onPick(name) at the first tap. Multi: tap to switch decks on and off, onPick(names) with Done.
-function pickDecks({ title, selected = [], multi = false, exclude = [], random = false, vs = "", vsIsMine = false, onPick }) {
+// Three places to look: my crate (where choosing your deck starts), the decks I made, and everybody else's, there with a filter on who made
+// them. against: the deck to play against (also when choosing several): starts with every deck, by tier. Filters: maker, tier, format, legal.
+function pickDecks({ title, selected = [], multi = false, exclude = [], random = false, against = false, vs = "", vsIsMine = false, onPick }) {
   const decks = Store.decks.filter(d => !exclude.includes(d.name)), chosen = new Set(selected.filter(n => decks.some(d => d.name === n)));
-  const m = document.createElement("div"), opener = document.activeElement;
-  let query = "", filter = !multi && decks.some(d => d.mine) ? "mine" : "all", shown = [];   // choosing a deck starts in your own crate
+  const m = document.createElement("div"), opener = document.activeElement, me = player() || OWNER, made = d => sameName(d.creator || OWNER, me);
+  const TABS = [["all", "All", () => true], ["crate", "My crate", d => d.mine], ["mine", "My decks", made], ["other", "Other", d => !made(d)]].filter(t => t[0] !== "all" || against || multi).map(t => [...t, decks.filter(t[2]).length]);
+  const tabOf = k => TABS.find(t => t[0] === k), makers = [...new Set(decks.filter(d => !made(d)).map(d => d.creator || OWNER))].filter(c => !sameName(c, "Claude")).sort((a, b) => a.localeCompare(b));
+  const formats = [...new Set(decks.map(d => d.format).filter(Boolean))], kept = lsJSON("metaRates", {});   // the tiers of the last visit, until the tests have loaded
+  const rate = d => { const x = Store.meta && Store.meta.byDeck.get(d.name); return Store.meta ? x && x.ranked ? x.rate : -1 : kept[d.name] ?? -1; }, tier = d => rate(d) < 0 ? -1 : tierOf(rate(d));
+  let query = "", tab = against || multi ? "all" : (TABS.find(t => t[3]) || TABS[0])[0], F = { by: "", tier: null, format: "", legal: false }, open = false, shown = [];
   const close = () => { m.remove(); document.removeEventListener("keydown", key); window.removeEventListener("hashchange", close); document.body.style.overflow = ""; if (opener && opener.isConnected) opener.focus(); };
   const key = e => { if (e.key === "Escape") close(); };
   m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", title);
   m.innerHTML = `<div class="box picker"><div class="phead"><div class="row spread"><h2>${esc(title)}</h2><button type="button" class="btn sm" data-close>${multi ? "Cancel" : "Close"}</button></div>
-      <input type="search" id="pq" placeholder="Search a deck, version or card…" autocomplete="off" aria-label="Search decks">
-      <div class="fchips">${deckFilters().map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div></div>
+      <div class="ptabs" role="tablist">${TABS.map(([k, t, , n]) => `<button type="button" role="tab" data-tab="${k}">${t}<small>${n}</small></button>`).join("")}</div>
+      <div class="psearch"><input type="search" id="pq" placeholder="Search a deck or card" autocomplete="off" aria-label="Search decks"><button type="button" class="btn" data-fopen aria-expanded="false"></button></div>
+      <div class="pfilters"></div></div>
     <div class="pbody"></div>
     ${multi ? `<div class="pfoot"><span class="row"><button type="button" class="btn sm" data-all>Select shown</button><button type="button" class="btn sm" data-none>Clear</button></span><button type="button" class="btn primary" data-done></button></div>`
       : random ? `<div class="pfoot"><button type="button" class="btn" data-random>${ico("dice")} Surprise me</button></div>` : ""}</div>`;
   const item = d => { const on = chosen.has(d.name), why = deckMatch(d, query);
-    return `<button type="button" class="pitem ${on ? "on" : ""}" data-deck="${esc(d.name)}" aria-pressed="${on}" title="${esc(d.name)}">${deckArt(d)}${on ? '<span class="tick">✓</span>' : ""}<b>${esc(deckTitle(d))}</b>${verBadge(d) || '<span class="vbadge"></span>'}<small class="pwhy">${why || (d.format && d.format !== usualFormat()) ? esc(why ? "has " + why : formatOf(d)?.name || d.format) : ""}</small>${pstat(d)}</button>`; };
-  // what the Decks page shows (tier, meta win rate, rank) and, when choosing against a deck, the matchup
-  const pstat = d => { const meta = Store.meta, mu = vs && vs !== d.name && (vsIsMine ? matchupOf(meta, vs, d.name) : matchupOf(meta, d.name, vs)), line = metaLine(meta, d.name);
-    return `<small class="pstat">${line}</small><small class="pmu">${mu ? `<span title="${esc(deckFull(vsIsMine ? vs : d.name))} against ${esc(deckFull(vsIsMine ? d.name : vs))}: ${mu.games} games in the meta tests">${vsIsMine ? "you win" : "wins"} <b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b></span>` : ""}</small>`; };
-  // each version is its own tile, versions of a deck next to each other
-  const one = item;
-  const perDeck = list => [...groupBy(list, famKey).values()].flatMap(v => [...v].sort(versionOrder));
-  const group = (name, list, fam) => list.length ? `<div class="pgroup">${name ? `<h3>${esc(name)}${fam && multi ? ` <button type="button" class="link" data-fam="${esc(fam)}">select all ${list.length}</button>` : ""}</h3>` : ""}<div class="pgrid">${list.map(multi ? item : one).join("")}</div></div>` : "";
-  const draw = () => {
-    const f = deckFilters().find(x => x[0] === filter)[2];
-    shown = decks.filter(d => (query && filter === "mine" ? true : f(d)) && deckMatch(d, query) !== null);
-    // decks whose own name matches come before decks that only contain a matching card
-    if (query) shown.sort((a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0));
-    let html;
-    if (query) html = group("", multi ? shown : perDeck(shown));
-    else if (!multi) {
-      const recent = filter !== "all" ? [] : LS.get("recentDecks", "").split(",").map(n => decks.find(d => d.name === n)).filter(Boolean);
-      html = group("Recently used", recent) + group(recent.length ? "Decks" : "", perDeck([...shown].sort((a, b) => deckTitle(a).localeCompare(deckTitle(b)))));
-    }
-    else {
-      const fams = [...new Set(shown.map(famKey))].filter(x => shown.filter(d => famKey(d) === x).length > 1).sort((a, b) => a.localeCompare(b));
-      const single = shown.filter(d => !fams.includes(famKey(d)));
-      html = group(fams.length ? "Decks" : "", single) + fams.map(x => group(famOf(shown.find(d => famKey(d) === x)) + " versions", shown.filter(d => famKey(d) === x).sort(versionOrder), x)).join("");
-    }
-    $(".pbody", m).innerHTML = html || '<div class="empty">No deck matches. Try another word or filter.</div>';
-    $$("[data-filter]", m).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
-    if (multi) $("[data-done]", m).textContent = `Done · ${chosen.size} deck${chosen.size === 1 ? "" : "s"}`;
+    return `<button type="button" class="pitem ${on ? "on" : ""}" data-deck="${esc(d.name)}" aria-pressed="${on}" title="${esc(d.name)}">${deckArt(d)}${on ? '<span class="tick">✓</span>' : ""}<b>${esc(deckTitle(d))}</b>${verBadge(d) || '<span class="vbadge"></span>'}${why || (d.format && d.format !== usualFormat()) ? `<small class="pwhy">${esc(why ? "has " + why : formatOf(d)?.name || d.format)}</small>` : ""}${pstat(d)}</button>`; };
+  // the deck's tier and meta win rate and, when choosing against a deck, the matchup: short enough for four in a row on a phone
+  const pstat = d => { const meta = Store.meta, mu = vs && vs !== d.name && (vsIsMine ? matchupOf(meta, vs, d.name) : matchupOf(meta, d.name, vs)), x = rate(d);
+    return `<small class="pstat">${x < 0 ? "" : `${tierBadge({ rate: x })} <b>${pct(x, 0)}</b>`}</small><small class="pmu">${mu ? `<span title="${esc(deckFull(vsIsMine ? vs : d.name))} against ${esc(deckFull(vsIsMine ? d.name : vs))}: ${mu.games} games in the meta tests">${vsIsMine ? "you" : "wins"} <b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b></span>` : ""}</small>`; };
+  const group = (name, list, fam) => list.length ? `<div class="pgroup">${name ? `<h3>${name}${fam && multi ? ` <button type="button" class="link" data-fam="${esc(fam)}">select all ${list.length}</button>` : ""}</h3>` : ""}<div class="pgrid">${list.map(item).join("")}</div></div>` : "";
+  const byName = (a, b) => deckTitle(a).localeCompare(deckTitle(b)) || versionOrder(a, b), byTier = (a, b) => rate(b) - rate(a) || byName(a, b);
+  const chips = (k, list) => `<div class="fchips">${list.map(([v, t]) => `<button type="button" data-f="${k}" data-v="${esc(v)}" aria-pressed="${String(F[k] ?? "") === v}">${t}</button>`).join("")}</div>`;
+  const drawFilters = () => {
+    const n = (F.by && tab !== "other" ? 1 : 0) + (F.tier !== null) + !!F.format + F.legal, b = $("[data-fopen]", m);
+    b.textContent = n ? `Filter · ${n}` : "Filter"; b.setAttribute("aria-expanded", open); b.classList.toggle("on", !!n);
+    const by = makers.length && ["other", "all"].includes(tab) ? `<div class="pfr"><span>Made by</span>${chips("by", [["", "Everyone"], ...makers.map(c => [c, esc(c)])])}</div>` : "";
+    $(".pfilters", m).innerHTML = (tab === "other" || open ? by : "") + (open ? `<div class="pfr"><span>Tier</span>${chips("tier", [["", "Any"], ...TIERS.map((t, k) => [String(k), t[0]]).filter(t => decks.some(d => tier(d) === +t[0])), ["-1", "Not tested"]])}</div>
+      ${formats.length > 1 ? `<div class="pfr"><span>Format</span>${chips("format", [["", "Any"], ...formats.map(f => [f, esc((Store.formats.find(x => x.id === f) || {}).name || f)])])}</div>` : ""}
+      <div class="pfr"><span>Legal</span>${chips("legal", [["false", "Any"], ["true", "Only legal decks"]])}</div>` : "");
   };
+  const draw = () => {
+    // a search looks in every deck, whatever the tab
+    shown = decks.filter(d => (query || tabOf(tab)[2](d)) && (!F.by || !["other", "all"].includes(tab) || sameName(d.creator || OWNER, F.by)) && (F.tier === null || tier(d) === F.tier) && (!F.format || d.format === F.format) && (!F.legal || !validate(d).length) && deckMatch(d, query) !== null);
+    let html;
+    // decks whose own name matches come before decks that only contain a matching card
+    if (query) { shown.sort((a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || byName(a, b)); html = group("", shown); }
+    else if (multi) {
+      const fams = [...new Set(shown.map(famKey))].filter(x => shown.filter(d => famKey(d) === x).length > 1).sort((a, b) => a.localeCompare(b)), single = shown.filter(d => !fams.includes(famKey(d)));
+      html = group(fams.length ? "Decks" : "", single) + fams.map(x => group(esc(famOf(shown.find(d => famKey(d) === x))) + " versions", shown.filter(d => famKey(d) === x).sort(versionOrder), x)).join("");
+    } else if (tab === "all" || tab === "other") {   // by tier, the strongest first
+      shown.sort(byTier); html = [...TIERS.map((t, k) => [k, `${tierBadge({ rate: t[1] })} <span class="muted small">${t[2]}</span>`]), [-1, `${NO_TIER} <span class="muted small">not tested yet</span>`]].map(([k, t]) => group(t, shown.filter(d => tier(d) === k))).join("");
+    } else {   // my own: the ones I used last come first
+      const last = LS.get("recentDecks", "").split(","), at = d => { const i = last.indexOf(d.name); return i < 0 ? 99 : i; };
+      shown.sort((a, b) => at(a) - at(b) || byName(a, b)); html = group("", shown);
+    }
+    const none = tab === "crate" && !query && !decks.some(d => d.mine) ? "Your crate is empty. Put decks in it on the Decks page." : tab === "mine" && !query && !decks.some(made) ? "You haven't made a deck yet." : "No deck matches. Try another word or filter.";
+    $(".pbody", m).innerHTML = html || `<div class="empty">${none}</div>`;
+    $$("[data-tab]", m).forEach(b => b.setAttribute("aria-selected", !query && b.dataset.tab === tab));
+    drawFilters();
+    if (multi) $("[data-done]", m).textContent = `Done · ${chosen.size} deck${chosen.size === 1 ? "" : "s"}`;
+    const rnd = $("[data-random]", m); if (rnd) rnd.disabled = !shown.length;
+  };
+  const top = () => { $(".pbody", m).scrollTop = 0; };
   const choose = n => { rememberDeck(n); useVersion(deckByName(n)); close(); onPick(n); };
   m.onclick = e => {
     const b = e.target.closest("button");
     if (!b) { if (e.target === m) close(); return; }
     const s = b.dataset;
     if ("close" in s) close();
-    else if (s.ver) { const top = $(".pbody", m).scrollTop; useVersion(deckByName(s.ver)); draw(); $(".pbody", m).scrollTop = top; }
-    else if (s.filter) { filter = s.filter; draw(); }
+    else if (s.tab) { tab = s.tab; query = $("#pq", m).value = ""; if (!["other", "all"].includes(tab)) F.by = ""; draw(); top(); }
+    else if ("fopen" in s) { open = !open; drawFilters(); }
+    else if (s.f) { F[s.f] = s.f === "tier" ? s.v === "" ? null : +s.v : s.f === "legal" ? s.v === "true" : s.v; draw(); top(); }
     else if (s.deck && !multi) choose(s.deck);
     else if (s.deck) { chosen.has(s.deck) ? chosen.delete(s.deck) : chosen.add(s.deck); draw(); }
     else if (s.fam) { shown.filter(d => famKey(d) === s.fam).forEach(d => chosen.add(d.name)); draw(); }
@@ -1019,10 +1037,10 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
     else if ("random" in s) { if (shown.length) choose(shown[Math.floor(Math.random() * shown.length)].name); }
     else if ("done" in s) { close(); onPick(decks.filter(d => chosen.has(d.name)).map(d => d.name)); }
   };
-  $("#pq", m).oninput = e => { query = e.target.value; draw(); $(".pbody", m).scrollTop = 0; };
+  $("#pq", m).oninput = e => { query = e.target.value.trim(); draw(); top(); };
   document.addEventListener("keydown", key); window.addEventListener("hashchange", close);
   document.body.style.overflow = "hidden"; document.body.appendChild(m); draw();
-  if (!Store.meta) getMeta().then(x => { if (x && m.isConnected) { const top = $(".pbody", m).scrollTop; draw(); $(".pbody", m).scrollTop = top; } });
+  if (!Store.meta) getMeta().then(x => { if (x && m.isConnected) { const y = $(".pbody", m).scrollTop; draw(); $(".pbody", m).scrollTop = y; } });
   if (matchMedia("(hover: hover)").matches) $("#pq", m).focus(); // on touch screens the keyboard would hide the pictures
 }
 
