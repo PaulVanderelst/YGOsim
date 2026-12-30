@@ -108,6 +108,7 @@ try:
         if s >= rstate.get("best", 0): rstate["best"] = s; shutil.copy(P("reader.bin"), P("reader-best.bin"))
         elif s < rstate["best"] - U.noise(n): practice["back"] = True; shutil.copy(P("reader-best.bin"), P("reader.bin")); graft(P("reader.bin")); print("clearly worse: back to the best card reader")
         json.dump(rstate, open(P("reader.json"), "w"))
+    elif os.path.exists(P("reader.bin")) and "practice" in json.load(open("learning.json")).get("roles", ""): graft(P("reader.bin"))   # only this round had no practice machines (shared with a heavy job)
     elif best_net:   # no practice: the card reader stays as it was before (30 Dec: the practised one was no better on the reserved decks)
         graft(P("fixed.bin"))
         if os.path.exists(P("reader.bin")):   # first generation after the practice: the publishing rule compares with the best network with that same reader
