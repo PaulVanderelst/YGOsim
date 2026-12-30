@@ -1454,8 +1454,8 @@ body.gate header.top nav, body.gate #conn { visibility: hidden; }
 .sroleleg li i { width: 10px; height: 10px; border-radius: 3px; } .sroleleg li small { grid-column: 2 / 4; }
 
 /* ---- Computer: three sections, and the ideas as graphs (30 Dec 2026) */
-.ctabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 0 0 16px; background: var(--soft); border-radius: 12px; }
-.ctabs a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 4px 6px; border-radius: 9px; color: var(--muted); font-weight: 600; font-size: 14px; text-align: center; line-height: 1.15; }
+.ctabs { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 3px; padding: 3px; margin: 0 0 10px; background: var(--soft); border-radius: 12px; }
+.ctabs a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 2px 6px; border-radius: 9px; color: var(--muted); font-weight: 600; font-size: 14px; text-align: center; line-height: 1.15; }
 .ctabs a:hover { text-decoration: none; color: var(--ink); } .ctabs a.on { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); } .ctabs .ico { width: 16px; height: 16px; flex: none; }
 .ih { margin: 20px 0 8px; }
 .isum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 4px; } .isum div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 6px; text-align: center; }
@@ -1484,4 +1484,9 @@ body.gate header.top nav, body.gate #conn { visibility: hidden; }
 .ichip { flex: none; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 20px; color: var(--ink); border: 1px solid var(--c); white-space: nowrap; } .ichip::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: 1px; }
 .igr { padding: 0; margin-bottom: 10px; } .igr > summary { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; cursor: pointer; font-size: 15px; } .igr[open] > summary { border-bottom: 1px solid var(--line); }
 .irow .ibody { padding-left: 14px; }
-@media (max-width: 520px) { .ctabs a { font-size: 13px; flex-direction: column; gap: 2px; padding: 6px 2px; } }
+@media (max-width: 520px) { .ctabs a { font-size: 13px; } .ctabs .ico { display: none; } }
+/* the computer you face and the learning, in one small card */
+.chero2 { padding: 10px 14px; margin: 0 0 12px; } .ch1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .chg { font: 700 21px/1.2 var(--display); }
+.ch2 { display: flex; flex-wrap: wrap; gap: 0 14px; } .ch2 b { color: var(--ink); }
+.ch3 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 13.5px; } .ch3 .jbar { flex: 1 1 70px; height: 6px; margin: 0; }
+.ch3 .jdot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; } .chero2.on .jdot { background: var(--good); animation: jpulse 2s infinite; } .chero2.pause .jdot { background: var(--warn); }

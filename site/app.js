@@ -132,9 +132,9 @@ function saveSnapshot() {
   saveSnapshot.t = setTimeout(async () => {
     const t = Store.tree; if (!t) return;
     try {
-      const files = [], keep = new Set();
+      const files = [], keep = new Set([blobKey("learned-player-history")]);   // the learning history (section Progress) stays
       for (const [p, e] of t.map) {
-        if (!/^(decks|formats|results)(\/|$)/.test(p)) continue;
+        if (!/^(decks|formats|results)(\/|$)|^learning(-played)?\.json$/.test(p)) continue;
         const text = e.type === "file" ? blobMem.get(e.sha) : undefined;
         files.push([p, e.type, e.sha, text !== undefined && text.length <= 20000 ? text : null]);
         keep.add(blobKey(e.sha));
@@ -147,7 +147,10 @@ function saveSnapshot() {
 }
 async function readSnapshot() {
   try {
-    const x = await (await caches.open("ygosim-snapshot")).match(SNAP()); if (!x) return false;
+    let x = await (await caches.open("ygosim-snapshot")).match(SNAP());
+    // never opened on this device: one file with all decks, made when the site was published (scripts/build_site_data.py)
+    if (!x && location.hostname.endsWith("github.io")) x = await fetch("data/start.json").then(r => r.ok ? r : null).catch(() => null);
+    if (!x) return false;
     const { commit, files } = await x.json(), map = new Map();
     for (const [p, type, sha, text] of files) { map.set(p, { type, sha }); if (text !== null) blobMem.set(sha, text); }
     if (Store.tree) return false; // the network was faster
@@ -178,8 +181,12 @@ async function applyTree(old, t) {
   if (any(/^formats\//)) await loadFormats(true);
   if (any(/^results\/runs/)) Store.runs = null;
   if (any(/^results\/duels/)) Store.duels = null;
+  await redrawQuietly();
+}
+// newer data arrived: draw the page again, unless you are busy on it
+async function redrawQuietly() {
   const page = location.hash.slice(2).split(/[/?]/)[0] || "decks";
-  if (["decks", "deck", "meta", "training", "record", "run", "play"].includes(page) && !touched && !$(".modal") && !$(".duel, .sidescreen")) { const y = scrollY; await route(); scrollTo(0, y); }
+  if (["decks", "deck", "meta", "training", "record", "run", "play"].includes(page) && !touched && !$(".modal") && !$(".duel, .sidescreen")) { const y = scrollY; await route(true); scrollTo(0, y); }
 }
 async function listDir(path) {
   const t = await repoTree(), pre = path.replace(/\/$/, "") + "/", out = [];
@@ -495,7 +502,7 @@ async function saveCrate(change, message, renew = "") {
   if (isMember()) {
     RELAY.data = null; c = edit(await loadCrate(who));
     await relay("/crate", { method: "PUT", body: { decks: names(c), lists: c.lists } });
-    if (RELAY.data) { RELAY.data.crates[who] = names(c); (RELAY.data.crateLists = RELAY.data.crateLists || {})[who] = c.lists; }
+    if (RELAY.data) { RELAY.data.crates[who] = names(c); (RELAY.data.crateLists = RELAY.data.crateLists || {})[who] = c.lists; LS.set("relayData", JSON.stringify(RELAY.data)); }
   } else if (cfg.token) {
     await repoTree(true);
     const path = crateFile(who), f = await getFile(path), j = f ? JSON.parse(f.text) : { decks: lsJSON("crate." + who, []), lists: lsJSON("crateLists." + who, {}) }; // no file: chosen before this device was connected
@@ -1023,8 +1030,8 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
 const pages = {};
 
 pages.decks = async (app) => {
-  const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
-  let meta = null; const mine = groupBy(await loadDuels().catch(() => []), x => x.me);
+  const duels = loadDuels().catch(() => []), [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
+  let meta = null, mine = groupBy(await Promise.race([duels, new Promise(r => setTimeout(r, 120, []))]), x => x.me);   // your results may follow a moment later
   app.innerHTML = `
     <div class="deckbar"><input type="search" id="dq" placeholder="Search ${decks.length} decks…" autocomplete="off" aria-label="Search a deck, version or card">
       <button class="btn" id="dopt" aria-expanded="false" aria-controls="dopts">Filter</button><a class="btn primary" href="#/edit/">${ico("plus")} New</a></div>
@@ -1106,6 +1113,7 @@ pages.decks = async (app) => {
     $$("[data-latest]", app).forEach(el => { const m = meta.byDeck.get(el.dataset.latest); el.innerHTML = m && m.ranked ? tierBadge(m) : NO_TIER; });
   }
   drawList();
+  duels.then(l => { mine = groupBy(l, x => x.me); if (l.length && $("#dlist", app)) drawList(); });
   meta = await loadMeta().catch(() => null);
   if (meta) LS.set("metaRates", JSON.stringify(Object.fromEntries(meta.rows.filter(r => r.ranked).map(r => [r.deck, +r.rate.toFixed(4)]))));
   if (sort === "rate") drawList(); else fillLatest();
@@ -1180,7 +1188,7 @@ function filterPanel(F, kind, fm) {
 
 pages.edit = async (app, name) => {
   // Edit the newest version, never the saved one. (Not Store.refreshing: that waits for this page to be drawn.)
-  if (Store.treePromise || !Store.tree || Date.now() - Store.treeAt > 60000) { await (Store.treePromise || repoTree(true)).catch(() => {}); Store.decks = null; }
+  if (name && (Store.treePromise || !Store.tree || Date.now() - Store.treeAt > 60000)) { await (Store.treePromise || repoTree(true)).catch(() => {}); Store.decks = null; }
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const existing = name ? deckByName(name) : null;
   if (existing && !canEdit(existing)) { app.innerHTML = `<div class="panel empty"><p>This deck is ${esc(existing.creator || OWNER)}'s. Make your own version and change that one.</p><button class="btn primary" id="copydeck">${ico("files")} Make my version</button></div>`; $("#copydeck").onclick = () => makeVersion(existing); return; }
@@ -1932,10 +1940,10 @@ async function cpuNow(draw) {
   return now || old;
 }
 pages.jobs = async (app) => {
-  app.innerHTML = `${cpuTabs("computer")}<div id="jhero" class="chero"><div class="cbest"><span class="clabel">The computer you play against</span><h2 class="muted">…</h2></div><div class="ctrain jhero"><h3><span class="jdot"></span>Checking the machines…</h3></div></div>
+  app.innerHTML = `${cpuTabs("computer")}<div id="jhero" class="panel chero2"><div class="ch1"><b class="chg muted">…</b></div><div class="ch3"><span class="jdot"></span><b>Checking the machines…</b></div></div>
     <div id="jwork"></div><div id="jlearn"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
   let lcfg = lsJSON("cpuCfg", {}), GEN = +lcfg.minutes || 30; const MERGE = 15;
-  const getCfg = getFile("learning.json").then(f => { if (f) { lcfg = JSON.parse(f.text); GEN = +lcfg.minutes || 30; LS.set("cpuCfg", f.text); } }).catch(() => {});
+  const readCfg = () => getFile("learning.json").then(f => { if (f) { lcfg = JSON.parse(f.text); GEN = +lcfg.minutes || 30; LS.set("cpuCfg", f.text); } }).catch(() => {}), getCfg = readCfg().then(() => Store.refreshing && Store.refreshing.then(readCfg));
   let noWin = !lcfg.heavy_window; const win = lcfg.heavy_window || { weekday: 6, start_utc: 7, end_utc: 19 };
   const inWindow = (d = new Date()) => !noWin && ((d.getUTCDay() + 6) % 7) === +win.weekday && d.getUTCHours() >= +win.start_utc && d.getUTCHours() < +win.end_utc;
   const nextWindow = () => { if (noWin) return null; const d = new Date(); for (let i = 0; i < 8; i++) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + i, +win.start_utc)); if (((x.getUTCDay() + 6) % 7) === +win.weekday && (i > 0 || d.getUTCHours() < +win.end_utc)) return x; } return null; };
@@ -2030,10 +2038,10 @@ pages.jobs = async (app) => {
     const pubs = H.filter(e => e.published), best = pubs[pubs.length - 1], when = e => new Date(e.time.replace(" ", "T") + "Z");
     let rating = null; for (const e of H) if (e.published && e.rating) rating = e.rating;
     let unkBest = null; for (const e of H) if (e.unknown_best) unkBest = e.unknown_best;
-    $("#jhero").className = "chero";
-    $("#jhero").innerHTML = `${best ? `<div class="cbest"><span class="clabel">The computer you play against</span><h2>Generation ${best.generation}</h2>
-        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}${unkBest ? `<span title="How often it wins with a deck whose cards it has never seen, against itself knowing them. 50% = no loss"><b>${pct(unkBest.self, 0)}</b> with unknown cards</span>` : ""}<span><b>${pubs.length}</b> better versions</span><span>${ago(when(best))}</span></div></div>` : ""}
-      <div class="ctrain jhero ${cls}"><h3><span class="jdot"></span>${title}</h3>${text ? `<p>${text}</p>` : ""}${prog}</div>`;
+    $("#jhero").className = "panel chero2 " + cls;
+    $("#jhero").innerHTML = `${best ? `<div class="ch1"><b class="chg">Generation ${best.generation}</b><span class="small muted">you play against this one · ${ago(when(best))}</span></div>
+      <div class="ch2 small muted">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}<span><b>${pubs.length}</b> better versions</span>${unkBest ? `<span title="How often it wins with a deck whose cards it has never seen, against itself knowing them. 50% = no loss"><b>${pct(unkBest.self, 0)}</b> with unknown cards</span>` : ""}</div>` : ""}
+      <div class="ch3"><span class="jdot"></span><b>${title}</b>${text ? `<span class="small muted">${text}</span>` : ""}${prog}</div>`;
     // ---- for the other players: how it learns, and a few figures
     if (isMember() && H.length) {
       const games = S.now.games, years = games * 20 / 60 / 24 / 365;
@@ -2771,6 +2779,8 @@ async function memberMeta(app) {
 const RELAY = { url: null, data: null };
 async function relayUrl() {
   if (RELAY.url !== null) return RELAY.url;
+  const last = LS.get("relayUrl", "");   // the address of last time at once; a new one is read in the background
+  if (last) { RELAY.url = last; fetch("relay.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j) { RELAY.url = String(j.url || "").replace(/\/+$/, ""); LS.set("relayUrl", RELAY.url); } }).catch(() => {}); return last; }
   try { const r = await fetch("relay.json?t=" + Date.now(), { cache: "no-store" }); RELAY.url = r.ok ? String((await r.json()).url || "").replace(/\/+$/, "") : ""; }
   catch { RELAY.url = LS.get("relayUrl", ""); } // offline: the last address seen
   LS.set("relayUrl", RELAY.url);
@@ -2793,6 +2803,18 @@ async function relayData(force = false) {
   if (RELAY.data && !force) return RELAY.data;
   const none = { decks: [], crates: {}, crateLists: {}, duels: [] };
   if (!(await relayUrl()) || (!cfg.token && !sessionKey())) return (RELAY.data = none);
+  // the first time after opening the app: what this device saw last, at once; the newest follows and redraws the page if it differs
+  const kept = !force && !RELAY.seen && lsJSON("relayData", null); RELAY.seen = true;
+  if (kept) {
+    RELAY.data = kept; const was = LS.get("relayData", "");
+    relay("/data").then(async d => {
+      const now = JSON.stringify(d); if (now === was) return;
+      if (RELAY.data === kept) { RELAY.data = d; LS.set("relayData", now); }   // else something was saved meanwhile: that is newer still
+      await routing.catch(() => {});
+      await loadDecks(true); redrawQuietly();
+    }).catch(() => {});
+    return kept;
+  }
   try { RELAY.data = await relay("/data"); try { LS.set("relayData", JSON.stringify(RELAY.data)); } catch {} }
   catch { RELAY.data = lsJSON("relayData", none); }
   return RELAY.data;
@@ -2929,7 +2951,7 @@ async function setAppPassword(pass) {
   if (a.hash) LS.set("access", a.hash); access = a; LS.set("accessFile", JSON.stringify(a));
 }
 
-async function route() {
+async function route(quiet = false) {
   document.body.classList.remove("gate");
   touched = false;
   window.onbeforeunload = null;
@@ -2944,7 +2966,7 @@ async function route() {
   else if (!(await unlocked())) return lockScreen(app);
   document.body.classList.toggle("member", isMember());
   if (!player() && !["player", "settings", "connect", "import"].includes(page)) { location.replace("#/player?next=" + encodeURIComponent(location.hash || "#/decks")); return; }
-  app.innerHTML = '<p class="muted">Loading…</p>';
+  if (quiet !== true) app.innerHTML = '<p class="muted">Loading…</p>';   // quiet: the page stays until the new one is ready
   try { await pages[page](app, arg, new URLSearchParams(query || "")); window.scrollTo(0, 0); if (page === "settings" && $("#setts")) $("#setts").scrollIntoView(); }
   catch (e) {
     console.error(e);

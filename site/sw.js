@@ -52,10 +52,12 @@ async function sameOrigin(req, u) {
   if (page) {
     // newest page when online (it names the newest files), else the saved one
     try {
-      const r = await fetchWithTimeout(req, 4000);
+      // a slow connection: after 0.8 s the saved page; the page itself notices a new version (version.txt) and reloads
+      const saved = await (await caches.open(APP)).match(u.pathname.endsWith(".webmanifest") ? "manifest.webmanifest" : "index.html");
       const key = u.pathname.endsWith(".webmanifest") ? "manifest.webmanifest" : "index.html";
-      if (r.ok) (await caches.open(APP)).put(key, r.clone());
-      return r;
+      const net = fetch(req).then(async r => { if (r.ok) await (await caches.open(APP)).put(key, r.clone()); return r; });   // kept also when it comes too late for this time
+      net.catch(() => {});
+      return await Promise.race([net, new Promise((_, fail) => setTimeout(() => fail(new Error("timeout")), saved ? 800 : 8000))]);
     } catch {
       const key = u.pathname.endsWith(".webmanifest") ? "manifest.webmanifest" : "index.html";
       return (await (await caches.open(APP)).match(key)) || (await caches.match(key, { ignoreSearch: true })) || offlinePage();
@@ -96,12 +98,6 @@ async function cacheFirst(req, name, image) {
 
 function refresh(req, name) {
   fetch(req, { cache: "no-store" }).then(async r => { if (r.ok) await (await caches.open(name)).put(req, r); }).catch(() => {});
-}
-function fetchWithTimeout(req, ms) {
-  return new Promise((ok, fail) => {
-    const t = setTimeout(() => fail(new Error("timeout")), ms);
-    fetch(req).then(r => { clearTimeout(t); ok(r); }, e => { clearTimeout(t); fail(e); });
-  });
 }
 function offlinePage() {
   return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><body style="font-family:system-ui;padding:24px">
