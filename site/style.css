@@ -1452,3 +1452,36 @@ body.gate header.top nav, body.gate #conn { visibility: hidden; }
 .sroleleg { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 4px; }
 .sroleleg li { display: grid; grid-template-columns: 12px 1fr auto; gap: 2px 8px; align-items: center; }
 .sroleleg li i { width: 10px; height: 10px; border-radius: 3px; } .sroleleg li small { grid-column: 2 / 4; }
+
+/* ---- Computer: three sections, and the ideas as graphs (30 Dec 2026) */
+.ctabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 0 0 16px; background: var(--soft); border-radius: 12px; }
+.ctabs a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 4px 6px; border-radius: 9px; color: var(--muted); font-weight: 600; font-size: 14px; text-align: center; line-height: 1.15; }
+.ctabs a:hover { text-decoration: none; color: var(--ink); } .ctabs a.on { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); } .ctabs .ico { width: 16px; height: 16px; flex: none; }
+.ih { margin: 20px 0 8px; }
+.isum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 4px; } .isum div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 6px; text-align: center; }
+.isum b { display: block; font: 700 26px/1 var(--display); } .isum span { font-size: 12px; color: var(--muted); }
+.tcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tcards .tcard { margin: 0; } .tcard { padding: 14px 16px; } .tcard p { margin: 4px 0 8px; } .tch { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .tch b { font-size: 16px; } .tch span { white-space: nowrap; }
+.tcard .tsay { margin: 6px 0 0; font-weight: 600; }
+.tgr { width: 100%; height: 90px; display: block; background: var(--panel2); border-radius: 8px; } .tgr * { vector-effect: non-scaling-stroke; }
+.tbase { stroke: var(--muted); stroke-dasharray: 4 4; } .tline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; } .tdot { stroke: var(--accent); stroke-width: 8; stroke-linecap: round; }
+.tbars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 7px 10px; align-items: center; font-size: 13px; } .tbt { height: 12px; background: var(--panel2); border-radius: 4px; } .tbt i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--accent); } .tbt i.ref { background: var(--line-strong); }
+.efrow, .efh { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr) 44px; gap: 10px; align-items: center; } .efrow { min-height: 34px; color: var(--ink); border-top: 1px solid var(--line2); } .efrow:hover, .tlr:hover { text-decoration: none; background: var(--panel2); }
+.efn { font-size: 13.5px; line-height: 1.2; } .efv { text-align: right; } .eft { position: relative; height: 100%; min-height: 30px; background: linear-gradient(var(--line-strong), var(--line-strong)) 50% 0 / 1px 100% no-repeat; }
+.efax { display: flex; justify-content: space-between; } .efax i { font-style: normal; }
+.efb { background: var(--line-strong); border-radius: 4px; } .efb.good { background: var(--good); } .efb.bad { background: var(--bad); }
+.eft .efb { position: absolute; top: calc(50% - 6px); height: 12px; } .eft .efw { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--muted); } .eft .efo { position: absolute; right: 3px; top: calc(50% - 11px); font: 700 18px/20px var(--display); color: #fff; font-style: normal; }
+.efleg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; } .efleg span { display: inline-flex; align-items: center; gap: 5px; } .efleg .efb, .efleg .tlb { width: 16px; height: 9px; position: static; } .efleg .efw { width: 16px; height: 2px; background: var(--muted); }
+.tl { position: relative; } .tlr { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 10px; align-items: center; min-height: 30px; color: var(--ink); } .tln { font-size: 13px; line-height: 1.2; } .tlt { position: relative; height: 22px; }
+.tla { min-height: 34px; } .tla .tlt { height: 34px; } .tla em { position: absolute; bottom: 0; transform: translateX(-50%); font-style: normal; font-size: 11.5px; color: var(--muted); white-space: nowrap; } .tla em.now { bottom: 16px; color: var(--accent); font-weight: 700; }
+.tlg { position: absolute; top: 34px; bottom: 0; right: 0; left: calc(38% + 10px); pointer-events: none; } .tlg i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); } .tlg i.now { width: 2px; margin-left: -1px; background: var(--accent); }
+.tlb { position: absolute; top: 7px; height: 8px; border-radius: 4px; background: var(--muted); }
+.tlb.run, .ichip.run { --c: #2f9e6b; } .tlb.test, .ichip.test { --c: #d79a2b; } .tlb.wait, .ichip.wait { --c: #4f8fe0; } .tlb.re, .ichip.re { --c: #9a7be0; } .tlb.idea, .ichip.idea { --c: #8a94a6; } .ichip.drop { --c: #c0564b; }
+.tlb { background: var(--c, var(--muted)); }
+.tlc, .tld, .tlp { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; border: 2px solid var(--panel); } .tlc { border-radius: 50%; background: var(--ink); } .tld { background: var(--ink); transform: rotate(45deg) scale(.86); } .tlp { width: 5px; height: 14px; margin-left: -2px; top: 4px; border-width: 1px; border-radius: 3px; background: var(--good); }
+.tlc.in, .tld.in { position: static; display: inline-block; margin: 0 5px 0 0; vertical-align: -1px; }
+.iday { list-style: none; padding: 0; margin: 12px 0 0; } .iday li { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); line-height: 1.45; }
+.ichip { flex: none; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 20px; color: var(--ink); border: 1px solid var(--c); white-space: nowrap; } .ichip::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: 1px; }
+.igr { padding: 0; margin-bottom: 10px; } .igr > summary { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; cursor: pointer; font-size: 15px; } .igr[open] > summary { border-bottom: 1px solid var(--line); }
+.irow .ibody { padding-left: 14px; }
+@media (max-width: 520px) { .ctabs a { font-size: 13px; flex-direction: column; gap: 2px; padding: 6px 2px; } }

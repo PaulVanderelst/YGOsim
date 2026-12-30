@@ -1,5 +1,5 @@
 {
-  "note": "Ideas and tests for the computers and decks: what was tried, the numbers, and when we decide. Shown on the Computer page (Ideas and tests). Rule: no idea is dropped on one test; we decide on the 'decide' date, after the checks. status: running (in use, followed), testing (being measured), waiting (needs the learning computer to practise first), retest (no gain yet, measured again later), idea (not tried yet), kept, dropped. Dates are YYYY-MM-DD. short: a few words for the list; now: one plain sentence on where it stands.",
+  "note": "Ideas and tests for the computers and decks: what was tried, the numbers, and when we decide. Shown on the Computer page (Ideas and tests). Rule: no idea is dropped on one test; we decide on the 'decide' date, after the checks. status: running (in use, followed), testing (being measured), waiting (needs the learning computer to practise first), retest (no gain yet, measured again later), idea (not tried yet), kept, dropped. Dates are YYYY-MM-DD. short: a few words for the list; now: one plain sentence on where it stands. For people (graphs on the page): plain = one short sentence on what it is; effect = {v: change in win points against not doing it, pm: 95% margin, left out when unknown}; bars = [[label, percent], ...] with the current way first, for a test in progress. full-turns and practice-cards get their numbers from the learning history by themselves.",
   "ideas": [
     {
       "id": "gating",
@@ -68,7 +68,11 @@
       "decide": "2027-02-02",
       "decision": "",
       "short": "Bigger network",
-      "now": "In use. No clear jump from the size alone."
+      "now": "In use. No clear jump from the size alone.",
+      "effect": {
+        "v": 0.9,
+        "pm": 1.3
+      }
     },
     {
       "id": "lessons",
@@ -118,7 +122,12 @@
       "decide": "2027-01-02",
       "decision": "",
       "short": "Learn from strong full turns",
-      "now": "Just started on 3 machines. The number to watch: the network with these lessons against the same network without them."
+      "now": "Just started on 3 machines. The number to watch: the network with these lessons against the same network without them.",
+      "effect": {
+        "v": 0.3,
+        "pm": 1.4
+      },
+      "plain": "Find whole turns that beat its normal play, and learn those moves."
     },
     {
       "id": "two-turns",
@@ -137,7 +146,11 @@
       "decide": "2027-02-02",
       "decision": "",
       "short": "Remember plans over two turns",
-      "now": "Made it a little worse. One full turn does work, that is being tried now."
+      "now": "Made it a little worse. One full turn does work, that is being tried now.",
+      "effect": {
+        "v": -0.9,
+        "pm": 0.3
+      }
     },
     {
       "id": "practice-cards",
@@ -160,7 +173,12 @@
       "decide": "2027-01-02",
       "decision": "",
       "short": "Practise with every card",
-      "now": "Second version running since 30 Dec. Too early to say."
+      "now": "Second version running since 30 Dec. Too early to say.",
+      "effect": {
+        "v": 1.0,
+        "pm": 3
+      },
+      "plain": "Play decks made by the computer from every card, so a new deck holds no surprises."
     },
     {
       "id": "friends-decks",
@@ -193,7 +211,11 @@
       "decide": "2027-02-02",
       "decision": "",
       "short": "Learn by forgetting cards",
-      "now": "No gain on new decks so far. The practice with generated decks replaced it."
+      "now": "No gain on new decks so far. The practice with generated decks replaced it.",
+      "effect": {
+        "v": -2.0,
+        "pm": 2.7
+      }
     },
     {
       "id": "lookahead-fix",
@@ -235,7 +257,11 @@
       "decide": "2027-01-16",
       "decision": "",
       "short": "Combo books per deck",
-      "now": "No gain so far. Checked again on 2 Jan."
+      "now": "No gain so far. Checked again on 2 Jan.",
+      "effect": {
+        "v": -0.2,
+        "pm": 2.1
+      }
     },
     {
       "id": "playouts",
@@ -258,7 +284,10 @@
       "decide": "2027-02-02",
       "decision": "",
       "short": "Think longer per move",
-      "now": "No gain at today's strength. Tried again when the computer is stronger."
+      "now": "No gain at today's strength. Tried again when the computer is stronger.",
+      "effect": {
+        "v": 0.0
+      }
     },
     {
       "id": "unknown-decks",
@@ -308,7 +337,11 @@
       "decide": "2026-12-28",
       "decision": "Kept on the Play page. Claude's computer improves through the learning network (agreed 29 Dec).",
       "short": "Claude uses the learning network",
-      "now": "Kept: Claude went from 22% to 59%."
+      "now": "Kept: Claude went from 22% to 59%.",
+      "effect": {
+        "v": 36.8,
+        "pm": 3
+      }
     },
     {
       "id": "claude-judge",
@@ -335,7 +368,10 @@
       "decide": "2027-02-02",
       "decision": "",
       "short": "Tune Claude's judge",
-      "now": "Three changes, no difference yet. Tried again in February."
+      "now": "Three changes, no difference yet. Tried again in February.",
+      "effect": {
+        "v": 0.4
+      }
     },
     {
       "id": "claude-plans",
@@ -354,7 +390,10 @@
       "decide": "2027-02-02",
       "decision": "",
       "short": "Game plans for Claude's decks",
-      "now": "No difference for its main decks; maybe a small help for new decks."
+      "now": "No difference for its main decks; maybe a small help for new decks.",
+      "effect": {
+        "v": -0.8
+      }
     },
     {
       "id": "claude-moves",
@@ -377,7 +416,27 @@
       "decide": "2027-01-12",
       "decision": "",
       "short": "Claude tries more moves",
-      "now": "Slightly better (58% vs 56%), not sure yet. A longer test on 5 Jan."
+      "now": "Slightly better (58% vs 56%), not sure yet. A longer test on 5 Jan.",
+      "effect": {
+        "v": 1.8,
+        "pm": 3.6
+      },
+      "plain": "Let Claude's computer also consider moves the network finds unlikely.",
+      "bars": [
+        [
+          "Now (at least 3%)",
+          56.2
+        ],
+        [
+          "At least 1%",
+          58.0
+        ],
+        [
+          "Every move",
+          44.2
+        ]
+      ],
+      "bars_note": "Wins against the network alone."
     },
     {
       "id": "crate",

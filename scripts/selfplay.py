@@ -5,7 +5,7 @@ Usage: selfplay.py <state dir> <parts dir> [--games 24]
 state/latest.bin     network every machine starts from
 state/published.bin  best network so far (what players use)
 state/pool/          earlier versions, as opponents (so the player doesn't forget how to beat them)
-state/history.json   one entry per generation
+state/history.json   one entry per generation (state/now.json: the same without the bulky parts, for the site)
 state/publish.bin    written when the new network is better than the published one
 state/belief.bin     guesser of the opponent's hidden cards (role "belief")
 state/exploiter-K.bin  weakness hunters in progress (role "exploit"); one that clearly beats the best network joins the pool
@@ -229,6 +229,9 @@ try:     # what the machines played, for the statistics page
 except Exception as e: print("played games not counted:", e)
 hist.append(entry)
 json.dump(hist, open(P("history.json"), "w"), indent=0)
+# the same without the bulky parts, for the site's Computer page (site/app.js, cpuNow): it must be there at once on a phone
+slim = [{**{k: v for k, v in e.items() if k not in ("decks", "played", "ways", "unknown")}, **({"unknown": {k: e["unknown"].get(k) for k in ("self", "fixed", "reserved")}} if e.get("unknown") else {})} for e in hist]
+json.dump({"games": sum(r.get("games", 0) for e in hist for r in (e.get("played") or {}).values()), "decks": hist[-1].get("decks", {}), "history": slim}, open(P("now.json"), "w"), separators=(",", ":"))
 print("## Generation %d\n\nAgainst the rule-based player (same deck, %d games): **%.1f%%**" % (gen, n, 100 * w / n))
 if "vs_published" in entry: print("\nAgainst the best network so far: %.1f%%" % (100 * entry["vs_published"]))
 if entry.get("rating"): print("\nRating: %.0f (best so far %.0f)" % (entry["rating"], rating["published"]))
