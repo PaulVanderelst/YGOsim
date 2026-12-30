@@ -102,10 +102,12 @@ window.playPage = async (app, _arg, params) => {
         <div class="popt"><span>Opponent</span>${seg("popp", [["computer", "Computer"], ["claude", "Claude"]], sel.opp)}</div>
         <div class="popt"><span>Duel</span>${seg("pmatch", [["0", "Single game"], ["1", "Best of 3"]], LS.get("play.match", "0"))}</div>
         <div class="popt"><span>Goes first</span>${seg("pfirst", [["r", "Random"], ["me", "You"], ["ai", "Opponent"]], "r")}</div>
+      </div>
+      <details class="popts pmore"><summary>More options</summary>
         <div class="popt"><span>Rules</span><select id="prules" aria-label="Rules"></select></div>
         <label class="ptoggle"><span>Show the computer's moves one by one</span><input id="pack" type="checkbox" ${LS.get("play.ack", "1") === "1" ? "checked" : ""}><i></i></label>
         <label class="ptoggle"><span>Ask me at every chance to chain</span><input id="pask" type="checkbox" ${LS.get("play.askAll", "0") === "1" ? "checked" : ""}><i></i></label>
-      </div>
+      </details>
       <button class="btn primary pgo" id="pgo">${ico("run")} Start duel</button>
     </div>`;
   $$(".seg", app).forEach(g => g.onclick = e => { const b = e.target.closest("button"); if (!b) return; g.dataset.v = b.dataset.v; $$("button", g).forEach(x => x.setAttribute("aria-pressed", x === b));

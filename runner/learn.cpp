@@ -776,7 +776,7 @@ int main(int argc, char** argv) {
 	std::map<std::string, std::string> a; std::vector<std::string> files;
 	for (int i = 2; i < argc; i++) { std::string k = argv[i]; if (k.rfind("--", 0) == 0 && i + 1 < argc) a[k.substr(2)] = argv[++i]; else files.push_back(k); }
 	auto num = [&](const char* k, double d) { return a.count(k) ? std::atof(a[k].c_str()) : d; };
-	if (mode != "train" && mode != "eval" && mode != "average" && mode != "graft" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit" && mode != "truth" && mode != "plans" && mode != "lines" && mode != "readlab" && mode != "versus") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
+	if (mode != "train" && mode != "eval" && mode != "average" && mode != "graft" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit" && mode != "truth" && mode != "plans" && mode != "lines" && mode != "field" && mode != "readlab" && mode != "versus") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
 	g_log_limit = 0;
 	for (auto& f : fs::directory_iterator(a.count("cdb") ? a["cdb"] : "vendor/cdb")) if (f.path().extension() == ".cdb") load_cards(f.path().string());
 	if (mode == "average") {
@@ -867,6 +867,26 @@ int main(int argc, char** argv) {
 	}
 	if (mode == "expert") return expert_mode(net, a, num, codes, all, threads, seed);
 	if (mode == "fit") return fit_mode(net, a, num, threads, seed);
+	if (mode == "field") {   // every deck against every other, the network alone on both sides (scripts/tiers.py): fast, for the tier list
+		std::vector<std::pair<int, int>> pairs; for (size_t i = 0; i < all.size(); i++) for (size_t j = i + 1; j < all.size(); j++) pairs.push_back({all[i], all[j]});
+		struct Row { std::array<double, 2> win{0, 0}; std::array<int, 2> n{0, 0}; int draws = 0; }; std::vector<Row> rows(pairs.size());   // [0]: a goes first
+		const int per = (int)num("games", 40); const double limit = 60 * num("minutes", 1e6); std::atomic<long> next{0}; std::mutex mu; auto t0 = std::chrono::steady_clock::now();
+		auto write = [&] {   // in rounds: every matchup gets its first games before any gets more, so stopping early still gives a complete table
+			std::ofstream f(a["json"] + ".tmp"); f << "[";
+			for (size_t k = 0; k < pairs.size(); k++) { auto& x = rows[k]; f << (k ? "," : "") << "{\"a\":\"" << names[(size_t)pairs[k].first] << "\",\"b\":\"" << names[(size_t)pairs[k].second] << "\",\"first\":[" << x.win[0] << "," << x.n[0] << "],\"second\":[" << x.win[1] << "," << x.n[1] << "],\"draws\":" << x.draws << "}"; }
+			f << "]\n"; f.close(); std::rename((a["json"] + ".tmp").c_str(), a["json"].c_str());
+		};
+		g_stuck = [&] { write(); fflush(stdout); }; g_watch = true; watchdog(120);
+		parallel(threads, [&](int) { for (;;) {
+			long i = next++; if (i >= (long)pairs.size() * per || std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() > limit) return;
+			size_t k = (size_t)i % pairs.size(); int g = (int)(i / (long)pairs.size()), sec = g & 1;   // the decks take turns going first, with the same luck twice
+			uint64_t x = seed * 1000003 + k * 1009 + (uint64_t)(g / 2) * 7919; Seat st[2]; st[sec] = {pairs[k].first, &net, 0, nullptr}; st[1 - sec] = {pairs[k].second, &net, 0, nullptr};
+			double w = play(st, splitmix(x)); if (w < 0) continue; if (sec) w = 1 - w;
+			std::lock_guard<std::mutex> l(mu); rows[k].win[(size_t)sec] += w; rows[k].n[(size_t)sec]++; rows[k].draws += w == 0.5;
+		} });
+		g_watch = false; write(); long n = 0; for (auto& x : rows) n += x.n[0] + x.n[1];
+		printf("done: %ld games, %zu matchups, %.1f min\n", n, pairs.size(), std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() / 60); return 0;
+	}
 	if (mode == "lines") return lines_mode(net, a, num, codes, all, threads, seed);
 	if (mode == "plans") return plans_mode(net, a, num, all, threads, seed);
 	if (mode == "truth") return truth_mode(net, a, num, all, threads, seed);

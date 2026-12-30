@@ -865,7 +865,8 @@ async function loadMeta() {
   const ids = await loadRunList(), decks = Store.decks.filter(d => !d.kept && !d.archived);
   const tests = (await Promise.all(ids.slice(0, 40).map(id => loadSummary(id).catch(() => null)))).filter(r => r && r.brains);
   // Only games of the strongest player count, as soon as they cover most decks well enough to rank them; until then the older tests.
-  const by = k => tests.filter(r => (r.agent === "search") === (k === "search") && r.agent !== "net");
+  // "search": the learned computer, thinking ahead or not (about equally strong, docs/agents.md 30 Dec 2026); the nightly tier list is without thinking
+  const by = k => tests.filter(r => (r.agent === "search" || r.agent === "net") === (k === "search"));
   const covers = rs => { const o = new Map(decks.map(d => [d.name, new Set()]));
     for (const r of rs) for (const m of r.matchups) if (m.games && o.has(m.a) && o.has(m.b)) { o.get(m.a).add(m.b); o.get(m.b).add(m.a); }
     return [...o.values()].filter(x => x.size >= (decks.length - 1) / 2).length > decks.length / 2; };
@@ -912,10 +913,29 @@ const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + pairs * games 
 // ------------------------------------------------------------------ choosing decks
 // One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
 const deckByName = n => allDecks().find(d => d.name === n);
-const deckFilters = () => { const me = player() || OWNER, by = c => ["by-" + slug(c), "By " + c, d => sameName(d.creator || "", c)];
-  return [["mine", "My crate", d => d.mine], ["all", "All decks", () => true], ["made", "Made by me", d => sameName(d.creator || "", me)],
-    ...[...new Set((Store.decks || []).map(d => d.creator).filter(c => c && !sameName(c, me) && !sameName(c, "Claude")))].sort().map(by),
-    ["legal", "Legal", d => !validate(d).length], ["illegal", "Not legal", d => validate(d).length > 0]]; };
+// Where to look for a deck and how to narrow it down, the same everywhere (Decks page, pickers): my crate, the decks I made, everybody
+// else's, or all; filters on the maker, tier, format and legal. Searching looks in every deck.
+function deckSieve(decks, all = "") {   // all: "first" / "last" adds the tab with every deck
+  const me = player() || OWNER, made = d => sameName(d.creator || OWNER, me), kept = lsJSON("metaRates", {});   // kept: the tiers of the last visit, until the tests have loaded
+  const own = [["crate", "My crate", d => d.mine], ["mine", "My decks", made], ["other", "Other", d => !made(d)]], every = [["all", "All", () => true]];
+  const tabs = (all === "first" ? [...every, ...own] : all ? [...own, ...every] : own).map(t => ({ k: t[0], t: t[1], f: t[2], n: decks.filter(t[2]).length }));
+  const makers = [...new Set(decks.filter(d => !made(d)).map(d => d.creator || OWNER))].filter(c => !sameName(c, "Claude")).sort((a, b) => a.localeCompare(b)), formats = [...new Set(decks.map(d => d.format).filter(Boolean))];
+  const rate = d => { const x = Store.meta && Store.meta.byDeck.get(d.name); return Store.meta ? x && x.ranked ? x.rate : -1 : kept[d.name] ?? -1; }, tier = d => rate(d) < 0 ? -1 : tierOf(rate(d));
+  const F = { by: "", tier: null, format: "", legal: false }, byMaker = t => t === "other" || t === "all";
+  const chips = (k, list) => `<div class="fchips">${list.map(([v, t]) => `<button type="button" data-f="${k}" data-v="${esc(v)}" aria-pressed="${String(F[k] ?? "") === v}">${t}</button>`).join("")}</div>`;
+  const S = { tabs, made, rate, tier, F, tab: all === "first" ? "all" : (tabs.find(t => t.n) || tabs[0]).k,
+    pick: q => decks.filter(d => (q || tabs.find(t => t.k === S.tab).f(d)) && (!F.by || !byMaker(S.tab) || sameName(d.creator || OWNER, F.by)) && (F.tier === null || tier(d) === F.tier) && (!F.format || d.format === F.format) && (!F.legal || !validate(d).length) && deckMatch(d, q) !== null),
+    go: t => { S.tab = t; if (!byMaker(t)) F.by = ""; },
+    set: b => { const k = b.dataset.f, v = b.dataset.v; F[k] = k === "tier" ? v === "" ? null : +v : k === "legal" ? v === "true" : v; },
+    count: () => (F.by && S.tab !== "other" ? 1 : 0) + (F.tier !== null) + !!F.format + F.legal,
+    tabsHtml: q => `<div class="ptabs" role="tablist">${tabs.map(x => `<button type="button" role="tab" data-tab="${x.k}" aria-selected="${!q && x.k === S.tab}">${x.t}<small>${x.n}</small></button>`).join("")}</div>`,
+    // in Other the maker is always there; the rest behind the button "Filter"
+    filtersHtml: open => { const by = makers.length && byMaker(S.tab) ? `<div class="pfr"><span>Made by</span>${chips("by", [["", "Everyone"], ...makers.map(c => [c, esc(c)])])}</div>` : "";
+      return (S.tab === "other" || open ? by : "") + (open ? `<div class="pfr"><span>Tier</span>${chips("tier", [["", "Any"], ...TIERS.map((t, k) => [String(k), t[0]]).filter(t => decks.some(d => tier(d) === +t[0])), ["-1", "Not tested"]])}</div>
+        ${formats.length > 1 ? `<div class="pfr"><span>Format</span>${chips("format", [["", "Any"], ...formats.map(f => [f, esc((Store.formats.find(x => x.id === f) || {}).name || f)])])}</div>` : ""}
+        <div class="pfr"><span>Legal</span>${chips("legal", [["false", "Any"], ["true", "Only legal decks"]])}</div>` : ""); } };
+  return S;
+}
 const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 // null: no match; "": the deck itself matches; else the name of a card in the deck that matches
 function deckMatch(d, query) {
@@ -965,17 +985,13 @@ function rememberDeck(name) { LS.set("recentDecks", [name, ...LS.get("recentDeck
 // them. against: the deck to play against (also when choosing several): starts with every deck, by tier. Filters: maker, tier, format, legal.
 function pickDecks({ title, selected = [], multi = false, exclude = [], random = false, against = false, vs = "", vsIsMine = false, onPick }) {
   const decks = Store.decks.filter(d => !exclude.includes(d.name)), chosen = new Set(selected.filter(n => decks.some(d => d.name === n)));
-  const m = document.createElement("div"), opener = document.activeElement, me = player() || OWNER, made = d => sameName(d.creator || OWNER, me);
-  const TABS = [["all", "All", () => true], ["crate", "My crate", d => d.mine], ["mine", "My decks", made], ["other", "Other", d => !made(d)]].filter(t => t[0] !== "all" || against || multi).map(t => [...t, decks.filter(t[2]).length]);
-  const tabOf = k => TABS.find(t => t[0] === k), makers = [...new Set(decks.filter(d => !made(d)).map(d => d.creator || OWNER))].filter(c => !sameName(c, "Claude")).sort((a, b) => a.localeCompare(b));
-  const formats = [...new Set(decks.map(d => d.format).filter(Boolean))], kept = lsJSON("metaRates", {});   // the tiers of the last visit, until the tests have loaded
-  const rate = d => { const x = Store.meta && Store.meta.byDeck.get(d.name); return Store.meta ? x && x.ranked ? x.rate : -1 : kept[d.name] ?? -1; }, tier = d => rate(d) < 0 ? -1 : tierOf(rate(d));
-  let query = "", tab = against || multi ? "all" : (TABS.find(t => t[3]) || TABS[0])[0], F = { by: "", tier: null, format: "", legal: false }, open = false, shown = [];
+  const m = document.createElement("div"), opener = document.activeElement, S = deckSieve(decks, against || multi ? "first" : ""), { rate, tier } = S;
+  let query = "", open = false, shown = [];
   const close = () => { m.remove(); document.removeEventListener("keydown", key); window.removeEventListener("hashchange", close); document.body.style.overflow = ""; if (opener && opener.isConnected) opener.focus(); };
   const key = e => { if (e.key === "Escape") close(); };
   m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", title);
   m.innerHTML = `<div class="box picker"><div class="phead"><div class="row spread"><h2>${esc(title)}</h2><button type="button" class="btn sm" data-close>${multi ? "Cancel" : "Close"}</button></div>
-      <div class="ptabs" role="tablist">${TABS.map(([k, t, , n]) => `<button type="button" role="tab" data-tab="${k}">${t}<small>${n}</small></button>`).join("")}</div>
+      <div class="ptabsbox"></div>
       <div class="psearch"><input type="search" id="pq" placeholder="Search a deck or card" autocomplete="off" aria-label="Search decks"><button type="button" class="btn" data-fopen aria-expanded="false"></button></div>
       <div class="pfilters"></div></div>
     <div class="pbody"></div>
@@ -988,19 +1004,9 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
     return `<small class="pstat">${x < 0 ? "" : `${tierBadge({ rate: x })} <b>${pct(x, 0)}</b>`}</small><small class="pmu">${mu ? `<span title="${esc(deckFull(vsIsMine ? vs : d.name))} against ${esc(deckFull(vsIsMine ? d.name : vs))}: ${mu.games} games in the meta tests">${vsIsMine ? "you" : "wins"} <b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b></span>` : ""}</small>`; };
   const group = (name, list, fam) => list.length ? `<div class="pgroup">${name ? `<h3>${name}${fam && multi ? ` <button type="button" class="link" data-fam="${esc(fam)}">select all ${list.length}</button>` : ""}</h3>` : ""}<div class="pgrid">${list.map(item).join("")}</div></div>` : "";
   const byName = (a, b) => deckTitle(a).localeCompare(deckTitle(b)) || versionOrder(a, b), byTier = (a, b) => rate(b) - rate(a) || byName(a, b);
-  const chips = (k, list) => `<div class="fchips">${list.map(([v, t]) => `<button type="button" data-f="${k}" data-v="${esc(v)}" aria-pressed="${String(F[k] ?? "") === v}">${t}</button>`).join("")}</div>`;
-  const drawFilters = () => {
-    const n = (F.by && tab !== "other" ? 1 : 0) + (F.tier !== null) + !!F.format + F.legal, b = $("[data-fopen]", m);
-    b.textContent = n ? `Filter · ${n}` : "Filter"; b.setAttribute("aria-expanded", open); b.classList.toggle("on", !!n);
-    const by = makers.length && ["other", "all"].includes(tab) ? `<div class="pfr"><span>Made by</span>${chips("by", [["", "Everyone"], ...makers.map(c => [c, esc(c)])])}</div>` : "";
-    $(".pfilters", m).innerHTML = (tab === "other" || open ? by : "") + (open ? `<div class="pfr"><span>Tier</span>${chips("tier", [["", "Any"], ...TIERS.map((t, k) => [String(k), t[0]]).filter(t => decks.some(d => tier(d) === +t[0])), ["-1", "Not tested"]])}</div>
-      ${formats.length > 1 ? `<div class="pfr"><span>Format</span>${chips("format", [["", "Any"], ...formats.map(f => [f, esc((Store.formats.find(x => x.id === f) || {}).name || f)])])}</div>` : ""}
-      <div class="pfr"><span>Legal</span>${chips("legal", [["false", "Any"], ["true", "Only legal decks"]])}</div>` : "");
-  };
+  const drawFilters = () => { const n = S.count(), b = $("[data-fopen]", m); b.textContent = n ? `Filter · ${n}` : "Filter"; b.setAttribute("aria-expanded", open); b.classList.toggle("on", !!n); $(".pfilters", m).innerHTML = S.filtersHtml(open); $(".ptabsbox", m).innerHTML = S.tabsHtml(query); };
   const draw = () => {
-    // a search looks in every deck, whatever the tab
-    shown = decks.filter(d => (query || tabOf(tab)[2](d)) && (!F.by || !["other", "all"].includes(tab) || sameName(d.creator || OWNER, F.by)) && (F.tier === null || tier(d) === F.tier) && (!F.format || d.format === F.format) && (!F.legal || !validate(d).length) && deckMatch(d, query) !== null);
-    let html;
+    const tab = S.tab; shown = S.pick(query); let html;
     // decks whose own name matches come before decks that only contain a matching card
     if (query) { shown.sort((a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || byName(a, b)); html = group("", shown); }
     else if (multi) {
@@ -1012,9 +1018,8 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
       const last = LS.get("recentDecks", "").split(","), at = d => { const i = last.indexOf(d.name); return i < 0 ? 99 : i; };
       shown.sort((a, b) => at(a) - at(b) || byName(a, b)); html = group("", shown);
     }
-    const none = tab === "crate" && !query && !decks.some(d => d.mine) ? "Your crate is empty. Put decks in it on the Decks page." : tab === "mine" && !query && !decks.some(made) ? "You haven't made a deck yet." : "No deck matches. Try another word or filter.";
+    const none = tab === "crate" && !query && !decks.some(d => d.mine) ? "Your crate is empty. Put decks in it on the Decks page." : tab === "mine" && !query && !decks.some(S.made) ? "You haven't made a deck yet." : "No deck matches. Try another word or filter.";
     $(".pbody", m).innerHTML = html || `<div class="empty">${none}</div>`;
-    $$("[data-tab]", m).forEach(b => b.setAttribute("aria-selected", !query && b.dataset.tab === tab));
     drawFilters();
     if (multi) $("[data-done]", m).textContent = `Done · ${chosen.size} deck${chosen.size === 1 ? "" : "s"}`;
     const rnd = $("[data-random]", m); if (rnd) rnd.disabled = !shown.length;
@@ -1026,9 +1031,9 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
     if (!b) { if (e.target === m) close(); return; }
     const s = b.dataset;
     if ("close" in s) close();
-    else if (s.tab) { tab = s.tab; query = $("#pq", m).value = ""; if (!["other", "all"].includes(tab)) F.by = ""; draw(); top(); }
+    else if (s.tab) { S.go(s.tab); query = $("#pq", m).value = ""; draw(); top(); }
     else if ("fopen" in s) { open = !open; drawFilters(); }
-    else if (s.f) { F[s.f] = s.f === "tier" ? s.v === "" ? null : +s.v : s.f === "legal" ? s.v === "true" : s.v; draw(); top(); }
+    else if (s.f) { S.set(b); draw(); top(); }
     else if (s.deck && !multi) choose(s.deck);
     else if (s.deck) { chosen.has(s.deck) ? chosen.delete(s.deck) : chosen.add(s.deck); draw(); }
     else if (s.fam) { shown.filter(d => famKey(d) === s.fam).forEach(d => chosen.add(d.name)); draw(); }
@@ -1053,35 +1058,29 @@ pages.decks = async (app) => {
   app.innerHTML = `
     <div class="deckbar"><input type="search" id="dq" placeholder="Search ${decks.length} decks…" autocomplete="off" aria-label="Search a deck, version or card">
       <button class="btn" id="dopt" aria-expanded="false" aria-controls="dopts">Filter</button><a class="btn primary" href="#/edit/">${ico("plus")} New</a></div>
-    <div id="dopts" class="dopts" hidden><div class="fchips">${deckFilters().map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div>
-      <label class="small muted">Sort <select id="dsort"><option value="rate">By tier</option><option value="name">By name</option><option value="mine">My best win rate</option><option value="played">My most played</option></select></label></div>
+    <div id="dtabs"></div><div class="pfilters" id="dfil"></div>
+    <div id="dopts" class="pfr dsortr" hidden><span>Sort</span><select id="dsort" aria-label="Sort"><option value="rate">By tier</option><option value="name">By name</option><option value="mine">My best win rate</option><option value="played">My most played</option></select></div>
     ${decks.length ? `<div id="dlist"></div>`
       : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
-  let query = "", filter = "all", sort = "rate";
-  const lastRates = lsJSON("metaRates", {}); // the order of the last visit, until the tests have loaded
-  const rateOf = m => m && m.ranked ? m.rate : -1; // no tier yet: at the end
+  let query = "", sort = "rate", open = false;
+  const S = deckSieve(decks, "last"), was = LS.get("decks.tab", ""); if (S.tabs.some(t => t.k === was && t.n)) S.tab = was;   // the tab of last time, at first my crate
   const drawList = () => {
     const box = $("#dlist", app); if (!box) return;
-    const list = decks.filter(d => deckFilters().find(x => x[0] === filter)[2](d) && deckMatch(d, query) !== null);
-    const my = d => tally(mine.get(d.name) || []), rate = d => sort === "played" ? my(d).n : sort === "mine" ? my(d).rate ?? -1 : meta ? rateOf(meta.byDeck.get(d.name)) : lastRates[d.name] ?? -1;
+    const list = S.pick(query);
+    const my = d => tally(mine.get(d.name) || []), rate = d => sort === "played" ? my(d).n : sort === "mine" ? my(d).rate ?? -1 : S.rate(d);
     const byCard = d => query && deckMatch(d, query) ? 1 : 0; // decks found by their name come before those that only have the card
     const order = (a, b) => byCard(a) - byCard(b) || (sort === "name" ? 0 : rate(b) - rate(a));
     const away = allDecks().filter(d => d.archived && !d.mine && deckMatch(d, query) !== null);
-    // two tabs. My decks: my crate (any deck I put in it), then the other decks I made. All decks: every deck. Searching looks in all of them.
-    const made = d => sameName(d.creator || "", player() || OWNER), split = filter === "all" && !query;
-    const crateList = list.filter(d => d.mine), madeList = list.filter(d => made(d) && !d.mine);
-    const tab = LS.get("decks.tab", "mine") === "mine" ? "mine" : "all";
-    const plain = l => `<div class="decks">${[...l].sort(order).map(deckCardHtml).join("")}</div>`;
     const awayHtml = away.length && !isMember() ? `<details class="archived" ${query ? "open" : ""}><summary>${ico("files")} Archived <span class="muted small">${away.length}</span></summary>${away.map(d => `<div class="trow"><a class="dname" href="#/deck/${encodeURIComponent(d.name)}">${deckThumb(d.name)}<b>${esc(deckFull(d))}</b></a><span class="grow"></span><button class="btn sm" data-restore="${esc(d.name)}">Restore</button></div>`).join("")}</details>` : "";
-    box.innerHTML = !split ? (list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>') + awayHtml
-      : `<div class="seg dtabs" role="tablist"><button type="button" data-tab="mine" aria-pressed="${tab === "mine"}">My decks <small>${madeList.length + crateList.length}</small></button><button type="button" data-tab="all" aria-pressed="${tab === "all"}">All decks <small>${list.length}</small></button></div>`
-        + (tab === "mine" ? `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${crateList.length}</span> <button class="link" id="crate">change</button></h3>${crateList.length ? plain(crateList) : '<p class="small muted">Empty. Put the decks you want to play with in it: tap “change”, or “Add to my crate” on a deck’s page. Any deck can go in, whoever made it.</p>'}</section>
-            ${madeList.length ? `<h3 class="group">${ico("user")} Other decks I made <span class="muted small">${madeList.length}</span></h3>${plain(madeList)}` : crateList.some(made) ? "" : '<p class="small muted">Decks you make show here. <a href="#/edit/">Make one</a>, or open any deck and tap “Make my version”.</p>'}`
-          : decksByFamily(list, order) + awayHtml);
-    $$("[data-filter]", app).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
-    const opt = $("#dopt", app); opt.classList.toggle("on", filter !== "all" || sort !== "rate");
+    const none = !query && !S.count() && S.tab === "crate" ? 'Your crate is empty. Put the decks you want to play with in it: tap “Change my crate”, or “Add to my crate” on a deck’s page. Any deck can go in, whoever made it.'
+      : !query && !S.count() && S.tab === "mine" ? 'You haven’t made a deck yet. <a href="#/edit/">Make one</a>, or open any deck and tap “Make my version”.' : "No deck matches. Try another word or filter.";
+    box.innerHTML = (S.tab === "crate" && !query ? `<div class="cratebar"><button class="btn sm" id="crate">${ico("crate")} Change my crate</button></div>` : "")
+      + (list.length ? decksByFamily(list, order) : `<div class="panel empty">${none}</div>`) + (query || S.tab === "all" ? awayHtml : "");
+    $("#dtabs", app).innerHTML = S.tabsHtml(query); $("#dfil", app).innerHTML = S.filtersHtml(open); $("#dopts", app).hidden = !open;
+    const opt = $("#dopt", app), n = S.count() + (sort !== "rate"); opt.classList.toggle("on", !!n); opt.textContent = n ? `Filter · ${n}` : "Filter";
     const pick = $("#crate", app); if (pick) pick.onclick = chooseCrate;
-    $$("[data-tab]", app).forEach(b => b.onclick = () => { LS.set("decks.tab", b.dataset.tab); drawList(); });
+    $$("#dtabs [data-tab]", app).forEach(b => b.onclick = () => { S.go(b.dataset.tab); LS.set("decks.tab", S.tab); query = $("#dq").value = ""; drawList(); });
+    $$("#dfil [data-f]", app).forEach(b => b.onclick = () => { S.set(b); drawList(); });
     fillLatest();
   };
   const chooseCrate = () => {
@@ -1105,10 +1104,9 @@ pages.decks = async (app) => {
         return;
       }
     };
-    $("#dopt").onclick = e => { const box = $("#dopts"); box.hidden = !box.hidden; e.currentTarget.setAttribute("aria-expanded", !box.hidden); };
-    $("#dq").oninput = e => { query = e.target.value; drawList(); };
+    $("#dopt").onclick = e => { open = !open; e.currentTarget.setAttribute("aria-expanded", open); drawList(); };
+    $("#dq").oninput = e => { query = e.target.value.trim(); drawList(); };
     $("#dsort").onchange = e => { sort = e.target.value; drawList(); };
-    $$("[data-filter]", app).forEach(b => b.onclick = () => { filter = b.dataset.filter; drawList(); });
   }
   // One tile per version, the versions of a deck side by side; decks in order of their best version.
   function decksByFamily(list, order) {
@@ -1122,7 +1120,7 @@ pages.decks = async (app) => {
       return `<a class="deckcard" href="#/deck/${encodeURIComponent(d.name)}">
         <span class="artwrap">${deckArt(d)}</span>
         <span class="info"><span class="nrow"><span class="tier1" data-latest="${esc(d.name)}">${NO_TIER}</span><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span></span>${verBadge(d) || '<span class="vbadge">&nbsp;</span>'}
-          <span class="meta"><span class="by">${d.creator ? playerPic(d.creator, "tiny") + esc(d.creator) : "&nbsp;"}</span>${d.newer || d.kept ? `<span title="${d.kept ? "Its maker deleted this deck; you keep your list" : "Its maker has a newer list"}">${ico("alert")}</span>` : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${ico("alert")} ${issues.length}</span>` : ""}${fmt ? `<span class="fmt">${esc(fmt)}</span>` : ""}${d.mine && !(filter === "all" && !query && LS.get("decks.tab", "mine") === "mine") ? `<span class="incrate" title="In my crate">${ico("crate")}</span>` : ""}</span></span>
+          <span class="meta"><span class="by">${d.creator ? playerPic(d.creator, "tiny") + esc(d.creator) : "&nbsp;"}</span>${d.newer || d.kept ? `<span title="${d.kept ? "Its maker deleted this deck; you keep your list" : "Its maker has a newer list"}">${ico("alert")}</span>` : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${ico("alert")} ${issues.length}</span>` : ""}${fmt ? `<span class="fmt">${esc(fmt)}</span>` : ""}${d.mine && !(!query && S.tab === "crate") ? `<span class="incrate" title="In my crate">${ico("crate")}</span>` : ""}</span></span>
       </a>`;
   }
   // tier in the meta, filled in once the tests have loaded
@@ -1133,6 +1131,7 @@ pages.decks = async (app) => {
   drawList();
   duels.then(l => { mine = groupBy(l, x => x.me); if (l.length && $("#dlist", app)) drawList(); });
   meta = await loadMeta().catch(() => null);
+  if (meta) { Store.meta = meta; Store.metaP = Promise.resolve(meta); }
   if (meta) LS.set("metaRates", JSON.stringify(Object.fromEntries(meta.rows.filter(r => r.ranked).map(r => [r.deck, +r.rate.toFixed(4)]))));
   if (sort === "rate") drawList(); else fillLatest();
 };
@@ -1498,7 +1497,7 @@ pages.deck = async (app, name, params) => {
   } else if (tab === "stats") {
     el.innerHTML = '<p class="muted">Loading results…</p>';
     const meta = await loadMeta(), m = meta.byDeck.get(name) || { opp: [] }, rows = [];
-    for (const r of await Promise.all((await loadRunList()).map(id => loadSummary(id).catch(() => null)))) if (r && r.ranking.some(x => x.deck === name)) rows.push(r);
+    for (const r of await Promise.all((await loadRunList()).map(id => loadSummary(id).catch(() => null)))) if (r && !r.nocards && r.ranking.some(x => x.deck === name)) rows.push(r);
     const test = isMember() || d.kept ? "" : `<a class="btn" href="#/test?deck=${encodeURIComponent(name)}">${ico("test")} Test this deck</a>`;
     if (!rows.length) { el.innerHTML = `<div class="panel empty">This deck has not been tested against the others yet.<p>${test}</p></div>`; return; }
     el.innerHTML = `${m.opp.length ? `<div class="panel"><div class="row spread"><div class="stats"><div class="stat"><b>${pct(m.rate)}</b><span>average win rate</span></div><div class="stat"><b>${m.ranked ? `#${m.rank} of ${meta.ranked}` : "–"}</b><span>${m.ranked ? "in the meta" : "not ranked yet"}</span></div>
@@ -1896,6 +1895,7 @@ const JOBS = {
   "self-play.yml": { ic: ico("loop"), c: "learn", name: (x, g) => g ? `Learning · generation ${g}` : "Learning · one generation" },
   "loop-wait.yml": { ic: ico("pause"), c: "wait", name: () => "Learning paused, waiting" },
   "fight.yml": { ic: ico("swords"), c: "test", name: x => "Meta test · " + strip(x.display_title, /^(Test|Fight): /) },
+  "tiers.yml": { ic: ico("meta"), c: "test", name: () => "Tier list, beside the learning" },
   "train.yml": { ic: ico("brain"), c: "train", name: x => "Training " + strip(x.display_title, /^Train: /) },
   "deck-search.yml": { ic: ico("search"), c: "test", name: x => "Deck search · " + strip(x.display_title, /^Deck search: /).replace(/ \(.*$/, "") },
   "combos.yml": { ic: ico("book"), c: "test", name: () => "Combos and weaknesses" },
@@ -1972,13 +1972,12 @@ pages.jobs = async (app) => {
     $("#jnext").hidden = a.dataset.jt !== "next"; $("#jrecent").hidden = a.dataset.jt !== "recent";
   });
   // ---- the machines: how many work, and what you can give them to do
-  let stale = null, saving = false;
-  loadDecks().then(getMeta).then(m => { stale = m ? m.rows.filter(r => !r.ranked || r.changed).map(r => r.deck) : []; if (work.again) work.again(); }).catch(() => {});
+  let saving = false;
   const work = (active, jobsOf, loop, heavy, waits) => {
     const el = $("#jwork"); if (!el || saving) return;
     work.again = () => work(active, jobsOf, loop, heavy, waits);
-    const busy = [...jobsOf.values()].flat().filter(j => j.status === "in_progress").length, now = roleCount(lcfg.roles) || +lcfg.workers || 12, N = (Store.decks || []).length, all = N * (N - 1) / 2;
-    const some = stale ? stale.length * (N - stale.length) + stale.length * (stale.length - 1) / 2 : 0, partial = stale && stale.length > 0 && stale.length < N * 0.7, test = heavy.length > 0;
+    const busy = [...jobsOf.values()].flat().filter(j => j.status === "in_progress").length, now = roleCount(lcfg.roles) || +lcfg.workers || 12;
+    const test = heavy.length > 0;
     const b = (id, icon, text, time, off) => `<button class="btn sm" id="${id}" ${off ? `disabled title="One test at a time"` : ""}>${ico(icon)} ${text}${time ? ` <small>${time}</small>` : ""}</button>`;
     // who has the machines: one coloured piece per kind of job, the rest is free
     const shares = active.map(x => ({ x, n: (jobsOf.get(x.id) || []).filter(q => q.status === "in_progress").length })).filter(q => q.n);
@@ -1987,7 +1986,7 @@ pages.jobs = async (app) => {
         <div class="seg" id="jw" role="group" aria-label="Machines for learning" title="Machines for learning, from the next generation">${ico("loop")}${[6, 12, 18].map(n => `<button type="button" data-w="${n}" aria-pressed="${n === now}">${n}</button>`).join("")}</div></div>
       <div class="mbar" role="img" aria-label="${busy} of about ${MACHINES} machines busy">${shares.map(q => `<i class="${kindOf(q.x)[0]}" style="flex:${q.n}"></i>`).join("")}${busy < MACHINES ? `<i style="flex:${MACHINES - busy}"></i>` : ""}</div>
       <div class="mleg small muted">${shares.map(q => `<span><i class="${kindOf(q.x)[0]}"></i><b>${q.n}</b> ${kindOf(q.x)[1]}</span>`).join("")}${busy < MACHINES ? `<span><i></i><b>${MACHINES - busy}</b> free</span>` : ""}</div>
-      <div class="btnrow">${!loop && !waits && !heavy.length ? b("jstart", "run", "Learn", "") : ""}${partial ? b("jsome", "test", `${stale.length} new`, timeText(testMinutes(some, 100, true)), test) : ""}${b("jall", "test", `All ${N || ""}`, N ? timeText(testMinutes(all, 100, true)) : "", test || !N)}${b("jexam", "exam", "Exam", "90 min", test)}</div></div>`;
+      <div class="btnrow">${!loop && !waits && !heavy.length ? b("jstart", "run", "Learn", "") : ""}${b("jtiers", "meta", "Update tiers", "1 h", active.some(x => wfOf(x) === "tiers.yml"))}${b("jexam", "exam", "Exam", "90 min", test)}</div></div>`;
     $$("#jw button").forEach(x => x.onclick = async () => {
       const n = +x.dataset.w; if (n === now || needToken()) return;
       saving = true; $$("#jw button").forEach(y => { y.disabled = true; y.setAttribute("aria-pressed", y === x); });
@@ -2004,8 +2003,7 @@ pages.jobs = async (app) => {
       setTimeout(() => { saving = false; if (location.hash.startsWith("#/jobs")) poll(draw); }, 6000); }; };
     const meta = inputs => startTest({ games: "100", agent: "search", brains: "true", rules: rulesOf(null), seed: String(Math.floor(Math.random() * 100000)), ...inputs });
     start("jstart", "", () => dispatch("self-play.yml", { generations: String(lcfg.generations_per_run || 12), minutes: String(GEN), workers: String(now), roles: lcfg.roles || "" }));
-    start("jsome", `Test ${stale ? stale.length : 0} new or changed decks against all others? It takes 15 machines; learning goes on with 4.`, () => meta({ name: `${stale.length} new or changed deck${stale.length > 1 ? "s" : ""}`, mode: "gauntlet", decks: stale.join(","), opponents: "all" }));
-    start("jall", `Test all ${N} decks against each other? It takes 15 machines; learning goes on with 4.`, () => meta({ name: `All ${N} decks`, mode: "round-robin", decks: "all", opponents: "" }));
+    start("jtiers", "", startTiers);
     start("jexam", "Start the strength exam? Learning waits until it's done.", () => dispatch("exam.yml", { games: "8" }));
   };
   // Everything arrives by itself (history, running jobs, their machines) and is painted at once; the first paint uses what this device saw last.
@@ -2334,15 +2332,16 @@ pages.meta = async (app) => {
   if (isMember()) return memberMeta(app);
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const meta = await loadMeta(), { rows } = meta, ranked = rows.filter(r => r.ranked), rest = rows.filter(r => !r.ranked);
-  const stale = rows.filter(r => !r.ranked || r.changed), N = rows.length, all = N * (N - 1) / 2, GAMES = 100;
-  const some = stale.length * (N - stale.length) + stale.length * (stale.length - 1) / 2, partial = stale.length > 0 && stale.length < N * 0.7;
+  const stale = rows.filter(r => !r.ranked || r.changed), N = rows.length;
+  const last = meta.runs.find(r => r.nocards);
   const cell = (a, b) => (meta.byDeck.get(a).opp.find(o => o.name === b) || null);
   const names = rows.filter(r => r.opp.length).map(r => r.deck);
   const top = [...ranked].sort((a, b) => b.rate - a.rate)[0];
   app.innerHTML = `
     <div id="mjobs"></div>
     <div class="panel mtest"><div class="small">${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}</div>
-      <div class="btnrow">${partial ? `<button class="btn primary" id="msome">${ico("test")} Test those ${stale.length} <small>~${timeText(testMinutes(some, GAMES, true))}</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">${ico("test")} Test all decks <small>~${timeText(testMinutes(all, GAMES, true))}</small></button><a class="btn" href="#/test">Custom…</a></div></div>
+      <p class="small muted" style="margin:4px 0 0">${last ? `Tiers of ${fmtDate(last.created)}, generation ${last.network}. ` : ""}They follow by themselves every night, beside the learning.</p>
+      <div class="btnrow"><button class="btn ${stale.length ? "primary" : ""}" id="mtiers">${ico("meta")} Update the tiers now <small>~1 h</small></button><a class="btn" href="#/test">Custom…</a></div></div>
     ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
       return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(deckFull(r.deck))}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}${r.changed ? `<span class="flag" title="Its list changed since the last test">${ico("edit")}</span>` : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
       <p class="small muted">Tap a deck for its matchups and best cards.${ranked.some(r => r.changed) ? ` ${ico("edit")} = the list changed since its last test.` : ""}</p></div>` : ""}
@@ -2356,14 +2355,11 @@ pages.meta = async (app) => {
   if (!$("#mlist")) return;
   const listRow = r => { const u = underTest(r), top = r.ranking.find(x => !u || u.has(x.deck)); return `<a class="trow" href="#/run/${encodeURIComponent(r.id)}"><span class="grow"><b>${esc(testName(r.name))}</b><small class="muted">${fmtDate(r.created)} · ${r.games_total.toLocaleString()} games</small></span>${top ? `<span class="dname small">${deckThumb(top.deck)}${esc(deckFull(top.deck))} <b>${pct(top.win_rate, 0)}</b></span>` : ""}</a>`; };
   $("#mlist").innerHTML = runs.length ? runs.slice(0, 5).map(listRow).join("") + (runs.length > 5 ? `<details><summary class="small">${runs.length - 5} older tests</summary>${runs.slice(5).map(listRow).join("")}</details>` : "") : '<p class="muted">No tests yet.</p>';
-  const go = (btn, inputs, n) => btn && (btn.onclick = async () => {
-    if (needToken()) return;
-    btn.disabled = true;
-    try { await startTest({ games: String(GAMES), agent: "search", brains: "true", rules: rulesOf(null), seed: String(Math.floor(Math.random() * 100000)), ...inputs }); toast(`Test started: ${n} matchups`); setTimeout(() => { if (location.hash.startsWith("#/meta")) poll(jobs); }, 4000); }
-    catch (e) { toast("Could not start: " + e.message, true); btn.disabled = false; }
-  });
-  go($("#msome"), { name: `${stale.length} new or changed deck${stale.length > 1 ? "s" : ""}`, mode: "gauntlet", decks: stale.map(r => r.deck).join(","), opponents: "all" }, some);
-  go($("#mall"), { name: `All ${N} decks`, mode: "round-robin", decks: "all", opponents: "" }, all);
+  $("#mtiers").onclick = async e => {
+    if (needToken()) return; const b = e.currentTarget; b.disabled = true;
+    try { await startTiers(); toast("Started on one machine, beside the learning. The tiers follow in about an hour."); setTimeout(() => { if (location.hash.startsWith("#/meta")) poll(jobs); }, 4000); }
+    catch (x) { toast("Could not start: " + x.message, true); b.disabled = false; }
+  };
   let seen = null;
   const jobs = async () => {
     const list = (await loadJobs().catch(() => [])).filter(j => !j.train), busy = list.filter(j => j.busy), el = $("#mjobs");
@@ -2373,13 +2369,14 @@ pages.meta = async (app) => {
     const parts = await Promise.all(busy.map(async j => { const r = j.waiting ? null : await runJobs(j.id).then(jobs => ({ jobs, total_count: jobs.length })).catch(() => null);
       const p = ((r && r.jobs) || []).filter(x => / of \d+$| vs /.test(x.name)); return [p.filter(x => x.status === "completed").length, p.length]; }));
     const lastFail = list[0] && !list[0].busy && !list[0].ok && list[0].result !== "cancelled" && Date.now() - new Date(list[0].started) < 864e5 ? list[0] : null;
-    el.innerHTML = busy.map((j, i) => `<div class="panel jobcard"><b>Testing: ${esc(j.name)}</b>${bar(parts[i][1] ? parts[i][0] / parts[i][1] : 0.02, parts[i][1] ? (parts[i][0] === parts[i][1] ? "adding up the results…" : `${parts[i][0]} of ${parts[i][1]} parts done · started ${ago(j.started)}`) : "getting ready…")}<div class="small muted">The results appear on this page by themselves.</div></div>`).join("")
+    el.innerHTML = busy.map((j, i) => `<div class="panel jobcard"><b>Testing: ${esc(j.name)}</b>${bar(parts[i][1] ? parts[i][0] / parts[i][1] : 0.02, parts[i][1] ? (parts[i][0] === parts[i][1] ? "adding up the results…" : `${parts[i][0]} of ${parts[i][1]} parts done · started ${ago(j.started)}`) : `started ${ago(j.started)}`)}<div class="small muted">The results appear on this page by themselves.</div></div>`).join("")
       + (lastFail ? `<div class="notice err">The test “${esc(lastFail.name)}” did not finish completely. <a href="${esc(lastFail.url)}" target="_blank" rel="noopener">Technical details</a></div>` : "");
     return busy.length > 0;
   };
   poll(jobs);
 };
 const startTest = inputs => dispatch("fight.yml", inputs);
+const startTiers = () => dispatch("tiers.yml", { games: "100" });   // one machine beside the learning (scripts/tiers.py)
 
 // Formats and settings share a page: the settings are folded at the end, and #/settings opens them. They are drawn first
 // and on their own, so a wrong token or repository (formats don't load) can still be corrected.

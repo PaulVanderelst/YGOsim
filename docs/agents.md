@@ -403,6 +403,10 @@ The four settings can't be told apart one by one; the strength exam has more gam
 3. **After the last round** `scripts/night_meta.py` updates the meta: new or changed decks play all others; a full test when there is none yet, or when
    the last one is a week old and a better network is out.
 
+**Fast tier list** (since 30 Dec 2026, workflow "Tier list", `scripts/tiers.py`, `learn field`): every deck against every other, 100 games per
+matchup, the best network alone on both sides, on one machine beside the learning loop (the loop doesn't wait for it). Every night when the
+network or a deck changed, or with "Update tiers". It has no card statistics; the meta test below ("Custom…") still does.
+
 Meta tests are played by **thinks ahead** on both sides (about 10 s per duel on 2 cores, 100 games per matchup, 5-8 hours for all decks): slow, but the
 strongest player. The tier list uses only the games of the strongest player that has tested most decks. For quick tests: `net`, as fast as the old
 player (42 against 36 games/s here). Against the old player's results, matchups differ: HAT against Sylvan 38.7% instead of 24.0% (300 games).

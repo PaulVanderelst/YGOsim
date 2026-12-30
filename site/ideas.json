@@ -512,6 +512,25 @@
       "decision": "Not done: Yu-Gi-Oh simulators get taken down from the Play Store (Konami's rights).",
       "short": "Learn from strangers' games",
       "now": "Not done: the Play Store would take the app down."
+    },
+    {
+      "id": "fast-tiers",
+      "area": "Decks",
+      "title": "Tier list with the network alone (fast)",
+      "short": "Fast tier list",
+      "plain": "Every deck against every other in about an hour on one spare machine, beside the learning.",
+      "what": "Both sides play with the best network without thinking ahead (learn field, scripts/tiers.py, workflow tiers.yml). Thinking ahead took about 45 machine hours and slowed the learning. Nightly when the network or a deck changed, or by hand.",
+      "status": "testing",
+      "started": "2026-12-30",
+      "results": [
+        {
+          "date": "2026-12-30",
+          "text": "Trial of 2 games per matchup ran from start to finish; far too few games to rank decks."
+        }
+      ],
+      "now": "Just started: we still have to compare its order with the test where both sides think ahead.",
+      "next": "Compare the full list (100 games per matchup) with the thinking test of 25 Dec and with real tournaments.",
+      "decide": "2027-01-06"
     }
   ]
 }

@@ -1,0 +1,42 @@
+name: Tier list
+
+# Every deck against every other with the network alone, on ONE machine beside the learning loop (scripts/tiers.py). Not a "heavy job"
+# (scripts/window.py): the loop doesn't wait for it. Every night when there is a better network or a changed deck, and from the site.
+run-name: "Test: Tier list"
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+    inputs:
+      games: { description: 'Games per matchup', default: '100' }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tiers
+
+jobs:
+  tiers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: echo "decks=$(python3 scripts/tiers.py plan ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }})" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/setup-sim
+        if: steps.plan.outputs.decks != ''
+      - name: Play and save
+        if: steps.plan.outputs.decks != ''
+        env:
+          DECKS: ${{ steps.plan.outputs.decks }}
+          GAMES: ${{ inputs.games || '100' }}
+        run: |
+          scripts/selfplay.sh build
+          ./learn field --in site/engine/net.bin --only "$DECKS" --games "$GAMES" --minutes 150 --json field.json --seed "$GITHUB_RUN_ID"
+          python3 scripts/tiers.py save field.json "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name "ygosim-bot"; git config user.email "ygosim-bot@users.noreply.github.com"
+          git add results/runs; git commit -q -m "Results: tier list"
+          for i in 1 2 3 4 5; do { git pull -q --rebase || { git rebase --abort 2>/dev/null; false; }; } && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1
