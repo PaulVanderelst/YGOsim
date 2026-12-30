@@ -127,6 +127,11 @@ trained). Against `search` opponents: 52 of 72 with the fast player, 11 of 12 wi
    from their deck, keeping the zone's "set this turn" status), so the look-ahead knows only what a human would know,
    apart from information a human would remember from earlier in the game (cards seen and returned to the deck).
    `--search-fair 0` turns re-dealing off (stronger but peeks; only for experiments).
+   **Bug fixed 30 Dec 2026: every look-ahead before that date was too pessimistic.** The re-deal moved cards between hand, deck and field without moving
+   the registration of their effects. Same positions (107-117, 16 play-outs each, network on both sides, to the end of the duel): the player to move won
+   34% with the re-deal, 49% without it; after the fix 48%. Worst in the first turns (21% instead of 50%). It touched everything that thinks with hidden
+   cards: the search player on the Play page, the lessons (expert), Claude's computer, the truth test, duels with `search`. Measurements of those
+   from before 30 Dec (search against network, lessons, Claude's computer, truth test) should be repeated before building on them.
 2. Rules and brains don't plan combos; search plans only as far as its horizon (2 turns by default) and only as well as
    the play-out player plays.
 3. The position score used when a play-out stops early is hand-written (life points, cards, ATK on the field).
