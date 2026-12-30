@@ -1484,7 +1484,7 @@ body.gate header.top nav, body.gate #conn { visibility: hidden; }
 .ichip { flex: none; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 20px; color: var(--ink); border: 1px solid var(--c); white-space: nowrap; } .ichip::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: 1px; }
 .igr { padding: 0; margin-bottom: 10px; } .igr > summary { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; cursor: pointer; font-size: 15px; } .igr[open] > summary { border-bottom: 1px solid var(--line); }
 .irow .ibody { padding-left: 14px; }
-@media (max-width: 520px) { .ctabs a { font-size: 13px; } .ctabs .ico { display: none; } }
+@media (max-width: 520px) { .ctabs a { font-size: 13px; gap: 5px; padding: 2px 4px; white-space: nowrap; } .ctabs .ico { width: 15px; height: 15px; } }
 /* the computer you face and the learning, in one small card */
 .chero2 { padding: 10px 14px; margin: 0 0 12px; } .ch1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .chg { font: 700 21px/1.2 var(--display); }
 .ch2 { display: flex; flex-wrap: wrap; gap: 0 14px; } .ch2 b { color: var(--ink); }
