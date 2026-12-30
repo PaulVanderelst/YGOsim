@@ -34,3 +34,7 @@ learning network it uses for its play-outs, not by hand-tuning. Measured: judge 
 (branch claude-plans) change nothing beyond chance; decks of cards the network has never played stay weak (Monarch 17%) until the
 self-play loop has practised them. A deck joins Claude's crate (site/claude.json) once it reaches about 50% against the network alone.
 Re-measure with versus.yml (player claude-net, `--a-decks`) rather than guess.
+
+Ideas and tests (site/ideas.json, page Computer → Ideas and tests): the shared memory of everything tried for the computers and decks,
+with numbers and dates. Keep it up to date: add each new idea or test, add results with their date, set `next` and `decide`.
+Paul's rule (30 Dec 2026): don't conclude too early that a way doesn't work; an idea is only dropped on its `decide` date.

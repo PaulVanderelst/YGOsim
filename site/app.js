@@ -1973,7 +1973,7 @@ pages.jobs = async (app) => {
     let unkBest = null; for (const e of H) if (e.unknown_best) unkBest = e.unknown_best;
     $("#jhero").className = "chero";
     $("#jhero").innerHTML = `${best ? `<div class="cbest"><span class="clabel">The computer you play against</span><h2>Generation ${best.generation}</h2>
-        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}${unkBest ? `<span title="How often it wins with a deck whose cards it has never seen, against itself knowing them. 50% = no loss"><b>${pct(unkBest.self, 0)}</b> with unknown cards</span>` : ""}<span><b>${pubs.length}</b> better versions</span><span>${ago(when(best))}</span></div><a class="cstats small" href="#/stats">${ico("chart")} All statistics</a></div>` : ""}
+        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}${unkBest ? `<span title="How often it wins with a deck whose cards it has never seen, against itself knowing them. 50% = no loss"><b>${pct(unkBest.self, 0)}</b> with unknown cards</span>` : ""}<span><b>${pubs.length}</b> better versions</span><span>${ago(when(best))}</span></div><a class="cstats small" href="#/stats">${ico("chart")} All statistics</a> <a class="cstats small" href="#/ideas">${ico("bulb")} Ideas and tests</a></div>` : ""}
       <div class="ctrain jhero ${cls}"><h3><span class="jdot"></span>${title}</h3>${text ? `<p>${text}</p>` : ""}${prog}</div>`;
     // ---- generations: wins against the old player per generation (left) and the latest contest of approaches (right)
     const NAMES = { "self-play": ["Self-play", "machines playing themselves"], together: ["All together", "every machine averaged"], lessons: ["With lessons", "all, plus the lessons"] };
@@ -2016,7 +2016,7 @@ pages.jobs = async (app) => {
         <div class="jstats">${games ? `<div class="jstat"><b>${games >= 1e6 ? (games / 1e6).toFixed(1) + "M" : Math.round(games / 1e3) + "k"}</b><span>training duels played</span></div>
           <div class="jstat"><b>${Math.round(years).toLocaleString("en-GB")}</b><span>years of non-stop play for one person</span></div>` : ""}
           ${dk.length ? `<div class="jstat"><b>${nm(dk[0][0])}</b><span>the deck it plays best</span></div><div class="jstat"><b>${nm(dk[dk.length - 1][0])}</b><span>the deck it plays worst</span></div>` : ""}</div>
-        <p class="lstats-link"><a class="btn" href="#/stats">${ico("chart")} All statistics</a></p></div>`;
+        <p class="lstats-link"><a class="btn" href="#/stats">${ico("chart")} All statistics</a> <a class="btn" href="#/ideas">${ico("bulb")} Ideas and tests</a></p></div>`;
     }
     // ---- other jobs running now
     const others = active.filter(x => x !== loop && x !== waits);
@@ -2115,6 +2115,36 @@ pages.stats = async (app) => {
     <details class="panel section"><summary><b>All ${N} generations</b></summary><div class="lscroll"><table><thead><tr><th>#</th><th>Finished</th><th class="num">Duels</th><th>Approach</th><th class="num">vs best</th><th>Result</th></tr></thead><tbody>${[...G].reverse().map(({ e, p, sum }) => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${p ? short(sum.games) : "–"}</td><td>${e.chosen ? chName(e.chosen) : '<span class="muted">–</span>'}</td><td class="num">${pct(e.vs_published, 1)}</td><td>${outcome(e)}</td></tr>`).join("")}</tbody></table></div></details>`;
 };
 pages.computer = (app, arg, params) => pages.jobs(app, arg, params);
+// Ideas and tests (site/ideas.json): what was tried for the computers and decks, the numbers, and when we decide. A shared memory
+// for the next changes to the learning, and Paul's way to follow them. Nothing is dropped on one test: it waits for its "decide" date.
+pages.ideas = async (app) => {
+  const j = await fetch("ideas.json" + (BUILD === "dev" ? "" : "?v=" + BUILD), { cache: "no-store" }).then(r => r.json()).catch(() => null);
+  if (!j) { app.innerHTML = '<div class="notice">The list of ideas could not be read.</div>'; return; }
+  const ST = { running: ["In use", "run"], testing: ["Being tested", "test"], waiting: ["Waiting for the learning", "wait"], retest: ["No gain yet, tested again", "re"],
+    idea: ["Idea", "idea"], kept: ["Kept", "kept"], dropped: ["Dropped", "drop"] };
+  const open = x => !["kept", "dropped"].includes(x.status);
+  const d = s => { if (!s) return ""; const [y, m, dd] = s.split("-").map(Number); return new Date(y, m - 1, dd || 1).toLocaleDateString(undefined, dd ? { day: "numeric", month: "short", year: "numeric" } : { month: "short", year: "numeric" }); };
+  const today = new Date().toISOString().slice(0, 10);
+  const soon = x => x.next || x.decide || "9999";
+  const list = [...j.ideas].sort((a, b) => open(b) - open(a) || soon(a).localeCompare(soon(b)));
+  const areas = [...new Set(list.map(x => x.area))];
+  let area = LS.get("ideas.area", "all"); if (area !== "all" && !areas.includes(area)) area = "all";
+  const draw = () => {
+    const shown = list.filter(x => area === "all" || x.area === area);
+    const upcoming = list.filter(x => open(x) && (x.next || x.decide)).map(x => x.next && x.next >= today ? x.next : x.decide).filter(Boolean).sort()[0];
+    app.innerHTML = `<p class="small"><a href="#/computer">‹ Computer</a></p>
+      <div class="head"><div><h1>Ideas and tests</h1><div class="muted">Everything tried to make the computers and decks stronger, with the numbers and the date we decide. No idea is dropped on a single test.${upcoming ? ` Next check: <b>${d(upcoming)}</b>.` : ""}</div></div></div>
+      <div class="seg ideaseg" role="group" aria-label="Area">${["all", ...areas].map(a => `<button type="button" data-a="${esc(a)}" aria-pressed="${a === area}">${a === "all" ? "All" : esc(a)}</button>`).join("")}</div>
+      <div class="ideas">${shown.map(x => { const [lab, cls] = ST[x.status] || [x.status, "idea"]; const late = open(x) && x.decide && x.decide < today;
+        return `<article class="panel idea ${open(x) ? "" : "closed"}"><div class="ihead"><span class="ist ${cls}">${lab}</span><span class="small muted">${esc(x.area)}</span></div>
+          <h3>${esc(x.title)}</h3><p class="small">${esc(x.what)}</p>
+          ${x.results.length ? `<ul class="ires">${x.results.map(r => `<li><span class="muted">${d(r.date)}</span> ${esc(r.text)}</li>`).join("")}</ul>` : ""}
+          ${x.decision ? `<p class="idec"><b>${x.status === "dropped" ? "Why dropped" : "Decision"}:</b> ${esc(x.decision)}</p>` : ""}
+          <div class="idates small">${x.started ? `<span>Started <b>${d(x.started)}</b></span>` : ""}${open(x) && x.next ? `<span>Next check <b>${d(x.next)}</b></span>` : ""}${open(x) && x.decide ? `<span class="${late ? "neg" : ""}">Decide by <b>${d(x.decide)}</b>${late ? " (overdue)" : ""}</span>` : ""}</div></article>`; }).join("")}</div>`;
+    $$("[data-a]", app).forEach(b => b.onclick = () => { area = b.dataset.a; LS.set("ideas.area", area); draw(); });
+  };
+  draw();
+};
 pages.training = (app, arg, params) => pages.jobs(app, arg, params);  // old links: deck training is gone, the learning loop is on the Computer page
 
 // How well the computer plays decks whose cards it has never seen (scripts/unknown.py): per generation, and really new decks
