@@ -49,6 +49,7 @@ for x in fresh_decks: print("new deck %s, never trained on: %.1f%% of %d games a
 #   self-play : average of the machines that played against themselves and the league
 #   way NAME  : only the self-play machines that learned with these settings (scripts/ways.py)
 #   together  : average of every machine (self-play and lesson machines)
+#   lines     : "self-play" (or "together"), then trained on the choices of whole turns that held up (role "lines", this generation and the 3 before)
 #   lessons   : "together", then trained on the lessons the thinking machines wrote (this generation and the 3 before)
 # Each is tried against the best network; the winner is then measured properly on other games.
 cands = {}
@@ -63,6 +64,22 @@ if lessons:
         m = re.search(r"learned from (\d+) lessons", out); n_lessons = int(m.group(1)) if m else None
         cands["lessons"] = "/tmp/c-lessons.bin"
     except Exception as e: print("lessons not used:", e)
+lines = sorted(glob.glob(parts + "/lines-*.les")); older_lines = sorted(glob.glob("old/*/lines-*.les")); line_stats = None
+if lines:
+    base = cands.get("self-play") or cands["together"]
+    try:
+        t = {}
+        for f in glob.glob(parts + "/lines-*.json"):
+            for k, v in json.load(open(f)).items(): t[k] = t.get(k, 0) + v
+        # policy only: the found win rates are too optimistic (they were chosen for being high), so the judgement of positions learns nothing here
+        out = learn("fit", "--in", base, "--out", "/tmp/c-lines.bin", "--lessons", ",".join(older_lines + lines), "--epochs", "2", "--lr", "0.0001", "--value-weight", "0", "--seed", str(gen)); print(out)
+        m = re.search(r"learned from (\d+) lessons", out)
+        if m:
+            learn("eval", "--in", "/tmp/c-lines.bin", "--against", base, "--games", "40", "--mirror", "1", "--seed", str(gen + 900), "--json", "/tmp/l.json"); j = json.load(open("/tmp/l.json"))
+            line_stats = {"turns": t.get("turns", 0), "lines": t.get("lines", 0), "lessons": int(m.group(1)), "gain": round(t.get("gain", 0) / max(1, t.get("controlled", 0)), 4), "controlled": t.get("controlled", 0), "vs_base": round(j["wins"] / j["games"], 4), "vs_games": j["games"]}
+            cands["lines"] = "/tmp/c-lines.bin"
+            print("whole turns: %d good lines of %d turns; measured again %d of them: %+.1f points; the network after learning from them against the one before: %.1f%% of %d games" % (line_stats["lines"], line_stats["turns"], line_stats["controlled"], 100 * line_stats["gain"], 100 * line_stats["vs_base"], line_stats["vs_games"]))
+    except Exception as e: print("lines not used:", e)
 def against_best(f, n, seed):
     learn("eval", "--in", f, "--against", best_net, "--games", str(n), "--mirror", "1", "--seed", str(seed), "--json", "/tmp/c.json")
     j = json.load(open("/tmp/c.json")); return j["wins"] / j["games"], j["games"]
@@ -134,6 +151,7 @@ if "expert" in roles and "league" in roles:
 entry = {"generation": gen, "time": time.strftime("%Y-%m-%d %H:%M"), "machines": len(files), "roles": {k: len(v) for k, v in roles.items()},
          "vs_rules": round(w / n, 4), "games": n, "expert_vs_league": compare, "decks": decks, "chosen": chosen}
 if practice: entry["practice"] = practice
+if line_stats: entry["lines"] = line_stats
 if screen: entry["candidates"] = screen
 if way_scores: entry["ways"] = way_scores
 if way_note: entry["way_change"] = way_note

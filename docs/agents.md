@@ -778,8 +778,17 @@ fixed engine (normal play wins 50.9%, the network expected 51.1%). Points of win
 - Remembering the line of the **next** turn hurts: other draws and the opponent's answer make it outdated (only 20% of its steps could be followed).
 - A whole **turn** as one line is worth remembering when it holds up in the check. The check itself promises +7.9 on average, of which +1.7 is real, so
   its number must never be used as the lesson's size, only to choose. The limits of 10 and 20 points were looked at afterwards, not fixed beforehand.
-- Whether the network can learn from such lines is not tested yet.
 - After the engine fix: search (20 play-outs) against the network alone 50.0% of 148 duels, with the old engine 54.5% of 133 (+/- 8 each): no visible difference.
+
+**Lessons from whole turns, in the loop since 30 Dec (Paul agreed): role `lines`, 3 machines instead of the 3 `expert` machines** (`learn lines`, runner/plans.h):
+- At the start of a turn 32 play-outs look for a line of this turn only; the best 5 are played 16 times; a line that wins 10+ points more than normal play gets a second
+  check of 32 games with fresh luck and is kept only if it wins 10+ points more there too. 8% of the turns give one (79 of 990). A quarter of them is measured
+  a third time: +18.6 points (21 lines) in the first 40 minutes on 2 cores. The checks promised +25.1.
+- The lesson: at every choice of the line, the network's own opinion moved 70% towards the line's choice. Only the choices are learned (`fit --value-weight 0`): the
+  win rates found are too optimistic. The merge step trains the self-play average on the lines of this and the 3 generations before; "lines" is one of the candidates.
+- history.json `lines`: turns, lines, gain (third measurement), and `vs_base`: the network after learning from the lines against the same network before (2,000+ games per
+  generation). That number, added up over about 20 generations, decides: not clearly above 50% = back to `expert` or to self-play.
+- First local try, far too few lessons (708): no harm (50.1% and 50.4% of 2,360 games), gap on lines kept apart 0.167 -> 0.163 at best.
 
 **30 Dec: Naturia.** Net player, 40 games against each deck (branch deck-trials-rb): Naturia 63.7% / 62.0% (two seeds); with 3 Solemn
 Strike and Fiendish Chain for 2 Storming Mirror Force 63.9% (same); Marron for Gigantes 61.6%; Lonefire Blossom for Myrmeleo with

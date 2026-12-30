@@ -130,7 +130,7 @@ jobs:
           scripts/selfplay.sh save state
           scripts/selfplay.sh publish state
           if [ -f state/publish.bin ]; then gh workflow run pages.yml --ref main || true; fi
-          mkdir -p "old/g${{ steps.gen.outputs.g }}"; cp parts/lessons-*.les "old/g${{ steps.gen.outputs.g }}/" 2>/dev/null || true
+          mkdir -p "old/g${{ steps.gen.outputs.g }}"; cp parts/lessons-*.les parts/lines-*.les "old/g${{ steps.gen.outputs.g }}/" 2>/dev/null || true
       - uses: actions/cache/save@v4
         if: ${{ hashFiles(format('old/g{0}/*.les', steps.gen.outputs.g)) != '' }}
         continue-on-error: true

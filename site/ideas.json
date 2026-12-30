@@ -39,19 +39,115 @@
       "area": "Learning computer",
       "title": "Learn from the thinking player's choices (expert lessons)",
       "what": "The network copies the choices of the look-ahead player.",
-      "status": "running",
+      "status": "waiting",
       "started": "2026-12",
       "results": [
         {
           "date": "2026-12-26",
           "text": "Used alone, the lessons made it worse (the loop stalled). Now one of the competing candidates: it is only kept in a generation where it does better."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "Paused: the 3 lesson machines look for full turns now (agreed with Paul). The lessons were also made with the look-ahead bug (see Look-ahead bug fixed), so they deserve a new try."
         }
       ],
       "next": "2027-01-02",
       "decide": "2027-01-16",
       "decision": "",
       "short": "Learn from the thinking player",
-      "now": "Alone it made things worse; now only used when it helps."
+      "now": "Paused since 30 Dec for the full-turn lessons. May deserve a new try, now that the look-ahead is fixed."
+    },
+    {
+      "id": "full-turns",
+      "area": "Learning computer",
+      "title": "Learn from strong full turns",
+      "what": "At the start of a turn the computer tries 32 lines for that whole turn. A line that clearly beats its normal play, also when played again with other draws and hidden cards, becomes a lesson. 3 of the 18 machines (role lines).",
+      "status": "running",
+      "started": "2026-12-30",
+      "results": [
+        {
+          "date": "2026-12-30",
+          "text": "639 positions: the best line found wins 1.7 points more than normal play on average, 4.7 points when it was 10+ points better in the check."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "Lines that pass two checks: about 1 turn in 12. Measured once more with fresh luck they win 18.6 points more (21 lines)."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "First try to learn from only 708 lessons: 50.1% and 50.4% against the network before, no difference. Too few lessons to say."
+        }
+      ],
+      "next": "2026-12-31",
+      "decide": "2027-01-02",
+      "decision": "",
+      "short": "Learn from strong full turns",
+      "now": "Just started on 3 machines. The number to watch: the network with these lessons against the same network without them."
+    },
+    {
+      "id": "two-turns",
+      "area": "Learning computer",
+      "title": "Remember a plan for two turns",
+      "what": "Paul's idea, as in chess: remember a good line over several turns and follow it again.",
+      "status": "retest",
+      "started": "2026-12-30",
+      "results": [
+        {
+          "date": "2026-12-30",
+          "text": "Following the plan in the next turn as well costs 0.9 points (+/- 0.3): other draws and the opponent's answer make it outdated, only 20% of its steps could be played."
+        }
+      ],
+      "next": "2027-02-02",
+      "decide": "2027-02-02",
+      "decision": "",
+      "short": "Remember plans over two turns",
+      "now": "Made it a little worse. One full turn does work, that is being tried now."
+    },
+    {
+      "id": "practice-cards",
+      "area": "Learning computer",
+      "title": "Practise with generated decks, to play any deck",
+      "what": "5 of the 18 machines play decks put together by the computer from all cards of the format, always as unknown cards. Judged on 17 real decks whose lists are never practised.",
+      "status": "running",
+      "started": "2026-12-29",
+      "results": [
+        {
+          "date": "2026-12-30",
+          "text": "First version, without the cards of those 17 decks: 28.6% after 26 rounds, 29.7% before. Stopped: it learned card by card."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "Second version, with every card: 33.1% and 33.4% after the first two rounds, 32.3% before (+/- 3)."
+        }
+      ],
+      "next": "2026-12-31",
+      "decide": "2027-01-02",
+      "decision": "",
+      "short": "Practise with every card",
+      "now": "Second version running since 30 Dec. Too early to say."
+    },
+    {
+      "id": "lookahead-fix",
+      "area": "Learning computer",
+      "title": "Look-ahead: hidden cards dealt correctly",
+      "what": "When the computer thinks ahead it deals the opponent's hidden cards again. Those cards kept the effects of their old place, so it judged its own position far too low.",
+      "status": "kept",
+      "started": "2026-12-30",
+      "results": [
+        {
+          "date": "2026-12-30",
+          "text": "Same positions: 34% with the bug, 48% after the fix, 49% in reality."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "Thinking against the network alone: 50.0% of 148 duels with the fix, 54.5% of 133 before (+/- 8): no visible difference."
+        }
+      ],
+      "next": "",
+      "decide": "2026-12-30",
+      "decision": "Fixed in the engine for every thinking player.",
+      "short": "Look-ahead bug fixed",
+      "now": "Fixed. Older tests of thinking players should be measured again."
     },
     {
       "id": "books",
@@ -83,6 +179,10 @@
         {
           "date": "2026-12-26",
           "text": "Search against the network alone: 59% with 20 play-outs and 59% with 60. No gain at that strength."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "The numbers above were measured before the look-ahead fix of 30 Dec (10:16): measure again."
         }
       ],
       "next": "2027-02-02",
@@ -156,6 +256,10 @@
         {
           "date": "2026-12-30",
           "text": "Same test again for the current version: 56.2% (the network it plays against got stronger)."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "The numbers above were measured before the look-ahead fix of 30 Dec (10:16): measure again."
         }
       ],
       "next": "2027-02-02",
@@ -194,6 +298,10 @@
         {
           "date": "2026-12-30",
           "text": "At least 3% (current) 56.2% of 1,775 games; at least 1% 58.0% of 1,221; every move 44.2% of 296 (much worse)."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "The numbers above were measured before the look-ahead fix of 30 Dec (10:16): measure again."
         }
       ],
       "next": "2027-01-05",

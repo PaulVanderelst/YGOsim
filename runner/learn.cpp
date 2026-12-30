@@ -451,8 +451,12 @@ static int fit_mode(Net& net, Args& a, const Num& num, int threads, uint64_t see
 	if (buf.size() < 256) { printf("only %zu lessons: nothing learned\n", buf.size()); net.save_file(a["out"], false); return 0; }
 	size_t mb = (size_t)num("minibatch", 256); int steps = std::max(1, (int)(num("epochs", 4) * (double)buf.size() / (double)mb));
 	Adam opt; std::mt19937_64 rng(seed * 991 + 1);
+	std::deque<Lesson> held; if (num("held", 0) > 0) { size_t h = (size_t)(num("held", 0) * (double)buf.size()); while (held.size() < h) { held.push_back(std::move(buf.back())); buf.pop_back(); } }   // the last lessons: other duels, never learned from
+	auto gap = [&] { double s = 0; Net::Cache c; for (auto& L : held) { net.forward(L.s, L.opts, c); double top = -1e30, z = 0; size_t m = L.opts.size(); for (size_t i = 0; i < m; i++) top = std::max(top, (double)c.logit[i]); for (size_t i = 0; i < m; i++) z += std::exp(c.logit[i] - top); for (size_t i = 0; i < m; i++) if (L.pi[i] > 1e-6f) s += L.pi[i] * (std::log(L.pi[i]) - (c.logit[i] - top - std::log(z))); } return s / (double)std::max<size_t>(1, held.size()); };
+	if (!held.empty()) printf("lesson gap on %zu lessons kept apart: %.4f before", held.size(), gap());
 	double kl = 0, vl = 0; long n = 0;
 	fit_lessons(net, opt, buf, threads, steps, mb, (float)num("lr", 3e-4), (float)num("value-weight", 1.0), rng, kl, vl, n);
+	if (!held.empty()) printf(", %.4f after\n", gap());
 	net.save_file(a["out"], false);
 	printf("learned from %zu lessons (%d steps): lesson gap %.4f, value error %.3f\n", buf.size(), steps, kl / (double)std::max(1L, n), vl / (double)std::max(1L, n));
 	return 0;
@@ -649,6 +653,41 @@ static int plans_mode(Net& net, Args& a, const Num& num, const std::vector<int>&
 	return 0;
 }
 
+// ---------------------------------------------------------------- mode "lines": lessons from whole turns that hold up (runner/plans.h)
+static int lines_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, int threads, uint64_t seed) {
+	g_plan.share = num("share", 0.3); g_plan.temp = num("temp", 1.0); g_plan.scouts = (int)num("scouts", 32); g_plan.keep = (int)num("keep", 5); g_plan.check = (int)num("check", 16);
+	g_plan.confirm = (int)num("confirm", 32); g_plan.least = num("least", 0.1); g_plan.control = num("control", 0.25); g_plan.push = num("push", 0.7); g_plan.horizon = (int)num("horizon", 1);
+	g_search.net = &net; g_search.fair = true; g_game_seconds = 1e6; g_write_lessons = save_lessons; g_read_lessons = load_lessons;
+	bl::Belief belief; if (a.count("belief") && belief.load_file(a["belief"])) belief.add_cards(codes);   // not used yet: every hidden card equally likely, as in the test of 30 Dec
+	double minutes = num("minutes", 10); auto t0 = std::chrono::steady_clock::now();
+	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
+	g_plan.until = t0 + std::chrono::milliseconds((long)(minutes * 60000));
+	std::string out = a.count("out") ? a["out"] : "lines.les"; std::vector<pid_t> kids;
+	for (int k = 0; k < threads; k++) {   // one process per core: the play-outs copy the whole program
+		fflush(nullptr); pid_t pid = fork(); if (pid) { kids.push_back(pid); continue; }
+		alarm((unsigned)(minutes * 60 + 240)); std::deque<Lesson> L; LineCounts n; long games = 0; std::string part = out + "." + std::to_string(k);
+		auto save = [&] { save_lessons(part + ".tmp", net, L); std::rename((part + ".tmp").c_str(), part.c_str()); FILE* f = fopen((part + ".n").c_str(), "w"); if (f) { fprintf(f, "%ld %ld %ld %ld %ld %ld %.4f %.4f\n", games, n.positions, n.promising, n.kept, n.controlled, n.lessons, n.gain, n.promise); fclose(f); } };
+		for (uint64_t g = 0; secs() < minutes * 60; g++) {
+			uint64_t x = seed * 1000003ULL + (uint64_t)k * 100000007ULL + g * 7919ULL; Seat st[2];
+			st[0].deck = all[(size_t)(splitmix(x) % all.size())]; st[1].deck = all[(size_t)(splitmix(x) % all.size())];
+			for (int p = 0; p < 2; p++) { st[p].net = &net; st[p].make = [&, p](uint64_t sd) -> std::unique_ptr<HeuristicAgent> {
+				auto t = std::make_unique<LineMaker>(sd, &net, g_brains[(size_t)st[p].deck]); t->temperature = 0.3;   // some variety in the duels
+				t->brains[0] = &g_brains[(size_t)st[0].deck]; t->brains[1] = &g_brains[(size_t)st[1].deck]; t->n_ = &n; t->lessons = &L; t->tmp = part + ".line"; return t; }; }
+			if (play(st, splitmix(x)) >= 0) games++;
+			save();
+		}
+		_exit(0);
+	}
+	for (pid_t p : kids) waitpid(p, nullptr, 0);
+	std::deque<Lesson> every; long t[6] = {0}; double gain = 0, promise = 0;
+	for (int k = 0; k < threads; k++) { std::string part = out + "." + std::to_string(k); load_lessons(part, net, every); if (FILE* f = fopen((part + ".n").c_str(), "r")) { long q[6]; double u, w; if (fscanf(f, "%ld %ld %ld %ld %ld %ld %lf %lf", q, q + 1, q + 2, q + 3, q + 4, q + 5, &u, &w) == 8) { for (int i = 0; i < 6; i++) t[i] += q[i]; gain += u; promise += w; } fclose(f); } for (const char* e : {"", ".n", ".tmp", ".line"}) std::remove((part + e).c_str()); }
+	save_lessons(out, net, every);
+	printf("%5.1f min  games %ld  lessons %ld\n", secs() / 60, t[0], (long)every.size());
+	printf("done: %ld games, %ld lessons from %ld lines (%ld turns looked at, %ld promising); measured again %ld lines: %+.1f points (promised %+.1f)\n", t[0], (long)every.size(), t[3], t[1], t[2], t[4], 100 * gain / std::max(1L, t[4]), 100 * promise / std::max(1L, t[3]));
+	if (a.count("json")) std::ofstream(a["json"]) << "{\"games\":" << t[0] << ",\"turns\":" << t[1] << ",\"promising\":" << t[2] << ",\"lines\":" << t[3] << ",\"lessons\":" << every.size() << ",\"controlled\":" << t[4] << ",\"gain\":" << gain << ",\"promise\":" << promise << "}\n";
+	return 0;
+}
+
 // ---------------------------------------------------------------- mode "belief": learn to guess the opponent's hidden cards
 // Fast games (network on both sides); at some questions the situation is kept with the true hidden cards of the opponent.
 static int belief_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, int threads, uint64_t seed) {
@@ -737,7 +776,7 @@ int main(int argc, char** argv) {
 	std::map<std::string, std::string> a; std::vector<std::string> files;
 	for (int i = 2; i < argc; i++) { std::string k = argv[i]; if (k.rfind("--", 0) == 0 && i + 1 < argc) a[k.substr(2)] = argv[++i]; else files.push_back(k); }
 	auto num = [&](const char* k, double d) { return a.count(k) ? std::atof(a[k].c_str()) : d; };
-	if (mode != "train" && mode != "eval" && mode != "average" && mode != "graft" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit" && mode != "truth" && mode != "plans" && mode != "readlab" && mode != "versus") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
+	if (mode != "train" && mode != "eval" && mode != "average" && mode != "graft" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit" && mode != "truth" && mode != "plans" && mode != "lines" && mode != "readlab" && mode != "versus") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
 	g_log_limit = 0;
 	for (auto& f : fs::directory_iterator(a.count("cdb") ? a["cdb"] : "vendor/cdb")) if (f.path().extension() == ".cdb") load_cards(f.path().string());
 	if (mode == "average") {
@@ -828,6 +867,7 @@ int main(int argc, char** argv) {
 	}
 	if (mode == "expert") return expert_mode(net, a, num, codes, all, threads, seed);
 	if (mode == "fit") return fit_mode(net, a, num, threads, seed);
+	if (mode == "lines") return lines_mode(net, a, num, codes, all, threads, seed);
 	if (mode == "plans") return plans_mode(net, a, num, all, threads, seed);
 	if (mode == "truth") return truth_mode(net, a, num, all, threads, seed);
 	if (mode == "versus") return versus_mode(net, a, num, codes, all, seed);
