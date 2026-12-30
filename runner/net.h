@@ -817,7 +817,8 @@ struct NetAgent : HeuristicAgent {
 	explicit NetAgent(uint64_t s, const nn::Net* n, Brain b = Brain()) : HeuristicAgent(s, std::move(b)), net(n) {}
 	const char* name() const override { return "net"; }
 
-	size_t choose_option(const std::vector<float>& logit, const std::vector<char>& out, float& logp) {
+	const NetQuestion* asked = nullptr;        // the question choose_option is about
+	virtual size_t choose_option(const std::vector<float>& logit, const std::vector<char>& out, float& logp) {
 		double best = -1e30;
 		for (size_t i = 0; i < logit.size(); i++) if (!out[i]) best = std::max(best, (double)logit[i]);
 		double sum = 0;
@@ -903,7 +904,7 @@ struct NetAgent : HeuristicAgent {
 				if (it != v.uses_this_turn[me].end() && it->second >= MAX_REPEAT) out[i + 1] = 1;
 			}
 		}
-		net->forward(q.s, q.opts, cache);
+		net->forward(q.s, q.opts, cache); asked = &q;
 		if (keep_last) { last_q = q; last_logit = cache.logit; last_out = out; last_value = cache.v; last_ok = true; }
 		size_t k = 1;
 		if (q.multi) { uint32_t c; std::memcpy(&c, &rule[4], 4); k = c; }

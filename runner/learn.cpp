@@ -18,6 +18,7 @@
 #include "truth.h"
 #include "expert.h"
 #include "claude.h"
+#include "plans.h"
 using namespace ygosim;
 using nn::Net; using nn::Decision;
 
@@ -621,6 +622,33 @@ static int truth_mode(Net& net, Args& a, const Num& num, const std::vector<int>&
 	return 0;
 }
 
+// ---------------------------------------------------------------- mode "plans": is it worth remembering lines of play? (plans.h)
+static int plans_mode(Net& net, Args& a, const Num& num, const std::vector<int>& all, int threads, uint64_t seed) {
+	g_plan.share = num("share", 0.2); g_plan.temp = num("temp", 1.0); g_plan.scouts = (int)num("scouts", 32); g_plan.keep = (int)num("keep", 5); g_plan.check = (int)num("check", 16); g_plan.per = (int)num("per", 64);
+	g_search.net = &net; g_search.fair = true; g_search.horizon = 1000; g_game_seconds = 1e6;
+	double minutes = num("minutes", 10); auto t0 = std::chrono::steady_clock::now();
+	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
+	std::vector<pid_t> kids; std::string out = a.count("out") ? a["out"] : "plans";
+	for (int k = 0; k < threads; k++) {   // one process per core: the play-outs copy the whole program
+		fflush(nullptr); pid_t pid = fork();
+		if (pid) { kids.push_back(pid); continue; }
+		FILE* f = fopen((out + "." + std::to_string(k)).c_str(), "w"); alarm((unsigned)(minutes * 60 + 120));
+		for (uint64_t g = 0; secs() < minutes * 60; g++) {
+			uint64_t x = seed * 1000003ULL + (uint64_t)k * 100000007ULL + g * 7919ULL, id = x; Seat st[2];
+			for (int p = 0; p < 2; p++) st[p].deck = all[(size_t)(splitmix(x) % all.size())];
+			for (int p = 0; p < 2; p++) { st[p].net = &net; st[p].make = [&, p](uint64_t sd) -> std::unique_ptr<HeuristicAgent> {
+				auto t = std::make_unique<PlanTester>(sd, &net, g_brains[(size_t)st[p].deck]); t->temperature = 0;
+				t->brains[0] = &g_brains[(size_t)st[0].deck]; t->brains[1] = &g_brains[(size_t)st[1].deck];
+				t->out = f; t->game = id;
+				t->deck = g_decks[(size_t)st[p].deck].name; t->against = g_decks[(size_t)st[1 - p].deck].name; return t; }; }
+			play(st, splitmix(x));
+		}
+		fclose(f); _exit(0);
+	}
+	for (pid_t p : kids) waitpid(p, nullptr, 0);
+	return 0;
+}
+
 // ---------------------------------------------------------------- mode "belief": learn to guess the opponent's hidden cards
 // Fast games (network on both sides); at some questions the situation is kept with the true hidden cards of the opponent.
 static int belief_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, int threads, uint64_t seed) {
@@ -709,7 +737,7 @@ int main(int argc, char** argv) {
 	std::map<std::string, std::string> a; std::vector<std::string> files;
 	for (int i = 2; i < argc; i++) { std::string k = argv[i]; if (k.rfind("--", 0) == 0 && i + 1 < argc) a[k.substr(2)] = argv[++i]; else files.push_back(k); }
 	auto num = [&](const char* k, double d) { return a.count(k) ? std::atof(a[k].c_str()) : d; };
-	if (mode != "train" && mode != "eval" && mode != "average" && mode != "graft" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit" && mode != "truth" && mode != "readlab" && mode != "versus") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
+	if (mode != "train" && mode != "eval" && mode != "average" && mode != "graft" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit" && mode != "truth" && mode != "plans" && mode != "readlab" && mode != "versus") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
 	g_log_limit = 0;
 	for (auto& f : fs::directory_iterator(a.count("cdb") ? a["cdb"] : "vendor/cdb")) if (f.path().extension() == ".cdb") load_cards(f.path().string());
 	if (mode == "average") {
@@ -800,6 +828,7 @@ int main(int argc, char** argv) {
 	}
 	if (mode == "expert") return expert_mode(net, a, num, codes, all, threads, seed);
 	if (mode == "fit") return fit_mode(net, a, num, threads, seed);
+	if (mode == "plans") return plans_mode(net, a, num, all, threads, seed);
 	if (mode == "truth") return truth_mode(net, a, num, all, threads, seed);
 	if (mode == "versus") return versus_mode(net, a, num, codes, all, seed);
 	if (mode == "belief") return belief_mode(net, a, num, codes, all, threads, seed);
