@@ -556,6 +556,7 @@ static int versus_mode(Net& net, Args& a, const Num& num, const std::vector<uint
 	}
 	if (a["a"] == "claude-net") {  // Claude's computer, hybrid: the network plays the play-outs and picks the options to try; the score mixes Claude's judge and the network's
 		g_judge_hook = claude_value; g_judge_mix = num("mix", 0.5); g_search.horizon = (int)num("horizon", 1);
+		if (a.count("min-prob")) g_search.min_prob = num("min-prob", 0.03);   // options the network finds less plausible than this are not tried
 		if (a.count("claude-w")) g_claude.set(a["claude-w"]);
 		printf("player A: Claude's computer, hybrid (%.0f%% Claude's judge, network play-outs, %d per option, horizon %d)\n", 100 * g_judge_mix, g_search.rollouts, g_search.horizon);
 		a["b"] = "net";

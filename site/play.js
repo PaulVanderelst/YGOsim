@@ -406,7 +406,7 @@ async function saveDuelLog(id, won, draw) {
 function duelLog(id, won, draw) {
   if (!S.cfg) return null;
   const text = h => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
-  const rec = { id, at: new Date().toISOString(), player: S.who, ...(S.match ? { match: S.match.games[0].id, game: S.match.games.length } : {}), me: S.me.name, ai: S.ai.name, result: draw ? "draw" : won ? "won" : "lost", agent: "think",
+  const rec = { id, at: new Date().toISOString(), player: S.who, ...(S.match ? { match: S.match.games[0].id, game: S.match.games.length } : {}), me: S.me.name, ai: S.ai.name, result: draw ? "draw" : won ? "won" : "lost", agent: S.claude ? "claude" : "think",
     rules: S.rules, turns: S.turn, cfg: S.cfg, resps: S.resps, log: S.log.map(text) };
   return { path: `results/duels/${id}.json`, text: JSON.stringify(rec) + "\n", message: `Duel log: ${S.me.name} vs ${S.ai.name}` };
 }
