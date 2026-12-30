@@ -5,11 +5,12 @@ practice_decks.py OUT_DIR [--n 240] [--seed 1]
 
 They are only used by the "practice" machines of the learning loop (`learn train --practice`), never shown or tested as decks. Each is
 built around a theme found in the card database: an archetype (with a second one now and then), or a monster type with an attribute. The
-other cards are the ones many of our own decks play. Only cards playable in the Personal format. The cards that belong to the reserved
-decks (tests/unknown-decks/reserved.txt) are left out: those decks stay an honest test of cards never practised.
+other cards are the ones many of our own decks play. Only cards playable in the Personal format. Since 30 Dec 2026 the cards of the reserved
+decks (tests/unknown-decks/reserved.txt) take part too, played as unknown cards (their list: OUT_DIR/reserved-cards.txt); the real lists of
+those decks never do. --leave-out: without those cards, as in the first trial.
 """
 import argparse, collections, glob, json, os, random, re, sqlite3
-ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--n", type=int, default=240); ap.add_argument("--seed", type=int, default=1); ap.add_argument("--cutoff", default="2016-01-01")
+ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--leave-out", action="store_true"); ap.add_argument("--n", type=int, default=240); ap.add_argument("--seed", type=int, default=1); ap.add_argument("--cutoff", default="2016-01-01")
 a = ap.parse_args(); rng = random.Random(a.seed)
 MONSTER, SPELL, TRAP, NORMAL, EFFECT, FUSION, RITUAL, TUNER, SYNCHRO, TOKEN, XYZ, PENDULUM, LINK = 1, 2, 4, 0x10, 0x20, 0x40, 0x80, 0x1000, 0x2000, 0x4000, 0x800000, 0x1000000, 0x4000000
 EXTRA = FUSION | SYNCHRO | XYZ | LINK
@@ -43,8 +44,9 @@ reserved = {l.strip() for l in open("tests/unknown-decks/reserved.txt") if l.str
 keep_out = set()
 for p in folders:
     if os.path.basename(p)[:-4] in reserved: _, m, e = read(p); keep_out |= {c for c in m + e if len(families[c]) <= 2}
-ok = [c for c, i in info.items() if (dates.get(str(c)) or "9999") < a.cutoff and limit(c) > 0 and c not in keep_out and (i["type"] & NORMAL or "c%d.lua" % c in scripts)]
+ok = [c for c, i in info.items() if (dates.get(str(c)) or "9999") < a.cutoff and limit(c) > 0 and not (a.leave_out and c in keep_out) and (i["type"] & NORMAL or "c%d.lua" % c in scripts)]
 staples = [c for c in ok if len(families[c]) >= 5]
+rare = [c for c in ok if 0 < len(families.get(c, ())) < 5 and not info[c]["type"] & EXTRA]   # played by a few of our own decks
 main_st = [c for c in staples if not info[c]["type"] & EXTRA]; extra_st = [c for c in staples if info[c]["type"] & EXTRA]
 themes = []
 by_set = collections.defaultdict(list)
@@ -71,6 +73,7 @@ def build():
     if sum(deck.values()) < 12: return None
     if any(T(c) & RITUAL for c in mine): fill(deck, [c for c in mine if T(c) & RITUAL], sum(deck.values()) + 5)
     own = [c for c in mine if T(c) & (SPELL | TRAP) and not T(c) & RITUAL]; fill(deck, own, sum(deck.values()) + rng.randint(7, 13))
+    fill(deck, rare, min(38, sum(deck.values()) + 4), 2)
     st = [c for c in main_st if c not in deck]; rng.shuffle(st); st.sort(key=lambda c: -len(families[c]) * rng.random())   # what many decks play, more likely
     for c in st:
         if sum(deck.values()) >= 40: break
@@ -87,4 +90,5 @@ while n < a.n and tries < a.n * 20:
     if not d: continue
     n += 1; used |= set(d[0]) | set(d[1])
     open(os.path.join(a.out, "practice-%03d.ydk" % n), "w").write("#family practice-%03d\n#main\n%s\n#extra\n%s\n!side\n" % (n, "\n".join(map(str, d[0])), "\n".join(map(str, d[1]))))
-print("%d practice decks, %d different cards (%d never in our own decks), %d archetypes and %d types to choose from" % (n, len(used), len([c for c in used if not families.get(c)]), len(themes), len(types)))
+if not a.leave_out: open(os.path.join(a.out, "reserved-cards.txt"), "w").write("\n".join(map(str, sorted(keep_out))) + "\n")
+print("%d practice decks, %d different cards of %d legal ones (%d never in our own decks), %d archetypes and %d types to choose from" % (n, len(used), len(ok), len([c for c in used if not families.get(c)]), len(themes), len(types)))

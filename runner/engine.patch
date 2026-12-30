@@ -75,7 +75,7 @@ index a172686..5d36c15 100644
  		return true;
  	luaL_checkstack(current_state, 2, nullptr);
 diff --git a/ocgapi.cpp b/ocgapi.cpp
-index 26dc09c..1660eb2 100644
+index 26dc09c..0522ae1 100644
 --- a/ocgapi.cpp
 +++ b/ocgapi.cpp
 @@ -7,11 +7,20 @@
@@ -135,7 +135,7 @@ index 26dc09c..1660eb2 100644
  	auto* pduel = static_cast<duel*>(ocg_duel);
  	pduel->buff.clear();
  	auto flag = OCG_DUEL_STATUS_END;
-@@ -133,10 +147,115 @@ void OCG_DuelSetResponse(OCG_Duel ocg_duel, const void* buffer, uint32_t length)
+@@ -133,10 +147,130 @@ void OCG_DuelSetResponse(OCG_Duel ocg_duel, const void* buffer, uint32_t length)
  }
  
  int OCG_LoadScript(OCG_Duel ocg_duel, const char* buffer, uint32_t length, const char* name) {
@@ -193,6 +193,15 @@ index 26dc09c..1660eb2 100644
 +			std::swap(pool[k], pool[pick]);
 +		}
 +	}
++	/* a card's effects are registered for the place where it is: take them out before it moves, put them in after (as remove_card/add_card do) */
++	auto lift = [](card* c) { c->cancel_field_effect(); };
++	auto drop = [](card* c) { c->apply_field_effect(); c->set_status(STATUS_EFFECT_ENABLED, FALSE); c->enable_field_effect(true); };
++	std::vector<card*> moved;
++	for(size_t k = 0; k < pool.size(); ++k)
++		if((pool[k]->current.location == LOCATION_HAND) != (k < hand_idx.size())) {
++			lift(pool[k]);
++			moved.push_back(pool[k]);
++		}
 +	auto hand_state = pl.list_hand[hand_idx[0]]->current;
 +	auto deck_state = pl.list_main[0]->current;
 +	for(size_t k = 0; k < hand_idx.size(); ++k) {
@@ -208,6 +217,8 @@ index 26dc09c..1660eb2 100644
 +	}
 +	pduel->game_field->reset_sequence(team, LOCATION_HAND);
 +	pduel->game_field->reset_sequence(team, LOCATION_DECK);
++	for(auto* c : moved)
++		drop(c);
 +	/* face-down cards on the field: swap each with a random deck card of the same kind */
 +	auto swap_in = [&](card_vector& zone, size_t slots, bool monsters) {
 +		for(size_t i = 0; i < slots && i < zone.size(); ++i) {
@@ -232,6 +243,8 @@ index 26dc09c..1660eb2 100644
 +				for(size_t q : cand) { x -= weight(pl.list_main[q], monsters ? 2 : 1); if(x <= 0) { j = q; break; } }
 +			}
 +			card* d = pl.list_main[j];
++			lift(c);
++			lift(d);
 +			zone[i] = d;
 +			pl.list_main[j] = c;
 +			std::swap(c->current.location, d->current.location);
@@ -241,6 +254,8 @@ index 26dc09c..1660eb2 100644
 +			std::swap(c->turnid, d->turnid);
 +			std::swap(c->fieldid, d->fieldid);
 +			std::swap(c->fieldid_r, d->fieldid_r);
++			drop(c);
++			drop(d);
 +		}
 +	};
 +	swap_in(pl.list_mzone, 5, true);

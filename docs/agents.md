@@ -127,6 +127,11 @@ trained). Against `search` opponents: 52 of 72 with the fast player, 11 of 12 wi
    from their deck, keeping the zone's "set this turn" status), so the look-ahead knows only what a human would know,
    apart from information a human would remember from earlier in the game (cards seen and returned to the deck).
    `--search-fair 0` turns re-dealing off (stronger but peeks; only for experiments).
+   **Bug fixed 30 Dec 2026: every look-ahead before that date was too pessimistic.** The re-deal moved cards between hand, deck and field without moving
+   the registration of their effects. Same positions (107-117, 16 play-outs each, network on both sides, to the end of the duel): the player to move won
+   34% with the re-deal, 49% without it; after the fix 48%. Worst in the first turns (21% instead of 50%). It touched everything that thinks with hidden
+   cards: the search player on the Play page, the lessons (expert), Claude's computer, the truth test, duels with `search`. Measurements of those
+   from before 30 Dec (search against network, lessons, Claude's computer, truth test) should be repeated before building on them.
 2. Rules and brains don't plan combos; search plans only as far as its horizon (2 turns by default) and only as well as
    the play-out player plays.
 3. The position score used when a play-out stops early is hand-written (life points, cards, ATK on the field).
@@ -739,7 +744,13 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
   practised card pool 48.9% -> 58.1%; generated decks around reserved archetypes 43.9% -> 47.1%; real reserved decks 31.5% -> 28.6%. So practising works for the cards
   practised, carries over little to other cards, and not to real decks. (The three rows start at different levels because the opponent knows different
   shares of the cards; compare within a row.)
-- The loop went back to the reader from before (scripts/selfplay.py), and the publishing rule's reference was measured again with it.
+- **Second trial, from 30 Dec (Paul agreed): practise every card of the format, 5 machines, about 20 generations.** The generated decks now also contain the cards of the
+  reserved decks (167; OUT_DIR/reserved-cards.txt), played as unknown cards and only when two generated decks meet; the real reserved lists are never
+  practised, neither by playing nor by the knowing side. It starts again from the reader from before (generation 211 had no practice machines, because of other tests, and
+  went back to it). `practice.all_cards` in history.json marks these generations;
+  `before` is still the 29.7% without any practice. The question is no longer "can it read a card it never saw" but "does it play a real new deck better when
+  it has practised the cards in generated decks". Same rule: not clearly higher after about 20 generations = stop. When it stops, the first generation without practice
+  machines goes back to the reader from before and measures the publishing rule's reference again (scripts/selfplay.py).
 - The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
 
 

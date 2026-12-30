@@ -100,14 +100,15 @@ def graft(reader): learn("graft", "--in", P("new.bin"), "--reader", reader, "--o
 if best_net and not os.path.exists(P("fixed.bin")): shutil.copy(best_net, P("fixed.bin"))
 try:
     if readers:
-        if "before" not in rstate: rstate["before"] = U.reserved(best_net, state)[0]
+        if "before" not in rstate: learn("graft", "--in", best_net, "--reader", P("fixed.bin"), "--out", "/tmp/unpractised.bin"); rstate["before"] = U.reserved("/tmp/unpractised.bin", state)[0]
         same_cards = [cards_of(f) for f in readers]; usual = max(set(same_cards), key=same_cards.count); readers = [f for f, k in zip(readers, same_cards) if k == usual]
         learn("average", "--out", P("reader.bin"), *readers); graft(P("reader.bin"))
-        s, n = U.reserved(P("new.bin"), state); practice = {"machines": len(readers), "reserved": s, "games": n, "before": rstate["before"]}
+        s, n = U.reserved(P("new.bin"), state); practice = {"machines": len(readers), "reserved": s, "games": n, "before": rstate["before"], "all_cards": True}   # all_cards: second trial (30 Dec), also the cards of the reserved decks
         print("practice: %.1f%% of %d games on the reserved decks (%.1f%% before the practice started)" % (100 * s, n, 100 * rstate["before"]))
         if s >= rstate.get("best", 0): rstate["best"] = s; shutil.copy(P("reader.bin"), P("reader-best.bin"))
         elif s < rstate["best"] - U.noise(n): practice["back"] = True; shutil.copy(P("reader-best.bin"), P("reader.bin")); graft(P("reader.bin")); print("clearly worse: back to the best card reader")
         json.dump(rstate, open(P("reader.json"), "w"))
+    elif os.path.exists(P("reader.bin")) and "practice" in json.load(open("learning.json")).get("roles", ""): graft(P("reader.bin"))   # only this round had no practice machines (shared with a heavy job)
     elif best_net:   # no practice: the card reader stays as it was before (30 Dec: the practised one was no better on the reserved decks)
         graft(P("fixed.bin"))
         if os.path.exists(P("reader.bin")):   # first generation after the practice: the publishing rule compares with the best network with that same reader
@@ -214,7 +215,7 @@ print("## Generation %d\n\nAgainst the rule-based player (same deck, %d games): 
 if "vs_published" in entry: print("\nAgainst the best network so far: %.1f%%" % (100 * entry["vs_published"]))
 if entry.get("rating"): print("\nRating: %.0f (best so far %.0f)" % (entry["rating"], rating["published"]))
 if entry.get("unknown"): u = entry["unknown"]; print("\nDecks with unknown cards: %.1f%% against itself with full knowledge (50%% = no loss), %.1f%% against the fixed network of 28 Dec (%d games each)%s" % (100 * u["self"], 100 * u["fixed"], u["games"], ". Not published: too low on unknown cards" if entry.get("held_back") else ""))
-if practice: print("\nCards it never practised (reserved decks): %.1f%% of %d games; %.1f%% before the practice" % (100 * practice["reserved"], practice["games"], 100 * practice["before"]))
+if practice: print("\nReserved decks (their cards are practised, their lists never): %.1f%% of %d games; %.1f%% before the practice" % (100 * practice["reserved"], practice["games"], 100 * practice["before"]))
 if entry.get("belief"): b = entry["belief"]; print("\nHidden-card guesser: error %.3f, equal chances %.3f" % (b.get("guess_error", 0), b.get("equal_chances_error", 0)))
 if entry["exploiters"]: print("\nWeakness hunters against the best network: " + ", ".join("%.0f%%" % (100 * v) for v in entry["exploiters"].values()))
 if way_note: print("\nLearning settings: " + way_note)

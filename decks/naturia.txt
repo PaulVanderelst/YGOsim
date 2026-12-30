@@ -17,9 +17,9 @@
 3 Dimensional Prison
 3 Mirror Force
 3 Storming Mirror Force
-2 Blazing Mirror Force
+2 Solemn Strike
 2 Bottomless Trap Hole
-1 Call of the Haunted
+1 Solemn Warning
 # extra
 2 Naturia Barkion
 2 Naturia Beast

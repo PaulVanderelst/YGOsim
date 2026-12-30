@@ -200,7 +200,7 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, match = null) {
   app.innerHTML = `<div class="duel">
     <div class="dfield"><div id="dopp" class="dside opp"></div><div id="dmid" class="dmid"></div><div id="dme" class="dside me"></div><div id="dhand" class="dhand"></div></div>
     <div class="dpanel"><div id="drev" class="drev" hidden aria-live="polite"></div><div id="dq" class="dq"><p class="muted">${match ? `Game ${match.games.length + 1} of the match · ${matchScore(match)}<br>` : ""}Starting… You face ${S.claude ? "Claude" : netGen ? `the computer's best player, generation ${netGen}` : "the computer"}.</p></div>
-      <div class="dtools"><button class="btn small" id="dauto" title="Let the computer answer this one for you" aria-label="Decide for me">${ico("bot")}<span class="lg"> Decide for me</span></button>
+      <div class="dtools"><button class="btn small" id="dhold" aria-pressed="false" title="Ask me at every chance to respond until the end of this turn">${ico("hand")}<span class="lg"> Hold</span></button><button class="btn small" id="dauto" title="Let the computer answer this one for you" aria-label="Decide for me">${ico("bot")}<span class="lg"> Decide for me</span></button>
         <button class="btn small" id="dmore" aria-label="More" aria-expanded="false">⋯</button>
         <div class="dctl"><button class="btn small" id="dack" title="Show the opponent's moves one by one, or all at once"></button>
           <button class="btn small" id="dlist" title="Also list the choices you can tap on the field"></button>
@@ -208,6 +208,10 @@ async function startDuel(app, me, ai, meFirst, rules, askAll, match = null) {
       <div id="dlog" class="dlog"></div></div></div>`;
   scrollTo(0, 0);
   $("#dauto").onclick = () => { if (S.q && !S.busy) { S.helped++; send("auto"); } };
+  // Hold: every chance to respond is asked until the end of the turn (to flip a trap at a phase change, chain to your own card...)
+  const holdBtn = $("#dhold"), showHold = () => { const on = S.hold === S.turn; holdBtn.setAttribute("aria-pressed", on); holdBtn.classList.toggle("primary", on); };
+  holdBtn.onclick = () => { S.hold = S.hold === S.turn ? null : S.turn; showHold(); toast(S.hold === S.turn ? "Holding: you're asked at every chance this turn" : "Hold off"); };
+  S.showHold = showHold;
   $("#dquit").onclick = () => { if (!S.ended && confirm("Surrender this duel? It counts as a loss.")) finish(1 - S.human, 0, true); };
   $("#dlogbtn").onclick = () => $(".duel").classList.toggle("showlog");
   $("#dlog").onclick = e => { if (!e.target.closest(".lc")) $(".duel").classList.remove("showlog"); };
@@ -263,7 +267,7 @@ async function onState(st) {
     noteRecent(f.e);
     for (const e of f.e) {
       logEvent(e);
-      if (e.t === "turn") { S.turn = e.n; S.tp = e.p; }
+      if (e.t === "turn") { S.turn = e.n; S.tp = e.p; if (S.showHold) S.showHold(); }
       if (e.t === "phase") S.phase = e.ph;
     }
     S.board = f.b;
@@ -723,7 +727,7 @@ function askOptions(title, opts, extraButtons = [], sub = "", listAll = false) {
 }
 // A question where you pick cards from a list
 function askCards(title, cands, o) {
-  const picked = new Set(), touch = matchMedia("(pointer: coarse)").matches;
+  const picked = new Set();
   let last = null; // the card picked last: its name is shown
   const keyOf = fieldKey;
   const valid = () => o.valid ? o.valid([...picked]) : picked.size >= o.min && picked.size <= o.max;
@@ -731,26 +735,29 @@ function askCards(title, cands, o) {
     S.opts = null;
     setQ(`<div class="qt">${title}</div><div class="muted small qsub">${o.sub ? o.sub([...picked]) : `Choose ${o.min === o.max ? o.min : o.min + "–" + o.max}`}${last !== null && picked.has(last) && cands[last].code ? ` · <b>${esc(cname(cands[last].code))}</b>` : ""}</div>
       <div class="cpick ${new Set(cands.map(c => where(c) + (c.extra || ""))).size > 1 ? "mixed" : ""}">${cands.map((c, i) => `<div class="cp ${picked.has(i) ? "on" : ""}" data-c="${i}" ${keyOf(c) ? "data-onfield" : ""}>${c.code && !secret(c) ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}${c.extra ? " · " + esc(c.extra) : ""}</small></div>`).join("")}</div>
-      <div class="row qbtns"><button class="btn primary" id="qok" ${valid() ? "" : "disabled"}>Confirm${o.max > 1 ? ` (${picked.size})` : ""}</button>${o.cancel ? '<button class="btn" id="qcancel">Cancel</button>' : ""}</div>`, {
+      <div class="row qbtns"><button class="btn primary" id="qok" ${valid() ? "" : "disabled"}>Confirm${o.max > 1 ? ` (${picked.size})` : ""}</button>${readable() ? '<button class="btn" id="qread">Read the card</button>' : ""}${o.cancel ? '<button class="btn" id="qcancel">Cancel</button>' : ""}</div>`, {
       pickKeys: new Set(cands.map(keyOf).filter(Boolean)),
       picked: new Set([...picked].map(i => keyOf(cands[i])).filter(Boolean)),
       onCardClick: key => { const i = cands.findIndex(c => keyOf(c) === key); if (i < 0) return false; toggle(i); return true; },
     });
     $("#dq").onclick = e => {
-      if (!touch && e.target.closest(".cp .tile") && e.detail === 2) return;
       const c = e.target.closest("[data-c]");
-      if (c) return toggle(+c.dataset.c, touch);
+      if (c) return toggle(+c.dataset.c, e.detail === 2);   // a double click takes it at once
+      if (e.target.id === "qread") return showCard(shown(cands[last].code));
       if (e.target.id === "qok") send("respond", o.resp([...picked]));
       if (e.target.id === "qcancel") send("respond", i32(-1));
     };
   };
   const one = o.max === 1 && o.min === 1 && !o.noAutoConfirm;
-  const toggle = (i, small) => { // small: a little picture in the pane. The first tap shows its name, a second one (or Confirm) takes it
-    if (small && one && picked.has(i)) return send("respond", o.resp([i]));
+  // the card picked last can be read before confirming
+  const readable = () => last !== null && picked.has(last) && cands[last].code && !secret(cands[last]);
+  // A tap picks a card (its name shows, and "Read the card"); Confirm takes it. Tapping it again un-picks it, so reading never
+  // takes a card by mistake. A double click takes a single card at once.
+  const toggle = (i, now) => {
+    if (now && one) return send("respond", o.resp([i]));
     last = i;
     if (picked.has(i)) picked.delete(i);
     else { if (o.max === 1) picked.clear(); if (picked.size < o.max) picked.add(i); }
-    if (one && picked.size === 1 && !small) return send("respond", o.resp([...picked]));
     draw();
   };
   draw();
@@ -852,9 +859,14 @@ function ask(q) {
       }
       // timely (from the engine): how many of these fit this moment: anything while a chain is being built or an attack is
       // declared, effects that just triggered (Scrap Factory), cards meant for this phase. Those are always asked.
-      const interesting = timely > 0 || S.lastEvents.some(e => (["chain", "summon", "spsummon", "flip", "attack"].includes(e.t) && e.p !== S.human)) ||
-        (S.tp !== S.human && (S.phase === 0x200 || S.phase === 0x2 || S.phase === 0x8)) || (S.tp === S.human && S.lastEvents.some(e => e.t === "chain"));
+      // Asked: when the opponent does something (summons, activates, attacks), when an effect of yours triggers, and once at the
+      // opponent's End Phase (the last chance of their turn). Not at every phase change, nor after your own activations:
+      // the "Hold" button asks at every chance until the end of the turn.
+      const oppActed = S.lastEvents.some(e => ["chain", "summon", "spsummon", "flip", "attack"].includes(e.t) && e.p !== S.human);
+      const endPhase = S.tp !== S.human && S.phase === 0x200 && S.endAsked !== S.turn;
+      const interesting = timely > 0 || oppActed || endPhase || S.hold === S.turn;
       if (!forced && !S.askAll && !interesting) return send("respond", i32(-1));
+      if (endPhase && !oppActed) S.endAsked = S.turn;
       return askOptions(`${retry}${forced ? "Activate an effect" : "Chain an effect?"}`, opts, forced ? [] : [{ label: "No", resp: i32(-1), primary: true }],
         `<span class="tip">${opts.length} card${opts.length > 1 ? "s" : ""} can be activated now – all listed</span>`, true);
     }

@@ -2050,7 +2050,7 @@ pages.jobs = async (app) => {
 const ROLE_WORDS = { expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing itself and earlier versions", "machines playing themselves and earlier versions"], exploit: ["weakness hunter", "weakness hunters"], practice: ["machine learning to read cards", "machines learning to read cards"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
 const MACHINES = 20; // GitHub runs about this many jobs at a time
 const roleCount = r => (r || "").split(",").reduce((s, p) => s + (+p.split(":")[1] || 0), 0);
-const rolesFor = n => { const e = Math.round(n / 6); return `league:${n - e - 1},expert:${e},exploit:1`; };
+const rolesFor = n => { const e = Math.round(n / 6), p = Math.round(n * 5 / 18); return `league:${n - e - p - 1},expert:${e},exploit:1,practice:${p}`; };
 const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ") || "the usual machines";
 // ------------------------------------------------------------------ training statistics (#/stats)
 // history.json (branch learned-player) has one entry per generation; "played" says what the machines played. Generations from before
@@ -2123,14 +2123,14 @@ function unknownPanel(H) {
   const last = U[U.length - 1], W = 600, HH = 120, all = U.flatMap(e => [e.unknown.self, e.unknown.fixed]), lo = Math.min(...all) - .02, hi = Math.max(.52, ...all) + .01;
   const X = i => U.length > 1 ? 6 + i * (W - 12) / (U.length - 1) : W / 2, Y = v => 8 + (hi - v) / (hi - lo) * (HH - 16), mean = (k, i) => { const v = U.slice(Math.max(0, i - 4), i + 1).map(e => e.unknown[k]); return v.reduce((a, x) => a + x, 0) / v.length; };
   const line = (k, c) => `<polyline points="${U.map((e, i) => `${X(i).toFixed(1)},${Y(mean(k, i)).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
-  const pr = H.filter(e => e.practice);
+  const pr = H.filter(e => e.practice && e.practice.all_cards);
   const D = Object.entries(last.unknown.decks || {}).sort((a, b) => a[1] - b[1]), nm = n => esc(allDecks().length ? deckFull(n) : n), fresh = H.flatMap(e => (e.new_decks || []).map(x => ({ ...x, g: e.generation }))).slice(-6).reverse();
   return `<div class="panel section"><h2>Decks it has never seen</h2>
     <p class="small muted">For the test, the computer forgets a deck's own cards and must play it from what is printed on them. 50% means that costs nothing.</p>
     <div class="jstats lstats"><div class="jstat"><b style="color:var(--gold)">${pct(mean("self", U.length - 1), 0)}</b><span>against itself, knowing the cards</span></div><div class="jstat"><b style="color:var(--accent)">${pct(mean("fixed", U.length - 1), 0)}</b><span>against the player of 28 December, which never changes</span></div>${last.unknown.reserved ? `<div class="jstat"><b>${pct(U.slice(-5).filter(e => e.unknown.reserved).reduce((a, e, i, l) => a + e.unknown.reserved.self / l.length, 0), 0)}</b><span>on the 17 decks it never practises forgetting</span></div>` : ""}</div>
     ${U.length > 1 ? `<svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Unknown-cards score by generation"><line x1="0" x2="${W}" y1="${Y(.5)}" y2="${Y(.5)}" class="grid"/>${line("fixed", "var(--accent)")}${line("self", "var(--gold)")}</svg>
     <div class="row spread small muted"><span>generation ${U[0].generation}</span><span>average of up to 5 generations</span><span>generation ${last.generation}</span></div>` : ""}
-    ${pr.length ? `<p class="small">Since generation ${pr[0].generation}, some machines practise with generated decks. On test decks whose cards are never practised: <b>${pct(pr.slice(-5).reduce((s, e) => s + e.practice.reserved, 0) / Math.min(5, pr.length), 1)}</b> now, ${pct(pr[0].practice.before, 1)} before (±2).</p>` : ""}
+    ${pr.length ? `<p class="small">Since generation ${pr[0].generation}, some machines practise with generated decks of every card in the format. On test decks whose real lists are never practised: <b>${pct(pr.slice(-5).reduce((s, e) => s + e.practice.reserved, 0) / Math.min(5, pr.length), 1)}</b> now, ${pct(pr[0].practice.before, 1)} before (±2).</p>` : ""}
     ${D.length > 5 ? `<p class="small">Hardest without knowing the cards: ${D.slice(0, 4).map(([n, v]) => `${nm(n)} <b>${pct(v, 0)}</b>`).join(", ")}. Easiest: ${D.slice(-3).reverse().map(([n, v]) => `${nm(n)} <b>${pct(v, 0)}</b>`).join(", ")}.</p>` : ""}
     ${fresh.length ? `<p class="small">Really new decks, tried before training on them, against the old rule-based player: ${fresh.map(x => `${nm(x.deck)} <b>${pct(x.vs_rules, 0)}</b> (generation ${x.g})`).join(", ")}.</p>` : ""}</div>`;
 }
@@ -2656,26 +2656,35 @@ async function relayData(force = false) {
 }
 function accountScreen(app, mode = "login", name = "") {
   $$("[data-nav]").forEach(a => a.classList.remove("on"));
-  const su = mode === "signup";
-  app.innerHTML = `<div class="who1 lock"><h1>${ico("shield")} YGOsim</h1><div class="panel">
+  document.body.classList.add("gate");   // no menu and no player name while nobody is logged in
+  const su = mode === "signup", sw = !!LS.get("ownerToken", "") && !!name && !su;   // sw: the owner switching to a player's account
+  const done = () => document.body.classList.remove("gate");
+  if (sw) app.innerHTML = `<div class="who1 lock"><div class="panel">
+    <h1 class="pwho">${playerPic(name, "big")}${esc(name)}</h1>
+    <p class="small muted" style="margin-top:0">Enter ${esc(name)}'s password to use the app as ${esc(name)} does. Your own view comes back when you log out.</p>
+    <form id="acctf" class="form1"><input id="aname" type="hidden" value="${esc(name)}">
+      <label class="field">${esc(name)}'s password<input id="apass" type="password" autocomplete="current-password" required></label>
+      <p id="acctm" class="small neg" role="alert"></p><button class="btn primary">Log in as ${esc(name)}</button></form>
+    <p class="small"><a href="#" id="acancel">${ico("back")} Cancel, stay ${OWNER}</a></p></div></div>`;
+  else app.innerHTML = `<div class="who1 lock"><h1>${ico("shield")} YGOsim</h1><div class="panel">
     <div class="seg acctseg"><button type="button" data-m="login" aria-pressed="${!su}">Log in</button><button type="button" data-m="signup" aria-pressed="${su}">Create an account</button></div>
     <form id="acctf" class="form1">
       ${su ? `<label class="field">Club password<input id="aclub" type="password" autocomplete="off" required placeholder="The password ${OWNER} gave you"></label>` : ""}
       <label class="field">Player name<input id="aname" type="text" autocomplete="username" maxlength="24" required value="${esc(name)}" placeholder="${su ? "First name or nickname" : "Your player name"}"></label>
       <label class="field">${su ? "Choose your password" : "Password"}<input id="apass" type="password" autocomplete="${su ? "new-password" : "current-password"}" required minlength="${su ? 6 : 1}"></label>
       <p id="acctm" class="small neg" role="alert"></p><button class="btn primary">${su ? "Create my account" : "Log in"}</button></form>
-    <p class="small muted">${su ? "Your decks and results are kept under this name and follow you on every device. Names and results are seen by the other players." : "New here? Choose “Create an account” and use the club password you were given."}</p></div></div>`;
+    <p class="small muted">${su ? "Your decks and results are kept under this name and follow you on every device. Names and results are seen by the other players." : "New here? Choose “Create an account” and use the club password you were given."}</p>
+    ${LS.get("ownerToken", "") ? `<p class="small"><a href="#" id="acancel">${ico("back")} Cancel, stay ${OWNER}</a></p>` : ""}</div></div>`;
   $$("[data-m]", app).forEach(b => b.onclick = () => accountScreen(app, b.dataset.m));
   $(su ? "#aclub" : name ? "#apass" : "#aname").focus();
-  if (LS.get("ownerToken", "")) { const c = document.createElement("p"); c.className = "small"; c.innerHTML = `<a href="#" id="acancel">${ico("back")} Back to ${OWNER}'s view</a>`; $(".panel", app).appendChild(c);
-    $("#acancel").onclick = e => { e.preventDefault(); logOut(); }; }
+  if ($("#acancel")) $("#acancel").onclick = e => { e.preventDefault(); done(); logOut(); };
   $("#acctf").onsubmit = async e => {
     e.preventDefault(); const btn = $("#acctf button.primary"), m = $("#acctm"); btn.disabled = true; m.textContent = "";
     try {
       const j = await relay(su ? "/signup" : "/login", { method: "POST", body: { club: su ? $("#aclub").value : undefined, name: $("#aname").value, password: $("#apass").value } });
-      LS.set("session", j.session); setPlayer(j.name); RELAY.data = null; Store.decks = Store.all = null;
+      LS.set("session", j.session); setPlayer(j.name); RELAY.data = null; Store.decks = Store.all = null; done();
       toast(su ? `Welcome, ${j.name}` : `Logged in as ${j.name}`); location.hash = "#/decks"; route();
-    } catch (err) { m.textContent = err.message; btn.disabled = false; }
+    } catch (err) { m.textContent = err.message === "wrong name or password" ? "Wrong password" : err.message; btn.disabled = false; }
   };
 }
 // The owner can see the app as a friend does: the GitHub key is put aside on this device while logged in to an account,
@@ -2690,7 +2699,9 @@ async function logOut() {
   try { await relay("/logout", { method: "POST" }); } catch {}
   const back = LS.get("ownerToken", "");
   if (back) { LS.set("token", back); LS.set("ownerToken", ""); cfg.token = back; Object.assign(Store, { formats: null, runs: null, tree: null }); }
-  LS.set("session", ""); LS.set("player", back ? OWNER : ""); LS.set("relayData", ""); RELAY.data = null; Store.decks = Store.all = null; location.hash = "#/decks"; route();
+  LS.set("session", ""); LS.set("player", back ? OWNER : ""); LS.set("relayData", ""); RELAY.data = null; Store.decks = Store.all = null;
+  document.body.classList.remove("gate"); updateConn(); if (back) toast(`Back to ${OWNER}'s view`);
+  location.hash = "#/decks"; route();
 }
 // a player's own account page (the owner has Settings instead)
 function accountPage(app) {
@@ -2776,6 +2787,7 @@ async function setAppPassword(pass) {
 }
 
 async function route() {
+  document.body.classList.remove("gate");
   touched = false;
   window.onbeforeunload = null;
   const app = $("#app"); app.onclick = null;
