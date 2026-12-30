@@ -1,5 +1,5 @@
 {
-  "note": "Ideas and tests for the computers and decks: what was tried, the numbers, and when we decide. Shown on the Computer page (Ideas and tests). Rule: no idea is dropped on one test; we decide on the 'decide' date, after the checks. status: running (in use, followed), testing (being measured), waiting (needs the learning computer to practise first), retest (no gain yet, measured again later), idea (not tried yet), kept, dropped. Dates are YYYY-MM-DD.",
+  "note": "Ideas and tests for the computers and decks: what was tried, the numbers, and when we decide. Shown on the Computer page (Ideas and tests). Rule: no idea is dropped on one test; we decide on the 'decide' date, after the checks. status: running (in use, followed), testing (being measured), waiting (needs the learning computer to practise first), retest (no gain yet, measured again later), idea (not tried yet), kept, dropped. Dates are YYYY-MM-DD. short: a few words for the list; now: one plain sentence on where it stands.",
   "ideas": [
     {
       "id": "gating",
@@ -9,11 +9,16 @@
       "status": "running",
       "started": "2026-12-26",
       "results": [
-        { "date": "2026-12-28", "text": "Published generations since the change: 76, 77, 80, 83, 91, 105, 127, 128, 133, 139, 142. Rating about 1275." }
+        {
+          "date": "2026-12-28",
+          "text": "Published generations since the change: 76, 77, 80, 83, 91, 105, 127, 128, 133, 139, 142. Rating about 1275."
+        }
       ],
       "next": "2027-01-02",
       "decide": "2027-01-16",
-      "decision": ""
+      "decision": "",
+      "short": "Keep only better versions",
+      "now": "Running. The computer keeps improving: 11 better versions since it started."
     },
     {
       "id": "machines",
@@ -25,7 +30,9 @@
       "results": [],
       "next": "2027-01-02",
       "decide": "2027-01-16",
-      "decision": ""
+      "decision": "",
+      "short": "18 machines, self-adjusting",
+      "now": "Running, set up by the other Claude session."
     },
     {
       "id": "lessons",
@@ -35,11 +42,16 @@
       "status": "running",
       "started": "2026-12",
       "results": [
-        { "date": "2026-12-26", "text": "Used alone, the lessons made it worse (the loop stalled). Now one of the competing candidates: it is only kept in a generation where it does better." }
+        {
+          "date": "2026-12-26",
+          "text": "Used alone, the lessons made it worse (the loop stalled). Now one of the competing candidates: it is only kept in a generation where it does better."
+        }
       ],
       "next": "2027-01-02",
       "decide": "2027-01-16",
-      "decision": ""
+      "decision": "",
+      "short": "Learn from the thinking player",
+      "now": "Alone it made things worse; now only used when it helps."
     },
     {
       "id": "books",
@@ -49,11 +61,16 @@
       "status": "retest",
       "started": "2026-12-26",
       "results": [
-        { "date": "2026-12-26", "text": "With and without the books: 6 decks exactly 50%, Qliphort 48.7% and 47.2%. No gain yet." }
+        {
+          "date": "2026-12-26",
+          "text": "With and without the books: 6 decks exactly 50%, Qliphort 48.7% and 47.2%. No gain yet."
+        }
       ],
       "next": "2027-01-02",
       "decide": "2027-01-16",
-      "decision": ""
+      "decision": "",
+      "short": "Combo books per deck",
+      "now": "No gain so far. Checked again on 2 Jan."
     },
     {
       "id": "playouts",
@@ -63,11 +80,16 @@
       "status": "retest",
       "started": "2026-12-26",
       "results": [
-        { "date": "2026-12-26", "text": "Search against the network alone: 59% with 20 play-outs and 59% with 60. No gain at that strength." }
+        {
+          "date": "2026-12-26",
+          "text": "Search against the network alone: 59% with 20 play-outs and 59% with 60. No gain at that strength."
+        }
       ],
       "next": "2027-02-02",
       "decide": "2027-02-02",
-      "decision": ""
+      "decision": "",
+      "short": "Think longer per move",
+      "now": "No gain at today's strength. Tried again when the computer is stronger."
     },
     {
       "id": "unknown-decks",
@@ -77,13 +99,24 @@
       "status": "waiting",
       "started": "2026-12-29",
       "results": [
-        { "date": "2026-12-28", "text": "New archetypes tried on a test branch, never in the loop: Ritual Beast 20-22%, Yosenju 32%, Lightsworn Abyss 32%, Superheavy Samurai 9% (net player, 40 games against each deck)." },
-        { "date": "2026-12-29", "text": "Monarch with Claude's computer: 16.7% against the network alone." },
-        { "date": "2026-12-30", "text": "Naturia Plants: 25-26% (two versions)." }
+        {
+          "date": "2026-12-28",
+          "text": "New archetypes tried on a test branch, never in the loop: Ritual Beast 20-22%, Yosenju 32%, Lightsworn Abyss 32%, Superheavy Samurai 9% (net player, 40 games against each deck)."
+        },
+        {
+          "date": "2026-12-29",
+          "text": "Monarch with Claude's computer: 16.7% against the network alone."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "Naturia Plants: 25-26% (two versions)."
+        }
       ],
       "next": "2027-01-05",
       "decide": "2027-02-02",
-      "decision": ""
+      "decision": "",
+      "short": "New decks learn by practice",
+      "now": "Monarch and Naturia Plants start weak (17%, 25%). We see if practice makes them good."
     },
     {
       "id": "claude-hybrid",
@@ -93,12 +126,20 @@
       "status": "kept",
       "started": "2026-12-28",
       "results": [
-        { "date": "2026-12-27", "text": "Claude's own judge with the rule player: 22% against the network alone." },
-        { "date": "2026-12-28", "text": "Hybrid: 58.8% with 50% judge, 58.0% with 25%. The main computer is 59% on the same test." }
+        {
+          "date": "2026-12-27",
+          "text": "Claude's own judge with the rule player: 22% against the network alone."
+        },
+        {
+          "date": "2026-12-28",
+          "text": "Hybrid: 58.8% with 50% judge, 58.0% with 25%. The main computer is 59% on the same test."
+        }
       ],
       "next": "",
       "decide": "2026-12-28",
-      "decision": "Kept on the Play page. Claude's computer improves through the learning network (agreed 29 Dec)."
+      "decision": "Kept on the Play page. Claude's computer improves through the learning network (agreed 29 Dec).",
+      "short": "Claude uses the learning network",
+      "now": "Kept: Claude went from 22% to 59%."
     },
     {
       "id": "claude-judge",
@@ -108,12 +149,20 @@
       "status": "retest",
       "started": "2026-12-29",
       "results": [
-        { "date": "2026-12-29", "text": "75% share 58.1%, danger 59.2%, more decisive 57.8%, against 58.8% for the current one: within chance." },
-        { "date": "2026-12-30", "text": "Same test again for the current version: 56.2% (the network it plays against got stronger)." }
+        {
+          "date": "2026-12-29",
+          "text": "75% share 58.1%, danger 59.2%, more decisive 57.8%, against 58.8% for the current one: within chance."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "Same test again for the current version: 56.2% (the network it plays against got stronger)."
+        }
       ],
       "next": "2027-02-02",
       "decide": "2027-02-02",
-      "decision": ""
+      "decision": "",
+      "short": "Tune Claude's judge",
+      "now": "Three changes, no difference yet. Tried again in February."
     },
     {
       "id": "claude-plans",
@@ -123,11 +172,16 @@
       "status": "retest",
       "started": "2026-12-29",
       "results": [
-        { "date": "2026-12-29", "text": "Crate decks: 70.8% with plans, 71.6% without. Monarch: 18.4% with, 16.7% without (barely more than chance)." }
+        {
+          "date": "2026-12-29",
+          "text": "Crate decks: 70.8% with plans, 71.6% without. Monarch: 18.4% with, 16.7% without (barely more than chance)."
+        }
       ],
       "next": "2027-01-05",
       "decide": "2027-02-02",
-      "decision": ""
+      "decision": "",
+      "short": "Game plans for Claude's decks",
+      "now": "No difference for its main decks; maybe a small help for new decks."
     },
     {
       "id": "claude-moves",
@@ -137,11 +191,16 @@
       "status": "testing",
       "started": "2026-12-30",
       "results": [
-        { "date": "2026-12-30", "text": "At least 3% (current) 56.2% of 1,775 games; at least 1% 58.0% of 1,221; every move 44.2% of 296 (much worse)." }
+        {
+          "date": "2026-12-30",
+          "text": "At least 3% (current) 56.2% of 1,775 games; at least 1% 58.0% of 1,221; every move 44.2% of 296 (much worse)."
+        }
       ],
       "next": "2027-01-05",
       "decide": "2027-01-12",
-      "decision": ""
+      "decision": "",
+      "short": "Claude tries more moves",
+      "now": "Slightly better (58% vs 56%), not sure yet. A longer test on 5 Jan."
     },
     {
       "id": "crate",
@@ -151,11 +210,16 @@
       "status": "running",
       "started": "2026-12-28",
       "results": [
-        { "date": "2026-12-28", "text": "Infernoid, Naturia, Gadget HAT. Gadget HAT (made from scratch) 61% against all decks, replacing Madolche Ghostrick (67%)." }
+        {
+          "date": "2026-12-28",
+          "text": "Infernoid, Naturia, Gadget HAT. Gadget HAT (made from scratch) 61% against all decks, replacing Madolche Ghostrick (67%)."
+        }
       ],
       "next": "2027-01-05",
       "decide": "2027-02-02",
-      "decision": ""
+      "decision": "",
+      "short": "Claude's crate",
+      "now": "Infernoid, Naturia, Gadget HAT. New decks join at about 50%."
     },
     {
       "id": "deck-review",
@@ -165,12 +229,20 @@
       "status": "running",
       "started": "2026-12-27",
       "results": [
-        { "date": "2026-12-27", "text": "10 lists improved, e.g. Dragon Rulers 37→52%, HAT 55→68%, Qliphort 46→59%, Mermail 28→39%." },
-        { "date": "2026-12-30", "text": "Naturia: 2 Solemn Strike + Solemn Warning for 2 Blazing Mirror Force + Call of the Haunted, 60.5→63.7% (kept). More Solemns 63.9% (same), Marron 61.6%, Lonefire 56-58% (not kept)." }
+        {
+          "date": "2026-12-27",
+          "text": "10 lists improved, e.g. Dragon Rulers 37→52%, HAT 55→68%, Qliphort 46→59%, Mermail 28→39%."
+        },
+        {
+          "date": "2026-12-30",
+          "text": "Naturia: 2 Solemn Strike + Solemn Warning for 2 Blazing Mirror Force + Call of the Haunted, 60.5→63.7% (kept). More Solemns 63.9% (same), Marron 61.6%, Lonefire 56-58% (not kept)."
+        }
       ],
       "next": "2027-01-05",
       "decide": "",
-      "decision": "Lists tuned against a weak computer may be wrong later: review again when the computer is clearly stronger."
+      "decision": "Lists tuned against a weak computer may be wrong later: review again when the computer is clearly stronger.",
+      "short": "Improve Claude's decks",
+      "now": "10 lists improved on 27 Dec, Naturia on 30 Dec."
     },
     {
       "id": "more-machines",
@@ -180,11 +252,16 @@
       "status": "dropped",
       "started": "2026-12-29",
       "results": [
-        { "date": "2026-12-29", "text": "Phone about 1% more games, Oracle free server 5-6%; a second account is against GitHub's terms. GitHub Pro (about $4/month) could double the machines: not tested." }
+        {
+          "date": "2026-12-29",
+          "text": "Phone about 1% more games, Oracle free server 5-6%; a second account is against GitHub's terms. GitHub Pro (about $4/month) could double the machines: not tested."
+        }
       ],
       "next": "",
       "decide": "2026-12-29",
-      "decision": "Paul: not worth it now. Idea left: measure whether more games per generation speed up learning before paying for Pro."
+      "decision": "Paul: not worth it now. Idea left: measure whether more games per generation speed up learning before paying for Pro.",
+      "short": "More computing power",
+      "now": "Not worth it now (1-6% more), your choice."
     },
     {
       "id": "human-games",
@@ -196,7 +273,9 @@
       "results": [],
       "next": "",
       "decide": "2026-12-30",
-      "decision": "Not done: Yu-Gi-Oh simulators get taken down from the Play Store (Konami's rights)."
+      "decision": "Not done: Yu-Gi-Oh simulators get taken down from the Play Store (Konami's rights).",
+      "short": "Learn from strangers' games",
+      "now": "Not done: the Play Store would take the app down."
     }
   ]
 }

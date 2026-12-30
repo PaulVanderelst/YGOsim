@@ -2120,31 +2120,36 @@ pages.computer = (app, arg, params) => pages.jobs(app, arg, params);
 pages.ideas = async (app) => {
   const j = await fetch("ideas.json" + (BUILD === "dev" ? "" : "?v=" + BUILD), { cache: "no-store" }).then(r => r.json()).catch(() => null);
   if (!j) { app.innerHTML = '<div class="notice">The list of ideas could not be read.</div>'; return; }
-  const ST = { running: ["In use", "run"], testing: ["Being tested", "test"], waiting: ["Waiting for the learning", "wait"], retest: ["No gain yet, tested again", "re"],
-    idea: ["Idea", "idea"], kept: ["Kept", "kept"], dropped: ["Dropped", "drop"] };
-  const open = x => !["kept", "dropped"].includes(x.status);
-  const d = s => { if (!s) return ""; const [y, m, dd] = s.split("-").map(Number); return new Date(y, m - 1, dd || 1).toLocaleDateString(undefined, dd ? { day: "numeric", month: "short", year: "numeric" } : { month: "short", year: "numeric" }); };
   const today = new Date().toISOString().slice(0, 10);
-  const soon = x => x.next || x.decide || "9999";
-  const list = [...j.ideas].sort((a, b) => open(b) - open(a) || soon(a).localeCompare(soon(b)));
-  const areas = [...new Set(list.map(x => x.area))];
-  let area = LS.get("ideas.area", "all"); if (area !== "all" && !areas.includes(area)) area = "all";
-  const draw = () => {
-    const shown = list.filter(x => area === "all" || x.area === area);
-    const upcoming = list.filter(x => open(x) && (x.next || x.decide)).map(x => x.next && x.next >= today ? x.next : x.decide).filter(Boolean).sort()[0];
-    app.innerHTML = `<p class="small"><a href="#/computer">‹ Computer</a></p>
-      <div class="head"><div><h1>Ideas and tests</h1><div class="muted">Everything tried to make the computers and decks stronger, with the numbers and the date we decide. No idea is dropped on a single test.${upcoming ? ` Next check: <b>${d(upcoming)}</b>.` : ""}</div></div></div>
-      <div class="seg ideaseg" role="group" aria-label="Area">${["all", ...areas].map(a => `<button type="button" data-a="${esc(a)}" aria-pressed="${a === area}">${a === "all" ? "All" : esc(a)}</button>`).join("")}</div>
-      <div class="ideas">${shown.map(x => { const [lab, cls] = ST[x.status] || [x.status, "idea"]; const late = open(x) && x.decide && x.decide < today;
-        return `<article class="panel idea ${open(x) ? "" : "closed"}"><div class="ihead"><span class="ist ${cls}">${lab}</span><span class="small muted">${esc(x.area)}</span></div>
-          <h3>${esc(x.title)}</h3><p class="small">${esc(x.what)}</p>
-          ${x.results.length ? `<ul class="ires">${x.results.map(r => `<li><span class="muted">${d(r.date)}</span> ${esc(r.text)}</li>`).join("")}</ul>` : ""}
-          ${x.decision ? `<p class="idec"><b>${x.status === "dropped" ? "Why dropped" : "Decision"}:</b> ${esc(x.decision)}</p>` : ""}
-          <div class="idates small">${x.started ? `<span>Started <b>${d(x.started)}</b></span>` : ""}${open(x) && x.next ? `<span>Next check <b>${d(x.next)}</b></span>` : ""}${open(x) && x.decide ? `<span class="${late ? "neg" : ""}">Decide by <b>${d(x.decide)}</b>${late ? " (overdue)" : ""}</span>` : ""}</div></article>`; }).join("")}</div>`;
-    $$("[data-a]", app).forEach(b => b.onclick = () => { area = b.dataset.a; LS.set("ideas.area", area); draw(); });
-  };
-  draw();
+  const d = (s, long) => { if (!s) return ""; const [y, m, dd] = s.split("-").map(Number); return new Date(y, m - 1, dd || 1).toLocaleDateString(undefined, dd ? (long ? { weekday: "short", day: "numeric", month: "short" } : { day: "numeric", month: "short" }) : { month: "short", year: "numeric" }); };
+  // three plain groups instead of seven statuses
+  const GROUPS = [
+    ["trying", "Being tried", "Not decided yet: each one is checked again before we decide.", x => ["testing", "waiting", "retest", "idea"].includes(x.status)],
+    ["using", "In use", "Working and kept, still followed.", x => ["running", "kept"].includes(x.status)],
+    ["no", "Not pursued", "Decided against, with the reason.", x => x.status === "dropped"]];
+  const DOT = { testing: "test", waiting: "wait", retest: "re", idea: "idea", running: "run", kept: "run", dropped: "drop" };
+  const LAB = { testing: "being measured", waiting: "waiting for the learning", retest: "no gain yet", idea: "idea", running: "running", kept: "kept", dropped: "dropped" };
+  // the calendar: each date and what happens then
+  const cal = new Map();
+  for (const x of j.ideas) {
+    if (["kept", "dropped"].includes(x.status)) continue;
+    if (x.next && x.next >= today) (cal.get(x.next) || cal.set(x.next, { check: [], decide: [] }).get(x.next)).check.push(x);
+    if (x.decide && x.decide >= today) (cal.get(x.decide) || cal.set(x.decide, { check: [], decide: [] }).get(x.decide)).decide.push(x);
+  }
+  const dates = [...cal.keys()].sort();
+  const row = x => `<details class="irow"><summary><i class="idot ${DOT[x.status] || "idea"}"></i><span class="it"><b>${esc(x.short || x.title)}</b><small>${esc(x.now || "")}</small></span>${!["kept", "dropped"].includes(x.status) && (x.next || x.decide) ? `<span class="iwhen">${d(x.next && x.next >= today ? x.next : x.decide)}</span>` : ""}</summary>
+      <div class="ibody"><p class="small muted">${esc(x.area)} · ${LAB[x.status] || x.status}${x.started ? ` · since ${d(x.started)}` : ""}</p><p>${esc(x.what)}</p>
+      ${x.results.length ? `<h4>What we measured</h4><ul class="ires">${x.results.map(r => `<li><span class="muted">${d(r.date)}</span> ${esc(r.text)}</li>`).join("")}</ul>` : ""}
+      ${x.decision ? `<p class="idec"><b>${x.status === "dropped" ? "Why not" : "Decision"}:</b> ${esc(x.decision)}</p>` : ""}
+      ${!["kept", "dropped"].includes(x.status) ? `<p class="small">${x.next ? `Next check <b>${d(x.next, 1)}</b>` : ""}${x.next && x.decide ? " · " : ""}${x.decide ? `We decide <b>${d(x.decide, 1)}</b>` : ""}</p>` : ""}</div></details>`;
+  app.innerHTML = `<p class="small"><a href="#/computer">‹ Computer</a></p>
+    <h1>Ideas and tests</h1>
+    <p class="muted">What we try to make the computer stronger. Nothing is given up after one test: each idea gets a date when we decide.</p>
+    ${dates.length ? `<div class="panel ical"><h2>Coming up</h2><ol>${dates.slice(0, 5).map(t => { const c = cal.get(t); return `<li><span class="icd">${d(t, 1)}</span><span>${c.check.length ? `Check: ${c.check.map(x => esc(x.short)).join(", ")}` : ""}${c.check.length && c.decide.length ? "<br>" : ""}${c.decide.length ? `<b>Decide:</b> ${c.decide.map(x => esc(x.short)).join(", ")}` : ""}</span></li>`; }).join("")}</ol></div>` : ""}
+    ${GROUPS.map(([k, t, sub, f]) => { const xs = j.ideas.filter(f).sort((a, b) => (a.next || a.decide || "9").localeCompare(b.next || b.decide || "9")); return xs.length ? `<section class="igroup ${k}"><h2>${t} <span class="muted small">${xs.length}</span></h2><p class="small muted">${sub}</p><div class="panel ilist">${xs.map(row).join("")}</div></section>` : ""; }).join("")}
+    <p class="small muted">Tap a line to see the details and numbers.</p>`;
 };
+
 pages.training = (app, arg, params) => pages.jobs(app, arg, params);  // old links: deck training is gone, the learning loop is on the Computer page
 
 // How well the computer plays decks whose cards it has never seen (scripts/unknown.py): per generation, and really new decks
