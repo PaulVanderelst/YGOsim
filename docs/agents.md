@@ -732,6 +732,14 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
   network without practice. Rule agreed with Paul: if it is not clearly higher after about 20 generations, stop and look for the cause.
 - Trial on 2 cores, 45 min, 66,560 games: wins with practice decks against the rule-based player 62% -> 71%, reserved decks 29.5% -> 30.2% (+/- 2.7: no
   change yet). Five machines play several times that every generation.
+- **Result, 30 Dec: stopped after 26 generations (183-208), as agreed.** Reserved decks 28.2% on average, last five 28.6%, before 29.7%: no gain. The score of
+  all 54 decks went from 32.3% to 40.9%, but only through the 38 decks whose cards the knowing side taught (33.5% -> 45.8%): learned by heart.
+  Normal play: versions 190 and 194 published; no sign that 9 instead of 14 self-play machines slowed it (too few versions to tell).
+- **Cause, measured with one network and three readers (2,340-2,400 games each, +/- 2, against state/fixed.bin; reader before -> practised):** new generated decks from the
+  practised card pool 48.9% -> 58.1%; generated decks around reserved archetypes 43.9% -> 47.1%; real reserved decks 31.5% -> 28.6%. So practising works for the cards
+  practised, carries over little to other cards, and not to real decks. (The three rows start at different levels because the opponent knows different
+  shares of the cards; compare within a row.)
+- The loop went back to the reader from before (scripts/selfplay.py), and the publishing rule's reference was measured again with it.
 - The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
 
 
