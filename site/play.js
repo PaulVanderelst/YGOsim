@@ -723,7 +723,7 @@ function askOptions(title, opts, extraButtons = [], sub = "", listAll = false) {
 }
 // A question where you pick cards from a list
 function askCards(title, cands, o) {
-  const picked = new Set(), touch = matchMedia("(pointer: coarse)").matches;
+  const picked = new Set();
   let last = null; // the card picked last: its name is shown
   const keyOf = fieldKey;
   const valid = () => o.valid ? o.valid([...picked]) : picked.size >= o.min && picked.size <= o.max;
@@ -731,26 +731,29 @@ function askCards(title, cands, o) {
     S.opts = null;
     setQ(`<div class="qt">${title}</div><div class="muted small qsub">${o.sub ? o.sub([...picked]) : `Choose ${o.min === o.max ? o.min : o.min + "–" + o.max}`}${last !== null && picked.has(last) && cands[last].code ? ` · <b>${esc(cname(cands[last].code))}</b>` : ""}</div>
       <div class="cpick ${new Set(cands.map(c => where(c) + (c.extra || ""))).size > 1 ? "mixed" : ""}">${cands.map((c, i) => `<div class="cp ${picked.has(i) ? "on" : ""}" data-c="${i}" ${keyOf(c) ? "data-onfield" : ""}>${c.code && !secret(c) ? tile(shown(c.code)) : '<div class="fc back"></div>'}<small>${esc(where(c))}${c.extra ? " · " + esc(c.extra) : ""}</small></div>`).join("")}</div>
-      <div class="row qbtns"><button class="btn primary" id="qok" ${valid() ? "" : "disabled"}>Confirm${o.max > 1 ? ` (${picked.size})` : ""}</button>${o.cancel ? '<button class="btn" id="qcancel">Cancel</button>' : ""}</div>`, {
+      <div class="row qbtns"><button class="btn primary" id="qok" ${valid() ? "" : "disabled"}>Confirm${o.max > 1 ? ` (${picked.size})` : ""}</button>${readable() ? '<button class="btn" id="qread">Read the card</button>' : ""}${o.cancel ? '<button class="btn" id="qcancel">Cancel</button>' : ""}</div>`, {
       pickKeys: new Set(cands.map(keyOf).filter(Boolean)),
       picked: new Set([...picked].map(i => keyOf(cands[i])).filter(Boolean)),
       onCardClick: key => { const i = cands.findIndex(c => keyOf(c) === key); if (i < 0) return false; toggle(i); return true; },
     });
     $("#dq").onclick = e => {
-      if (!touch && e.target.closest(".cp .tile") && e.detail === 2) return;
       const c = e.target.closest("[data-c]");
-      if (c) return toggle(+c.dataset.c, touch);
+      if (c) return toggle(+c.dataset.c, e.detail === 2);   // a double click takes it at once
+      if (e.target.id === "qread") return showCard(shown(cands[last].code));
       if (e.target.id === "qok") send("respond", o.resp([...picked]));
       if (e.target.id === "qcancel") send("respond", i32(-1));
     };
   };
   const one = o.max === 1 && o.min === 1 && !o.noAutoConfirm;
-  const toggle = (i, small) => { // small: a little picture in the pane. The first tap shows its name, a second one (or Confirm) takes it
-    if (small && one && picked.has(i)) return send("respond", o.resp([i]));
+  // the card picked last can be read before confirming
+  const readable = () => last !== null && picked.has(last) && cands[last].code && !secret(cands[last]);
+  // A tap picks a card (its name shows, and "Read the card"); Confirm takes it. Tapping it again un-picks it, so reading never
+  // takes a card by mistake. A double click takes a single card at once.
+  const toggle = (i, now) => {
+    if (now && one) return send("respond", o.resp([i]));
     last = i;
     if (picked.has(i)) picked.delete(i);
     else { if (o.max === 1) picked.clear(); if (picked.size < o.max) picked.add(i); }
-    if (one && picked.size === 1 && !small) return send("respond", o.resp([...picked]));
     draw();
   };
   draw();
