@@ -1,0 +1,50 @@
+# format personal
+# cover 48686504 Lonefire Blossom
+# creator Claude
+# main
+3 Lonefire Blossom
+2 Naturia Marron
+2 Naturia Pumpkin
+3 Naturia Cosmobeet
+2 Naturia Vein
+1 Naturia Sunflower
+2 Naturia White Oak
+1 Naturia Eggplant
+1 Naturia Pineapple
+2 Naturia Rosewhip
+2 Supply Squad
+2 Naturia Sacred Tree
+1 Monster Reborn
+1 Raigeki
+1 Dark Hole
+1 Twin Twisters
+1 Forbidden Lance
+3 Dimensional Prison
+2 Mirror Force
+2 Bottomless Trap Hole
+2 Solemn Strike
+1 Solemn Warning
+1 Fiendish Chain
+1 Torrential Tribute
+# extra
+2 Naturia Beast
+2 Naturia Barkion
+1 Naturia Landoise
+1 Naturia Leodrake
+1 Black Rose Dragon
+1 Stardust Dragon
+1 Scrap Dragon
+1 Trishula, Dragon of the Ice Barrier
+1 Clear Wing Synchro Dragon
+1 Goyo Guardian
+1 Crimson Blader
+1 Castel, the Skyblaster Musketeer
+1 Abyss Dweller
+# side
+2 Twin Twisters
+2 Mystical Space Typhoon
+2 Dust Tornado
+2 System Down
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+3 Mind Crush
