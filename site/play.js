@@ -81,10 +81,10 @@ function brainKV(b) {
 window.playPage = async (app, _arg, params) => {
   stop();
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
-  const decks = Store.decks.filter(playable);
+  const decks = Store.decks.filter(playable), foes = Store.decks.filter(d => !d.archived);   // you play your own or the app's decks; you can face anyone's
   const last = { me: LS.get("play.me", ""), ai: LS.get("play.ai", "") };
   const pickMe = (deckByName(params.get("deck")) || decks.find(d => d.name === last.me) || decks.find(d => d.mine) || decks[0]).name; // the deck you played last, else one from your crate
-  const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.name !== pickMe) || decks[0]).name);
+  const pickAi = (deckByName(params.get("vs")) || {}).name || (foes.some(d => d.name === last.ai) ? last.ai : (foes.find(d => d.name !== pickMe) || foes[0]).name);
   const sel = { me: pickMe, ai: pickAi, opp: LS.get("play.opp", "computer") === "claude" ? "claude" : "computer" };
   const claudeCfg = await fetch("claude.json" + (BUILD === "dev" ? "" : "?v=" + BUILD)).then(r => r.json()).catch(() => ({}));
   // Claude's crate: one of its decks at random, drawn when the duel starts (you don't know which before)
@@ -96,7 +96,7 @@ window.playPage = async (app, _arg, params) => {
   const rateOf = n => { const m = Store.meta && Store.meta.byDeck && Store.meta.byDeck.get(n); return m && m.ranked ? m.rate : null; };
   const sameTier = () => {
     const r = rateOf(sel.me); if (r == null) return false;
-    const me = deckByName(sel.me), t = tierOf(r), same = decks.filter(d => d.name !== sel.me && !d.archived && (d.format || "") === (me.format || "") && rateOf(d.name) != null && tierOf(rateOf(d.name)) === t);
+    const me = deckByName(sel.me), t = tierOf(r), same = foes.filter(d => d.name !== sel.me && (d.format || "") === (me.format || "") && rateOf(d.name) != null && tierOf(rateOf(d.name)) === t);
     if (!same.length || (same.some(d => d.name === sel.ai))) return false;
     sel.ai = same[Math.floor(Math.random() * same.length)].name; return true;
   };
@@ -134,7 +134,7 @@ window.playPage = async (app, _arg, params) => {
     $("#pdecks").innerHTML = side("me", "Your deck") + `<div class="fvs"><span>VS</span>${matchHtml()}</div>` + (sel.opp === "claude" ? claudeSide() : side("ai", "Computer"));
     // the odds shown are against the deck you will face; "Claude picks" chooses after you, so no odds then
     $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: aiName(), play: true, onPick: n => { sel.me = n; if (!aiChosen) sameTier(); drawRules(); drawDecks(); notes(); } });
-    $("#pai").onclick = () => sel.opp === "claude" ? toast(`Claude's crate: ${crate.map(deckTitle).join(", ")}. It plays one of them at random.`) : pickDecks({ title: "Play against", selected: [sel.ai], against: true, random: true, play: true, vs: sel.me, vsIsMine: true, onPick: n => { sel.ai = n; aiChosen = true; drawDecks(); notes(); } });
+    $("#pai").onclick = () => sel.opp === "claude" ? toast(`Claude's crate: ${crate.map(deckTitle).join(", ")}. It plays one of them at random.`) : pickDecks({ title: "Play against", selected: [sel.ai], against: true, random: true, vs: sel.me, vsIsMine: true, onPick: n => { sel.ai = n; aiChosen = true; drawDecks(); notes(); } });
   };
   // matchup of the two chosen decks in the meta tests: your chance
   const matchHtml = () => { if (sel.opp === "claude") return ""; const mu = matchupOf(Store.meta, sel.me, aiName());

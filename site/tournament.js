@@ -35,7 +35,7 @@ const youIn = () => { const i = T.players.findIndex(p => p.you); return !all().s
 
 function create(deck, rounds) {
   const size = 2 ** rounds, snap = d => ({ name: d.name, main: [...d.main], extra: [...d.extra], side: [...d.side] });
-  const fit = Store.decks.filter(d => playable(d) && !d.archived && d.name !== deck.name && d.main.length >= 40 && d.format === deck.format), pool = shuffle([...fit]);
+  const fit = Store.decks.filter(d => !d.archived && d.name !== deck.name && d.main.length >= 40 && d.format === deck.format), pool = shuffle([...fit]);
   if (!fit.length) throw new Error("There is no other deck in this format to play against.");
   while (pool.length < size - 1) pool.push(...shuffle([...fit])); // fewer decks than players: some are brought twice
   const names = shuffle([...NAMES]);
@@ -198,7 +198,7 @@ async function setup(app) {
     <p class="tsum" id="tsum"></p>
     <button class="btn primary pgo" id="tgo">${ico("meta")} Start the tournament</button>
     <details class="tinfo small muted"><summary>How it works</summary><p id="tinfo"></p></details></div><div id="thist"></div></div>`;
-  const info = () => { const n = 2 ** rounds, g = Store.decks.filter(d => playable(d) && !d.archived && d.format === deck.format && d.name !== deck.name).length;
+  const info = () => { const n = 2 ** rounds, g = Store.decks.filter(d => !d.archived && d.format === deck.format && d.name !== deck.name).length;
     $("#tsum").innerHTML = `<b>${rounds} matches to win</b> · knockout · best of 3 with side decks`;
     $("#tinfo").innerHTML = `${n} players, direct elimination, best of 3 with side decks. The others bring random decks${g < n - 1 ? ` (only ${g} fit, so some come twice)` : ""}, and you see them when it's over. Their ${n - 1 - rounds} to ${n - 2} matches are really played on this device while the app is open.${deck.side.length ? "" : ` <b>This deck has no side deck.</b>`}`; };
   const pick = () => { $("#tpick").innerHTML = deckButton("tdeck", deck, "Your deck"); $("#tdeck").onclick = () => pickDecks({ title: "Your deck", selected: [deck.name], play: true, onPick: n => { deck = deckByName(n); pick(); info(); } }); };
