@@ -1691,7 +1691,7 @@ pages.record = async (app, _arg, params) => {
   const show = async () => {
     const duels = who === "Claude" ? claudeDuels(await loadAllDuels()) : await loadDuels(who); await loadFaces().catch(() => {});
     const tours = (await loadTournaments().catch(() => [])).filter(s => s.who === who);
-    app.innerHTML = `${playTabs(mine ? "record" : "players")}<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} ${mine ? (isMember() ? `<a class="btn small pswitch" href="#/account">${ico("user")} My account</a>` : '<a class="btn small pswitch" href="#/player">${RELAY.url ? "Switch account" : "Change player"}</a>') : '<a class="small" href="#/players">← all players</a>'}</h2><div id="rec"></div><div id="ptour">${tours.length ? tourPanel(tours, "Tournaments") : ""}</div>`;
+    app.innerHTML = `${playTabs(mine ? "record" : "players")}<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} ${mine ? (isMember() ? `<a class="btn small pswitch" href="#/account">${ico("user")} My account</a>` : `<a class="btn small pswitch" href="#/player">${RELAY.url ? "Switch account" : "Change player"}</a>`) : '<a class="small" href="#/players">← all players</a>'}</h2><div id="rec"></div><div id="ptour">${tours.length ? tourPanel(tours, "Tournaments") : ""}</div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
     if (duels.length && tours.length) $("#rec").firstElementChild.after($("#ptour")); // right under the win rate
