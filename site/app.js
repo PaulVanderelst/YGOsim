@@ -5,9 +5,14 @@
 "use strict";
 
 // ------------------------------------------------------------------ settings
+// Saved on this device. Things that belong to whoever is logged in (duels waiting to be sent, Play choices, last decks, tabs) are
+// kept apart per account, so Paul and a player account used on the same device never share them. The owner keeps the plain keys.
+const PER_ACCOUNT = /^(duelsPending|play\.|recentDecks|decks\.tab|tournament\.rounds|ideas\.area)/;
+const acctKey = k => { if (!PER_ACCOUNT.test(k)) return k;
+  try { const sess = localStorage.getItem("ygosim.session"), p = localStorage.getItem("ygosim.player"); return sess && p && !localStorage.getItem("ygosim.token") ? k + "@" + p.toLowerCase() : k; } catch { return k; } };
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem("ygosim." + k); return v === null ? d : v; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("ygosim." + k, v); } catch {} },
+  get(k, d) { try { const v = localStorage.getItem("ygosim." + acctKey(k)); return v === null ? d : v; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("ygosim." + acctKey(k), v); } catch {} },
 };
 function guessRepo() {
   const m = location.hostname.match(/^([^.]+)\.github\.io$/);
