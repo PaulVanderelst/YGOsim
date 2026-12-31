@@ -5,7 +5,7 @@ Usage: selfplay.py <state dir> <parts dir> [--games 24]
 state/latest.bin     network every machine starts from
 state/published.bin  best network so far (what players use)
 state/pool/          earlier versions, as opponents (so the player doesn't forget how to beat them)
-state/history.json   one entry per generation
+state/history.json   one entry per generation (state/now.json: the same without the bulky parts, for the site)
 state/publish.bin    written when the new network is better than the published one
 state/belief.bin     guesser of the opponent's hidden cards (role "belief")
 state/exploiter-K.bin  weakness hunters in progress (role "exploit"); one that clearly beats the best network joins the pool
@@ -49,6 +49,8 @@ for x in fresh_decks: print("new deck %s, never trained on: %.1f%% of %d games a
 #   self-play : average of the machines that played against themselves and the league
 #   way NAME  : only the self-play machines that learned with these settings (scripts/ways.py)
 #   together  : average of every machine (self-play and lesson machines)
+#   lines     : "self-play" (or "together"), then trained on the choices of whole turns that held up (role "lines", this generation and the 3 before)
+#   surprises : the same with the lessons from bad surprises (role "surprises")
 #   lessons   : "together", then trained on the lessons the thinking machines wrote (this generation and the 3 before)
 # Each is tried against the best network; the winner is then measured properly on other games.
 cands = {}
@@ -63,6 +65,42 @@ if lessons:
         m = re.search(r"learned from (\d+) lessons", out); n_lessons = int(m.group(1)) if m else None
         cands["lessons"] = "/tmp/c-lessons.bin"
     except Exception as e: print("lessons not used:", e)
+lines = sorted(glob.glob(parts + "/lines-*.les")); older_lines = sorted(glob.glob("old/*/lines-*.les")); line_stats = None
+if lines:
+    base = cands.get("self-play") or cands["together"]
+    try:
+        t = {}
+        for f in glob.glob(parts + "/lines-*.json"):
+            for k, v in json.load(open(f)).items(): t[k] = t.get(k, 0) + v
+        # policy only: the found win rates are too optimistic (they were chosen for being high), so the judgement of positions learns nothing here
+        out = learn("fit", "--in", base, "--out", "/tmp/c-lines.bin", "--lessons", ",".join(older_lines + lines), "--epochs", "2", "--lr", "0.0001", "--value-weight", "0", "--seed", str(gen)); print(out)
+        m = re.search(r"learned from (\d+) lessons", out)
+        if m:
+            learn("eval", "--in", "/tmp/c-lines.bin", "--against", base, "--games", "40", "--mirror", "1", "--seed", str(gen + 900), "--json", "/tmp/l.json"); j = json.load(open("/tmp/l.json"))
+            line_stats = {"turns": t.get("turns", 0), "lines": t.get("lines", 0), "lessons": int(m.group(1)), "gain": round(t.get("gain", 0) / max(1, t.get("controlled", 0)), 4), "controlled": t.get("controlled", 0), "vs_base": round(j["wins"] / j["games"], 4), "vs_games": j["games"]}
+            cands["lines"] = "/tmp/c-lines.bin"
+            print("whole turns: %d good lines of %d turns; measured again %d of them: %+.1f points; the network after learning from them against the one before: %.1f%% of %d games" % (line_stats["lines"], line_stats["turns"], line_stats["controlled"], 100 * line_stats["gain"], 100 * line_stats["vs_base"], line_stats["vs_games"]))
+    except Exception as e: print("lines not used:", e)
+# the same for the lessons from bad surprises (role "surprises", runner/surprise.h)
+surprises = sorted(glob.glob(parts + "/surprises-*.les")); older_s = sorted(glob.glob("old/*/surprises-*.les")); surprise_stats = None
+if surprises:
+    base = cands.get("self-play") or cands["together"]
+    try:
+        t = {}
+        for f in glob.glob(parts + "/surprises-*.json"):
+            for k, v in json.load(open(f)).items(): t[k] = t.get(k, 0) + v
+        out = learn("fit", "--in", base, "--out", "/tmp/c-surprises.bin", "--lessons", ",".join(older_s + surprises), "--epochs", "2", "--lr", "0.0001", "--value-weight", "0", "--seed", str(gen)); print(out)
+        m = re.search(r"learned from (\d+) lessons", out)
+        if m:
+            learn("eval", "--in", "/tmp/c-surprises.bin", "--against", base, "--games", "40", "--mirror", "1", "--seed", str(gen + 950), "--json", "/tmp/s.json"); j = json.load(open("/tmp/s.json"))
+            surprise_stats = {"looked": t.get("looked", 0), "kept": t.get("kept", 0), "lessons": int(m.group(1)), "gain": round(t.get("gain", 0) / max(1, t.get("controlled", 0)), 4), "controlled": t.get("controlled", 0), "vs_base": round(j["wins"] / j["games"], 4), "vs_games": j["games"]}
+            # the example Paul gave: White Oak brings two monsters when it is targeted. How often is it still targeted, with another monster to choose?
+            for k, f in (("oak", "/tmp/c-surprises.bin"), ("oak_base", base)):
+                learn("eval", "--in", best_net or base, "--against", f, "--only", "naturia,naturia-plants", "--mirror", "0", "--games", "1200", "--watch-target", "24644634", "--seed", str(gen + 960), "--json", "/tmp/s.json")
+                q = json.load(open("/tmp/s.json"))["watched"]; surprise_stats[k] = [q["aimed"], q["of"]]
+            cands["surprises"] = "/tmp/c-surprises.bin"
+            print("surprises: %d corrections of %d decisions; measured again %d of them: %+.1f points; the network after learning from them against the one before: %.1f%% of %d games; White Oak targeted %s, before %s" % (surprise_stats["kept"], surprise_stats["looked"], surprise_stats["controlled"], 100 * surprise_stats["gain"], 100 * surprise_stats["vs_base"], surprise_stats["vs_games"], surprise_stats["oak"], surprise_stats["oak_base"]))
+    except Exception as e: print("surprises not used:", e)
 def against_best(f, n, seed):
     learn("eval", "--in", f, "--against", best_net, "--games", str(n), "--mirror", "1", "--seed", str(seed), "--json", "/tmp/c.json")
     j = json.load(open("/tmp/c.json")); return j["wins"] / j["games"], j["games"]
@@ -134,6 +172,8 @@ if "expert" in roles and "league" in roles:
 entry = {"generation": gen, "time": time.strftime("%Y-%m-%d %H:%M"), "machines": len(files), "roles": {k: len(v) for k, v in roles.items()},
          "vs_rules": round(w / n, 4), "games": n, "expert_vs_league": compare, "decks": decks, "chosen": chosen}
 if practice: entry["practice"] = practice
+if line_stats: entry["lines"] = line_stats
+if surprise_stats: entry["surprises"] = surprise_stats
 if screen: entry["candidates"] = screen
 if way_scores: entry["ways"] = way_scores
 if way_note: entry["way_change"] = way_note
@@ -211,6 +251,9 @@ try:     # what the machines played, for the statistics page
 except Exception as e: print("played games not counted:", e)
 hist.append(entry)
 json.dump(hist, open(P("history.json"), "w"), indent=0)
+# the same without the bulky parts, for the site's Computer page (site/app.js, cpuNow): it must be there at once on a phone
+slim = [{**{k: v for k, v in e.items() if k not in ("decks", "played", "ways", "unknown")}, **({"unknown": {k: e["unknown"].get(k) for k in ("self", "fixed", "reserved")}} if e.get("unknown") else {})} for e in hist]
+json.dump({"games": sum(r.get("games", 0) for e in hist for r in (e.get("played") or {}).values()), "decks": hist[-1].get("decks", {}), "history": slim}, open(P("now.json"), "w"), separators=(",", ":"))
 print("## Generation %d\n\nAgainst the rule-based player (same deck, %d games): **%.1f%%**" % (gen, n, 100 * w / n))
 if "vs_published" in entry: print("\nAgainst the best network so far: %.1f%%" % (100 * entry["vs_published"]))
 if entry.get("rating"): print("\nRating: %.0f (best so far %.0f)" % (entry["rating"], rating["published"]))

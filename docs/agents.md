@@ -403,6 +403,10 @@ The four settings can't be told apart one by one; the strength exam has more gam
 3. **After the last round** `scripts/night_meta.py` updates the meta: new or changed decks play all others; a full test when there is none yet, or when
    the last one is a week old and a better network is out.
 
+**Fast tier list** (since 30 Dec 2026, workflow "Tier list", `scripts/tiers.py`, `learn field`): every deck against every other, 100 games per
+matchup, the best network alone on both sides, on one machine beside the learning loop (the loop doesn't wait for it). Every night when the
+network or a deck changed, or with "Update tiers". It has no card statistics; the meta test below ("Custom…") still does.
+
 Meta tests are played by **thinks ahead** on both sides (about 10 s per duel on 2 cores, 100 games per matchup, 5-8 hours for all decks): slow, but the
 strongest player. The tier list uses only the games of the strongest player that has tested most decks. For quick tests: `net`, as fast as the old
 player (42 against 36 games/s here). Against the old player's results, matchups differ: HAT against Sylvan 38.7% instead of 24.0% (300 games).
@@ -687,7 +691,7 @@ little; the hope is in choosing moves, which only the loop can show. Playing is 
 ## Playing any deck: unknown cards (goal of 28 Dec 2026)
 
 Paul's goal: the player must play ANY deck well, also decks it never trained on; one network, the same loop, no hand-written play rules, no
-player per deck, no crash course per new deck. Plan: 1. measure, 2. teach it to read cards, 3. forget during training, 4. train on friends' decks too.
+player per deck, no crash course per new deck. Plan: 1. measure, 2. teach it to read cards, 3. forget during training, 4. train on friends' decks too. (31 Dec: ready, .github/actions/player-decks in self-play.yml; the friends agree that it is public.)
 
 **1. The unknown-cards score** (scripts/unknown.py, `learn eval --forget 1`, measured every generation by the merge step):
 - The network forgets the "own" cards of the deck it plays (cards no other family plays): they get the vector add_cards() gives a new card.
@@ -751,6 +755,16 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
   `before` is still the 29.7% without any practice. The question is no longer "can it read a card it never saw" but "does it play a real new deck better when
   it has practised the cards in generated decks". Same rule: not clearly higher after about 20 generations = stop. When it stops, the first generation without practice
   machines goes back to the reader from before and measures the publishing rule's reference again (scripts/selfplay.py).
+- **Second trial, 31 Dec, after 28 rounds (generations 212-240): no gain.** Reserved decks 32.8% on average, last five 33.8%, against 32.3% before (one measurement,
+  +/- 2.2). The rest of the network also improved, so a fairer check with `learn graft`: generation 240 with the unpractised reader (fixed.bin) 35.1%, with the practised
+  one 33.3%, with reader-best 34.8% (4,800 games each, +/- 1.4, seed 99001); seed 4244, 1,920 games: 36.8% / 32.1%. Compare readers inside the same network from now on.
+  Paul stopped it on 31 Dec: roles back to league:14,lines:3,exploit:1.
+- Full-turn lessons, interim after 26 rounds: 49.7% (62,400 games, +/- 0.4) against the same network without them; verdict on 2 Jan.
+- **Lessons from bad surprises (31 Dec, role `surprises`, runner/surprise.h, not in learning.json yet).** Paul: the computer targets White Oak too often. Measured with
+  `learn eval --only naturia,naturia-plants --mirror 0 --watch-target 24644634`: 35% of the times that another monster could be chosen (43% by chance), 36% at generation 186. The
+  duel is played twice with the same luck: pass 1 marks the own decisions before a fall of the win chance (12 points or more, same turn, after the opponent did something), pass 2 plays every
+  plausible choice to the end in copies. Choices that held up are written down with the network's own opinion, so that only corrections move it. First try: 10% of the decisions looked at
+  are corrected, +17.5 points when measured again. `search_options` (thinking player, expert lessons) leaves out MSG_SELECT_CARD: they never compare targets.
 - The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
 
 
@@ -759,3 +773,43 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
 claude-plans: card values by location, plan cards always tried) crate decks 70.8% with / 71.6% without, Monarch 18.4% / 16.7%.
 Decision with Paul: improve it through the learning network, not by hand-tuning. Monarch (made by Claude, no Extra Deck) is in
 decks/ so the self-play loop practises it; it joins the crate at about 50%. Next check 5 Jan 2027.
+
+## Remembering good lines of play: the plan test (30 Dec 2026)
+
+Paul's idea: chess programs remember lines over several turns; can the player do that without depending on the deck? Test on branch `plans`
+(`learn plans`, runner/plans.h, scripts/plans.py; not in the loop). At the start of a turn: 32 play-outs with more variety, each remembering its own choices of
+this turn and the next own turn; the best 5 by the network's judgement are played 16 times with other draws and hidden cards next to normal play; the best
+one is measured 64 times with fresh luck, to the end of the duel, against normal play with the same luck. 639 positions of 347 duels, 55 minutes, 2 cores,
+fixed engine (normal play wins 50.9%, the network expected 51.1%). Points of win chance against normal play, +/- 95% (positions counted as independent):
+
+| Plans | Share | Only its first turn | Second turn adds |
+|---|---|---|---|
+| all | 100% | +1.7 +/- 0.7 | -0.9 +/- 0.3 |
+| 10+ points better in the 16 check games | 34% | +4.7 +/- 1.8 | -1.1 +/- 0.7 |
+| 20+ points better in the check | 10% | +12.1 +/- 5.2 | -1.1 +/- 1.2 |
+| not better in the check | 42% | +0.3 +/- 0.6 | -0.8 +/- 0.4 |
+
+- Remembering the line of the **next** turn hurts: other draws and the opponent's answer make it outdated (only 20% of its steps could be followed).
+- A whole **turn** as one line is worth remembering when it holds up in the check. The check itself promises +7.9 on average, of which +1.7 is real, so
+  its number must never be used as the lesson's size, only to choose. The limits of 10 and 20 points were looked at afterwards, not fixed beforehand.
+- After the engine fix: search (20 play-outs) against the network alone 50.0% of 148 duels, with the old engine 54.5% of 133 (+/- 8 each): no visible difference.
+
+**Lessons from whole turns, in the loop since 30 Dec (Paul agreed): role `lines`, 3 machines instead of the 3 `expert` machines** (`learn lines`, runner/plans.h):
+- At the start of a turn 32 play-outs look for a line of this turn only; the best 5 are played 16 times; a line that wins 10+ points more than normal play gets a second
+  check of 32 games with fresh luck and is kept only if it wins 10+ points more there too. 8% of the turns give one (79 of 990). A quarter of them is measured
+  a third time: +18.6 points (21 lines) in the first 40 minutes on 2 cores. The checks promised +25.1.
+- The lesson: at every choice of the line, the network's own opinion moved 70% towards the line's choice. Only the choices are learned (`fit --value-weight 0`): the
+  win rates found are too optimistic. The merge step trains the self-play average on the lines of this and the 3 generations before; "lines" is one of the candidates.
+- history.json `lines`: turns, lines, gain (third measurement), and `vs_base`: the network after learning from the lines against the same network before (2,000+ games per
+  generation). That number, added up over about 20 generations, decides: not clearly above 50% = back to `expert` or to self-play.
+- First local try, far too few lessons (708): no harm (50.1% and 50.4% of 2,360 games), gap on lines kept apart 0.167 -> 0.163 at best.
+
+**30 Dec: Naturia.** Net player, 40 games against each deck (branch deck-trials-rb): Naturia 63.7% / 62.0% (two seeds); with 3 Solemn
+Strike and Fiendish Chain for 2 Storming Mirror Force 63.9% (same); Marron for Gigantes 61.6%; Lonefire Blossom for Myrmeleo with
+Marron 56.4% / 57.9%; with Pumpkin and Rosewhip 49.6%. Naturia stays as it is. Naturia Plants (Lonefire, Marron, Pumpkin, Naturia
+tuners; made by Claude) 25-26% in two versions: most of its cards are new to the network. It is in decks/ so the self-play loop
+practises it; Claude re-tests and tunes it (and Monarch) once the network knows its cards, starting 5 Jan 2027.
+**31 Dec: Naturia Plants rebuilt**, 28.7% -> 44.7% against all decks (generation 243 alone on both sides, 3,540 duels each). Measured with `learn field --tests x,y`
+(only these lists, each against every other deck, with the same luck), then a card-by-card search on the two free machines. Versions with Cliff and 3 Myrmeleo
+reached 54%, but shared the engine of the other Naturia deck; Paul wants the two decks to differ, so Cliff, Mantis, Gigantes, Myrmeleo and Yang Zing stay out. Worst: Madolche
+Ghostrick, Scrap Raptor, Infernoid (10-17%). Weak going second (36%, first 54%). Lonefire's other targets, Miracle Fertilizer, Dandylion and Bulb gave nothing.

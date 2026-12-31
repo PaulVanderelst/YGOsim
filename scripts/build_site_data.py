@@ -107,3 +107,22 @@ eout = os.path.join(os.path.dirname(out), "engine-cards.json")
 with open(eout, "w") as f:
     json.dump({"cards": eng, "strings": strs, "negates": negates}, f, separators=(",", ":"), ensure_ascii=False)
 print("engine data -> %s (%.1f MB)" % (eout, os.path.getsize(eout) / 1e6))
+
+# ---- everything the app needs from the repository at its first start on a device, in one file (site/app.js, readSnapshot): the file list of
+# decks/, formats/ and results/ with the small texts. Without it a first visit reads some 70 files one by one. What changed since is read afterwards.
+import subprocess  # noqa: E402
+try:
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout
+    files = []
+    for line in git("ls-tree", "-r", "-t", "-z", "HEAD").split("\0"):
+        if not line: continue
+        head, path = line.split("\t", 1); _, kind, sha = head.split()
+        if not re.match(r"(decks|formats|results)(/|$)|learning(-played)?\.json$", path): continue
+        text = None
+        if kind == "blob" and re.match(r"decks/[^/]+\.ydk$|decks/(archive|crate)\.json$|formats/|results/(duels|players)\.json$|results/(crates|tournaments)/|learning\.json$", path) and os.path.getsize(path) <= 20000:
+            text = open(path, encoding="utf-8", errors="replace").read()
+        files.append([path, "dir" if kind == "tree" else "file", sha, text])
+    sout = os.path.join(os.path.dirname(out), "start.json")
+    json.dump({"commit": git("rev-parse", "HEAD").strip(), "files": files}, open(sout, "w"), separators=(",", ":"), ensure_ascii=False)
+    print("first start -> %s (%.2f MB, %d files, %d with text)" % (sout, os.path.getsize(sout) / 1e6, len(files), sum(f[3] is not None for f in files)))
+except Exception as e: print("no start file:", e)   # the app then reads the files one by one

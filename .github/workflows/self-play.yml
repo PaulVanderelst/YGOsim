@@ -5,6 +5,7 @@ run-name: "Self-play: ${{ inputs.generations }} generations to go"
 # The learned player ("net", runner/net.h) gets better in a loop. One run = one generation: many machines start from the same
 # network, each in a role, and the networks of the learners are averaged:
 #   expert   learns from the thinking player (runner/expert.h): every searched decision is a lesson ("expert iteration")
+#   surprises  lessons from decisions the opponent's answer punished (runner/surprise.h)
 #   league   self-play against itself and a league of earlier best versions and weakness hunters (PPO, runner/learn.cpp)
 #   exploit  weakness hunter: learns only to beat the best network; when it clearly does, it joins the league
 #   belief   learns to guess the opponent's hidden cards (runner/belief.h); the thinking player deals hidden cards from it
@@ -72,6 +73,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+      - uses: ./.github/actions/player-decks   # the decks the other players made are learned as well
+        with: { token: "${{ secrets.DATA_TOKEN }}" }
       - uses: ./.github/actions/setup-sim
       - name: Play and learn
         shell: bash
@@ -99,6 +102,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+      - uses: ./.github/actions/player-decks   # the decks the other players made are learned as well
+        with: { token: "${{ secrets.DATA_TOKEN }}" }
       - uses: ./.github/actions/setup-sim
       - uses: actions/download-artifact@v4
         with:
@@ -130,7 +135,7 @@ jobs:
           scripts/selfplay.sh save state
           scripts/selfplay.sh publish state
           if [ -f state/publish.bin ]; then gh workflow run pages.yml --ref main || true; fi
-          mkdir -p "old/g${{ steps.gen.outputs.g }}"; cp parts/lessons-*.les "old/g${{ steps.gen.outputs.g }}/" 2>/dev/null || true
+          mkdir -p "old/g${{ steps.gen.outputs.g }}"; cp parts/lessons-*.les parts/lines-*.les parts/surprises-*.les "old/g${{ steps.gen.outputs.g }}/" 2>/dev/null || true
       - uses: actions/cache/save@v4
         if: ${{ hashFiles(format('old/g{0}/*.les', steps.gen.outputs.g)) != '' }}
         continue-on-error: true

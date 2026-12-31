@@ -37,12 +37,22 @@ role)  # one machine of a generation: role ($2) worker number ($3) minutes ($4) 
       ./learn expert --in "$from" --out "out/net-expert-$W.bin" --minutes "$(left)" "${belief[@]}" --per-option "$(python3 -c 'import json; print(json.load(open("learning.json")).get("lesson_per_option", 20))' 2>/dev/null || echo 20)" --seed "$(seed)" --save-lessons "out/lessons-$W-$k.les" | tee -a "$LOG" || true
       [ -f "out/net-expert-$W.bin" ] && from="out/net-expert-$W.bin"; k=$((k + 1))
     done ;;
+  lines)    # lessons from whole turns that hold up when they are played again with other draws and hidden cards (runner/plans.h)
+    while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
+      ./learn lines --in "$ST/latest.bin" --out "out/lines-$W-$k.les" --minutes "$(left)" --json "out/lines-$W-$k.json" --seed "$(seed)" | tee -a "$LOG" || true; k=$((k + 1))
+    done ;;
+  surprises) # lessons from decisions after which the opponent's answer made things much worse (runner/surprise.h)
+    while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
+      ./learn surprises --in "$ST/latest.bin" --out "out/surprises-$W-$k.les" --minutes "$(left)" --json "out/surprises-$W-$k.json" --seed "$(seed)" | tee -a "$LOG" || true; k=$((k + 1))
+    done ;;
   league)   # self-play against itself and the league; the rule-based player only now and then
     # the settings compete as well: every machine follows one "way" of learning (scripts/ways.py)
     from="$ST/latest.bin"; read -ra WAY <<< "$(python3 scripts/ways.py args "$ST" "$W")"; python3 scripts/ways.py name "$ST" "$W" > "out/way-$W.txt"
+    read -ra FOCUS <<< "$(python3 scripts/focus.py)"   # decks added or changed in the last days get more practice
+    [ ${#FOCUS[@]} -gt 0 ] && echo "focus: ${FOCUS[*]}"
     echo "way: $(cat "out/way-$W.txt") (${WAY[*]})"
     while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
-      ./learn train --in "$from" --pool "$pool" --out "out/net-league-$W.bin" --minutes "$(left)" "${WAY[@]}" --rules-share 0.05 --pool-share 0.4 --seed "$(seed)" | tee -a "$LOG" || true
+      ./learn train --in "$from" --pool "$pool" --out "out/net-league-$W.bin" --minutes "$(left)" "${WAY[@]}" "${FOCUS[@]}" --rules-share 0.05 --pool-share 0.4 --seed "$(seed)" | tee -a "$LOG" || true
       [ -f "out/net-league-$W.bin" ] && from="out/net-league-$W.bin"; k=$((k + 1))
     done ;;
   exploit)  # weakness hunter: only against the best network

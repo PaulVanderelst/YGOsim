@@ -51,10 +51,21 @@ def newest():
         json.loads(text); open("learning.json", "w").write(text)
     except Exception as e: print("learning.json not refreshed:", e)
 
+def nightly_tiers():
+    """Once a night (0:00-5:00 UTC) the light tier list, when the network or a deck changed: GitHub skipped its own timer on the first night (31 Dec 2026)."""
+    if time.gmtime().tm_hour >= 5: return
+    try:
+        day = time.strftime("%Y-%m-%dT00:00:00Z", time.gmtime())
+        if any(r["createdAt"] >= day for r in json.loads(gh("run", "list", "-w", "tiers.yml", "-L", "5", "--json", "createdAt") or "[]")): return
+        if not subprocess.run([sys.executable, "scripts/tiers.py", "plan"], capture_output=True, text=True, check=True).stdout.strip(): return
+        gh("workflow", "run", "tiers.yml", "--ref", "main"); print("Tier list started, beside the learning.")
+    except Exception as e: print("tier list not started:", e)   # never in the way of the learning
+
 what = sys.argv[1] if len(sys.argv) > 1 else "start"
 newest()
 c = cfg(); per_run = int(c.get("generations_per_run", 12))
 if what == "next":
+    nightly_tiers()
     left = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 1
     n = left - 1 if left > 1 else (per_run if c.get("always") else 0)
     if n <= 0: print("End of this run (learning.json: not always)."); sys.exit()

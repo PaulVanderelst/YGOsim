@@ -102,6 +102,7 @@ inline void drop_implausible(std::vector<std::vector<uint8_t>>& opts, const std:
 	opts.swap(keep);
 }
 
+inline NetAgent* g_rollout_agent[2] = {nullptr, nullptr};   // other players for the play-outs (runner/plans.h)
 // Runs inside the copied game: answer the pending question with `resp`, play on, return the score.
 inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vector<uint8_t>& resp, uint64_t seed,
                       const Brain* brains[2], int lp0, int lp1, int salt) {
@@ -117,9 +118,10 @@ inline double rollout(OCG_Duel duel, GameView view, uint8_t me, const std::vecto
 			else OCG_DuelResampleHidden(duel, (uint8_t)(1 - me), seed * 2654435761ULL + (uint64_t)salt);
 		}
 	}
-	NetAgent a0(seed * 31 + 7, g_search.net, brains[0] ? *brains[0] : Brain());
-	NetAgent a1(seed * 31 + 11, g_search.net, brains[1] ? *brains[1] : Brain());
-	a0.temperature = a1.temperature = 0.5;  // some variety between play-outs
+	NetAgent n0(seed * 31 + 7, g_search.net, brains[0] ? *brains[0] : Brain());
+	NetAgent n1(seed * 31 + 11, g_search.net, brains[1] ? *brains[1] : Brain());
+	n0.temperature = n1.temperature = 0.5;  // some variety between play-outs
+	NetAgent &a0 = g_rollout_agent[0] ? *g_rollout_agent[0] : n0, &a1 = g_rollout_agent[1] ? *g_rollout_agent[1] : n1;
 	Agent* ag[2] = {&a0, &a1};
 	int lp[2] = {lp0, lp1};
 	int start_turn = view.turn;

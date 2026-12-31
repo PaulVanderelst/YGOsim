@@ -28,6 +28,16 @@ jobs:
           mkdir -p vendor/scripts   # the archetypes' names; without them the site only misses that filter
           curl -fsSL --retry 3 -o vendor/scripts/archetype_setcode_constants.lua https://raw.githubusercontent.com/ProjectIgnis/CardScripts/master/archetype_setcode_constants.lua || rm -f vendor/scripts/archetype_setcode_constants.lua
           python3 scripts/build_site_data.py vendor/cdb site/data/cards.json
+      - name: App icons from the card artwork (phones only install an app with PNG icons; without the artwork the drawn logo stays)
+        continue-on-error: true
+        run: |
+          pip install -q pillow --break-system-packages
+          curl -fsSL --retry 3 -A "YGOsim site build" -o /tmp/art.jpg https://images.ygoprodeck.com/images/cards_cropped/8057630.jpg
+          python3 -c "
+          from PIL import Image
+          i = Image.open('/tmp/art.jpg').convert('RGB'); n = min(i.size); i = i.crop(((i.width - n) // 2, (i.height - n) // 2, (i.width + n) // 2, (i.height + n) // 2))
+          for s in (180, 192, 512): i.resize((s, s), Image.LANCZOS).save('site/icons/app-%d.png' % s)
+          print('icons made from', n)"
       - name: Mark the version, so browsers never mix or keep old files
         run: |
           v=${GITHUB_SHA::10}

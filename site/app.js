@@ -5,9 +5,14 @@
 "use strict";
 
 // ------------------------------------------------------------------ settings
+// Saved on this device. Things that belong to whoever is logged in (duels waiting to be sent, Play choices, last decks, tabs) are
+// kept apart per account, so Paul and a player account used on the same device never share them. The owner keeps the plain keys.
+const PER_ACCOUNT = /^(duelsPending|play\.|recentDecks|decks\.tab|tournament\.rounds|ideas\.area)/;
+const acctKey = k => { if (!PER_ACCOUNT.test(k)) return k;
+  try { const sess = localStorage.getItem("ygosim.session"), p = localStorage.getItem("ygosim.player"); return sess && p && !localStorage.getItem("ygosim.token") ? k + "@" + p.toLowerCase() : k; } catch { return k; } };
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem("ygosim." + k); return v === null ? d : v; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("ygosim." + k, v); } catch {} },
+  get(k, d) { try { const v = localStorage.getItem("ygosim." + acctKey(k)); return v === null ? d : v; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("ygosim." + acctKey(k), v); } catch {} },
 };
 function guessRepo() {
   const m = location.hostname.match(/^([^.]+)\.github\.io$/);
@@ -132,9 +137,9 @@ function saveSnapshot() {
   saveSnapshot.t = setTimeout(async () => {
     const t = Store.tree; if (!t) return;
     try {
-      const files = [], keep = new Set();
+      const files = [], keep = new Set([blobKey("learned-player-history")]);   // the learning history (section Progress) stays
       for (const [p, e] of t.map) {
-        if (!/^(decks|formats|results)(\/|$)/.test(p)) continue;
+        if (!/^(decks|formats|results)(\/|$)|^learning(-played)?\.json$/.test(p)) continue;
         const text = e.type === "file" ? blobMem.get(e.sha) : undefined;
         files.push([p, e.type, e.sha, text !== undefined && text.length <= 20000 ? text : null]);
         keep.add(blobKey(e.sha));
@@ -147,7 +152,10 @@ function saveSnapshot() {
 }
 async function readSnapshot() {
   try {
-    const x = await (await caches.open("ygosim-snapshot")).match(SNAP()); if (!x) return false;
+    let x = await (await caches.open("ygosim-snapshot")).match(SNAP());
+    // never opened on this device: one file with all decks, made when the site was published (scripts/build_site_data.py)
+    if (!x && location.hostname.endsWith("github.io")) x = await fetch("data/start.json").then(r => r.ok ? r : null).catch(() => null);
+    if (!x) return false;
     const { commit, files } = await x.json(), map = new Map();
     for (const [p, type, sha, text] of files) { map.set(p, { type, sha }); if (text !== null) blobMem.set(sha, text); }
     if (Store.tree) return false; // the network was faster
@@ -178,8 +186,12 @@ async function applyTree(old, t) {
   if (any(/^formats\//)) await loadFormats(true);
   if (any(/^results\/runs/)) Store.runs = null;
   if (any(/^results\/duels/)) Store.duels = null;
+  await redrawQuietly();
+}
+// newer data arrived: draw the page again, unless you are busy on it
+async function redrawQuietly() {
   const page = location.hash.slice(2).split(/[/?]/)[0] || "decks";
-  if (["decks", "deck", "meta", "training", "record", "run", "play"].includes(page) && !touched && !$(".modal") && !$(".duel, .sidescreen")) { const y = scrollY; await route(); scrollTo(0, y); }
+  if (["decks", "deck", "meta", "training", "record", "run", "play"].includes(page) && !touched && !$(".modal") && !$(".duel, .sidescreen")) { const y = scrollY; await route(true); scrollTo(0, y); }
 }
 async function listDir(path) {
   const t = await repoTree(), pre = path.replace(/\/$/, "") + "/", out = [];
@@ -495,7 +507,7 @@ async function saveCrate(change, message, renew = "") {
   if (isMember()) {
     RELAY.data = null; c = edit(await loadCrate(who));
     await relay("/crate", { method: "PUT", body: { decks: names(c), lists: c.lists } });
-    if (RELAY.data) { RELAY.data.crates[who] = names(c); (RELAY.data.crateLists = RELAY.data.crateLists || {})[who] = c.lists; }
+    if (RELAY.data) { RELAY.data.crates[who] = names(c); (RELAY.data.crateLists = RELAY.data.crateLists || {})[who] = c.lists; LS.set("relayData", JSON.stringify(RELAY.data)); }
   } else if (cfg.token) {
     await repoTree(true);
     const path = crateFile(who), f = await getFile(path), j = f ? JSON.parse(f.text) : { decks: lsJSON("crate." + who, []), lists: lsJSON("crateLists." + who, {}) }; // no file: chosen before this device was connected
@@ -858,7 +870,8 @@ async function loadMeta() {
   const ids = await loadRunList(), decks = Store.decks.filter(d => !d.kept && !d.archived);
   const tests = (await Promise.all(ids.slice(0, 40).map(id => loadSummary(id).catch(() => null)))).filter(r => r && r.brains);
   // Only games of the strongest player count, as soon as they cover most decks well enough to rank them; until then the older tests.
-  const by = k => tests.filter(r => (r.agent === "search") === (k === "search") && r.agent !== "net");
+  // "search": the learned computer, thinking ahead or not (about equally strong, docs/agents.md 30 Dec 2026); the nightly tier list is without thinking
+  const by = k => tests.filter(r => (r.agent === "search" || r.agent === "net") === (k === "search"));
   const covers = rs => { const o = new Map(decks.map(d => [d.name, new Set()]));
     for (const r of rs) for (const m of r.matchups) if (m.games && o.has(m.a) && o.has(m.b)) { o.get(m.a).add(m.b); o.get(m.b).add(m.a); }
     return [...o.values()].filter(x => x.size >= (decks.length - 1) / 2).length > decks.length / 2; };
@@ -894,7 +907,7 @@ function metaLine(meta, name) {
   const m = meta && meta.byDeck.get(name);
   return m && m.ranked ? `${tierBadge(m)} <b>${pct(m.rate, 0)}</b> <span class="muted">#${m.rank}</span>` : meta ? '<span class="muted">meta –</span>' : "";
 }
-const TIERS = [["S", 0.6, "60% or more"], ["A", 0.55, "55–60%"], ["B", 0.5, "50–55%"], ["C", 0.4, "40–50%"], ["D", 0, "under 40%"]];
+const TIERS = [["S", 0.65, "65% or more"], ["A", 0.58, "58–65%"], ["B", 0.5, "50–58%"], ["C", 0.4, "40–50%"], ["D", 0, "under 40%"]];
 const tierOf = rate => TIERS.findIndex(t => rate >= t[1]);
 const tierBadge = m => { const t = tierOf(m.rate); return `<span class="tbadge t${t}" title="Tier: ${TIERS[t][0]}, ${TIERS[t][2]}">${TIERS[t][0]}</span>`; };
 const NO_TIER = '<span class="tbadge none" title="No tier yet: not tested in the meta">–</span>';
@@ -905,10 +918,29 @@ const testMinutes = (pairs, games, slow) => slow ? Math.round(4 + pairs * games 
 // ------------------------------------------------------------------ choosing decks
 // One picker for every place that asks for a deck: pictures, search (deck, version or card name) and filters.
 const deckByName = n => allDecks().find(d => d.name === n);
-const deckFilters = () => { const me = player() || OWNER, by = c => ["by-" + slug(c), "By " + c, d => sameName(d.creator || "", c)];
-  return [["mine", "My crate", d => d.mine], ["all", "All decks", () => true], ["made", "Made by me", d => sameName(d.creator || "", me)],
-    ...[...new Set((Store.decks || []).map(d => d.creator).filter(c => c && !sameName(c, me)))].sort().map(by),
-    ["legal", "Legal", d => !validate(d).length], ["illegal", "Not legal", d => validate(d).length > 0]]; };
+// Where to look for a deck and how to narrow it down, the same everywhere (Decks page, pickers): my crate, the decks I made, everybody
+// else's, or all; filters on the maker, tier, format and legal. Searching looks in every deck.
+function deckSieve(decks, all = "") {   // all: "first" / "last" adds the tab with every deck
+  const me = player() || OWNER, made = d => sameName(d.creator || OWNER, me), kept = lsJSON("metaRates", {});   // kept: the tiers of the last visit, until the tests have loaded
+  const own = [["crate", "My crate", d => d.mine], ["mine", "My decks", made], ["other", "Other", d => !made(d)]], every = [["all", "All", () => true]];
+  const tabs = (all === "first" ? [...every, ...own] : all ? [...own, ...every] : own).map(t => ({ k: t[0], t: t[1], f: t[2], n: decks.filter(t[2]).length }));
+  const makers = [...new Set(decks.filter(d => !made(d)).map(d => d.creator || OWNER))].filter(c => !sameName(c, "Claude")).sort((a, b) => a.localeCompare(b)), formats = [...new Set(decks.map(d => d.format).filter(Boolean))];
+  const rate = d => { const x = Store.meta && Store.meta.byDeck.get(d.name); return Store.meta ? x && x.ranked ? x.rate : -1 : kept[d.name] ?? -1; }, tier = d => rate(d) < 0 ? -1 : tierOf(rate(d));
+  const F = { by: "", tier: null, format: "", legal: false }, byMaker = t => t === "other" || t === "all";
+  const chips = (k, list) => `<div class="fchips">${list.map(([v, t]) => `<button type="button" data-f="${k}" data-v="${esc(v)}" aria-pressed="${String(F[k] ?? "") === v}">${t}</button>`).join("")}</div>`;
+  const S = { tabs, made, rate, tier, F, tab: all === "first" ? "all" : (tabs.find(t => t.n) || tabs[0]).k,
+    pick: q => decks.filter(d => (q || tabs.find(t => t.k === S.tab).f(d)) && (!F.by || !byMaker(S.tab) || sameName(d.creator || OWNER, F.by)) && (F.tier === null || tier(d) === F.tier) && (!F.format || d.format === F.format) && (!F.legal || !validate(d).length) && deckMatch(d, q) !== null),
+    go: t => { S.tab = t; if (!byMaker(t)) F.by = ""; },
+    set: b => { const k = b.dataset.f, v = b.dataset.v; F[k] = k === "tier" ? v === "" ? null : +v : k === "legal" ? v === "true" : v; },
+    count: () => (F.by && S.tab !== "other" ? 1 : 0) + (F.tier !== null) + !!F.format + F.legal,
+    tabsHtml: q => `<div class="ptabs" role="tablist">${tabs.map(x => `<button type="button" role="tab" data-tab="${x.k}" aria-selected="${!q && x.k === S.tab}">${x.t}<small>${x.n}</small></button>`).join("")}</div>`,
+    // in Other the maker is always there; the rest behind the button "Filter"
+    filtersHtml: open => { const by = makers.length && byMaker(S.tab) ? `<div class="pfr"><span>Made by</span>${chips("by", [["", "Everyone"], ...makers.map(c => [c, esc(c)])])}</div>` : "";
+      return (S.tab === "other" || open ? by : "") + (open ? `<div class="pfr"><span>Tier</span>${chips("tier", [["", "Any"], ...TIERS.map((t, k) => [String(k), t[0]]).filter(t => decks.some(d => tier(d) === +t[0])), ["-1", "Not tested"]])}</div>
+        ${formats.length > 1 ? `<div class="pfr"><span>Format</span>${chips("format", [["", "Any"], ...formats.map(f => [f, esc((Store.formats.find(x => x.id === f) || {}).name || f)])])}</div>` : ""}
+        <div class="pfr"><span>Legal</span>${chips("legal", [["false", "Any"], ["true", "Only legal decks"]])}</div>` : ""); } };
+  return S;
+}
 const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 // null: no match; "": the deck itself matches; else the name of a card in the deck that matches
 function deckMatch(d, query) {
@@ -954,56 +986,63 @@ function deckTiles(names, { max = 12, add = "Choose" } = {}) {
 }
 function rememberDeck(name) { LS.set("recentDecks", [name, ...LS.get("recentDecks", "").split(",").filter(n => n && n !== name)].slice(0, 6).join(",")); }
 // Opens the picker. Single: onPick(name) at the first tap. Multi: tap to switch decks on and off, onPick(names) with Done.
-function pickDecks({ title, selected = [], multi = false, exclude = [], random = false, vs = "", vsIsMine = false, onPick }) {
-  const decks = Store.decks.filter(d => !exclude.includes(d.name)), chosen = new Set(selected.filter(n => decks.some(d => d.name === n)));
-  const m = document.createElement("div"), opener = document.activeElement;
-  let query = "", filter = !multi && decks.some(d => d.mine) ? "mine" : "all", shown = [];   // choosing a deck starts in your own crate
+// Three places to look: my crate (where choosing your deck starts), the decks I made, and everybody else's, there with a filter on who made
+// them. against: the deck to play against (also when choosing several): starts with every deck, by tier. Filters: maker, tier, format, legal.
+// Decks you can play WITH: the app's decks (yours, Claude's and the others in the repository), plus your own decks and your crate.
+// Another player's personal decks are not yours to play, however many players there are, unless you added one to your crate;
+// you can still face them (computer's deck, tournament opponents).
+const playable = d => !d.shared || d.mine || sameName(d.creator || "", player());
+function pickDecks({ title, selected = [], multi = false, exclude = [], random = false, against = false, vs = "", vsIsMine = false, play = false, onPick }) {
+  const decks = Store.decks.filter(d => !exclude.includes(d.name) && (!play || playable(d))), chosen = new Set(selected.filter(n => decks.some(d => d.name === n)));
+  const m = document.createElement("div"), opener = document.activeElement, S = deckSieve(decks, against || multi ? "first" : ""), { rate, tier } = S;
+  let query = "", open = false, shown = [];
   const close = () => { m.remove(); document.removeEventListener("keydown", key); window.removeEventListener("hashchange", close); document.body.style.overflow = ""; if (opener && opener.isConnected) opener.focus(); };
   const key = e => { if (e.key === "Escape") close(); };
   m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", title);
   m.innerHTML = `<div class="box picker"><div class="phead"><div class="row spread"><h2>${esc(title)}</h2><button type="button" class="btn sm" data-close>${multi ? "Cancel" : "Close"}</button></div>
-      <input type="search" id="pq" placeholder="Search a deck, version or card…" autocomplete="off" aria-label="Search decks">
-      <div class="fchips">${deckFilters().map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div></div>
+      <div class="ptabsbox"></div>
+      <div class="psearch"><input type="search" id="pq" placeholder="Search a deck or card" autocomplete="off" aria-label="Search decks"><button type="button" class="btn" data-fopen aria-expanded="false"></button></div>
+      <div class="pfilters"></div></div>
     <div class="pbody"></div>
     ${multi ? `<div class="pfoot"><span class="row"><button type="button" class="btn sm" data-all>Select shown</button><button type="button" class="btn sm" data-none>Clear</button></span><button type="button" class="btn primary" data-done></button></div>`
       : random ? `<div class="pfoot"><button type="button" class="btn" data-random>${ico("dice")} Surprise me</button></div>` : ""}</div>`;
   const item = d => { const on = chosen.has(d.name), why = deckMatch(d, query);
-    return `<button type="button" class="pitem ${on ? "on" : ""}" data-deck="${esc(d.name)}" aria-pressed="${on}" title="${esc(d.name)}">${deckArt(d)}${on ? '<span class="tick">✓</span>' : ""}<b>${esc(deckTitle(d))}</b>${verBadge(d) || '<span class="vbadge"></span>'}<small class="pwhy">${why || (d.format && d.format !== usualFormat()) ? esc(why ? "has " + why : formatOf(d)?.name || d.format) : ""}</small>${pstat(d)}</button>`; };
-  // what the Decks page shows (tier, meta win rate, rank) and, when choosing against a deck, the matchup
-  const pstat = d => { const meta = Store.meta, mu = vs && vs !== d.name && (vsIsMine ? matchupOf(meta, vs, d.name) : matchupOf(meta, d.name, vs)), line = metaLine(meta, d.name);
-    return `<small class="pstat">${line}</small><small class="pmu">${mu ? `<span title="${esc(deckFull(vsIsMine ? vs : d.name))} against ${esc(deckFull(vsIsMine ? d.name : vs))}: ${mu.games} games in the meta tests">${vsIsMine ? "you win" : "wins"} <b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b></span>` : ""}</small>`; };
-  // each version is its own tile, versions of a deck next to each other
-  const one = item;
-  const perDeck = list => [...groupBy(list, famKey).values()].flatMap(v => [...v].sort(versionOrder));
-  const group = (name, list, fam) => list.length ? `<div class="pgroup">${name ? `<h3>${esc(name)}${fam && multi ? ` <button type="button" class="link" data-fam="${esc(fam)}">select all ${list.length}</button>` : ""}</h3>` : ""}<div class="pgrid">${list.map(multi ? item : one).join("")}</div></div>` : "";
+    return `<button type="button" class="pitem ${on ? "on" : ""}" data-deck="${esc(d.name)}" aria-pressed="${on}" title="${esc(d.name)}">${deckArt(d)}${on ? '<span class="tick">✓</span>' : ""}<b>${esc(deckTitle(d))}</b>${verBadge(d) || '<span class="vbadge"></span>'}${why || (d.format && d.format !== usualFormat()) ? `<small class="pwhy">${esc(why ? "has " + why : formatOf(d)?.name || d.format)}</small>` : ""}${pstat(d)}</button>`; };
+  // the deck's tier and meta win rate and, when choosing against a deck, the matchup: short enough for four in a row on a phone
+  const pstat = d => { const meta = Store.meta, mu = vs && vs !== d.name && (vsIsMine ? matchupOf(meta, vs, d.name) : matchupOf(meta, d.name, vs)), x = rate(d);
+    return `<small class="pstat">${x < 0 ? "" : `${tierBadge({ rate: x })} <b>${pct(x, 0)}</b>`}</small><small class="pmu">${mu ? `<span title="${esc(deckFull(vsIsMine ? vs : d.name))} against ${esc(deckFull(vsIsMine ? d.name : vs))}: ${mu.games} games in the meta tests">${vsIsMine ? "you" : "wins"} <b style="${heat(mu.rate)}">${pct(mu.rate, 0)}</b></span>` : ""}</small>`; };
+  const group = (name, list, fam) => list.length ? `<div class="pgroup">${name ? `<h3>${name}${fam && multi ? ` <button type="button" class="link" data-fam="${esc(fam)}">select all ${list.length}</button>` : ""}</h3>` : ""}<div class="pgrid">${list.map(item).join("")}</div></div>` : "";
+  const byName = (a, b) => deckTitle(a).localeCompare(deckTitle(b)) || versionOrder(a, b), byTier = (a, b) => rate(b) - rate(a) || byName(a, b);
+  const drawFilters = () => { const n = S.count(), b = $("[data-fopen]", m); b.textContent = n ? `Filter · ${n}` : "Filter"; b.setAttribute("aria-expanded", open); b.classList.toggle("on", !!n); $(".pfilters", m).innerHTML = S.filtersHtml(open); $(".ptabsbox", m).innerHTML = S.tabsHtml(query); };
   const draw = () => {
-    const f = deckFilters().find(x => x[0] === filter)[2];
-    shown = decks.filter(d => (query && filter === "mine" ? true : f(d)) && deckMatch(d, query) !== null);
+    const tab = S.tab; shown = S.pick(query); let html;
     // decks whose own name matches come before decks that only contain a matching card
-    if (query) shown.sort((a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0));
-    let html;
-    if (query) html = group("", multi ? shown : perDeck(shown));
-    else if (!multi) {
-      const recent = filter !== "all" ? [] : LS.get("recentDecks", "").split(",").map(n => decks.find(d => d.name === n)).filter(Boolean);
-      html = group("Recently used", recent) + group(recent.length ? "Decks" : "", perDeck([...shown].sort((a, b) => deckTitle(a).localeCompare(deckTitle(b)))));
+    if (query) { shown.sort((a, b) => (deckMatch(a, query) ? 1 : 0) - (deckMatch(b, query) ? 1 : 0) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || byName(a, b)); html = group("", shown); }
+    else if (multi) {
+      const fams = [...new Set(shown.map(famKey))].filter(x => shown.filter(d => famKey(d) === x).length > 1).sort((a, b) => a.localeCompare(b)), single = shown.filter(d => !fams.includes(famKey(d)));
+      html = group(fams.length ? "Decks" : "", single) + fams.map(x => group(esc(famOf(shown.find(d => famKey(d) === x))) + " versions", shown.filter(d => famKey(d) === x).sort(versionOrder), x)).join("");
+    } else if (tab === "all" || tab === "other") {   // by tier, the strongest first
+      shown.sort(byTier); html = [...TIERS.map((t, k) => [k, `${tierBadge({ rate: t[1] })} <span class="muted small">${t[2]}</span>`]), [-1, `${NO_TIER} <span class="muted small">not tested yet</span>`]].map(([k, t]) => group(t, shown.filter(d => tier(d) === k))).join("");
+    } else {   // my own: the ones I used last come first
+      const last = LS.get("recentDecks", "").split(","), at = d => { const i = last.indexOf(d.name); return i < 0 ? 99 : i; };
+      shown.sort((a, b) => at(a) - at(b) || byName(a, b)); html = group("", shown);
     }
-    else {
-      const fams = [...new Set(shown.map(famKey))].filter(x => shown.filter(d => famKey(d) === x).length > 1).sort((a, b) => a.localeCompare(b));
-      const single = shown.filter(d => !fams.includes(famKey(d)));
-      html = group(fams.length ? "Decks" : "", single) + fams.map(x => group(famOf(shown.find(d => famKey(d) === x)) + " versions", shown.filter(d => famKey(d) === x).sort(versionOrder), x)).join("");
-    }
-    $(".pbody", m).innerHTML = html || '<div class="empty">No deck matches. Try another word or filter.</div>';
-    $$("[data-filter]", m).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
+    const none = tab === "crate" && !query && !decks.some(d => d.mine) ? "Your crate is empty. Put decks in it on the Decks page." : tab === "mine" && !query && !decks.some(S.made) ? "You haven't made a deck yet." : "No deck matches. Try another word or filter.";
+    $(".pbody", m).innerHTML = html || `<div class="empty">${none}</div>`;
+    drawFilters();
     if (multi) $("[data-done]", m).textContent = `Done · ${chosen.size} deck${chosen.size === 1 ? "" : "s"}`;
+    const rnd = $("[data-random]", m); if (rnd) rnd.disabled = !shown.length;
   };
+  const top = () => { $(".pbody", m).scrollTop = 0; };
   const choose = n => { rememberDeck(n); useVersion(deckByName(n)); close(); onPick(n); };
   m.onclick = e => {
     const b = e.target.closest("button");
     if (!b) { if (e.target === m) close(); return; }
     const s = b.dataset;
     if ("close" in s) close();
-    else if (s.ver) { const top = $(".pbody", m).scrollTop; useVersion(deckByName(s.ver)); draw(); $(".pbody", m).scrollTop = top; }
-    else if (s.filter) { filter = s.filter; draw(); }
+    else if (s.tab) { S.go(s.tab); query = $("#pq", m).value = ""; draw(); top(); }
+    else if ("fopen" in s) { open = !open; drawFilters(); }
+    else if (s.f) { S.set(b); draw(); top(); }
     else if (s.deck && !multi) choose(s.deck);
     else if (s.deck) { chosen.has(s.deck) ? chosen.delete(s.deck) : chosen.add(s.deck); draw(); }
     else if (s.fam) { shown.filter(d => famKey(d) === s.fam).forEach(d => chosen.add(d.name)); draw(); }
@@ -1012,10 +1051,10 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
     else if ("random" in s) { if (shown.length) choose(shown[Math.floor(Math.random() * shown.length)].name); }
     else if ("done" in s) { close(); onPick(decks.filter(d => chosen.has(d.name)).map(d => d.name)); }
   };
-  $("#pq", m).oninput = e => { query = e.target.value; draw(); $(".pbody", m).scrollTop = 0; };
+  $("#pq", m).oninput = e => { query = e.target.value.trim(); draw(); top(); };
   document.addEventListener("keydown", key); window.addEventListener("hashchange", close);
   document.body.style.overflow = "hidden"; document.body.appendChild(m); draw();
-  if (!Store.meta) getMeta().then(x => { if (x && m.isConnected) { const top = $(".pbody", m).scrollTop; draw(); $(".pbody", m).scrollTop = top; } });
+  if (!Store.meta) getMeta().then(x => { if (x && m.isConnected) { const y = $(".pbody", m).scrollTop; draw(); $(".pbody", m).scrollTop = y; } });
   if (matchMedia("(hover: hover)").matches) $("#pq", m).focus(); // on touch screens the keyboard would hide the pictures
 }
 
@@ -1023,40 +1062,34 @@ function pickDecks({ title, selected = [], multi = false, exclude = [], random =
 const pages = {};
 
 pages.decks = async (app) => {
-  const [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
-  let meta = null; const mine = groupBy(await loadDuels().catch(() => []), x => x.me);
+  const duels = loadDuels().catch(() => []), [decks] = await Promise.all([loadDecks(), loadFormats(), loadCards()]);
+  let meta = null, mine = groupBy(await Promise.race([duels, new Promise(r => setTimeout(r, 120, []))]), x => x.me);   // your results may follow a moment later
   app.innerHTML = `
     <div class="deckbar"><input type="search" id="dq" placeholder="Search ${decks.length} decks…" autocomplete="off" aria-label="Search a deck, version or card">
       <button class="btn" id="dopt" aria-expanded="false" aria-controls="dopts">Filter</button><a class="btn primary" href="#/edit/">${ico("plus")} New</a></div>
-    <div id="dopts" class="dopts" hidden><div class="fchips">${deckFilters().map(([k, n]) => `<button type="button" data-filter="${k}">${n}</button>`).join("")}</div>
-      <label class="small muted">Sort <select id="dsort"><option value="rate">By tier</option><option value="name">By name</option><option value="mine">My best win rate</option><option value="played">My most played</option></select></label></div>
+    <div id="dtabs"></div><div class="pfilters" id="dfil"></div>
+    <div id="dopts" class="pfr dsortr" hidden><span>Sort</span><select id="dsort" aria-label="Sort"><option value="rate">By tier</option><option value="name">By name</option><option value="mine">My best win rate</option><option value="played">My most played</option></select></div>
     ${decks.length ? `<div id="dlist"></div>`
       : '<div class="panel empty">No decks yet. Create one with “New deck”.</div>'}`;
-  let query = "", filter = "all", sort = "rate";
-  const lastRates = lsJSON("metaRates", {}); // the order of the last visit, until the tests have loaded
-  const rateOf = m => m && m.ranked ? m.rate : -1; // no tier yet: at the end
+  let query = "", sort = "rate", open = false;
+  const S = deckSieve(decks, "last"), was = LS.get("decks.tab", ""); if (S.tabs.some(t => t.k === was && t.n)) S.tab = was;   // the tab of last time, at first my crate
   const drawList = () => {
     const box = $("#dlist", app); if (!box) return;
-    const list = decks.filter(d => deckFilters().find(x => x[0] === filter)[2](d) && deckMatch(d, query) !== null);
-    const my = d => tally(mine.get(d.name) || []), rate = d => sort === "played" ? my(d).n : sort === "mine" ? my(d).rate ?? -1 : meta ? rateOf(meta.byDeck.get(d.name)) : lastRates[d.name] ?? -1;
+    const list = S.pick(query);
+    const my = d => tally(mine.get(d.name) || []), rate = d => sort === "played" ? my(d).n : sort === "mine" ? my(d).rate ?? -1 : S.rate(d);
     const byCard = d => query && deckMatch(d, query) ? 1 : 0; // decks found by their name come before those that only have the card
     const order = (a, b) => byCard(a) - byCard(b) || (sort === "name" ? 0 : rate(b) - rate(a));
     const away = allDecks().filter(d => d.archived && !d.mine && deckMatch(d, query) !== null);
-    // two tabs. My decks: my crate (any deck I put in it), then the other decks I made. All decks: every deck. Searching looks in all of them.
-    const made = d => sameName(d.creator || "", player() || OWNER), split = filter === "all" && !query;
-    const crateList = list.filter(d => d.mine), madeList = list.filter(d => made(d) && !d.mine);
-    const tab = LS.get("decks.tab", "mine") === "mine" ? "mine" : "all";
-    const plain = l => `<div class="decks">${[...l].sort(order).map(deckCardHtml).join("")}</div>`;
     const awayHtml = away.length && !isMember() ? `<details class="archived" ${query ? "open" : ""}><summary>${ico("files")} Archived <span class="muted small">${away.length}</span></summary>${away.map(d => `<div class="trow"><a class="dname" href="#/deck/${encodeURIComponent(d.name)}">${deckThumb(d.name)}<b>${esc(deckFull(d))}</b></a><span class="grow"></span><button class="btn sm" data-restore="${esc(d.name)}">Restore</button></div>`).join("")}</details>` : "";
-    box.innerHTML = !split ? (list.length ? decksByFamily(list, order) : '<div class="panel empty">No deck matches. Try another word or filter.</div>') + awayHtml
-      : `<div class="seg dtabs" role="tablist"><button type="button" data-tab="mine" aria-pressed="${tab === "mine"}">My decks <small>${madeList.length + crateList.length}</small></button><button type="button" data-tab="all" aria-pressed="${tab === "all"}">All decks <small>${list.length}</small></button></div>`
-        + (tab === "mine" ? `<section class="crate"><h3 class="group">${ico("crate")} My crate <span class="muted small">${crateList.length}</span> <button class="link" id="crate">change</button></h3>${crateList.length ? plain(crateList) : '<p class="small muted">Empty. Put the decks you want to play with in it: tap “change”, or “Add to my crate” on a deck’s page. Any deck can go in, whoever made it.</p>'}</section>
-            ${madeList.length ? `<h3 class="group">${ico("user")} Other decks I made <span class="muted small">${madeList.length}</span></h3>${plain(madeList)}` : crateList.some(made) ? "" : '<p class="small muted">Decks you make show here. <a href="#/edit/">Make one</a>, or open any deck and tap “Make my version”.</p>'}`
-          : decksByFamily(list, order) + awayHtml);
-    $$("[data-filter]", app).forEach(b => { b.classList.toggle("on", b.dataset.filter === filter); b.setAttribute("aria-pressed", b.dataset.filter === filter); });
-    const opt = $("#dopt", app); opt.classList.toggle("on", filter !== "all" || sort !== "rate");
+    const none = !query && !S.count() && S.tab === "crate" ? 'Your crate is empty. Put the decks you want to play with in it: tap “Change my crate”, or “Add to my crate” on a deck’s page. Any deck can go in, whoever made it.'
+      : !query && !S.count() && S.tab === "mine" ? 'You haven’t made a deck yet. <a href="#/edit/">Make one</a>, or open any deck and tap “Make my version”.' : "No deck matches. Try another word or filter.";
+    box.innerHTML = (S.tab === "crate" && !query ? `<div class="cratebar"><button class="btn sm" id="crate">${ico("crate")} Change my crate</button></div>` : "")
+      + (list.length ? decksByFamily(list, order) : `<div class="panel empty">${none}</div>`) + (query || S.tab === "all" ? awayHtml : "");
+    $("#dtabs", app).innerHTML = S.tabsHtml(query); $("#dfil", app).innerHTML = S.filtersHtml(open); $("#dopts", app).hidden = !open;
+    const opt = $("#dopt", app), n = S.count() + (sort !== "rate"); opt.classList.toggle("on", !!n); opt.textContent = n ? `Filter · ${n}` : "Filter";
     const pick = $("#crate", app); if (pick) pick.onclick = chooseCrate;
-    $$("[data-tab]", app).forEach(b => b.onclick = () => { LS.set("decks.tab", b.dataset.tab); drawList(); });
+    $$("#dtabs [data-tab]", app).forEach(b => b.onclick = () => { S.go(b.dataset.tab); LS.set("decks.tab", S.tab); query = $("#dq").value = ""; drawList(); });
+    $$("#dfil [data-f]", app).forEach(b => b.onclick = () => { S.set(b); drawList(); });
     fillLatest();
   };
   const chooseCrate = () => {
@@ -1080,10 +1113,9 @@ pages.decks = async (app) => {
         return;
       }
     };
-    $("#dopt").onclick = e => { const box = $("#dopts"); box.hidden = !box.hidden; e.currentTarget.setAttribute("aria-expanded", !box.hidden); };
-    $("#dq").oninput = e => { query = e.target.value; drawList(); };
+    $("#dopt").onclick = e => { open = !open; e.currentTarget.setAttribute("aria-expanded", open); drawList(); };
+    $("#dq").oninput = e => { query = e.target.value.trim(); drawList(); };
     $("#dsort").onchange = e => { sort = e.target.value; drawList(); };
-    $$("[data-filter]", app).forEach(b => b.onclick = () => { filter = b.dataset.filter; drawList(); });
   }
   // One tile per version, the versions of a deck side by side; decks in order of their best version.
   function decksByFamily(list, order) {
@@ -1097,7 +1129,7 @@ pages.decks = async (app) => {
       return `<a class="deckcard" href="#/deck/${encodeURIComponent(d.name)}">
         <span class="artwrap">${deckArt(d)}</span>
         <span class="info"><span class="nrow"><span class="tier1" data-latest="${esc(d.name)}">${NO_TIER}</span><span class="name" title="${esc(d.name)}">${esc(deckTitle(d))}</span></span>${verBadge(d) || '<span class="vbadge">&nbsp;</span>'}
-          <span class="meta"><span class="by">${d.creator ? playerPic(d.creator, "tiny") + esc(d.creator) : "&nbsp;"}</span>${d.newer || d.kept ? `<span title="${d.kept ? "Its maker deleted this deck; you keep your list" : "Its maker has a newer list"}">${ico("alert")}</span>` : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${ico("alert")} ${issues.length}</span>` : ""}${fmt ? `<span class="fmt">${esc(fmt)}</span>` : ""}${d.mine && !(filter === "all" && !query && LS.get("decks.tab", "mine") === "mine") ? `<span class="incrate" title="In my crate">${ico("crate")}</span>` : ""}</span></span>
+          <span class="meta"><span class="by">${d.creator ? playerPic(d.creator, "tiny") + esc(d.creator) : "&nbsp;"}</span>${d.newer || d.kept ? `<span title="${d.kept ? "Its maker deleted this deck; you keep your list" : "Its maker has a newer list"}">${ico("alert")}</span>` : ""}${issues.length ? `<span class="neg" title="${esc(issues.join("\n"))}">${ico("alert")} ${issues.length}</span>` : ""}${fmt ? `<span class="fmt">${esc(fmt)}</span>` : ""}${d.mine && !(!query && S.tab === "crate") ? `<span class="incrate" title="In my crate">${ico("crate")}</span>` : ""}</span></span>
       </a>`;
   }
   // tier in the meta, filled in once the tests have loaded
@@ -1106,7 +1138,9 @@ pages.decks = async (app) => {
     $$("[data-latest]", app).forEach(el => { const m = meta.byDeck.get(el.dataset.latest); el.innerHTML = m && m.ranked ? tierBadge(m) : NO_TIER; });
   }
   drawList();
+  duels.then(l => { mine = groupBy(l, x => x.me); if (l.length && $("#dlist", app)) drawList(); });
   meta = await loadMeta().catch(() => null);
+  if (meta) { Store.meta = meta; Store.metaP = Promise.resolve(meta); }
   if (meta) LS.set("metaRates", JSON.stringify(Object.fromEntries(meta.rows.filter(r => r.ranked).map(r => [r.deck, +r.rate.toFixed(4)]))));
   if (sort === "rate") drawList(); else fillLatest();
 };
@@ -1180,7 +1214,7 @@ function filterPanel(F, kind, fm) {
 
 pages.edit = async (app, name) => {
   // Edit the newest version, never the saved one. (Not Store.refreshing: that waits for this page to be drawn.)
-  if (Store.treePromise || !Store.tree || Date.now() - Store.treeAt > 60000) { await (Store.treePromise || repoTree(true)).catch(() => {}); Store.decks = null; }
+  if (name && (Store.treePromise || !Store.tree || Date.now() - Store.treeAt > 60000)) { await (Store.treePromise || repoTree(true)).catch(() => {}); Store.decks = null; }
   await Promise.all([loadCards(), loadDecks(), loadFormats()]);
   const existing = name ? deckByName(name) : null;
   if (existing && !canEdit(existing)) { app.innerHTML = `<div class="panel empty"><p>This deck is ${esc(existing.creator || OWNER)}'s. Make your own version and change that one.</p><button class="btn primary" id="copydeck">${ico("files")} Make my version</button></div>`; $("#copydeck").onclick = () => makeVersion(existing); return; }
@@ -1472,7 +1506,7 @@ pages.deck = async (app, name, params) => {
   } else if (tab === "stats") {
     el.innerHTML = '<p class="muted">Loading results…</p>';
     const meta = await loadMeta(), m = meta.byDeck.get(name) || { opp: [] }, rows = [];
-    for (const r of await Promise.all((await loadRunList()).map(id => loadSummary(id).catch(() => null)))) if (r && r.ranking.some(x => x.deck === name)) rows.push(r);
+    for (const r of await Promise.all((await loadRunList()).map(id => loadSummary(id).catch(() => null)))) if (r && !r.nocards && r.ranking.some(x => x.deck === name)) rows.push(r);
     const test = isMember() || d.kept ? "" : `<a class="btn" href="#/test?deck=${encodeURIComponent(name)}">${ico("test")} Test this deck</a>`;
     if (!rows.length) { el.innerHTML = `<div class="panel empty">This deck has not been tested against the others yet.<p>${test}</p></div>`; return; }
     el.innerHTML = `${m.opp.length ? `<div class="panel"><div class="row spread"><div class="stats"><div class="stat"><b>${pct(m.rate)}</b><span>average win rate</span></div><div class="stat"><b>${m.ranked ? `#${m.rank} of ${meta.ranked}` : "–"}</b><span>${m.ranked ? "in the meta" : "not ranked yet"}</span></div>
@@ -1661,7 +1695,7 @@ pages.record = async (app, _arg, params) => {
   const show = async () => {
     const duels = who === "Claude" ? claudeDuels(await loadAllDuels()) : await loadDuels(who); await loadFaces().catch(() => {});
     const tours = (await loadTournaments().catch(() => [])).filter(s => s.who === who);
-    app.innerHTML = `${playTabs(mine ? "record" : "players")}<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} ${mine ? (isMember() ? `<a class="btn small pswitch" href="#/account">${ico("user")} My account</a>` : '<a class="btn small pswitch" href="#/player">Change player</a>') : '<a class="small" href="#/players">← all players</a>'}</h2><div id="rec"></div><div id="ptour">${tours.length ? tourPanel(tours, "Tournaments") : ""}</div>`;
+    app.innerHTML = `${playTabs(mine ? "record" : "players")}<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} ${mine ? (isMember() ? `<a class="btn small pswitch" href="#/account">${ico("user")} My account</a>` : `<a class="btn small pswitch" href="#/player">${RELAY.url ? "Switch account" : "Change player"}</a>`) : '<a class="small" href="#/players">← all players</a>'}</h2><div id="rec"></div><div id="ptour">${tours.length ? tourPanel(tours, "Tournaments") : ""}</div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
     if (duels.length && tours.length) $("#rec").firstElementChild.after($("#ptour")); // right under the win rate
@@ -1694,8 +1728,17 @@ pages.player = async (app, _arg, params) => {
   await loadFaces().catch(() => {}); // pictures are extra
   const ownerHere = !!cfg.token && !!(await relayUrl());
   const accounts = new Set(ownerHere ? ((await relayData()).players || []).filter(n => !sameName(n, OWNER)).map(n => n.toLowerCase()) : []);
+  if (ownerHere) {   // the owner's device: you are Paul (admin); a player account is only opened to see what that player sees
+    const accs = list.filter(n => accounts.has(n.toLowerCase()));
+    app.innerHTML = `<div class="who1"><h1>Switch account</h1>
+      <div class="panel acme">${playerPic(OWNER, "big")}<div><b>${esc(OWNER)}</b><small class="muted">You, with admin rights. This device stays on your account.</small></div><a class="btn small" href="#/record">${ico("chart")} My results</a></div>
+      <h2 class="section">Player accounts</h2>
+      <p class="small muted">Open one to see the app exactly as that player does (you need their password). Log out to come back here as ${esc(OWNER)}.</p>
+      ${accs.length ? `<div class="panel acclist">${accs.map(n => `<button type="button" class="accrow" data-acc="${esc(n)}">${playerPic(n)}<b>${esc(n)}</b><span class="small muted">Log in ›</span></button>`).join("")}</div>` : '<p class="muted">No player accounts yet.</p>'}</div>`;
+    $$("[data-acc]", app).forEach(b => b.onclick = () => asPlayer(b.dataset.acc));
+    return;
+  }
   app.innerHTML = `<div class="who1"><h1>Who is playing?</h1>
-    ${ownerHere ? `<div class="panel small"><p style="margin:0">Players with an account open their own view: tap one and log in with their password. Your view, with everything, comes back when you log out.</p></div>` : ""}
     ${`<div class="plist">${list.map(n => `<button type="button" class="btn pbtn ${n === now ? "on" : ""}" data-p="${esc(n)}">${playerPic(n, "big")}<b>${esc(n)}</b>${n === now ? "<small>playing now</small>" : accounts.has(n.toLowerCase()) ? "<small>account: log in</small>" : ""}</button>`).join("")}</div>`}
     <form class="panel" id="reg"><h2>New player</h2>
       <label class="field">Your name<input type="text" id="pname" maxlength="20" autocomplete="nickname" placeholder="First name or nickname"></label>
@@ -1870,6 +1913,7 @@ const JOBS = {
   "self-play.yml": { ic: ico("loop"), c: "learn", name: (x, g) => g ? `Learning · generation ${g}` : "Learning · one generation" },
   "loop-wait.yml": { ic: ico("pause"), c: "wait", name: () => "Learning paused, waiting" },
   "fight.yml": { ic: ico("swords"), c: "test", name: x => "Meta test · " + strip(x.display_title, /^(Test|Fight): /) },
+  "tiers.yml": { ic: ico("meta"), c: "test", name: () => "Tier list, beside the learning" },
   "train.yml": { ic: ico("brain"), c: "train", name: x => "Training " + strip(x.display_title, /^Train: /) },
   "deck-search.yml": { ic: ico("search"), c: "test", name: x => "Deck search · " + strip(x.display_title, /^Deck search: /).replace(/ \(.*$/, "") },
   "combos.yml": { ic: ico("book"), c: "test", name: () => "Combos and weaknesses" },
@@ -1885,13 +1929,58 @@ const jobOf = x => JOBS[wfOf(x)] || { ic: ico("cog"), c: "site", name: () => x.d
 const mins = (a, b = Date.now()) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
 const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
 
+// The last generations against the old player, and the latest contest between the ways of learning (section Progress)
+function generationsPanel(H) {
+  if (!H.length) return ""; const last = H[H.length - 1];
+    const NAMES = { "self-play": ["Self-play", "machines playing themselves"], together: ["All together", "every machine averaged"], lessons: ["With lessons", "all, plus the lessons"], lines: ["Full turns", "self-play, plus good full turns"], surprises: ["Bad surprises", "self-play, plus corrections after bad surprises"] };
+      const R = H.slice(-30), ys = R.map(e => 100 * e.vs_rules), med = [...ys].sort((a, b) => a - b)[Math.floor(ys.length / 2)];
+      const lo = Math.floor(Math.max(Math.min(...ys), med - 12) - 1), hi = Math.ceil(Math.max(...ys) + 1), W = 600, HH = 150;
+      const X = i => R.length > 1 ? 10 + i * (W - 20) / (R.length - 1) : W / 2, Y = v => HH - 12 - (Math.max(lo, v) - lo) / Math.max(1, hi - lo) * (HH - 24);
+      const line = R.map((e, i) => `${X(i).toFixed(1)},${Y(100 * e.vs_rules).toFixed(1)}`).join(" ");
+      const dot = (e, i, c, w) => `<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Y(100 * e.vs_rules).toFixed(1)}" y2="${Y(100 * e.vs_rules).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>Generation ${e.generation}: ${pct(e.vs_rules, 0)} against the old player${e.published ? " · better version" : e.discarded ? " · not kept" : ""}</title></line>`;
+      const chart = `<div class="gchart"><div class="small muted gcap">Wins against the old player, per generation · <span class="gdot"></span> better version · <span class="gdot bad"></span> not kept</div>
+        <svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Wins against the old player per generation">
+          <line x1="0" x2="${W}" y1="${Y(hi - 1)}" y2="${Y(hi - 1)}" class="grid"/><line x1="0" x2="${W}" y1="${Y(lo + 1)}" y2="${Y(lo + 1)}" class="grid"/>
+          <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          ${R.map((e, i) => e.published ? dot(e, i, "var(--good)", 11) : e.discarded ? dot(e, i, "var(--bad)", 7) : "").join("")}
+        </svg><div class="row spread small muted"><span>gen ${R[0].generation}</span><span>${lo + 1}% – ${hi - 1}%</span><span>gen ${last.generation}</span></div></div>`;
+      const C = H.filter(e => e.candidates), lc = C[C.length - 1];
+      let contest = "";
+      if (lc) {
+        const tally = {}; for (const e of C) { const k = NAMES[e.chosen] ? e.chosen : "way"; tally[k] = (tally[k] || 0) + 1; }
+        const vals = Object.values(lc.candidates), clo = Math.min(.44, ...vals) - .01, chi = Math.max(.56, ...vals) + .01, CX = v => (100 * (v - clo) / (chi - clo)).toFixed(1);
+        const res = lc.held_back ? ["", "better, but not published: it lost too much with unknown cards"] : lc.published ? ["good", "better: players use it now"] : lc.discarded ? ["bad", "weaker: the next one starts again from the best"] : ["", "as good, not clearly better: learning goes on from it"];
+        const hunt = lc.exploiters ? Math.max(...Object.values(lc.exploiters)) : null;
+        contest = `<div class="gcontest"><div class="small muted gcap">Generation ${lc.generation} · ${ago(new Date(lc.time.replace(" ", "T") + "Z"))} · ways of learning against the best</div>
+          <div class="cbars" style="--mid:${CX(.5)}%">${Object.entries(lc.candidates).map(([k, v]) => `<div class="cbar ${k === lc.chosen ? "on" : ""}" title="${(NAMES[k] || ["", ""])[1]}"><span class="cname"><b>${esc((NAMES[k] || [k.replace(/^way (.)/, (m, c) => c.toUpperCase()).replace(/-/g, " ")])[0])}</b></span><span class="ctrack"><i style="width:${CX(v)}%"></i></span><b class="cval">${pct(v, 0)}</b></div>`).join("")}</div>
+          <div class="cres ${res[0]}"><b>${pct(lc.vs_published, 1)}</b> against the best on more games: ${res[1]}.</div>
+          <div class="gfacts small muted"><span><b>${pct(lc.vs_rules, 0)}</b> against the old player</span>${hunt != null ? `<span><b>${pct(hunt, 0)}</b> weakness hunter</span>` : ""}</div>
+          <div class="ctally small muted">Chosen so far: ${Object.keys(NAMES).map(k => `<span>${NAMES[k][0]} <b>${tally[k] || 0}</b></span>`).join("")}${tally.way ? `<span>One setting <b>${tally.way}</b></span>` : ""}</div>
+          ${lc.way_change ? `<div class="small muted">New learning setting tried: ${esc(lc.way_change)}</div>` : ""}</div>`;
+      }
+      return `<div class="panel section"><h2>Generations</h2><div class="ggrid">${chart}${contest}</div></div>`;
+}
+// ---- The Computer page has three sections, each its own address and each loading only what it shows
+const CPU_TABS = [["computer", "Now", "computer"], ["stats", "Progress", "chart"], ["ideas", "Ideas and tests", "bulb"]];
+const cpuTabs = on => `<nav class="ctabs" aria-label="Computer">${CPU_TABS.map(([k, t, i]) => `<a href="#/${k}" ${k === on ? 'class="on" aria-current="page"' : ""}>${ico(i)}<span>${t}</span></a>`).join("")}</nav>`;
+// The learning history without the bulky parts (now.json of branch learned-player, written by scripts/selfplay.py). It shows what this
+// device knew last time at once, and calls draw again when there is something newer.
+const slimHistory = H => ({
+  games: H.reduce((a, e) => a + Object.values(e.played || {}).reduce((b, v) => b + (v.games || 0), 0), 0), decks: (H[H.length - 1] || {}).decks || {},
+  history: H.map(({ decks, played, ways, unknown, ...e }) => unknown ? { ...e, unknown: { self: unknown.self, fixed: unknown.fixed, reserved: unknown.reserved } } : e) });
+async function cpuNow(draw) {
+  const old = lsJSON("cpuNow", null); if (old && old.history) draw(old, true);
+  const at = n => fetch(`${cfg.raw}/${cfg.owner}/${cfg.repo}/learned-player/${n}`, { cache: "no-store" }).then(x => x.ok ? x.json() : null).catch(() => null);
+  const small = await at("now.json"), big = small ? null : await at("history.json"), now = small || (Array.isArray(big) ? slimHistory(big) : null);
+  if (now) { LS.set("cpuNow", JSON.stringify(now)); draw(now, false); } else if (!old) draw({ history: [], decks: {}, games: 0 }, false);
+  return now || old;
+}
 pages.jobs = async (app) => {
-  app.innerHTML = `<div id="jhero" class="chero"><p class="muted">Loading…</p></div>
-    <div id="jwork"></div><div id="jprog"></div><div id="jlearn"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
-  let lcfg = {};
-  try { const f = await getFile("learning.json"); if (f) lcfg = JSON.parse(f.text); } catch {}
-  const GEN = +lcfg.minutes || 30, MERGE = 15;
-  const noWin = lcfg.heavy_window === false, win = lcfg.heavy_window || { weekday: 6, start_utc: 7, end_utc: 19 };
+  app.innerHTML = `${cpuTabs("computer")}<div id="jhero" class="panel chero2"><div class="ch1"><b class="chg muted">…</b></div><div class="ch3"><span class="jdot"></span><b>Checking the machines…</b></div></div>
+    <div id="jwork"></div><div id="jlearn"></div><div id="jother"></div><div class="panel jtabs"><div class="tabs" role="tablist"><a href="javascript:void 0" data-jt="next" class="on">What comes next</a><a href="javascript:void 0" data-jt="recent">Done recently</a></div><div class="jbody"><div id="jnext"></div><div id="jrecent" hidden></div></div></div>`;
+  let lcfg = lsJSON("cpuCfg", {}), GEN = +lcfg.minutes || 30; const MERGE = 15;
+  const readCfg = () => getFile("learning.json").then(f => { if (f) { lcfg = JSON.parse(f.text); GEN = +lcfg.minutes || 30; LS.set("cpuCfg", f.text); } }).catch(() => {}), getCfg = readCfg().then(() => Store.refreshing && Store.refreshing.then(readCfg));
+  let noWin = !lcfg.heavy_window; const win = lcfg.heavy_window || { weekday: 6, start_utc: 7, end_utc: 19 };
   const inWindow = (d = new Date()) => !noWin && ((d.getUTCDay() + 6) % 7) === +win.weekday && d.getUTCHours() >= +win.start_utc && d.getUTCHours() < +win.end_utc;
   const nextWindow = () => { if (noWin) return null; const d = new Date(); for (let i = 0; i < 8; i++) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + i, +win.start_utc)); if (((x.getUTCDay() + 6) % 7) === +win.weekday && (i > 0 || d.getUTCHours() < +win.end_utc)) return x; } return null; };
   const hm = d => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
@@ -1901,13 +1990,12 @@ pages.jobs = async (app) => {
     $("#jnext").hidden = a.dataset.jt !== "next"; $("#jrecent").hidden = a.dataset.jt !== "recent";
   });
   // ---- the machines: how many work, and what you can give them to do
-  let stale = null, saving = false;
-  loadDecks().then(getMeta).then(m => { stale = m ? m.rows.filter(r => !r.ranked || r.changed).map(r => r.deck) : []; if (work.again) work.again(); }).catch(() => {});
+  let saving = false;
   const work = (active, jobsOf, loop, heavy, waits) => {
     const el = $("#jwork"); if (!el || saving) return;
     work.again = () => work(active, jobsOf, loop, heavy, waits);
-    const busy = [...jobsOf.values()].flat().filter(j => j.status === "in_progress").length, now = roleCount(lcfg.roles) || +lcfg.workers || 12, N = (Store.decks || []).length, all = N * (N - 1) / 2;
-    const some = stale ? stale.length * (N - stale.length) + stale.length * (stale.length - 1) / 2 : 0, partial = stale && stale.length > 0 && stale.length < N * 0.7, test = heavy.length > 0;
+    const busy = [...jobsOf.values()].flat().filter(j => j.status === "in_progress").length, now = roleCount(lcfg.roles) || +lcfg.workers || 12;
+    const test = heavy.length > 0;
     const b = (id, icon, text, time, off) => `<button class="btn sm" id="${id}" ${off ? `disabled title="One test at a time"` : ""}>${ico(icon)} ${text}${time ? ` <small>${time}</small>` : ""}</button>`;
     // who has the machines: one coloured piece per kind of job, the rest is free
     const shares = active.map(x => ({ x, n: (jobsOf.get(x.id) || []).filter(q => q.status === "in_progress").length })).filter(q => q.n);
@@ -1916,7 +2004,7 @@ pages.jobs = async (app) => {
         <div class="seg" id="jw" role="group" aria-label="Machines for learning" title="Machines for learning, from the next generation">${ico("loop")}${[6, 12, 18].map(n => `<button type="button" data-w="${n}" aria-pressed="${n === now}">${n}</button>`).join("")}</div></div>
       <div class="mbar" role="img" aria-label="${busy} of about ${MACHINES} machines busy">${shares.map(q => `<i class="${kindOf(q.x)[0]}" style="flex:${q.n}"></i>`).join("")}${busy < MACHINES ? `<i style="flex:${MACHINES - busy}"></i>` : ""}</div>
       <div class="mleg small muted">${shares.map(q => `<span><i class="${kindOf(q.x)[0]}"></i><b>${q.n}</b> ${kindOf(q.x)[1]}</span>`).join("")}${busy < MACHINES ? `<span><i></i><b>${MACHINES - busy}</b> free</span>` : ""}</div>
-      <div class="btnrow">${!loop && !waits && !heavy.length ? b("jstart", "run", "Learn", "") : ""}${partial ? b("jsome", "test", `${stale.length} new`, timeText(testMinutes(some, 100, true)), test) : ""}${b("jall", "test", `All ${N || ""}`, N ? timeText(testMinutes(all, 100, true)) : "", test || !N)}${b("jexam", "exam", "Exam", "90 min", test)}</div></div>`;
+      <div class="btnrow">${!loop && !waits && !heavy.length ? b("jstart", "run", "Learn", "") : ""}${b("jtiers", "meta", "Update tiers", "1 h", active.some(x => wfOf(x) === "tiers.yml"))}${b("jexam", "exam", "Exam", "90 min", test)}</div></div>`;
     $$("#jw button").forEach(x => x.onclick = async () => {
       const n = +x.dataset.w; if (n === now || needToken()) return;
       saving = true; $$("#jw button").forEach(y => { y.disabled = true; y.setAttribute("aria-pressed", y === x); });
@@ -1933,19 +2021,31 @@ pages.jobs = async (app) => {
       setTimeout(() => { saving = false; if (location.hash.startsWith("#/jobs")) poll(draw); }, 6000); }; };
     const meta = inputs => startTest({ games: "100", agent: "search", brains: "true", rules: rulesOf(null), seed: String(Math.floor(Math.random() * 100000)), ...inputs });
     start("jstart", "", () => dispatch("self-play.yml", { generations: String(lcfg.generations_per_run || 12), minutes: String(GEN), workers: String(now), roles: lcfg.roles || "" }));
-    start("jsome", `Test ${stale ? stale.length : 0} new or changed decks against all others? It takes 15 machines; learning goes on with 4.`, () => meta({ name: `${stale.length} new or changed deck${stale.length > 1 ? "s" : ""}`, mode: "gauntlet", decks: stale.join(","), opponents: "all" }));
-    start("jall", `Test all ${N} decks against each other? It takes 15 machines; learning goes on with 4.`, () => meta({ name: `All ${N} decks`, mode: "round-robin", decks: "all", opponents: "" }));
+    start("jtiers", "", startTiers);
     start("jexam", "Start the strength exam? Learning waits until it's done.", () => dispatch("exam.yml", { games: "8" }));
   };
+  // Everything arrives by itself (history, running jobs, their machines) and is painted at once; the first paint uses what this device saw last.
+  const S = { runs: null, jobs: new Map(), now: null, fresh: false };
+  const KEEP = ["id", "path", "status", "conclusion", "display_title", "name", "created_at", "run_started_at", "updated_at", "html_url"];
   const draw = async () => {
     if (!$("#jhero")) return false;
-    const [r, hist] = await Promise.all([
-      gh(repoPath("/actions/runs?per_page=80")).catch(() => null),
-      fetch(`${cfg.raw}/${cfg.owner}/${cfg.repo}/learned-player/history.json`, { cache: "no-store" }).then(x => x.ok ? x.json() : []).catch(() => [])]);
-    if (!$("#jhero")) return false;
-    const runs = (r && r.workflow_runs) || [], H = Array.isArray(hist) ? hist : [], last = H[H.length - 1];
+    const first = !S.now;
+    if (first) { const o = lsJSON("cpuRuns", null); if (o && Date.now() - o.at < 6 * 36e5) { S.runs = o.runs; S.jobs = new Map(o.jobs); } }
+    const later = [cpuNow(n => { S.now = n; paint(); }), getCfg.then(() => { noWin = !lcfg.heavy_window; paint(); }),
+      gh(repoPath("/actions/runs?per_page=30")).then(async r => {
+        const runs = r.workflow_runs.map(x => Object.fromEntries(KEEP.map(k => [k, x[k]]))), act = runs.filter(x => x.status !== "completed" && wfOf(x) !== "night.yml");
+        S.runs = runs; if (first && !act.some(x => !S.jobs.has(x.id))) { S.fresh = true; paint(); }
+        await Promise.all(act.map(x => runJobs(x.id).then(j => S.jobs.set(x.id, j.map(({ name, status, conclusion, started_at }) => ({ name, status, conclusion, started_at })))).catch(() => {})));
+        S.fresh = true; paint(); LS.set("cpuRuns", JSON.stringify({ at: Date.now(), runs, jobs: act.filter(x => S.jobs.has(x.id)).map(x => [x.id, S.jobs.get(x.id)]) }));
+      }).catch(() => { S.runs = S.runs || []; S.fresh = true; paint(); })];
+    await Promise.all(later);
+    return !!$("#jhero");
+  };
+  const paint = () => {
+    if (!$("#jhero") || !S.now) return;
+    const runs = S.runs || [], H = S.now.history, last = H[H.length - 1] ? { ...H[H.length - 1], decks: S.now.decks } : null;
     const active = runs.filter(x => x.status !== "completed" && wfOf(x) !== "night.yml");
-    const jobsOf = new Map(await Promise.all(active.map(x => runJobs(x.id).then(j => [x.id, j]).catch(() => [x.id, []]))));
+    const jobsOf = new Map(active.map(x => [x.id, S.jobs.get(x.id) || []]));
     const loop = active.find(x => wfOf(x) === "self-play.yml"), waits = active.find(x => wfOf(x) === "loop-wait.yml");
     const heavy = active.filter(x => HEAVY_JOBS.includes(wfOf(x))), gen = last ? last.generation + 1 : null;
     // ---- the big status
@@ -1965,49 +2065,20 @@ pages.jobs = async (app) => {
     } else if (inWindow()) { cls = "pause"; title = "Sunday break"; text = "Updating the meta; learning resumes after."; }
     else if (heavy.length) { cls = "pause"; title = "Paused for your job"; text = `${heavy.map(x => `<b>${esc(jobOf(x).name(x))}</b>`).join(", ")} first; learning resumes after.`; }
     else if (waits) { cls = "pause"; title = "About to start again"; text = ""; }
+    else if (!S.fresh) { cls = ""; title = "Checking the machines…"; text = ""; }
     else { cls = "off"; title = "Not running"; text = "It restarts by itself."; }
     work(active, jobsOf, loop, heavy, waits);
     // ---- the computer you face (the best version, on the site) and the training beside it
     const pubs = H.filter(e => e.published), best = pubs[pubs.length - 1], when = e => new Date(e.time.replace(" ", "T") + "Z");
     let rating = null; for (const e of H) if (e.published && e.rating) rating = e.rating;
     let unkBest = null; for (const e of H) if (e.unknown_best) unkBest = e.unknown_best;
-    $("#jhero").className = "chero";
-    $("#jhero").innerHTML = `${best ? `<div class="cbest"><span class="clabel">The computer you play against</span><h2>Generation ${best.generation}</h2>
-        <div class="cfacts">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}${unkBest ? `<span title="How often it wins with a deck whose cards it has never seen, against itself knowing them. 50% = no loss"><b>${pct(unkBest.self, 0)}</b> with unknown cards</span>` : ""}<span><b>${pubs.length}</b> better versions</span><span>${ago(when(best))}</span></div><a class="cstats small" href="#/stats">${ico("chart")} All statistics</a></div>` : ""}
-      <div class="ctrain jhero ${cls}"><h3><span class="jdot"></span>${title}</h3>${text ? `<p>${text}</p>` : ""}${prog}</div>`;
-    // ---- generations: wins against the old player per generation (left) and the latest contest of approaches (right)
-    const NAMES = { "self-play": ["Self-play", "machines playing themselves"], together: ["All together", "every machine averaged"], lessons: ["With lessons", "all, plus the lessons"] };
-    if (H.length) {
-      const R = H.slice(-30), ys = R.map(e => 100 * e.vs_rules), med = [...ys].sort((a, b) => a - b)[Math.floor(ys.length / 2)];
-      const lo = Math.floor(Math.max(Math.min(...ys), med - 12) - 1), hi = Math.ceil(Math.max(...ys) + 1), W = 600, HH = 150;
-      const X = i => R.length > 1 ? 10 + i * (W - 20) / (R.length - 1) : W / 2, Y = v => HH - 12 - (Math.max(lo, v) - lo) / Math.max(1, hi - lo) * (HH - 24);
-      const line = R.map((e, i) => `${X(i).toFixed(1)},${Y(100 * e.vs_rules).toFixed(1)}`).join(" ");
-      const dot = (e, i, c, w) => `<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Y(100 * e.vs_rules).toFixed(1)}" y2="${Y(100 * e.vs_rules).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>Generation ${e.generation}: ${pct(e.vs_rules, 0)} against the old player${e.published ? " · better version" : e.discarded ? " · not kept" : ""}</title></line>`;
-      const chart = `<div class="gchart"><div class="small muted gcap">Wins against the old player, per generation · <span class="gdot"></span> better version · <span class="gdot bad"></span> not kept</div>
-        <svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Wins against the old player per generation">
-          <line x1="0" x2="${W}" y1="${Y(hi - 1)}" y2="${Y(hi - 1)}" class="grid"/><line x1="0" x2="${W}" y1="${Y(lo + 1)}" y2="${Y(lo + 1)}" class="grid"/>
-          <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-          ${R.map((e, i) => e.published ? dot(e, i, "var(--good)", 11) : e.discarded ? dot(e, i, "var(--bad)", 7) : "").join("")}
-        </svg><div class="row spread small muted"><span>gen ${R[0].generation}</span><span>${lo + 1}% – ${hi - 1}%</span><span>gen ${last.generation}</span></div></div>`;
-      const C = H.filter(e => e.candidates), lc = C[C.length - 1];
-      let contest = "";
-      if (lc) {
-        const tally = {}; for (const e of C) { const k = NAMES[e.chosen] ? e.chosen : "way"; tally[k] = (tally[k] || 0) + 1; }
-        const vals = Object.values(lc.candidates), clo = Math.min(.44, ...vals) - .01, chi = Math.max(.56, ...vals) + .01, CX = v => (100 * (v - clo) / (chi - clo)).toFixed(1);
-        const res = lc.held_back ? ["", "better, but not published: it lost too much with unknown cards"] : lc.published ? ["good", "better: players use it now"] : lc.discarded ? ["bad", "weaker: the next one starts again from the best"] : ["", "as good, not clearly better: learning goes on from it"];
-        const hunt = lc.exploiters ? Math.max(...Object.values(lc.exploiters)) : null;
-        contest = `<div class="gcontest"><div class="small muted gcap">Generation ${lc.generation} · ${ago(when(lc))} · ways of learning against the best</div>
-          <div class="cbars" style="--mid:${CX(.5)}%">${Object.entries(lc.candidates).map(([k, v]) => `<div class="cbar ${k === lc.chosen ? "on" : ""}" title="${(NAMES[k] || ["", ""])[1]}"><span class="cname"><b>${esc((NAMES[k] || [k.replace(/^way (.)/, (m, c) => c.toUpperCase()).replace(/-/g, " ")])[0])}</b></span><span class="ctrack"><i style="width:${CX(v)}%"></i></span><b class="cval">${pct(v, 0)}</b></div>`).join("")}</div>
-          <div class="cres ${res[0]}"><b>${pct(lc.vs_published, 1)}</b> against the best on more games: ${res[1]}.</div>
-          <div class="gfacts small muted"><span><b>${pct(lc.vs_rules, 0)}</b> against the old player</span>${hunt != null ? `<span><b>${pct(hunt, 0)}</b> weakness hunter</span>` : ""}</div>
-          <div class="ctally small muted">Chosen so far: ${Object.keys(NAMES).map(k => `<span>${NAMES[k][0]} <b>${tally[k] || 0}</b></span>`).join("")}${tally.way ? `<span>One setting <b>${tally.way}</b></span>` : ""}</div>
-          ${lc.way_change ? `<div class="small muted">New learning setting tried: ${esc(lc.way_change)}</div>` : ""}</div>`;
-      }
-      $("#jprog").innerHTML = `<div class="panel section"><h2>Generations</h2><div class="ggrid">${chart}${contest}</div></div>`;
-    }
+    $("#jhero").className = "panel chero2 " + cls;
+    $("#jhero").innerHTML = `${best ? `<div class="ch1"><b class="chg">Generation ${best.generation}</b><span class="small muted">you play against this one · ${ago(when(best))}</span></div>
+      <div class="ch2 small muted">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}<span><b>${pubs.length}</b> better versions</span>${unkBest ? `<span title="How often it wins with a deck whose cards it has never seen, against itself knowing them. 50% = no loss"><b>${pct(unkBest.self, 0)}</b> with unknown cards</span>` : ""}</div>` : ""}
+      <div class="ch3"><span class="jdot"></span><b>${title}</b>${text ? `<span class="small muted">${text}</span>` : ""}${prog}</div>`;
     // ---- for the other players: how it learns, and a few figures
     if (isMember() && H.length) {
-      const games = H.reduce((a, e) => a + Object.values(e.played || {}).reduce((b, v) => b + (v.games || 0), 0), 0), years = games * 20 / 60 / 24 / 365;
+      const games = S.now.games, years = games * 20 / 60 / 24 / 365;
       const dk = Object.entries(last.decks || {}).sort((a, b) => b[1] - a[1]), nm = n => { const d = deckByName(n); return esc(d ? deckTitle(d) : n); };
       $("#jlearn").innerHTML = `<div class="panel section"><h2>How it learns</h2>
         <p>Nobody teaches the computer how to play. It plays millions of duels against itself and against its earlier versions, on GitHub's machines, and learns from what wins.
@@ -2015,8 +2086,7 @@ pages.jobs = async (app) => {
         <p class="small muted">Claude's computer is different: it plays with what Claude knows about the game instead of what it learned by playing. Choose “Claude” as your opponent to face it.</p>
         <div class="jstats">${games ? `<div class="jstat"><b>${games >= 1e6 ? (games / 1e6).toFixed(1) + "M" : Math.round(games / 1e3) + "k"}</b><span>training duels played</span></div>
           <div class="jstat"><b>${Math.round(years).toLocaleString("en-GB")}</b><span>years of non-stop play for one person</span></div>` : ""}
-          ${dk.length ? `<div class="jstat"><b>${nm(dk[0][0])}</b><span>the deck it plays best</span></div><div class="jstat"><b>${nm(dk[dk.length - 1][0])}</b><span>the deck it plays worst</span></div>` : ""}</div>
-        <p class="lstats-link"><a class="btn" href="#/stats">${ico("chart")} All statistics</a></p></div>`;
+          ${dk.length ? `<div class="jstat"><b>${nm(dk[0][0])}</b><span>the deck it plays best</span></div><div class="jstat"><b>${nm(dk[dk.length - 1][0])}</b><span>the deck it plays worst</span></div>` : ""}</div></div>`;
     }
     // ---- other jobs running now
     const others = active.filter(x => x !== loop && x !== waits);
@@ -2047,22 +2117,33 @@ pages.jobs = async (app) => {
   poll(draw);
 };
 // what each machine of a generation does (learning.json roles)
-const ROLE_WORDS = { expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing itself and earlier versions", "machines playing themselves and earlier versions"], exploit: ["weakness hunter", "weakness hunters"], practice: ["machine learning to read cards", "machines learning to read cards"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
+const ROLE_WORDS = { surprises: ["machine learning from bad surprises", "machines learning from bad surprises"], lines: ["machine looking for good full turns", "machines looking for good full turns"], expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing itself and earlier versions", "machines playing themselves and earlier versions"], exploit: ["weakness hunter", "weakness hunters"], practice: ["machine learning to read cards", "machines learning to read cards"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
 const MACHINES = 20; // GitHub runs about this many jobs at a time
 const roleCount = r => (r || "").split(",").reduce((s, p) => s + (+p.split(":")[1] || 0), 0);
-const rolesFor = n => { const e = Math.round(n / 6), p = Math.round(n * 5 / 18); return `league:${n - e - p - 1},expert:${e},exploit:1,practice:${p}`; };
+const rolesFor = n => { const e = Math.round(n / 6); return `league:${n - e - 1},lines:${e},exploit:1`; };
 const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":"); const w = ROLE_WORDS[k.trim()] || [k, k]; return `${+n} ${+n === 1 ? w[0] : w[1]}`; }).filter(x => !x.startsWith("NaN")).join(", ") || "the usual machines";
 // ------------------------------------------------------------------ training statistics (#/stats)
 // history.json (branch learned-player) has one entry per generation; "played" says what the machines played. Generations from before
 // that was recorded are in learning-played.json (recounted from GitHub's logs).
-const STAT_ROLES = [["league", "Plays itself and earlier versions"], ["exploit", "Hunts for weaknesses of the best version"], ["belief", "Learns to guess hidden cards"], ["expert", "Thinks ahead and writes lessons"], ["practice", "Practises with generated decks, to learn to read cards"]];
+const STAT_ROLES = [["league", "Plays itself and earlier versions"], ["exploit", "Hunts for weaknesses of the best version"], ["belief", "Learns to guess hidden cards"], ["lines", "Looks for good full turns to learn from"], ["surprises", "Learns from moves the opponent punished"], ["expert", "Thinks ahead and writes lessons"], ["practice", "Practises with generated decks, to learn to read cards"]];
 const big = n => n >= 1e9 ? (n / 1e9).toFixed(2) + " billion" : n >= 1e6 ? (n / 1e6).toFixed(1) + " million" : Math.round(n).toLocaleString("en-GB");
 const short = n => n >= 1e9 ? (n / 1e9).toFixed(1) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(Math.round(n));
 pages.stats = async (app) => {
-  const [H, old] = await Promise.all([
-    fetch(`${cfg.raw}/${cfg.owner}/${cfg.repo}/learned-player/history.json`, { cache: "no-store" }).then(x => { if (!x.ok) throw new Error("The training history could not be read (" + x.status + ")"); return x.json(); }),
-    getFile("learning-played.json").then(f => f ? JSON.parse(f.text).generations : {}).catch(() => ({})), loadDecks().catch(() => null)]);
-  if (!H.length) { app.innerHTML = '<div class="notice">No training yet.</div>'; return; }
+  app.innerHTML = `${cpuTabs("stats")}<p class="muted">Loading…</p>`;
+  // at once with the history this device saw last, then again when there is a newer generation
+  const here = () => location.hash.startsWith("#/stats"), KEY = "learned-player-history", ver = H => H.length + "|" + ((H[H.length - 1] || {}).time || "");
+  const extra = Promise.all([getFile("learning-played.json").then(f => f && JSON.parse(f.text).generations || {}).catch(() => ({})), loadDecks().catch(() => null),
+    fetch("ideas.json" + (BUILD === "dev" ? "" : "?v=" + BUILD)).then(r => r.json()).then(j => j.ideas || []).catch(() => [])]);
+  const fresh = fetch(`${cfg.raw}/${cfg.owner}/${cfg.repo}/learned-player/history.json`, { cache: "no-store" }).then(x => { if (!x.ok) throw new Error("The training history could not be read (" + x.status + ")"); return x.text(); });
+  fresh.catch(() => {});
+  let shown = null; const kept = await blobCacheGet(KEY);
+  if (kept) try { const H = JSON.parse(kept), [old, , ideas] = await extra; if (here()) { drawStats(app, H, old, ideas); shown = ver(H); } } catch (e) { console.warn(e); }
+  let text; try { text = await fresh; } catch (e) { if (shown) return; throw e; }
+  const H = JSON.parse(text); blobCachePut(KEY, text);
+  if (here() && ver(H) !== shown) { const [old, , ideas] = await extra; if (here()) drawStats(app, H, old, ideas); }
+};
+function drawStats(app, H, old, IDEAS) {
+  if (!H.length) { app.innerHTML = `${cpuTabs("stats")}<div class="notice">No training yet.</div>`; return; }
   const KEYS = ["games", "decisions", "lessons", "playouts", "minutes", "machines"], zero = () => Object.fromEntries(KEYS.map(k => [k, 0]));
   const add = (a, b) => { for (const k of KEYS) a[k] += b[k] || 0; return a; };
   const when = e => new Date(e.time.replace(" ", "T") + "Z"), day = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }), hm = d => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -2086,35 +2167,140 @@ pages.stats = async (app) => {
   const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
   const decks = names.map(n => { const v = good.map(e => (e.decks || {})[n]).filter(q => q != null); return { n, now: v.length ? avg(v.slice(-LAST)) : null, gain: v.length >= 2 * LAST ? avg(v.slice(-LAST)) - avg(v.slice(0, LAST)) : null, k: v.length }; }).filter(q => q.now != null).sort((a, b) => a.now - b.now);
   const outcome = e => e.published ? '<span class="tag good">better version</span>' : e.discarded ? '<span class="tag bad">not kept</span>' : '<span class="tag grey">kept learning</span>';
-  const last = H[H.length - 1], years = T.games * 20 / 60 / 24 / 365, CH = { "self-play": "Self-play", together: "All together", lessons: "With lessons" }, chName = k => CH[k] || esc(k.replace(/^way (.)/, (m, c) => c.toUpperCase()).replace(/-/g, " "));
+  const last = H[H.length - 1], years = T.games * 20 / 60 / 24 / 365, CH = { "self-play": "Self-play", together: "All together", lessons: "With lessons", lines: "Full turns", surprises: "Bad surprises" }, chName = k => CH[k] || esc(k.replace(/^way (.)/, (m, c) => c.toUpperCase()).replace(/-/g, " "));
   const deckRow = q => { const d = allDecks().length && deckByName(q.n);
     return `<div class="sdeck">${d ? `<span class="tdk">${deckArt(d)}</span>` : ""}<span class="sdn">${d ? esc(d.family || q.n) : esc(q.n)}${d && d.variant ? `<small>${esc(d.variant)}</small>` : ""}</span><span class="sdbar"><i style="width:${Math.round(100 * q.now)}%"></i></span><b>${pct(q.now, 0)}</b><span class="sdg ${q.gain == null ? "muted" : q.gain >= .09 ? "pos" : q.gain <= -.09 ? "neg" : "muted"}">${q.gain == null ? "new" : (q.gain >= 0 ? "+" : "−") + Math.abs(100 * q.gain).toFixed(0)}</span></div>`; };
   const pubRow = e => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${pct(e.vs_published, 1)}</td><td class="num">${pct(e.vs_rules, 0)}</td></tr>`;
   const P = [...pubs].reverse();
-  app.innerHTML = `<p class="small"><a href="#/computer">‹ Computer</a></p>
-    <div class="jhero on lhero"><div class="grow"><h2>${big(T.games)} training duels</h2>
-      <p>About ${Math.round(years).toLocaleString("en-GB")} years of non-stop play for one person, at 20 minutes a duel, since ${day(when(H[0]))}.</p>
-      <div class="small muted">Up to generation ${last.generation}, ${ago(when(last))}${unknown ? ` · ${unknown} early generation${unknown === 1 ? " is" : "s are"} not counted` : ""}</div></div></div>
-    <div class="panel section"><div class="jstats lstats">
-      ${stat(Math.round(T.minutes / 60).toLocaleString("en-GB") + " h", "of computing", "all machines added up")}
-      ${stat(N, "generations", `${short(d24.games)} duels in the last 24 h`)}
-      ${stat(pubs.length, "better versions found", thrown ? `${thrown} generations not kept` : "")}
-      ${stat(Object.keys(last.decks || {}).length, "decks it learns")}
-    </div></div>
-    ${RI.length ? `<div class="panel section"><h2>Rating of the version in use</h2><svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Rating by generation">
-      <polyline points="${steps}" fill="none" stroke="var(--good)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
-      <div class="row spread small muted"><span>generation ${H[RI[0][1]].generation}: ${Math.round(RI[0][0])}</span><span>now: ${Math.round(best)}</span></div>
-      <p class="small muted">Started at 1000. 100 points more means winning about 64% against the older version; it adds up measured steps, so it is an estimate.</p></div>` : ""}
+  // ---- how it is going: rating now against 1 and 7 days ago, better versions, time since the last one
+  const tNow = Date.now(), ratingAt = t => { let r = null; for (const e of H) { if (when(e) > t) break; if (e.published && e.rating) r = e.rating; } return r; };
+  const rNow = best, r1d = ratingAt(new Date(tNow - 864e5)), r7d = ratingAt(new Date(tNow - 7 * 864e5)) ?? RI[0]?.[0];
+  const pub7 = pubs.filter(e => tNow - when(e) < 7 * 864e5).length, pub1 = pubs.filter(e => tNow - when(e) < 864e5).length;
+  const lastPub = pubs.length ? when(pubs[pubs.length - 1]) : null, hSince = lastPub ? (tNow - lastPub) / 36e5 : null;
+  const gaps = pubs.slice(1).map((e, k) => (when(e) - when(pubs[k])) / 36e5).slice(-8), usual = gaps.length ? gaps.sort((a, b) => a - b)[Math.floor(gaps.length / 2)] : null;
+  const sign = v => v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(Math.round(v));
+  const stalled = hSince != null && usual != null && hSince > Math.max(24, 3 * usual);
+  const verdict = rNow == null ? "Not rated yet." : stalled ? `No better version for ${Math.round(hSince / 24) >= 2 ? Math.round(hSince / 24) + " days" : Math.round(hSince) + " hours"} (usually one every ${usual < 24 ? Math.round(usual) + " h" : Math.round(usual / 24) + " days"}). Learning goes on; a pause is normal, a long one is worth a look.`
+    : r7d != null && rNow - r7d >= 20 ? `Getting stronger: ${sign(rNow - r7d)} rating points this week, ${pub7} better version${pub7 === 1 ? "" : "s"}.` : `About as strong as a week ago (${sign(rNow - (r7d ?? rNow))} points). Learning goes on.`;
+  // ---- rating over time (by date), each better version a dot, and the start of each learning idea as a marker
+  const pts = H.filter(e => e.published && e.rating).map(e => ({ t: +when(e), r: e.rating, g: e.generation }));
+  const tA = pts.length ? Math.min(pts[0].t, +when(H[0])) : 0, tB = tNow, TX = t => 8 + (t - tA) / Math.max(1, tB - tA) * (W - 16);
+  const rA = pts.length ? Math.min(1000, ...pts.map(q => q.r)) - 10 : 0, rB = pts.length ? Math.max(...pts.map(q => q.r)) + 10 : 1, TY = v => HH - 10 - (v - rA) / Math.max(1, rB - rA) * (HH - 24);
+  let path = pts.length ? `${TX(tA).toFixed(1)},${TY(1000).toFixed(1)}` : "", prevR = 1000;
+  for (const q of pts) { path += ` ${TX(q.t).toFixed(1)},${TY(prevR).toFixed(1)} ${TX(q.t).toFixed(1)},${TY(q.r).toFixed(1)}`; prevR = q.r; }
+  if (pts.length) path += ` ${TX(tB).toFixed(1)},${TY(prevR).toFixed(1)}`;
+  const marks = IDEAS.filter(x => x.area === "Learning computer" && /^\d{4}-\d\d-\d\d$/.test(x.started || "") && !["dropped"].includes(x.status)).map(x => ({ x, t: +new Date(x.started + "T12:00:00") })).filter(m => m.t >= tA && m.t <= tB).sort((a, b) => a.t - b.t);
+  const dayTicks = []; for (let t = new Date(new Date(tA).toDateString()).getTime() + 864e5; t < tB; t += 864e5 * Math.max(1, Math.ceil((tB - tA) / 864e5 / 6))) dayTicks.push(t);
+  const M = Object.entries(byRole).sort((a, b) => b[1].minutes - a[1].minutes), roleName = k => (STAT_ROLES.find(r => r[0] === k) || [k, k])[1];
+  app.innerHTML = `${cpuTabs("stats")}
+    <div class="panel section sprog"><h2>How it's going</h2><p class="sverdict ${stalled ? "warn" : ""}">${verdict}</p>
+      <div class="sprogn">
+        <div><b>${rNow != null ? Math.round(rNow) : "–"}</b><span>rating now</span></div>
+        <div><b class="${r1d != null && rNow - r1d > 0 ? "pos" : ""}">${r1d != null ? sign(rNow - r1d) : "–"}</b><span>last 24 h</span></div>
+        <div><b class="${r7d != null && rNow - r7d > 0 ? "pos" : ""}">${r7d != null ? sign(rNow - r7d) : "–"}</b><span>last 7 days</span></div>
+        <div><b>${pub7}</b><span>better versions this week${pub1 ? ` (${pub1} today)` : ""}</span></div>
+      </div>
+      ${pts.length ? `<svg viewBox="0 0 ${W} ${HH}" class="jchart schart" preserveAspectRatio="none" role="img" aria-label="Rating over time">
+        ${dayTicks.map(t => `<line x1="${TX(t).toFixed(1)}" x2="${TX(t).toFixed(1)}" y1="0" y2="${HH}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`).join("")}
+        ${marks.map(m => `<line x1="${TX(m.t).toFixed(1)}" x2="${TX(m.t).toFixed(1)}" y1="0" y2="${HH}" stroke="var(--gold)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`).join("")}
+        <polyline points="${path}" fill="none" stroke="var(--good)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+        <div class="sticks small muted">${dayTicks.map(t => `<span style="left:${(100 * (TX(t) / W)).toFixed(1)}%">${day(new Date(t))}</span>`).join("")}</div>
+        ${marks.length ? `<details class="smore"><summary class="small">What the dashed lines are</summary><ul class="smarks small">${marks.map((m, k) => `<li><i></i><b>${day(new Date(m.t))}</b> ${esc(m.x.short || m.x.title)}</li>`).join("")}</ul></details>` : ""}
+        <p class="small muted">Rating of the version you play against: it only rises when a better version is found (100 points ≈ winning 64% against the older one). Dashed lines: when a change to the learning started, to see whether it helped. <a href="#/ideas">Ideas and tests</a></p>` : ""}
+    </div>
+    ${generationsPanel(H)}
     ${unknownPanel(H)}
-    <div class="panel section"><h2>What the machines do</h2><div class="lroles">${STAT_ROLES.filter(([k]) => byRole[k]).map(([k, t]) => { const v = byRole[k];
-      return `<div class="lrole"><b>${t}</b><div class="lnums"><span><b>${short(v.games)}</b> duels</span><span><b>${Math.round(v.minutes / 60)} h</b> computing</span>${v.lessons ? `<span><b>${short(v.lessons)}</b> lessons</span>` : ""}</div><div class="jbar thin"><i style="width:${(100 * v.minutes / Math.max(1, T.minutes)).toFixed(1)}%"></i></div><small class="muted">${pct(v.minutes / Math.max(1, T.minutes), 0)} of the computing time</small></div>`; }).join("")}</div></div>
+    <div class="panel section"><h2>What the machines do</h2>
+      <div class="mbar sroles" role="img" aria-label="Share of computing time">${M.map(([k, v], n) => `<i class="r${n % 6}" style="flex:${v.minutes}"></i>`).join("")}</div>
+      <ul class="sroleleg small">${M.map(([k, v], n) => `<li><i class="r${n % 6}"></i><span>${esc(roleName(k))}</span><b>${pct(v.minutes / Math.max(1, T.minutes), 0)}</b><small class="muted">${short(v.games)} duels${v.lessons ? `, ${short(v.lessons)} lessons` : ""}</small></li>`).join("")}</ul>
+      <div class="jstats lstats">
+        ${stat(big(T.games), "training duels", `about ${Math.round(years).toLocaleString("en-GB")} years of play for one person`)}
+        ${stat(Math.round(T.minutes / 60).toLocaleString("en-GB") + " h", "of computing", `${short(d24.games)} duels in the last 24 h`)}
+        ${stat(N, "generations", `${pubs.length} better, ${thrown} not kept`)}
+        ${stat(Object.keys(last.decks || {}).length, "decks it learns")}
+      </div>
+      <p class="small muted">Since ${day(when(H[0]))}, up to generation ${last.generation} (${ago(when(last))})${unknown ? `; ${unknown} early generation${unknown === 1 ? " is" : "s are"} not counted` : ""}.</p></div>
     <div class="panel section"><h2>Better versions</h2><p class="small muted">Each one's wins against the best version before it, and against the old rule-based player.</p><div class="lscroll"><table><thead><tr><th>Generation</th><th>Found</th><th class="num">vs before</th><th class="num">vs old</th></tr></thead><tbody>${P.slice(0, 6).map(pubRow).join("")}</tbody></table></div>
       ${P.length > 6 ? `<details class="smore"><summary class="small">${P.length - 6} older ones</summary><table><tbody>${P.slice(6).map(pubRow).join("")}</tbody></table></details>` : ""}</div>
     <div class="panel section"><h2>How well it plays each deck</h2><p class="small muted">Wins against the old rule-based player with the same deck, last ${LAST} generations (±9 points). Weakest first; the change is against the deck's first ${LAST} generations.</p>
-      <div class="sdecks" style="--rows:${Math.ceil(decks.length / 2)}">${decks.map(deckRow).join("")}</div></div>
+      <div class="sdecks" style="--rows:${Math.ceil(Math.min(8, decks.length) / 2)}">${decks.slice(0, 8).map(deckRow).join("")}</div>
+      ${decks.length > 8 ? `<details class="smore"><summary class="small">All ${decks.length} decks</summary><div class="sdecks" style="--rows:${Math.ceil((decks.length - 8) / 2)}">${decks.slice(8).map(deckRow).join("")}</div></details>` : ""}</div>
     <details class="panel section"><summary><b>All ${N} generations</b></summary><div class="lscroll"><table><thead><tr><th>#</th><th>Finished</th><th class="num">Duels</th><th>Approach</th><th class="num">vs best</th><th>Result</th></tr></thead><tbody>${[...G].reverse().map(({ e, p, sum }) => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${p ? short(sum.games) : "–"}</td><td>${e.chosen ? chName(e.chosen) : '<span class="muted">–</span>'}</td><td class="num">${pct(e.vs_published, 1)}</td><td>${outcome(e)}</td></tr>`).join("")}</tbody></table></div></details>`;
-};
+}
 pages.computer = (app, arg, params) => pages.jobs(app, arg, params);
+// Ideas and tests (site/ideas.json): what was tried for the computers and decks, the numbers, and when we decide. A shared memory
+// for the next changes to the learning, and Paul's way to follow them. Nothing is dropped on one test: it waits for its "decide" date.
+pages.ideas = async (app) => {
+  app.innerHTML = `${cpuTabs("ideas")}<p class="muted">Loading…</p>`;
+  const j = await fetch("ideas.json" + (BUILD === "dev" ? "" : "?v=" + BUILD), { cache: "no-store" }).then(r => r.json()).catch(() => null);
+  if (!j) { app.innerHTML = `${cpuTabs("ideas")}<div class="notice">The list of ideas could not be read.</div>`; return; }
+  const DAY = 864e5, ms = s => +new Date((s.length === 7 ? s + "-01" : s) + "T12:00:00"), now = Date.now(), today = new Date().toISOString().slice(0, 10), done = x => ["kept", "dropped"].includes(x.status);
+  const d = (s, long) => { if (!s) return ""; const [y, m, dd] = s.split("-").map(Number); return new Date(y, m - 1, dd || 1).toLocaleDateString("en-GB", dd ? (long ? { weekday: "short", day: "numeric", month: "short" } : { day: "numeric", month: "short" }) : { month: "short", year: "numeric" }); };
+  const SHOW = { testing: ["test", "Testing now"], running: ["run", "In use"], kept: ["run", "In use"], waiting: ["wait", "Waiting"], retest: ["re", "No gain yet"], idea: ["idea", "Not started"], dropped: ["drop", "Stopped"] };
+  const chip = x => `<span class="ichip ${SHOW[x.status][0]}">${SHOW[x.status][1]}</span>`, signed = v => (v > 0.04 ? "+" : v < -0.04 ? "−" : "") + Math.abs(v).toFixed(1);
+  // ---- what an idea brought, in win points. The two being tested are measured every generation: always the newest numbers
+  const live = H => {
+    const L = H.filter(e => e.lines && e.lines.vs_games), P = H.filter(e => e.practice && e.practice.all_cards), out = {};
+    if (L.length) { const n = L.reduce((a, e) => a + e.lines.vs_games, 0); out["full-turns"] = { v: 100 * L.reduce((a, e) => a + e.lines.vs_base * e.lines.vs_games, 0) / n - 50, pm: 98 / Math.sqrt(n), n: L.length, pts: L.map(e => 100 * e.lines.vs_base), base: 50, what: "wins against the same network without these lessons" }; }
+    const U = H.filter(e => e.surprises && e.surprises.vs_games);
+    if (U.length) { const n = U.reduce((a, e) => a + e.surprises.vs_games, 0); out["surprise-lessons"] = { v: 100 * U.reduce((a, e) => a + e.surprises.vs_base * e.surprises.vs_games, 0) / n - 50, pm: 98 / Math.sqrt(n), n: U.length, pts: U.map(e => 100 * e.surprises.vs_base), base: 50, what: "wins against the same network without these lessons" }; }
+    if (P.length) { const Q = P.slice(-5), b = 100 * P[0].practice.before; out["practice-cards"] = { v: Q.reduce((a, e) => a + 100 * e.practice.reserved, 0) / Q.length - b, pm: 3, n: P.length, pts: P.map(e => 100 * e.practice.reserved), base: b, what: "score on real decks it never practised (50% = plays them as well as decks it knows)" }; }
+    return out; };
+  const draw = N => {
+    if (!location.hash.startsWith("#/ideas")) return;
+    const open = new Set($$(".irow[open]", app).map(x => x.dataset.id)), wasOpen = new Set($$(".igr[open]", app).map(x => x.id)), LV = live(N.history), eff = x => x.status === "testing" && LV[x.id] || x.effect;   // once decided: the verdict in ideas.json
+    // 1. the result of every measured idea: one bar each, coloured only when it is more than luck
+    const E = j.ideas.filter(eff).map(x => { const e = eff(x), sure = e.pm != null && Math.abs(e.v) > e.pm; return { x, e, c: !sure ? "" : e.v > 0 ? "good" : "bad" }; }).sort((a, b) => b.e.v - a.e.v);
+    const LIM = 6, px = v => 50 + 50 * Math.max(-LIM, Math.min(LIM, v)) / LIM;
+    const effect = ({ x, e, c }) => { const off = Math.abs(e.v) > LIM, a = px(Math.min(0, e.v)), b = px(Math.max(0, e.v));
+      return `<a class="efrow" href="javascript:void 0" data-go="${x.id}" title="${esc(e.pm != null ? `${signed(e.v)} points, ±${e.pm.toFixed(1)}` : `${signed(e.v)} points, within luck`)}"><span class="efn">${esc(x.short)}</span><span class="eft"><i class="efb ${c}" style="left:${a}%;width:${Math.max(.8, b - a)}%"></i>${e.pm != null && !off ? `<i class="efw" style="left:${px(e.v - e.pm)}%;width:${px(e.v + e.pm) - px(e.v - e.pm)}%"></i>` : ""}${off ? '<i class="efo">›</i>' : ""}</span><b class="efv">${signed(e.v)}</b></a>`; };
+    const clear = E.filter(q => q.c).length;
+    // 2. time: every idea that is not finished, from its start to the day we decide; the first row shows the better versions
+    const T = j.ideas.filter(x => !done(x) && x.decide), order = { testing: 0, running: 1, waiting: 2, retest: 3, idea: 4 };
+    T.sort((a, b) => order[a.status] - order[b.status] || a.decide.localeCompare(b.decide));
+    const t0 = ms("2026-12-23"), t1 = Math.max(now + 14 * DAY, ...T.map(x => ms(x.decide))) + 2 * DAY, tx = t => (100 * (Math.max(t0, Math.min(t1, t)) - t0) / (t1 - t0)).toFixed(2);
+    const ticks = []; for (let t = new Date(t0); +t < t1; t.setDate(t.getDate() + 1)) if (t.getDate() === 1 || t.getDate() === 15) ticks.push(+t);
+    const pubs = N.history.filter(e => e.published).map(e => +new Date(e.time.replace(" ", "T") + "Z")).filter(t => t >= t0);
+    const row = x => `<a class="tlr" href="javascript:void 0" data-go="${x.id}"><span class="tln">${esc(x.short)}</span><span class="tlt"><i class="tlb ${SHOW[x.status][0]}" style="left:${tx(ms(x.started || today))}%;width:${(tx(ms(x.decide)) - tx(ms(x.started || today))).toFixed(2)}%"></i>${x.next && x.next >= today && x.next !== x.decide ? `<i class="tlc" style="left:${tx(ms(x.next))}%" title="Check ${d(x.next)}"></i>` : ""}<i class="tld" style="left:${tx(ms(x.decide))}%" title="We decide ${d(x.decide)}"></i></span></a>`;
+    // the next days on which something happens
+    const days = [...new Set(j.ideas.filter(x => !done(x)).flatMap(x => [x.next, x.decide]).filter(t => t && t >= today))].sort().slice(0, 3);
+    const names = xs => xs.map(x => esc(x.short)).join(" · "), dayRow = t => { const de = j.ideas.filter(x => !done(x) && x.decide === t), ch = j.ideas.filter(x => !done(x) && x.next === t && x.decide !== t);
+      return `<li><b class="icd">${t === today ? "Today" : d(t, 1)}</b><span>${de.length ? `<i class="tld in"></i>Decide: ${names(de)}` : ""}${de.length && ch.length ? "<br>" : ""}${ch.length ? `<i class="tlc in"></i>Check: ${ch.length > 3 ? `${ch.length} ideas` : names(ch)}` : ""}</span></li>`; };
+    // 3. what is being tested now, one card each, with its own small graph
+    const testCard = x => { const e = LV[x.id]; let g = "";
+      if (e) { const W = 300, HH = 90, all = [...e.pts, e.base], lo = Math.min(...all) - 1.5, hi = Math.max(...all) + 1.5, X = i => e.pts.length > 1 ? 8 + i * (W - 16) / (e.pts.length - 1) : W / 2, Y = v => 6 + (hi - v) / (hi - lo) * (HH - 12);
+        g = `<svg class="tgr" viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none" role="img" aria-label="${esc(e.what)}"><line x1="0" x2="${W}" y1="${Y(e.base)}" y2="${Y(e.base)}" class="tbase"/><polyline points="${e.pts.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" class="tline"/>${e.pts.map((v, i) => `<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tdot"><title>Round ${i + 1}: ${v.toFixed(1)}%</title></line>`).join("")}</svg>
+          <p class="small muted">${esc(e.what[0].toUpperCase() + e.what.slice(1))}, per round. Dashed: ${e.base.toFixed(1)}% without it.</p>`; }
+      else if (x.bars) { const hi = Math.max(...x.bars.map(b => b[1])); g = `<div class="tbars">${x.bars.map(([t, v], k) => `<span>${esc(t)}</span><span class="tbt"><i class="${k ? "" : "ref"}" style="width:${(100 * v / hi).toFixed(1)}%"></i></span><b>${v.toFixed(1)}%</b>`).join("")}</div>${x.bars_note ? `<p class="small muted">${esc(x.bars_note)}</p>` : ""}`; }
+      const say = e ? Math.abs(e.v) <= e.pm ? `${signed(e.v)} points after ${e.n} round${e.n > 1 ? "s" : ""}: still within luck (±${e.pm.toFixed(1)})` : `${signed(e.v)} points after ${e.n} rounds: more than luck` : x.now;
+      return `<div class="panel tcard"><div class="tch"><b>${esc(x.short)}</b><span class="small muted">decide ${d(x.decide)}</span></div><p>${esc(x.plain || x.what)}</p>${g}<p class="tsay">${esc(say)}</p></div>`; };
+    // 4. everything, one line each; the full notes (also for the AI) are folded away
+    const item = x => { const e = eff(x); return `<details class="irow" data-id="${x.id}" id="idea-${x.id}"${open.has(x.id) ? " open" : ""}><summary><span class="it"><b>${esc(x.short || x.title)}</b><small>${esc(x.now || "")}</small></span>${["waiting", "idea"].includes(x.status) ? chip(x) : !done(x) && x.decide ? `<span class="iwhen" title="We decide">${d(x.decide)}</span>` : ""}</summary>
+      <div class="ibody"><p class="small muted">${esc(x.area)}${x.started ? ` · since ${d(x.started)}` : ""}${!done(x) && x.next ? ` · next check ${d(x.next)}` : ""}${!done(x) && x.decide ? ` · we decide ${d(x.decide)}` : ""}</p><p>${esc(x.what)}</p>${x.decision ? `<p class="idec"><b>${x.status === "dropped" ? "Why not" : "Decision"}:</b> ${esc(x.decision)}</p>` : ""}
+      ${x.results.length ? `<h4>All measurements</h4><ul class="ires">${x.results.map(r => `<li><span class="muted">${d(r.date)}</span> ${esc(r.text)}</li>`).join("")}</ul>` : ""}</div></details>`; };
+    const GROUPS = [["test", "Testing now", ["testing"]], ["run", "In use", ["running", "kept"]], ["re", "No gain yet", ["retest"]], ["wait", "Waiting", ["waiting", "idea"]], ["drop", "Stopped", ["dropped"]]], testing = j.ideas.filter(x => x.status === "testing");
+    const cnt = k => j.ideas.filter(x => GROUPS.find(g => g[0] === k)[2].includes(x.status)).length;
+    app.innerHTML = `${cpuTabs("ideas")}
+      <div class="isum">${GROUPS.slice(0, 4).map(([k, t]) => `<button type="button" data-jump="${k}" ${cnt(k) ? "" : "disabled"}><b>${cnt(k)}</b><span>${t.toLowerCase()}</span></button>`).join("")}</div>
+      ${testing.length ? `<h2 class="ih" id="itest">Testing now</h2><div class="tcards">${testing.map(testCard).join("")}</div>` : ""}
+      <div class="panel section"><h2>What did each idea bring?</h2><p class="small muted">Change in wins, in points. ${clear ? `Only coloured bars are more than luck.` : "Nothing is more than luck yet."}</p>
+        <div class="efh small muted"><span></span><span class="efax"><i>−${LIM}</i><i>0</i><i>+${LIM}</i></span><span></span></div>${E.map(effect).join("")}
+        <p class="efleg small muted"><span><i class="efb good"></i>helps</span><span><i class="efb bad"></i>hurts</span><span><i class="efb"></i>could be luck</span><span><i class="efw"></i>margin</span></p></div>
+      <div class="panel section"><h2>Timeline</h2><div class="tl"><div class="tlg">${ticks.map(t => `<i style="left:${tx(t)}%"></i>`).join("")}<i class="now" style="left:${tx(now)}%"></i></div>
+        <div class="tlr tla"><span class="tln"></span><span class="tlt">${ticks.map(t => `<em style="left:${tx(t)}%">${d(new Date(t).toISOString().slice(0, 10))}</em>`).join("")}<em class="now" style="left:${tx(now)}%">today</em></span></div>
+        ${pubs.length ? `<div class="tlr"><span class="tln">Better versions</span><span class="tlt">${pubs.map(t => `<i class="tlp" style="left:${tx(t)}%"></i>`).join("")}</span></div>` : ""}${T.map(row).join("")}</div>
+        <p class="efleg small muted"><span><i class="tlc in"></i>check</span><span><i class="tld in"></i>we decide</span><span><i class="tlb test"></i>testing</span><span><i class="tlb run"></i>in use</span><span><i class="tlb wait"></i>waiting</span><span><i class="tlb re"></i>no gain yet</span></p>
+        <ol class="iday">${days.map(dayRow).join("")}</ol></div>
+      <h2 class="ih">All ideas</h2>${GROUPS.map(([k, t, st]) => { const xs = j.ideas.filter(x => st.includes(x.status)); return xs.length ? `<details class="panel igr" id="ig-${k}"${wasOpen.has("ig-" + k) || xs.some(x => open.has(x.id)) ? " open" : ""}><summary><b>${t}</b><span class="muted small">${xs.length}</span></summary>${xs.map(item).join("")}</details>` : ""; }).join("")}
+      <p class="small muted">Nothing is given up after one test: every idea has a date on which we decide.</p>`;
+    // the blocks at the top: the tests have their own cards, the others their list under "All ideas"
+    $$("[data-jump]", app).forEach(b => b.onclick = () => { const x = b.dataset.jump === "test" ? $("#itest") : $("#ig-" + b.dataset.jump); if (!x) return; if (x.matches("details")) x.open = true; x.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    $$("[data-go]", app).forEach(a => a.onclick = () => { const x = $("#idea-" + a.dataset.go); x.closest(".igr").open = true; x.open = true; x.scrollIntoView({ behavior: "smooth", block: "center" }); });
+  };
+  draw(lsJSON("cpuNow", null) || { history: [] });
+  cpuNow((n, old) => { if (!old) draw(n); });
+};
+
 pages.training = (app, arg, params) => pages.jobs(app, arg, params);  // old links: deck training is gone, the learning loop is on the Computer page
 
 // How well the computer plays decks whose cards it has never seen (scripts/unknown.py): per generation, and really new decks
@@ -2123,6 +2309,7 @@ function unknownPanel(H) {
   const last = U[U.length - 1], W = 600, HH = 120, all = U.flatMap(e => [e.unknown.self, e.unknown.fixed]), lo = Math.min(...all) - .02, hi = Math.max(.52, ...all) + .01;
   const X = i => U.length > 1 ? 6 + i * (W - 12) / (U.length - 1) : W / 2, Y = v => 8 + (hi - v) / (hi - lo) * (HH - 16), mean = (k, i) => { const v = U.slice(Math.max(0, i - 4), i + 1).map(e => e.unknown[k]); return v.reduce((a, x) => a + x, 0) / v.length; };
   const line = (k, c) => `<polyline points="${U.map((e, i) => `${X(i).toFixed(1)},${Y(mean(k, i)).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+  const ln = H.filter(e => e.lines);
   const pr = H.filter(e => e.practice && e.practice.all_cards);
   const D = Object.entries(last.unknown.decks || {}).sort((a, b) => a[1] - b[1]), nm = n => esc(allDecks().length ? deckFull(n) : n), fresh = H.flatMap(e => (e.new_decks || []).map(x => ({ ...x, g: e.generation }))).slice(-6).reverse();
   return `<div class="panel section"><h2>Decks it has never seen</h2>
@@ -2130,7 +2317,8 @@ function unknownPanel(H) {
     <div class="jstats lstats"><div class="jstat"><b style="color:var(--gold)">${pct(mean("self", U.length - 1), 0)}</b><span>against itself, knowing the cards</span></div><div class="jstat"><b style="color:var(--accent)">${pct(mean("fixed", U.length - 1), 0)}</b><span>against the player of 28 December, which never changes</span></div>${last.unknown.reserved ? `<div class="jstat"><b>${pct(U.slice(-5).filter(e => e.unknown.reserved).reduce((a, e, i, l) => a + e.unknown.reserved.self / l.length, 0), 0)}</b><span>on the 17 decks it never practises forgetting</span></div>` : ""}</div>
     ${U.length > 1 ? `<svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Unknown-cards score by generation"><line x1="0" x2="${W}" y1="${Y(.5)}" y2="${Y(.5)}" class="grid"/>${line("fixed", "var(--accent)")}${line("self", "var(--gold)")}</svg>
     <div class="row spread small muted"><span>generation ${U[0].generation}</span><span>average of up to 5 generations</span><span>generation ${last.generation}</span></div>` : ""}
-    ${pr.length ? `<p class="small">Since generation ${pr[0].generation}, some machines practise with generated decks of every card in the format. On test decks whose real lists are never practised: <b>${pct(pr.slice(-5).reduce((s, e) => s + e.practice.reserved, 0) / Math.min(5, pr.length), 1)}</b> now, ${pct(pr[0].practice.before, 1)} before (±2).</p>` : ""}
+    ${pr.length && pr[pr.length - 1] === H[H.length - 1] ? `<p class="small">Since generation ${pr[0].generation}, some machines practise with generated decks of every card in the format. On test decks whose real lists are never practised: <b>${pct(pr.slice(-5).reduce((s, e) => s + e.practice.reserved, 0) / Math.min(5, pr.length), 1)}</b> now, ${pct(pr[0].practice.before, 1)} before (±2).</p>` : ""}
+    ${ln.length ? `<p class="small">Since generation ${ln[0].generation}, some machines look for whole turns that win more than normal play, also when played again with other draws. Learning from them: <b>${pct(ln.reduce((s, e) => s + e.lines.vs_base * e.lines.vs_games, 0) / ln.reduce((s, e) => s + e.lines.vs_games, 0), 1)}</b> against the same network without them (${ln.length} generation${ln.length > 1 ? "s" : ""}, 50% = no difference, ±${(98 / Math.sqrt(ln.reduce((s, e) => s + e.lines.vs_games, 0))).toFixed(1)}).</p>` : ""}
     ${D.length > 5 ? `<p class="small">Hardest without knowing the cards: ${D.slice(0, 4).map(([n, v]) => `${nm(n)} <b>${pct(v, 0)}</b>`).join(", ")}. Easiest: ${D.slice(-3).reverse().map(([n, v]) => `${nm(n)} <b>${pct(v, 0)}</b>`).join(", ")}.</p>` : ""}
     ${fresh.length ? `<p class="small">Really new decks, tried before training on them, against the old rule-based player: ${fresh.map(x => `${nm(x.deck)} <b>${pct(x.vs_rules, 0)}</b> (generation ${x.g})`).join(", ")}.</p>` : ""}</div>`;
 }
@@ -2163,15 +2351,16 @@ pages.meta = async (app) => {
   if (isMember()) return memberMeta(app);
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
   const meta = await loadMeta(), { rows } = meta, ranked = rows.filter(r => r.ranked), rest = rows.filter(r => !r.ranked);
-  const stale = rows.filter(r => !r.ranked || r.changed), N = rows.length, all = N * (N - 1) / 2, GAMES = 100;
-  const some = stale.length * (N - stale.length) + stale.length * (stale.length - 1) / 2, partial = stale.length > 0 && stale.length < N * 0.7;
+  const stale = rows.filter(r => !r.ranked || r.changed), N = rows.length;
+  const last = meta.runs.find(r => r.nocards);
   const cell = (a, b) => (meta.byDeck.get(a).opp.find(o => o.name === b) || null);
   const names = rows.filter(r => r.opp.length).map(r => r.deck);
   const top = [...ranked].sort((a, b) => b.rate - a.rate)[0];
   app.innerHTML = `
     <div id="mjobs"></div>
     <div class="panel mtest"><div class="small">${stale.length ? `<b>${stale.length} deck${stale.length > 1 ? "s" : ""}</b> new, changed or barely tested` : "<b>Every deck is tested</b> with its current list"}</div>
-      <div class="btnrow">${partial ? `<button class="btn primary" id="msome">${ico("test")} Test those ${stale.length} <small>~${timeText(testMinutes(some, GAMES, true))}</small></button>` : ""}<button class="btn ${partial ? "" : "primary"}" id="mall">${ico("test")} Test all decks <small>~${timeText(testMinutes(all, GAMES, true))}</small></button><a class="btn" href="#/test">Custom…</a></div></div>
+      <p class="small muted" style="margin:4px 0 0">${last ? `Tiers of ${fmtDate(last.created)}, generation ${last.network}. ` : ""}They follow by themselves every night, beside the learning.</p>
+      <div class="btnrow"><button class="btn ${stale.length ? "primary" : ""}" id="mtiers">${ico("meta")} Update the tiers now <small>~1 h</small></button><a class="btn" href="#/test">Custom…</a></div></div>
     ${ranked.length ? `<div class="panel section"><h2>Tier list</h2>${TIERS.map(([t, , txt], i) => { const list = ranked.filter(r => tierOf(r.rate) === i);
       return list.length ? `<div class="tier t${i}"><div class="tname2"><b>${t}</b><small>${txt}</small></div><div class="tdecks">${list.map(r => `<a class="tdeck" href="#/deck/${encodeURIComponent(r.deck)}?tab=stats" title="${esc(deckFull(r.deck))}: tested against ${r.opp.length} of ${N - 1} decks">${deckArt(deckByName(r.deck))}<b>${pct(r.rate, 0)}</b><small>${esc(deckByName(r.deck) ? deckTitle(deckByName(r.deck)) : r.deck)}</small>${verBadge(deckByName(r.deck))}${r.changed ? `<span class="flag" title="Its list changed since the last test">${ico("edit")}</span>` : ""}</a>`).join("")}</div></div>` : ""; }).join("")}
       <p class="small muted">Tap a deck for its matchups and best cards.${ranked.some(r => r.changed) ? ` ${ico("edit")} = the list changed since its last test.` : ""}</p></div>` : ""}
@@ -2185,14 +2374,11 @@ pages.meta = async (app) => {
   if (!$("#mlist")) return;
   const listRow = r => { const u = underTest(r), top = r.ranking.find(x => !u || u.has(x.deck)); return `<a class="trow" href="#/run/${encodeURIComponent(r.id)}"><span class="grow"><b>${esc(testName(r.name))}</b><small class="muted">${fmtDate(r.created)} · ${r.games_total.toLocaleString()} games</small></span>${top ? `<span class="dname small">${deckThumb(top.deck)}${esc(deckFull(top.deck))} <b>${pct(top.win_rate, 0)}</b></span>` : ""}</a>`; };
   $("#mlist").innerHTML = runs.length ? runs.slice(0, 5).map(listRow).join("") + (runs.length > 5 ? `<details><summary class="small">${runs.length - 5} older tests</summary>${runs.slice(5).map(listRow).join("")}</details>` : "") : '<p class="muted">No tests yet.</p>';
-  const go = (btn, inputs, n) => btn && (btn.onclick = async () => {
-    if (needToken()) return;
-    btn.disabled = true;
-    try { await startTest({ games: String(GAMES), agent: "search", brains: "true", rules: rulesOf(null), seed: String(Math.floor(Math.random() * 100000)), ...inputs }); toast(`Test started: ${n} matchups`); setTimeout(() => { if (location.hash.startsWith("#/meta")) poll(jobs); }, 4000); }
-    catch (e) { toast("Could not start: " + e.message, true); btn.disabled = false; }
-  });
-  go($("#msome"), { name: `${stale.length} new or changed deck${stale.length > 1 ? "s" : ""}`, mode: "gauntlet", decks: stale.map(r => r.deck).join(","), opponents: "all" }, some);
-  go($("#mall"), { name: `All ${N} decks`, mode: "round-robin", decks: "all", opponents: "" }, all);
+  $("#mtiers").onclick = async e => {
+    if (needToken()) return; const b = e.currentTarget; b.disabled = true;
+    try { await startTiers(); toast("Started on one machine, beside the learning. The tiers follow in about an hour."); setTimeout(() => { if (location.hash.startsWith("#/meta")) poll(jobs); }, 4000); }
+    catch (x) { toast("Could not start: " + x.message, true); b.disabled = false; }
+  };
   let seen = null;
   const jobs = async () => {
     const list = (await loadJobs().catch(() => [])).filter(j => !j.train), busy = list.filter(j => j.busy), el = $("#mjobs");
@@ -2202,18 +2388,20 @@ pages.meta = async (app) => {
     const parts = await Promise.all(busy.map(async j => { const r = j.waiting ? null : await runJobs(j.id).then(jobs => ({ jobs, total_count: jobs.length })).catch(() => null);
       const p = ((r && r.jobs) || []).filter(x => / of \d+$| vs /.test(x.name)); return [p.filter(x => x.status === "completed").length, p.length]; }));
     const lastFail = list[0] && !list[0].busy && !list[0].ok && list[0].result !== "cancelled" && Date.now() - new Date(list[0].started) < 864e5 ? list[0] : null;
-    el.innerHTML = busy.map((j, i) => `<div class="panel jobcard"><b>Testing: ${esc(j.name)}</b>${bar(parts[i][1] ? parts[i][0] / parts[i][1] : 0.02, parts[i][1] ? (parts[i][0] === parts[i][1] ? "adding up the results…" : `${parts[i][0]} of ${parts[i][1]} parts done · started ${ago(j.started)}`) : "getting ready…")}<div class="small muted">The results appear on this page by themselves.</div></div>`).join("")
+    el.innerHTML = busy.map((j, i) => `<div class="panel jobcard"><b>Testing: ${esc(j.name)}</b>${bar(parts[i][1] ? parts[i][0] / parts[i][1] : 0.02, parts[i][1] ? (parts[i][0] === parts[i][1] ? "adding up the results…" : `${parts[i][0]} of ${parts[i][1]} parts done · started ${ago(j.started)}`) : `started ${ago(j.started)}`)}<div class="small muted">The results appear on this page by themselves.</div></div>`).join("")
       + (lastFail ? `<div class="notice err">The test “${esc(lastFail.name)}” did not finish completely. <a href="${esc(lastFail.url)}" target="_blank" rel="noopener">Technical details</a></div>` : "");
     return busy.length > 0;
   };
   poll(jobs);
 };
 const startTest = inputs => dispatch("fight.yml", inputs);
+const startTiers = () => dispatch("tiers.yml", { games: "100" });   // one machine beside the learning (scripts/tiers.py)
 
 // Formats and settings share a page: the settings are folded at the end, and #/settings opens them. They are drawn first
 // and on their own, so a wrong token or repository (formats don't load) can still be corrected.
 pages.formats = async (app, arg, params, openSettings = false) => {
   app.innerHTML = `<details class="fold" id="fmtfold" open><summary><h2>${ico("list")} Formats</h2><span class="chev">${ico("chevron")}</span></summary><div id="fmts"><p class="muted">Loading…</p></div></details>
+    <div class="section">${themePicker()}</div>
     <details class="fold section" id="setts" ${cfg.token ? "" : "open"}><summary><h2>${ico("cog")} Connection and devices</h2><span class="chev">${ico("chevron")}</span></summary><div id="settsin"></div></details>`;
   drawSettings($("#settsin"));
   const el = $("#fmts");
@@ -2499,11 +2687,65 @@ function drawOfflineStatus() {
   const el = $("#offstatus"); if (!el) return;
   const at = LS.get("offline.at", ""), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   el.innerHTML = `${at ? `✓ Ready offline: ${esc(LS.get("offline.decks", "?"))} decks, ${esc(LS.get("offline.cards", "?"))} cards (scripts and pictures). Updated ${ago(at)}.` : "Not downloaded yet."}
-    ${standalone ? "" : `<br><b>Install it:</b> on iPhone, Safari → Share → <i>Add to Home Screen</i>; on Android, Chrome menu → <i>Install app</i>${installPrompt ? ' or <button class="btn sm" id="install">Install</button>' : ""}. On iPhone the offline copy is only kept for the installed app.`}`;
-  const b = $("#install", el); if (b) b.onclick = async () => { installPrompt.prompt(); installPrompt = null; drawOfflineStatus(); };
+    ${standalone ? "" : `<br><button type="button" class="btn sm" id="install">${ico("install")} Install the app</button>${DEVICE.ios ? " On iPhone the offline copy is only kept for the installed app." : ""}`}`;
+  const b = $("#install", el); if (b) b.onclick = () => installSheet();
 }
-let installPrompt = null;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; drawOfflineStatus(); });
+// ---- installing the app. Android and desktop Chrome/Edge let the page ask (one tap, then the phone's own question); iPhones have no such
+// button, there the steps are shown; the browser inside WhatsApp, Instagram... can't install at all: from there the page opens in the real browser.
+let installPrompt = null, installing = false;
+const inApp = () => matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || !!navigator.standalone;
+const DEVICE = (() => { const u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1), android = /Android/.test(u);
+  return { ios, android, phone: ios || android, inside: /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|TikTok|musical_ly|Messenger|Discord|Telegram|; wv\)/i.test(u) || (ios && /AppleWebKit/.test(u) && !/Safari\//.test(u)), firefox: /Firefox/.test(u), samsung: /SamsungBrowser/.test(u), safari: ios && !/CriOS|FxiOS|EdgiOS/.test(u) }; })();
+const canInstall = () => !inApp() && (!!installPrompt || (DEVICE.phone && (DEVICE.ios || LS.get("installed", "") !== "1")));
+function drawInstallButton() { const b = $("#getapp"); if (b) { b.hidden = !canInstall(); b.onclick = () => installSheet(); } }
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; LS.set("installed", ""); drawOfflineStatus(); drawInstallButton(); if (installSheet.draw) installSheet.draw(); });
+window.addEventListener("appinstalled", () => { installPrompt = null; installing = false; LS.set("installed", "1"); drawInstallButton(); if (installSheet.draw) installSheet.draw("done"); else toast("YGOsim is on your home screen. Open it from there."); });
+function installSheet(first = false) {
+  if ($(".isheet")) return;
+  const el = document.createElement("div"); el.className = "isheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Install YGOsim");
+  const close = () => { el.remove(); installSheet.draw = null; LS.set("installSeen", String(Date.now())); }, url = location.origin + location.pathname;
+  const step = (n, icon, text) => `<li><span class="isn">${n}</span><span class="isi"><svg class="ico" aria-hidden="true"><use href="#i-${icon}"/></svg></span><span>${text}</span></li>`;
+  const manual = () => DEVICE.ios ? `<ol class="isteps">${step(1, "ios-share", DEVICE.safari ? "Tap <b>Share</b> in Safari's bar. Not there? Tap <b>•••</b> first, then <b>Share</b>." : "Tap <b>Share</b>, next to the address.")}${step(2, "ios-add", "Scroll down and tap <b>Add to Home Screen</b>.")}${step(3, "install", "Tap <b>Add</b>. Then open YGOsim from your home screen.")}</ol>
+      ${DEVICE.ios && !cfg.token ? '<p class="small muted">On iPhone the app keeps its own data, so log in once more in the app.</p>' : ""}`
+    : `<ol class="isteps">${step(1, "dots", DEVICE.firefox || DEVICE.samsung ? "Open the browser's <b>menu</b>." : "Tap the <b>⋮</b> menu at the top right.")}${step(2, "ios-add", "Tap <b>Install app</b> or <b>Add to Home screen</b>.")}${step(3, "install", "Tap <b>Install</b>. Then open YGOsim from your home screen.")}</ol><p class="small muted">Does the menu say <b>Open in Chrome</b>? Tap that first.</p>`;
+  let hand = false;   // the steps by hand, after the button couldn't do it
+  const draw = installSheet.draw = state => {
+    const done = state === "done" || (!installPrompt && !installing && !DEVICE.ios && LS.get("installed", "") === "1");
+    let body, act = "";
+    if (done) { body = '<p class="isbig">Done! YGOsim is on your home screen.</p><p class="muted">Close the browser and open the app from there.</p>'; }
+    else if (installing) { body = '<p class="isbig">Installing…</p><div class="jbar"><i class="isgo"></i></div><p class="muted">The icon appears on your home screen in a few seconds.</p>'; }
+    else if (DEVICE.inside) {
+      const open = DEVICE.android ? `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end` : `x-safari-${url}`;
+      body = `<p>You opened YGOsim inside another app. Open it in ${DEVICE.android ? "Chrome" : "Safari"} first; there you can install it.</p>`;
+      act = `<a class="btn primary big" href="${esc(open)}">Open in ${DEVICE.android ? "Chrome" : "Safari"}</a><button type="button" class="btn" data-copy>Copy the link</button>`;
+    } else if (installPrompt) { act = '<button type="button" class="btn primary big" data-install>Install the app</button>'; body = '<p class="small muted">Free, no app store. Your phone asks once to confirm.</p>'.replace("phone", DEVICE.phone ? "phone" : "computer"); }
+    else if (DEVICE.android && !DEVICE.firefox && !hand) { act = '<button type="button" class="btn primary big" data-install>Install the app</button>'; body = ""; }
+    else body = manual();
+    el.innerHTML = `<div class="ispanel"><img class="islogo" src="icons/app-192.png" alt="" width="72" height="72"><h2>${done ? "Installed" : "Get the YGOsim app"}</h2>
+      ${done || installing ? "" : `<ul class="iswhy"><li>${ico("run")}<span>Opens at once, full screen</span></li><li>${ico("offline")}<span>Duels work without internet</span></li><li>${ico("play")}<span>More room for the duel field</span></li></ul>`}
+      ${body}${act ? `<div class="isact">${act}</div>` : ""}<button type="button" class="link isskip" data-close>${done ? "Close" : first ? "Continue in the browser" : "Not now"}</button></div>`;
+    $("[data-close]", el).onclick = close;
+    const c = $("[data-copy]", el); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it in your browser."); } catch { prompt("Copy this link:", url); } };
+    const b = $("[data-install]", el); if (b) b.onclick = async () => {
+      if (!installPrompt) { b.disabled = true; b.textContent = "One moment…"; for (let i = 0; i < 12 && !installPrompt; i++) await new Promise(r => setTimeout(r, 250)); }   // the browser is still checking the app
+      if (!installPrompt) { hand = true; draw(); return; }
+      const e = installPrompt; installPrompt = null; e.prompt(); const { outcome } = await e.userChoice;
+      if (outcome === "accepted") { installing = true; draw(); setTimeout(() => { if (installing) { installing = false; LS.set("installed", "1"); drawInstallButton(); draw("done"); } }, 20000); } else { hand = true; draw(); }
+    };
+  };
+  draw(); document.body.append(el); el.onclick = e => { if (e.target === el) close(); };
+  const k = e => { if (e.key === "Escape") { close(); removeEventListener("keydown", k); } }; addEventListener("keydown", k);
+}
+// The first time on a phone, before logging in (an iPhone app keeps its own login): once, and again after two weeks in the browser.
+async function offerInstall() {
+  drawInstallButton();
+  if (inApp()) { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); return; }
+  const page = location.hash.slice(2).split(/[/?]/)[0]; if (!DEVICE.phone || ["import", "connect"].includes(page) || $(".duel")) return;
+  // the browser knows when the app is already on this phone
+  if (navigator.getInstalledRelatedApps) try { if ((await navigator.getInstalledRelatedApps()).length) { LS.set("installed", "1"); drawInstallButton(); } } catch {}
+  if (Date.now() - +LS.get("installSeen", "0") < 14 * 864e5 || LS.get("installed", "") === "1") return;
+  installSheet(true);
+}
 
 // a player's own deck, saved through the relay (creator: the player)
 async function saveMine(d, existing, rawName, done) {
@@ -2628,6 +2870,8 @@ async function memberMeta(app) {
 const RELAY = { url: null, data: null };
 async function relayUrl() {
   if (RELAY.url !== null) return RELAY.url;
+  const last = LS.get("relayUrl", "");   // the address of last time at once; a new one is read in the background
+  if (last) { RELAY.url = last; fetch("relay.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j) { RELAY.url = String(j.url || "").replace(/\/+$/, ""); LS.set("relayUrl", RELAY.url); } }).catch(() => {}); return last; }
   try { const r = await fetch("relay.json?t=" + Date.now(), { cache: "no-store" }); RELAY.url = r.ok ? String((await r.json()).url || "").replace(/\/+$/, "") : ""; }
   catch { RELAY.url = LS.get("relayUrl", ""); } // offline: the last address seen
   LS.set("relayUrl", RELAY.url);
@@ -2650,6 +2894,18 @@ async function relayData(force = false) {
   if (RELAY.data && !force) return RELAY.data;
   const none = { decks: [], crates: {}, crateLists: {}, duels: [] };
   if (!(await relayUrl()) || (!cfg.token && !sessionKey())) return (RELAY.data = none);
+  // the first time after opening the app: what this device saw last, at once; the newest follows and redraws the page if it differs
+  const kept = !force && !RELAY.seen && lsJSON("relayData", null); RELAY.seen = true;
+  if (kept) {
+    RELAY.data = kept; const was = LS.get("relayData", "");
+    relay("/data").then(async d => {
+      const now = JSON.stringify(d); if (now === was) return;
+      if (RELAY.data === kept) { RELAY.data = d; LS.set("relayData", now); }   // else something was saved meanwhile: that is newer still
+      await routing.catch(() => {});
+      await loadDecks(true); redrawQuietly();
+    }).catch(() => {});
+    return kept;
+  }
   try { RELAY.data = await relay("/data"); try { LS.set("relayData", JSON.stringify(RELAY.data)); } catch {} }
   catch { RELAY.data = lsJSON("relayData", none); }
   return RELAY.data;
@@ -2661,11 +2917,11 @@ function accountScreen(app, mode = "login", name = "") {
   const done = () => document.body.classList.remove("gate");
   if (sw) app.innerHTML = `<div class="who1 lock"><div class="panel">
     <h1 class="pwho">${playerPic(name, "big")}${esc(name)}</h1>
-    <p class="small muted" style="margin-top:0">Enter ${esc(name)}'s password to use the app as ${esc(name)} does. Your own view comes back when you log out.</p>
+    <p class="small muted" style="margin-top:0">Player account. You'll see the app exactly as this player does, until you log out.</p>
     <form id="acctf" class="form1"><input id="aname" type="hidden" value="${esc(name)}">
-      <label class="field">${esc(name)}'s password<input id="apass" type="password" autocomplete="current-password" required></label>
-      <p id="acctm" class="small neg" role="alert"></p><button class="btn primary">Log in as ${esc(name)}</button></form>
-    <p class="small"><a href="#" id="acancel">${ico("back")} Cancel, stay ${OWNER}</a></p></div></div>`;
+      <label class="field">Password<input id="apass" type="password" autocomplete="current-password" required></label>
+      <p id="acctm" class="small neg" role="alert"></p><button class="btn primary">Log in</button></form>
+    <p class="small"><a href="#" id="acancel">${ico("back")} Cancel</a></p></div></div>`;
   else app.innerHTML = `<div class="who1 lock"><h1>${ico("shield")} YGOsim</h1><div class="panel">
     <div class="seg acctseg"><button type="button" data-m="login" aria-pressed="${!su}">Log in</button><button type="button" data-m="signup" aria-pressed="${su}">Create an account</button></div>
     <form id="acctf" class="form1">
@@ -2715,12 +2971,13 @@ function accountPage(app) {
       ${tile("#/play", "play", "Play", "Duel the computer or Claude")}
       ${tile("#/players", "user", "Players", "Everyone's results")}
     </div>
+    ${themePicker()}
     <details class="panel"><summary><b>Change my password</b></summary>
     <form id="apw" style="margin-top:10px">
       <label class="field">Current password<input id="aold" type="password" autocomplete="current-password" required></label>
       <label class="field">New password<input id="anew" type="password" autocomplete="new-password" minlength="6" required></label>
       <p class="small" id="apwm" role="alert"></p><button class="btn primary">Change password</button></form></details>
-    <div class="panel"><button class="btn" id="alogout">${back ? `Log out, back to ${OWNER}'s view` : "Log out"}</button>
+    <div class="panel"><button class="btn" id="alogout">Log out</button>${back ? `<p class="small muted" style="margin:6px 0 0">You go back to ${esc(OWNER)}'s account.</p>` : ""}
       ${back ? "" : `<p class="small muted" style="margin:6px 0 0">On a shared device, log out when you're done.</p>`}</div></div>`;
   $$(".acttile[href='#/decks']", app).forEach(a => a.onclick = () => LS.set("decks.tab", "mine"));
   $("#alogout").onclick = logOut;
@@ -2786,7 +3043,7 @@ async function setAppPassword(pass) {
   if (a.hash) LS.set("access", a.hash); access = a; LS.set("accessFile", JSON.stringify(a));
 }
 
-async function route() {
+async function route(quiet = false) {
   document.body.classList.remove("gate");
   touched = false;
   window.onbeforeunload = null;
@@ -2794,14 +3051,14 @@ async function route() {
   const [path, query] = location.hash.slice(1).split("?");
   const parts = (path || "/decks").split("/").filter(Boolean);
   const page = parts[0] || "decks", arg = parts[1] ? decodeURIComponent(parts[1]) : "";
-  const navKey = { deck: "decks", edit: "decks", run: "meta", test: "meta", record: "play", players: "play", player: "play", import: "play", formats: "settings", jobs: "computer", training: "computer", stats: "computer" }[page] || page;
+  const navKey = { deck: "decks", edit: "decks", run: "meta", test: "meta", record: "play", players: "play", player: "play", import: "play", formats: "settings", jobs: "computer", training: "computer", stats: "computer", ideas: "computer" }[page] || page;
   $$("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === navKey));
   if (!pages[page]) { location.hash = "#/decks"; return; }
   if (await relayUrl()) { if (!cfg.token && !sessionKey() && page !== "connect") return accountScreen(app); }   // accounts: log in first
   else if (!(await unlocked())) return lockScreen(app);
   document.body.classList.toggle("member", isMember());
   if (!player() && !["player", "settings", "connect", "import"].includes(page)) { location.replace("#/player?next=" + encodeURIComponent(location.hash || "#/decks")); return; }
-  app.innerHTML = '<p class="muted">Loading…</p>';
+  if (quiet !== true) app.innerHTML = '<p class="muted">Loading…</p>';   // quiet: the page stays until the new one is ready
   try { await pages[page](app, arg, new URLSearchParams(query || "")); window.scrollTo(0, 0); if (page === "settings" && $("#setts")) $("#setts").scrollIntoView(); }
   catch (e) {
     console.error(e);
@@ -2824,21 +3081,26 @@ async function checkBuild() {
   const r = await fetch("version.txt", { cache: "no-store" }).catch(() => null), v = r && r.ok ? (await r.text()).trim() : "";
   if (!v || v === BUILD) return;
   newBuild = v;
-  if (!touched && !$(".modal") && !$(".duel")) updateSite();
+  if (!touched && !$(".modal, .isheet") && !$(".duel")) updateSite();
 }
 document.addEventListener("visibilitychange", checkBuild);
 window.addEventListener("hashchange", () => { if (newBuild && updateSite()) return; routing = route(); });
 updateConn();
-// light / dark theme (dark by default; index.html applies it before the first paint)
-function drawTheme() { const dark = document.documentElement.dataset.theme !== "light", b = $("#theme"); if (b) { b.innerHTML = `<svg class="ico" aria-hidden="true"><use href="#i-${dark ? "sun" : "moon"}"/></svg>`; b.title = dark ? "Switch to light" : "Switch to dark"; } }
-if ($("#theme")) $("#theme").onclick = () => { const t = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = t; LS.set("theme", t); drawTheme(); };
-drawTheme();
+// light / dark theme (dark by default; index.html applies it before the first paint), chosen in Settings (players: on their account page)
+function themePicker() {
+  const cur = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  return `<div class="panel tpick"><b>${ico("sun")} Appearance</b><div class="seg" role="group" aria-label="Appearance">${[["dark", "Dark"], ["light", "Light"]].map(([v, t]) => `<button type="button" data-theme="${v}" aria-pressed="${v === cur}">${t}</button>`).join("")}</div></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-theme]"); if (!b) return;
+  document.documentElement.dataset.theme = b.dataset.theme; LS.set("theme", b.dataset.theme);
+  $$("[data-theme]").forEach(x => x.setAttribute("aria-pressed", x.dataset.theme === b.dataset.theme)); });
 (async () => {
   // the offline app (sw.js): only for published versions, so local development isn't cached
   if ("serviceWorker" in navigator && BUILD !== "dev") navigator.serviceWorker.register("sw.js").catch(e => console.warn("offline app not available", e));
   loadCards().catch(() => {});
   if (await readSnapshot()) refreshTree();
   routing = route();
+  offerInstall();
   checkBuild();
   await routing;
   await syncDuels(); await flushOutbox(); updateConn();
