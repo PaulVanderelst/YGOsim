@@ -769,6 +769,12 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
   105 61.3%, 91 62.6%, 77 68.2%, 33 72.1%, 19 74.7%, 1 85.2%; rule-based player 90.0% (generation 77: 82.0%). So it does get stronger, but the app's rating adds up the small gains
   that were chosen for looking good and promises too much: +297 since generation 33 in the app, +165 measured; +75 since 152, +49 measured. The unknown-cards chart rose from
   generation 161 on mostly by practice (own decks' cards learned by heart) and fell back when that stopped; the reserved decks (28%) are the honest number.
+- **Rating from matches against fixed older versions (31 Dec, scripts/yardstick.py, tests/yardstick/).** Every generation plays generations 77, 152 and 218 (24 mirror games per deck
+  each, +/- 12 points); a better version 80 (+/- 6). A version 60 points above the newest of them joins. Old ratings corrected in history.json (`correct`). The test against
+  the rule-based player is gone from the loop: at 90% one percent is 19 points, and luck weighs 1.7 times as much as at 50%. An independent sign: the weakness hunters win ever less against the best
+  network, 50% on average in generations 50-74, 38% since 225.
+- **What to measure for the real goal** (Paul: better than people, on any deck, good enough to test variants of decks): (1) duels against people, corrected for the decks, (2) decks with unknown
+  cards, the reserved ones, (3) does it rank variants of a deck as it does after practising them. The rating only says that it beats itself. See ideas.json, `goal-scores`.
 - The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
 
 

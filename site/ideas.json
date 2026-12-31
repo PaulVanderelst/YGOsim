@@ -610,6 +610,26 @@
       "decide": "2027-01-16",
       "decision": "",
       "now": "Built. A trial on two spare machines runs today; it can join the learning on 2 Jan."
+    },
+    {
+      "id": "goal-scores",
+      "area": "Learning computer",
+      "title": "Three scores for the real goal",
+      "short": "Measure the real goal",
+      "plain": "Show how far it is from the goal: beating people, playing any deck, and judging variants of a deck.",
+      "what": "The rating compares the computer with its own older versions; it can rise while the same blind spots stay. Three scores next to it: (1) against people: the duels players play, corrected for how strong both decks are; (2) any deck: the test decks with cards it doesn't know (28% now, 50% = no loss); (3) deck testing: rank variants of decks with cards it doesn't know, let a copy practise those decks, and see whether the ranking stays the same.",
+      "status": "idea",
+      "started": "2026-12-31",
+      "results": [
+        {
+          "date": "2026-12-31",
+          "text": "Starting point. Against people: Paul won 18 of 20 duels up to 25 Dec, 20 of 29 since. Unknown cards: 28%. Tier order against the test of 25 Dec: 0.91 on unchanged lists. Order against real tournaments: -0.10."
+        }
+      ],
+      "next": "2027-01-02",
+      "decide": "2027-01-16",
+      "decision": "",
+      "now": "Not started. The starting numbers are known; score 3 has to be built."
     }
   ]
 }

@@ -1929,21 +1929,22 @@ const jobOf = x => JOBS[wfOf(x)] || { ic: ico("cog"), c: "site", name: () => x.d
 const mins = (a, b = Date.now()) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
 const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
 
-// The last generations against the old player, and the latest contest between the ways of learning (section Progress)
+// The rating of the last generations, and the latest contest between the ways of learning (section Progress)
 function generationsPanel(H) {
   if (!H.length) return ""; const last = H[H.length - 1];
     const NAMES = { "self-play": ["Self-play", "machines playing themselves"], together: ["All together", "every machine averaged"], lessons: ["With lessons", "all, plus the lessons"], lines: ["Full turns", "self-play, plus good full turns"], surprises: ["Bad surprises", "self-play, plus corrections after bad surprises"] };
-      const R = H.slice(-30), ys = R.map(e => 100 * e.vs_rules), med = [...ys].sort((a, b) => a - b)[Math.floor(ys.length / 2)];
-      const lo = Math.floor(Math.max(Math.min(...ys), med - 12) - 1), hi = Math.ceil(Math.max(...ys) + 1), W = 600, HH = 150;
-      const X = i => R.length > 1 ? 10 + i * (W - 20) / (R.length - 1) : W / 2, Y = v => HH - 12 - (Math.max(lo, v) - lo) / Math.max(1, hi - lo) * (HH - 24);
-      const line = R.map((e, i) => `${X(i).toFixed(1)},${Y(100 * e.vs_rules).toFixed(1)}`).join(" ");
-      const dot = (e, i, c, w) => `<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Y(100 * e.vs_rules).toFixed(1)}" y2="${Y(100 * e.vs_rules).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>Generation ${e.generation}: ${pct(e.vs_rules, 0)} against the old player${e.published ? " · better version" : e.discarded ? " · not kept" : ""}</title></line>`;
-      const chart = `<div class="gchart"><div class="small muted gcap">Wins against the old player, per generation · <span class="gdot"></span> better version · <span class="gdot bad"></span> not kept</div>
-        <svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Wins against the old player per generation">
-          <line x1="0" x2="${W}" y1="${Y(hi - 1)}" y2="${Y(hi - 1)}" class="grid"/><line x1="0" x2="${W}" y1="${Y(lo + 1)}" y2="${Y(lo + 1)}" class="grid"/>
-          <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      // the rating of every generation, measured in matches against fixed older versions (scripts/yardstick.py, since 31 Dec 2026)
+      const R = H.filter(e => e.strength).slice(-30); let chart = "";
+      if (R.length > 2) {
+        const ys = R.map(e => e.rating), lo = Math.min(...ys) - 5, hi = Math.max(...ys) + 5, W = 600, HH = 150, X = i => 10 + i * (W - 20) / (R.length - 1), Y = v => HH - 12 - (v - lo) / Math.max(1, hi - lo) * (HH - 24);
+        const dot = (e, i, c, w) => `<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Y(e.rating).toFixed(1)}" y2="${Y(e.rating).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>Generation ${e.generation}: rating ${Math.round(e.rating)} ±${Math.round(e.strength.pm)}${e.published ? " · better version" : e.discarded ? " · not kept" : ""}</title></line>`;
+        chart = `<div class="gchart"><div class="small muted gcap">Rating of each generation (±${Math.round(R[R.length - 1].strength.pm)}) · <span class="gdot"></span> better version · <span class="gdot bad"></span> not kept</div>
+        <svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Rating per generation">
+          <line x1="0" x2="${W}" y1="${Y(hi - 5)}" y2="${Y(hi - 5)}" class="grid"/><line x1="0" x2="${W}" y1="${Y(lo + 5)}" y2="${Y(lo + 5)}" class="grid"/>
+          <polyline points="${R.map((e, i) => `${X(i).toFixed(1)},${Y(e.rating).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
           ${R.map((e, i) => e.published ? dot(e, i, "var(--good)", 11) : e.discarded ? dot(e, i, "var(--bad)", 7) : "").join("")}
-        </svg><div class="row spread small muted"><span>gen ${R[0].generation}</span><span>${lo + 1}% – ${hi - 1}%</span><span>gen ${last.generation}</span></div></div>`;
+        </svg><div class="row spread small muted"><span>gen ${R[0].generation}</span><span>${Math.round(lo + 5)} – ${Math.round(hi - 5)}</span><span>gen ${last.generation}</span></div></div>`;
+      }
       const C = H.filter(e => e.candidates), lc = C[C.length - 1];
       let contest = "";
       if (lc) {
@@ -1954,7 +1955,7 @@ function generationsPanel(H) {
         contest = `<div class="gcontest"><div class="small muted gcap">Generation ${lc.generation} · ${ago(new Date(lc.time.replace(" ", "T") + "Z"))} · ways of learning against the best</div>
           <div class="cbars" style="--mid:${CX(.5)}%">${Object.entries(lc.candidates).map(([k, v]) => `<div class="cbar ${k === lc.chosen ? "on" : ""}" title="${(NAMES[k] || ["", ""])[1]}"><span class="cname"><b>${esc((NAMES[k] || [k.replace(/^way (.)/, (m, c) => c.toUpperCase()).replace(/-/g, " ")])[0])}</b></span><span class="ctrack"><i style="width:${CX(v)}%"></i></span><b class="cval">${pct(v, 0)}</b></div>`).join("")}</div>
           <div class="cres ${res[0]}"><b>${pct(lc.vs_published, 1)}</b> against the best on more games: ${res[1]}.</div>
-          <div class="gfacts small muted"><span><b>${pct(lc.vs_rules, 0)}</b> against the old player</span>${hunt != null ? `<span><b>${pct(hunt, 0)}</b> weakness hunter</span>` : ""}</div>
+          <div class="gfacts small muted">${lc.strength ? `<span>rating <b>${Math.round(lc.rating)}</b> ±${Math.round(lc.strength.pm)}</span>` : ""}${hunt != null ? `<span><b>${pct(hunt, 0)}</b> weakness hunter</span>` : ""}</div>
           <div class="ctally small muted">Chosen so far: ${Object.keys(NAMES).map(k => `<span>${NAMES[k][0]} <b>${tally[k] || 0}</b></span>`).join("")}${tally.way ? `<span>One setting <b>${tally.way}</b></span>` : ""}</div>
           ${lc.way_change ? `<div class="small muted">New learning setting tried: ${esc(lc.way_change)}</div>` : ""}</div>`;
       }
@@ -2071,10 +2072,10 @@ pages.jobs = async (app) => {
     // ---- the computer you face (the best version, on the site) and the training beside it
     const pubs = H.filter(e => e.published), best = pubs[pubs.length - 1], when = e => new Date(e.time.replace(" ", "T") + "Z");
     let rating = null; for (const e of H) if (e.published && e.rating) rating = e.rating;
-    let unkBest = null; for (const e of H) if (e.unknown_best) unkBest = e.unknown_best;
+    const unkR = H.filter(e => e.unknown && e.unknown.reserved).slice(-5), unkBest = unkR.length ? unkR.reduce((a, e) => a + e.unknown.reserved.self, 0) / unkR.length : null;
     $("#jhero").className = "panel chero2 " + cls;
     $("#jhero").innerHTML = `${best ? `<div class="ch1"><b class="chg">Generation ${best.generation}</b><span class="small muted">you play against this one · ${ago(when(best))}</span></div>
-      <div class="ch2 small muted">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}<span><b>${pubs.length}</b> better versions</span>${unkBest ? `<span title="How often it wins with a deck whose cards it has never seen, against itself knowing them. 50% = no loss"><b>${pct(unkBest.self, 0)}</b> with unknown cards</span>` : ""}</div>` : ""}
+      <div class="ch2 small muted">${rating ? `<span><b>${Math.round(rating)}</b> rating</span>` : ""}<span><b>${pubs.length}</b> better versions</span>${unkBest != null ? `<span title="How often it wins with a deck whose cards it doesn’t know, against itself knowing them (test decks kept out of the practice, last 5 generations). 50% = no loss"><b>${pct(unkBest, 0)}</b> with unknown cards</span>` : ""}</div>` : ""}
       <div class="ch3"><span class="jdot"></span><b>${title}</b>${text ? `<span class="small muted">${text}</span>` : ""}${prog}</div>`;
     // ---- for the other players: how it learns, and a few figures
     if (isMember() && H.length) {
@@ -2163,14 +2164,14 @@ function drawStats(app, H, old, IDEAS) {
   const xr = i => RI.length > 1 ? 6 + (i - RI[0][1]) * (W - 12) / Math.max(1, N - 1 - RI[0][1]) : W / 2;
   const steps = RI.map(([v, i], k) => (k ? `${xr(i).toFixed(1)},${RY(RI[k - 1][0]).toFixed(1)} ` : "") + `${xr(i).toFixed(1)},${RY(v).toFixed(1)}`).join(" ");
   // ---- decks: last generations against the first ones that had the deck (skipping thrown-away ones)
-  const good = H.filter(e => !e.discarded), LAST = 5, names = [...new Set(H.slice(-LAST).flatMap(e => Object.keys(e.decks || {})))].filter(n => !allDecks().length || deckByName(n));
+  const good = H.filter(e => !e.discarded && e.strength && e.decks), LAST = 5, names = [...new Set(good.slice(-LAST).flatMap(e => Object.keys(e.decks || {})))].filter(n => !allDecks().length || deckByName(n));
   const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
   const decks = names.map(n => { const v = good.map(e => (e.decks || {})[n]).filter(q => q != null); return { n, now: v.length ? avg(v.slice(-LAST)) : null, gain: v.length >= 2 * LAST ? avg(v.slice(-LAST)) - avg(v.slice(0, LAST)) : null, k: v.length }; }).filter(q => q.now != null).sort((a, b) => a.now - b.now);
   const outcome = e => e.published ? '<span class="tag good">better version</span>' : e.discarded ? '<span class="tag bad">not kept</span>' : '<span class="tag grey">kept learning</span>';
   const last = H[H.length - 1], years = T.games * 20 / 60 / 24 / 365, CH = { "self-play": "Self-play", together: "All together", lessons: "With lessons", lines: "Full turns", surprises: "Bad surprises" }, chName = k => CH[k] || esc(k.replace(/^way (.)/, (m, c) => c.toUpperCase()).replace(/-/g, " "));
   const deckRow = q => { const d = allDecks().length && deckByName(q.n);
     return `<div class="sdeck">${d ? `<span class="tdk">${deckArt(d)}</span>` : ""}<span class="sdn">${d ? esc(d.family || q.n) : esc(q.n)}${d && d.variant ? `<small>${esc(d.variant)}</small>` : ""}</span><span class="sdbar"><i style="width:${Math.round(100 * q.now)}%"></i></span><b>${pct(q.now, 0)}</b><span class="sdg ${q.gain == null ? "muted" : q.gain >= .09 ? "pos" : q.gain <= -.09 ? "neg" : "muted"}">${q.gain == null ? "new" : (q.gain >= 0 ? "+" : "−") + Math.abs(100 * q.gain).toFixed(0)}</span></div>`; };
-  const pubRow = e => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${pct(e.vs_published, 1)}</td><td class="num">${pct(e.vs_rules, 0)}</td></tr>`;
+  const pubRow = e => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${pct(e.vs_published, 1)}</td><td class="num">${e.rating ? Math.round(e.rating) : "–"}</td></tr>`;
   const P = [...pubs].reverse();
   // ---- how it is going: rating now against 1 and 7 days ago, better versions, time since the last one
   const tNow = Date.now(), ratingAt = t => { let r = null; for (const e of H) { if (when(e) > t) break; if (e.published && e.rating) r = e.rating; } return r; };
@@ -2185,9 +2186,9 @@ function drawStats(app, H, old, IDEAS) {
   // ---- rating over time (by date), each better version a dot, and the start of each learning idea as a marker
   const pts = H.filter(e => e.published && e.rating).map(e => ({ t: +when(e), r: e.rating, g: e.generation }));
   const tA = pts.length ? Math.min(pts[0].t, +when(H[0])) : 0, tB = tNow, TX = t => 8 + (t - tA) / Math.max(1, tB - tA) * (W - 16);
-  const rA = pts.length ? Math.min(1000, ...pts.map(q => q.r)) - 10 : 0, rB = pts.length ? Math.max(...pts.map(q => q.r)) + 10 : 1, TY = v => HH - 10 - (v - rA) / Math.max(1, rB - rA) * (HH - 24);
-  let path = pts.length ? `${TX(tA).toFixed(1)},${TY(1000).toFixed(1)}` : "", prevR = 1000;
-  for (const q of pts) { path += ` ${TX(q.t).toFixed(1)},${TY(prevR).toFixed(1)} ${TX(q.t).toFixed(1)},${TY(q.r).toFixed(1)}`; prevR = q.r; }
+  const rA = pts.length ? Math.min(...pts.map(q => q.r)) - 10 : 0, rB = pts.length ? Math.max(...pts.map(q => q.r)) + 10 : 1, TY = v => HH - 10 - (v - rA) / Math.max(1, rB - rA) * (HH - 24);
+  let prevR = pts.length ? pts[0].r : 0, path = "";
+  for (const q of pts) { path += `${path ? " " : ""}${TX(q.t).toFixed(1)},${TY(prevR).toFixed(1)} ${TX(q.t).toFixed(1)},${TY(q.r).toFixed(1)}`; prevR = q.r; }
   if (pts.length) path += ` ${TX(tB).toFixed(1)},${TY(prevR).toFixed(1)}`;
   const marks = IDEAS.filter(x => x.area === "Learning computer" && /^\d{4}-\d\d-\d\d$/.test(x.started || "") && !["dropped"].includes(x.status)).map(x => ({ x, t: +new Date(x.started + "T12:00:00") })).filter(m => m.t >= tA && m.t <= tB).sort((a, b) => a.t - b.t);
   const dayTicks = []; for (let t = new Date(new Date(tA).toDateString()).getTime() + 864e5; t < tB; t += 864e5 * Math.max(1, Math.ceil((tB - tA) / 864e5 / 6))) dayTicks.push(t);
@@ -2198,7 +2199,7 @@ function drawStats(app, H, old, IDEAS) {
         <div><b>${rNow != null ? Math.round(rNow) : "–"}</b><span>rating now</span></div>
         <div><b class="${r1d != null && rNow - r1d > 0 ? "pos" : ""}">${r1d != null ? sign(rNow - r1d) : "–"}</b><span>last 24 h</span></div>
         <div><b class="${r7d != null && rNow - r7d > 0 ? "pos" : ""}">${r7d != null ? sign(rNow - r7d) : "–"}</b><span>last 7 days</span></div>
-        <div><b>${pub7}</b><span>better versions this week${pub1 ? ` (${pub1} today)` : ""}</span></div>
+        <div><b>${pub7}</b><span>better versions this week${pub1 ? ` (${pub1} in the last 24 h)` : ""}</span></div>
       </div>
       ${pts.length ? `<svg viewBox="0 0 ${W} ${HH}" class="jchart schart" preserveAspectRatio="none" role="img" aria-label="Rating over time">
         ${dayTicks.map(t => `<line x1="${TX(t).toFixed(1)}" x2="${TX(t).toFixed(1)}" y1="0" y2="${HH}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`).join("")}
@@ -2206,7 +2207,7 @@ function drawStats(app, H, old, IDEAS) {
         <polyline points="${path}" fill="none" stroke="var(--good)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
         <div class="sticks small muted">${dayTicks.map(t => `<span style="left:${(100 * (TX(t) / W)).toFixed(1)}%">${day(new Date(t))}</span>`).join("")}</div>
         ${marks.length ? `<details class="smore"><summary class="small">What the dashed lines are</summary><ul class="smarks small">${marks.map((m, k) => `<li><i></i><b>${day(new Date(m.t))}</b> ${esc(m.x.short || m.x.title)}</li>`).join("")}</ul></details>` : ""}
-        <p class="small muted">Rating of the version you play against: it only rises when a better version is found (100 points ≈ winning 64% against the older one). Dashed lines: when a change to the learning started, to see whether it helped. <a href="#/ideas">Ideas and tests</a></p>` : ""}
+        <p class="small muted">Rating of the version you play against, from matches against fixed older versions, give or take about 6 points. 100 points more means winning 64% of the duels. (Until 31 December the app added up every small gain and showed up to 130 points too many.) Dashed lines: when a change to the learning started, to see whether it helped. <a href="#/ideas">Ideas and tests</a></p>` : ""}
     </div>
     ${generationsPanel(H)}
     ${unknownPanel(H)}
@@ -2220,9 +2221,9 @@ function drawStats(app, H, old, IDEAS) {
         ${stat(Object.keys(last.decks || {}).length, "decks it learns")}
       </div>
       <p class="small muted">Since ${day(when(H[0]))}, up to generation ${last.generation} (${ago(when(last))})${unknown ? `; ${unknown} early generation${unknown === 1 ? " is" : "s are"} not counted` : ""}.</p></div>
-    <div class="panel section"><h2>Better versions</h2><p class="small muted">Each one's wins against the best version before it, and against the old rule-based player.</p><div class="lscroll"><table><thead><tr><th>Generation</th><th>Found</th><th class="num">vs before</th><th class="num">vs old</th></tr></thead><tbody>${P.slice(0, 6).map(pubRow).join("")}</tbody></table></div>
+    <div class="panel section"><h2>Better versions</h2><p class="small muted">Each one's wins against the best version before it (a little flattered: it was chosen for them), and its rating.</p><div class="lscroll"><table><thead><tr><th>Generation</th><th>Found</th><th class="num">vs before</th><th class="num">Rating</th></tr></thead><tbody>${P.slice(0, 6).map(pubRow).join("")}</tbody></table></div>
       ${P.length > 6 ? `<details class="smore"><summary class="small">${P.length - 6} older ones</summary><table><tbody>${P.slice(6).map(pubRow).join("")}</tbody></table></details>` : ""}</div>
-    <div class="panel section"><h2>How well it plays each deck</h2><p class="small muted">Wins against the old rule-based player with the same deck, last ${LAST} generations (±9 points). Weakest first; the change is against the deck's first ${LAST} generations.</p>
+    <div class="panel section"${decks.length ? "" : " hidden"}><h2>Progress with each deck</h2><p class="small muted">Wins against older versions with the same deck, last ${LAST} generations (±5 points). Lowest first: with those decks it learned the least since then. The change is against the first ${LAST} generations measured this way.</p>
       <div class="sdecks" style="--rows:${Math.ceil(Math.min(8, decks.length) / 2)}">${decks.slice(0, 8).map(deckRow).join("")}</div>
       ${decks.length > 8 ? `<details class="smore"><summary class="small">All ${decks.length} decks</summary><div class="sdecks" style="--rows:${Math.ceil((decks.length - 8) / 2)}">${decks.slice(8).map(deckRow).join("")}</div></details>` : ""}</div>
     <details class="panel section"><summary><b>All ${N} generations</b></summary><div class="lscroll"><table><thead><tr><th>#</th><th>Finished</th><th class="num">Duels</th><th>Approach</th><th class="num">vs best</th><th>Result</th></tr></thead><tbody>${[...G].reverse().map(({ e, p, sum }) => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${p ? short(sum.games) : "–"}</td><td>${e.chosen ? chName(e.chosen) : '<span class="muted">–</span>'}</td><td class="num">${pct(e.vs_published, 1)}</td><td>${outcome(e)}</td></tr>`).join("")}</tbody></table></div></details>`;
@@ -2305,17 +2306,18 @@ pages.training = (app, arg, params) => pages.jobs(app, arg, params);  // old lin
 
 // How well the computer plays decks whose cards it has never seen (scripts/unknown.py): per generation, and really new decks
 function unknownPanel(H) {
-  const U = H.filter(e => e.unknown); if (!U.length) return "";
-  const last = U[U.length - 1], W = 600, HH = 120, all = U.flatMap(e => [e.unknown.self, e.unknown.fixed]), lo = Math.min(...all) - .02, hi = Math.max(.52, ...all) + .01;
-  const X = i => U.length > 1 ? 6 + i * (W - 12) / (U.length - 1) : W / 2, Y = v => 8 + (hi - v) / (hi - lo) * (HH - 16), mean = (k, i) => { const v = U.slice(Math.max(0, i - 4), i + 1).map(e => e.unknown[k]); return v.reduce((a, x) => a + x, 0) / v.length; };
-  const line = (k, c) => `<polyline points="${U.map((e, i) => `${X(i).toFixed(1)},${Y(mean(k, i)).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+  // the decks of tests/unknown-decks/reserved.txt: their cards were never forgotten in training, so it can't have learned the test by heart
+  const U = H.filter(e => e.unknown && e.unknown.reserved); if (!U.length) return "";
+  const last = U[U.length - 1], W = 600, HH = 120, all = U.map(e => e.unknown.reserved.self), lo = Math.min(...all) - .02, hi = Math.max(.52, ...all) + .01;
+  const X = i => U.length > 1 ? 6 + i * (W - 12) / (U.length - 1) : W / 2, Y = v => 8 + (hi - v) / (hi - lo) * (HH - 16), mean = i => { const v = U.slice(Math.max(0, i - 4), i + 1).map(e => e.unknown.reserved.self); return v.reduce((a, x) => a + x, 0) / v.length; };
+  const line = `<polyline points="${U.map((e, i) => `${X(i).toFixed(1)},${Y(mean(i)).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--gold)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
   const ln = H.filter(e => e.lines);
   const pr = H.filter(e => e.practice && e.practice.all_cards);
   const D = Object.entries(last.unknown.decks || {}).sort((a, b) => a[1] - b[1]), nm = n => esc(allDecks().length ? deckFull(n) : n), fresh = H.flatMap(e => (e.new_decks || []).map(x => ({ ...x, g: e.generation }))).slice(-6).reverse();
   return `<div class="panel section"><h2>Decks it has never seen</h2>
     <p class="small muted">For the test, the computer forgets a deck's own cards and must play it from what is printed on them. 50% means that costs nothing.</p>
-    <div class="jstats lstats"><div class="jstat"><b style="color:var(--gold)">${pct(mean("self", U.length - 1), 0)}</b><span>against itself, knowing the cards</span></div><div class="jstat"><b style="color:var(--accent)">${pct(mean("fixed", U.length - 1), 0)}</b><span>against the player of 28 December, which never changes</span></div>${last.unknown.reserved ? `<div class="jstat"><b>${pct(U.slice(-5).filter(e => e.unknown.reserved).reduce((a, e, i, l) => a + e.unknown.reserved.self / l.length, 0), 0)}</b><span>on the 17 decks it never practises forgetting</span></div>` : ""}</div>
-    ${U.length > 1 ? `<svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Unknown-cards score by generation"><line x1="0" x2="${W}" y1="${Y(.5)}" y2="${Y(.5)}" class="grid"/>${line("fixed", "var(--accent)")}${line("self", "var(--gold)")}</svg>
+    <div class="jstats lstats"><div class="jstat"><b style="color:var(--gold)">${pct(mean(U.length - 1), 0)}</b><span>against itself, knowing the cards (17 decks kept out of the practice, last 5 generations, ±2)</span></div></div>
+    ${U.length > 1 ? `<svg viewBox="0 0 ${W} ${HH}" class="jchart" preserveAspectRatio="none" role="img" aria-label="Unknown-cards score by generation"><line x1="0" x2="${W}" y1="${Y(.5)}" y2="${Y(.5)}" class="grid"/>${line}</svg>
     <div class="row spread small muted"><span>generation ${U[0].generation}</span><span>average of up to 5 generations</span><span>generation ${last.generation}</span></div>` : ""}
     ${pr.length && pr[pr.length - 1] === H[H.length - 1] ? `<p class="small">Since generation ${pr[0].generation}, some machines practise with generated decks of every card in the format. On test decks whose real lists are never practised: <b>${pct(pr.slice(-5).reduce((s, e) => s + e.practice.reserved, 0) / Math.min(5, pr.length), 1)}</b> now, ${pct(pr[0].practice.before, 1)} before (±2).</p>` : ""}
     ${ln.length ? `<p class="small">Since generation ${ln[0].generation}, some machines look for whole turns that win more than normal play, also when played again with other draws. Learning from them: <b>${pct(ln.reduce((s, e) => s + e.lines.vs_base * e.lines.vs_games, 0) / ln.reduce((s, e) => s + e.lines.vs_games, 0), 1)}</b> against the same network without them (${ln.length} generation${ln.length > 1 ? "s" : ""}, 50% = no difference, ±${(98 / Math.sqrt(ln.reduce((s, e) => s + e.lines.vs_games, 0))).toFixed(1)}).</p>` : ""}

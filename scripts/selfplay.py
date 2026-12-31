@@ -13,12 +13,13 @@ state/reader.bin     the card reader as the practice machines left it; it is put
 state/ways.json      the settings of the self-play machines that compete, with their results (scripts/ways.py)
 state/unknown.json   unknown-cards score of the best network; state/fixed.bin: the network it is measured against (scripts/unknown.py)
 state/seen-decks.json  decks that were in training before (a new one is tried once first)
-state/rating.json    rating of the best network (each better network: + its measured edge, in Elo points)
+state/yard.json, yard/  newer versions that joined the yardstick for the rating (scripts/yardstick.py)
 """
 import glob, json, math, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ways as W
 import unknown as U
+import yardstick as Y
 state, parts = sys.argv[1], sys.argv[2]
 games = sys.argv[sys.argv.index("--games") + 1] if "--games" in sys.argv else "24"
 # Games per deck of the comparisons with the best network. A generation gains about one point at most, so short series picked by luck
@@ -161,7 +162,11 @@ def measure(against, mirror="1"):
     learn("eval", "--in", P("new.bin"), "--against", against, "--games", games, "--mirror", mirror, "--seed", str(gen), "--json", "/tmp/e.json")
     j = json.load(open("/tmp/e.json"))
     return j["wins"], j["games"], {k: round(w / n, 3) for k, (w, n) in j["decks"].items() if n}
-w, n, decks = measure("heuristic")
+# How strong is it? Matches against a few fixed older versions (scripts/yardstick.py); only the very first generation is tried against the rules
+Y.correct(hist); strength = None
+if best_net:
+    strength, decks = Y.measure(P("new.bin"), state, 24, gen + 3000); w, n = 0, strength["games"]
+else: w, n, decks = measure("heuristic")
 compare = None   # kept for the history: lesson machines against self-play machines (averaged networks of each role)
 if "expert" in roles and "league" in roles:
     try:
@@ -170,7 +175,7 @@ if "expert" in roles and "league" in roles:
         j = json.load(open("/tmp/s.json")); compare = round(j["wins"] / j["games"], 4)
     except Exception as e: print("no comparison:", e)
 entry = {"generation": gen, "time": time.strftime("%Y-%m-%d %H:%M"), "machines": len(files), "roles": {k: len(v) for k, v in roles.items()},
-         "vs_rules": round(w / n, 4), "games": n, "expert_vs_league": compare, "decks": decks, "chosen": chosen}
+         **({"strength": strength, "rating": strength["rating"]} if strength else {"vs_rules": round(w / n, 4)}), "games": n, "expert_vs_league": compare, "decks": decks, "chosen": chosen}
 if practice: entry["practice"] = practice
 if line_stats: entry["lines"] = line_stats
 if surprise_stats: entry["surprises"] = surprise_stats
@@ -205,13 +210,11 @@ if better:
     shutil.copy(P("latest.bin"), P("published.bin"))
     learn("average", "--half", "1", "--out", P("publish.bin"), P("latest.bin"))   # half precision: a small download
 entry["published"] = better
-# rating (Elo): the best network's rating goes up by its measured edge each time a better one is published
-rating = json.load(open(P("rating.json"))) if os.path.exists(P("rating.json")) else {"published": 1000.0}
-def elo(p): p = min(0.99, max(0.01, p)); return 400 * math.log10(p / (1 - p))
-if "vs_published" in entry:
-    entry["rating"] = round(rating["published"] + elo(entry["vs_published"]), 1)
-    if better: rating["published"] = entry["rating"]
-json.dump(rating, open(P("rating.json"), "w"))
+if better and strength:   # a better version gets a longer measurement, on other games than the ones it was chosen on
+    try:
+        strength, decks = Y.measure(P("published.bin"), state, 80, gen + 7000); entry["strength"], entry["rating"], entry["decks"] = strength, strength["rating"], decks
+        if Y.extend(P("published.bin"), gen, strength["rating"], state): print("the yardstick gets a newer version: generation %d (%.0f)" % (gen, strength["rating"]))
+    except Exception as e: print("longer measurement failed:", e)
 # guesser of hidden cards
 if os.path.exists(os.path.join(parts, "belief.bin")):
     shutil.copy(os.path.join(parts, "belief.bin"), P("belief.bin"))
@@ -254,9 +257,10 @@ json.dump(hist, open(P("history.json"), "w"), indent=0)
 # the same without the bulky parts, for the site's Computer page (site/app.js, cpuNow): it must be there at once on a phone
 slim = [{**{k: v for k, v in e.items() if k not in ("decks", "played", "ways", "unknown")}, **({"unknown": {k: e["unknown"].get(k) for k in ("self", "fixed", "reserved")}} if e.get("unknown") else {})} for e in hist]
 json.dump({"games": sum(r.get("games", 0) for e in hist for r in (e.get("played") or {}).values()), "decks": hist[-1].get("decks", {}), "history": slim}, open(P("now.json"), "w"), separators=(",", ":"))
-print("## Generation %d\n\nAgainst the rule-based player (same deck, %d games): **%.1f%%**" % (gen, n, 100 * w / n))
+print("## Generation %d\n" % gen)
+if not strength: print("Against the rule-based player (same deck, %d games): **%.1f%%**" % (n, 100 * w / n))
 if "vs_published" in entry: print("\nAgainst the best network so far: %.1f%%" % (100 * entry["vs_published"]))
-if entry.get("rating"): print("\nRating: %.0f (best so far %.0f)" % (entry["rating"], rating["published"]))
+if strength: print("\nRating: %.0f +/- %.0f (%s)" % (strength["rating"], strength["pm"], ", ".join("%.1f%% against generation %s" % (100 * v, g) for g, v in strength["vs"].items())))
 if entry.get("unknown"): u = entry["unknown"]; print("\nDecks with unknown cards: %.1f%% against itself with full knowledge (50%% = no loss), %.1f%% against the fixed network of 28 Dec (%d games each)%s" % (100 * u["self"], 100 * u["fixed"], u["games"], ". Not published: too low on unknown cards" if entry.get("held_back") else ""))
 if practice: print("\nReserved decks (their cards are practised, their lists never): %.1f%% of %d games; %.1f%% before the practice" % (100 * practice["reserved"], practice["games"], 100 * practice["before"]))
 if entry.get("belief"): b = entry["belief"]; print("\nHidden-card guesser: error %.3f, equal chances %.3f" % (b.get("guess_error", 0), b.get("equal_chances_error", 0)))
