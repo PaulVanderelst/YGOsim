@@ -765,6 +765,10 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
   duel is played twice with the same luck: pass 1 marks the own decisions before a fall of the win chance (12 points or more, same turn, after the opponent did something), pass 2 plays every
   plausible choice to the end in copies. Choices that held up are written down with the network's own opinion, so that only corrections move it. First try: 10% of the decisions looked at
   are corrected, +17.5 points when measured again. `search_options` (thinking player, expert lessons) leaves out MSG_SELECT_CARD: they never compare targets.
+- **Is the rating honest? (31 Dec, direct matches of generation 243, 4,800 mirror games each, +/- 1.4)**: against 231 50.9%, 218 53.3%, 194 54.4%, 180 55.7%, 152 57.0%, 128 58.3%,
+  105 61.3%, 91 62.6%, 77 68.2%, 33 72.1%, 19 74.7%, 1 85.2%; rule-based player 90.0% (generation 77: 82.0%). So it does get stronger, but the app's rating adds up the small gains
+  that were chosen for looking good and promises too much: +297 since generation 33 in the app, +165 measured; +75 since 152, +49 measured. The unknown-cards chart rose from
+  generation 161 on mostly by practice (own decks' cards learned by heart) and fell back when that stopped; the reserved decks (28%) are the honest number.
 - The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
 
 
