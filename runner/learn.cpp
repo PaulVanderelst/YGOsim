@@ -976,6 +976,11 @@ int main(int argc, char** argv) {
 	}
 	float lr = (float)num("lr", 8e-4), lambda = (float)num("lambda", 0.8), ent = (float)num("entropy", 0.0);
 	double p_rules = num("rules-share", 0.25), p_pool = pool.empty() ? 0 : num("pool-share", 0.15);
+	// New or changed decks get more practice: in a share of the games the learner plays one of them (--focus names, --focus-share).
+	// Off by default; the loop passes the decks changed in the last days (scripts/focus.py, learning.json focus_days / focus_share).
+	std::vector<int> focus; const double p_focus = num("focus-share", 0);
+	if (a.count("focus")) for (auto& x : split(a["focus"])) for (size_t i = 0; i < names.size(); i++) if (names[i] == x) focus.push_back((int)i);
+	if (!focus.empty() && p_focus > 0) printf("focus: %zu new or changed decks in %.0f%% of the games (%s)\n", focus.size(), 100 * p_focus, a["focus"].c_str());
 	g_explore_any = num("explore", g_explore_any); g_explore_extra = num("explore-extra", g_explore_extra);
 	// Forgetting (--forget 0.25: in that share of the games): one or both players don't know the cards of one of the two decks and must play
 	// from what is printed on them. Only what reads cards learns from those cards, their learned vectors stay as they are (net.h, refresh()).
@@ -1040,6 +1045,7 @@ int main(int argc, char** argv) {
 				int learner = u() < 0.5 ? 0 : 1; const Net* on = &net;
 				if (kind < p_rules) on = nullptr; else if (kind < p_rules + p_pool) on = &pool[(size_t)(u() * (double)pool.size())];
 				st[learner] = {all[(size_t)(u() * (double)all.size())], &net, 1, &rec[learner]};
+				if (!focus.empty() && p_focus > 0 && u() < p_focus) st[learner].deck = focus[(size_t)(u() * (double)focus.size())];
 				st[1 - learner] = {(int)(u() * (double)g_decks.size()), on, on ? 1.0 : 0.0, on == &net ? &rec[1 - learner] : nullptr};
 				std::vector<uint8_t> lost;
 				if (g_read.practice) {   // a fifth of the games with our own decks (the knowing side teaches), the rest with practice decks, mostly mirrors

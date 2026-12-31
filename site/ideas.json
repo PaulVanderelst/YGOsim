@@ -2,6 +2,25 @@
   "note": "Ideas and tests for the computers and decks: what was tried, the numbers, and when we decide. Shown on the Computer page (Ideas and tests). Rule: no idea is dropped on one test; we decide on the 'decide' date, after the checks. status: running (in use, followed), testing (being measured), waiting (needs the learning computer to practise first), retest (no gain yet, measured again later), idea (not tried yet), kept, dropped. Dates are YYYY-MM-DD. short: a few words for the list; now: one plain sentence on where it stands. For people (graphs on the page): plain = one short sentence on what it is; effect = {v: change in win points against not doing it, pm: 95% margin, left out when unknown}; bars = [[label, percent], ...] with the current way first, for a test in progress. full-turns gets its numbers from the learning history by itself while its status is testing.",
   "ideas": [
     {
+      "id": "focus-new",
+      "area": "Learning computer",
+      "title": "Practise new and changed decks more",
+      "short": "More practice for new decks",
+      "what": "In a quarter of the league games the learner plays a deck added in the last 5 days or whose cards changed in the last 3 days (scripts/focus.py, learning.json focus_*). Goal: new lists and new cards stop being a long wait.",
+      "status": "testing",
+      "started": "2026-12-31",
+      "results": [
+        {
+          "date": "2026-12-31",
+          "text": "Started with 7 decks: Gadget HAT, Monarch, Naturia, Naturia Plants, Naturia Traptrix, Yang Zing, Yang Zing Nordic. Starting points: Naturia Plants 45%, Monarch 16.7% (Claude's computer), Naturia Traptrix measured now."
+        }
+      ],
+      "next": "2027-01-05",
+      "decide": "2027-01-16",
+      "decision": "",
+      "now": "Just started: new decks get a quarter of the practice games. We see on 5 Jan whether they catch up faster."
+    },
+    {
       "id": "gating",
       "area": "Learning computer",
       "title": "Only replace the computer when the new version is better, with competing ways of learning",

@@ -48,9 +48,11 @@ role)  # one machine of a generation: role ($2) worker number ($3) minutes ($4) 
   league)   # self-play against itself and the league; the rule-based player only now and then
     # the settings compete as well: every machine follows one "way" of learning (scripts/ways.py)
     from="$ST/latest.bin"; read -ra WAY <<< "$(python3 scripts/ways.py args "$ST" "$W")"; python3 scripts/ways.py name "$ST" "$W" > "out/way-$W.txt"
+    read -ra FOCUS <<< "$(python3 scripts/focus.py)"   # decks added or changed in the last days get more practice
+    [ ${#FOCUS[@]} -gt 0 ] && echo "focus: ${FOCUS[*]}"
     echo "way: $(cat "out/way-$W.txt") (${WAY[*]})"
     while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
-      ./learn train --in "$from" --pool "$pool" --out "out/net-league-$W.bin" --minutes "$(left)" "${WAY[@]}" --rules-share 0.05 --pool-share 0.4 --seed "$(seed)" | tee -a "$LOG" || true
+      ./learn train --in "$from" --pool "$pool" --out "out/net-league-$W.bin" --minutes "$(left)" "${WAY[@]}" "${FOCUS[@]}" --rules-share 0.05 --pool-share 0.4 --seed "$(seed)" | tee -a "$LOG" || true
       [ -f "out/net-league-$W.bin" ] && from="out/net-league-$W.bin"; k=$((k + 1))
     done ;;
   exploit)  # weakness hunter: only against the best network
