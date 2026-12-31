@@ -1514,3 +1514,15 @@ body.gate header.top nav, body.gate #conn { visibility: hidden; }
 .pgroup > h3 .tbadge:not(.none) { color: #1b1405; } .picker .pitem > small.pmu:empty { min-height: 0; } .picker .pitem .pstat .tbadge { transform: none; font-size: 9.5px; min-width: 0; padding: 0 5px; color: #1b1405; }
 #dtabs { margin-bottom: 8px; } #dfil { margin-bottom: 8px; } .dsortr { margin-bottom: 12px; } .dsortr[hidden] { display: none; } .dsortr select { width: auto; justify-self: start; } .cratebar { margin: 0 0 8px; }
 .pmore { margin-top: 8px; } .pmore > summary { min-height: 42px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 14px; color: var(--muted); list-style: none; } .pmore > summary::-webkit-details-marker { display: none; } .pmore > summary::after { content: "+"; font-size: 20px; } .pmore[open] > summary::after { content: "−"; } .pmore[open] > summary { border-bottom: 1px solid var(--line); }
+
+/* Appearance (dark / light), in Settings and on a player's account page */
+.tpick { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tpick b { display: inline-flex; align-items: center; gap: 6px; }
+/* the logged-in player sits in the top right corner */
+header.top .conn { margin-left: auto; padding-right: 2px; }
+
+/* Play page: the tier letter just before each deck's name, as on the Decks page */
+.fnrow { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; max-width: 100%; }
+.fnrow .fname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fnrow .tbadge { flex: none; width: 20px; height: 20px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 6px; font: 800 12px/1 system-ui; color: #1b1405; }
+.fnrow .tbadge.none { background: var(--soft); color: var(--muted); font-weight: 600; }

@@ -2382,6 +2382,7 @@ const startTiers = () => dispatch("tiers.yml", { games: "100" });   // one machi
 // and on their own, so a wrong token or repository (formats don't load) can still be corrected.
 pages.formats = async (app, arg, params, openSettings = false) => {
   app.innerHTML = `<details class="fold" id="fmtfold" open><summary><h2>${ico("list")} Formats</h2><span class="chev">${ico("chevron")}</span></summary><div id="fmts"><p class="muted">Loading…</p></div></details>
+    <div class="section">${themePicker()}</div>
     <details class="fold section" id="setts" ${cfg.token ? "" : "open"}><summary><h2>${ico("cog")} Connection and devices</h2><span class="chev">${ico("chevron")}</span></summary><div id="settsin"></div></details>`;
   drawSettings($("#settsin"));
   const el = $("#fmts");
@@ -2951,6 +2952,7 @@ function accountPage(app) {
       ${tile("#/play", "play", "Play", "Duel the computer or Claude")}
       ${tile("#/players", "user", "Players", "Everyone's results")}
     </div>
+    ${themePicker()}
     <details class="panel"><summary><b>Change my password</b></summary>
     <form id="apw" style="margin-top:10px">
       <label class="field">Current password<input id="aold" type="password" autocomplete="current-password" required></label>
@@ -3065,10 +3067,14 @@ async function checkBuild() {
 document.addEventListener("visibilitychange", checkBuild);
 window.addEventListener("hashchange", () => { if (newBuild && updateSite()) return; routing = route(); });
 updateConn();
-// light / dark theme (dark by default; index.html applies it before the first paint)
-function drawTheme() { const dark = document.documentElement.dataset.theme !== "light", b = $("#theme"); if (b) { b.innerHTML = `<svg class="ico" aria-hidden="true"><use href="#i-${dark ? "sun" : "moon"}"/></svg>`; b.title = dark ? "Switch to light" : "Switch to dark"; } }
-if ($("#theme")) $("#theme").onclick = () => { const t = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = t; LS.set("theme", t); drawTheme(); };
-drawTheme();
+// light / dark theme (dark by default; index.html applies it before the first paint), chosen in Settings (players: on their account page)
+function themePicker() {
+  const cur = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  return `<div class="panel tpick"><b>${ico("sun")} Appearance</b><div class="seg" role="group" aria-label="Appearance">${[["dark", "Dark"], ["light", "Light"]].map(([v, t]) => `<button type="button" data-theme="${v}" aria-pressed="${v === cur}">${t}</button>`).join("")}</div></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-theme]"); if (!b) return;
+  document.documentElement.dataset.theme = b.dataset.theme; LS.set("theme", b.dataset.theme);
+  $$("[data-theme]").forEach(x => x.setAttribute("aria-pressed", x.dataset.theme === b.dataset.theme)); });
 (async () => {
   // the offline app (sw.js): only for published versions, so local development isn't cached
   if ("serviceWorker" in navigator && BUILD !== "dev") navigator.serviceWorker.register("sw.js").catch(e => console.warn("offline app not available", e));

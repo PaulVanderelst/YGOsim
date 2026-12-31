@@ -117,10 +117,10 @@ window.playPage = async (app, _arg, params) => {
   const claudeSide = () => `<div class="fside ai"><button type="button" class="fpick" id="pai" aria-label="Claude's crate">
         <span class="fart ccrate">${crate.slice(0, 3).map(d => `<span>${deckArt(d)}</span>`).join("")}</span>
         <span class="fwho">Claude</span><b class="fname">Its crate</b><span class="vbadge"></span><small class="fmeta">${crate.length} decks, one at random</small></button></div>`;
-  const side = (k, who) => { const x = deckByName(k === "ai" ? aiName() : sel[k]), locked = k === "ai" && sel.opp === "claude", meta = metaLine(Store.meta, x.name) || "", fmt = x.format && x.format !== usualFormat() ? esc(formatOf(x)?.name || x.format) : "";
+  const side = (k, who) => { const x = deckByName(k === "ai" ? aiName() : sel[k]), locked = k === "ai" && sel.opp === "claude", meta = (metaLine(Store.meta, x.name) || "").replace(/<span class="tbadge[^>]*>[^<]*<\/span>\s*/, ""), mt = Store.meta && Store.meta.byDeck && Store.meta.byDeck.get(x.name), fmt = x.format && x.format !== usualFormat() ? esc(formatOf(x)?.name || x.format) : "";
     return `<div class="fside ${k}"><button type="button" class="fpick" id="p${k}" aria-label="Change ${who}">
         <span class="fart">${deckArt(x)}${locked ? "" : `<span class="fchg">${ico("edit")}</span>`}</span>
-        <span class="fwho">${who}</span><b class="fname">${esc(deckTitle(x))}</b>${verBadge(x) || '<span class="vbadge"></span>'}<small class="fmeta">${[meta, fmt].filter(Boolean).join(" · ")}</small></button></div>`; };
+        <span class="fwho">${who}</span><span class="fnrow">${mt && mt.ranked ? tierBadge(mt) : NO_TIER}<b class="fname">${esc(deckTitle(x))}</b></span>${verBadge(x) || '<span class="vbadge"></span>'}<small class="fmeta">${[meta, fmt].filter(Boolean).join(" · ")}</small></button></div>`; };
   const drawDecks = () => {
     $("#pdecks").innerHTML = side("me", "Your deck") + `<div class="fvs"><span>VS</span>${matchHtml()}</div>` + (sel.opp === "claude" ? claudeSide() : side("ai", "Computer"));
     // the odds shown are against the deck you will face; "Claude picks" chooses after you, so no odds then
