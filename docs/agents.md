@@ -691,7 +691,7 @@ little; the hope is in choosing moves, which only the loop can show. Playing is 
 ## Playing any deck: unknown cards (goal of 28 Dec 2026)
 
 Paul's goal: the player must play ANY deck well, also decks it never trained on; one network, the same loop, no hand-written play rules, no
-player per deck, no crash course per new deck. Plan: 1. measure, 2. teach it to read cards, 3. forget during training, 4. train on friends' decks too.
+player per deck, no crash course per new deck. Plan: 1. measure, 2. teach it to read cards, 3. forget during training, 4. train on friends' decks too. (31 Dec: ready, .github/actions/player-decks in self-play.yml; the friends agree that it is public.)
 
 **1. The unknown-cards score** (scripts/unknown.py, `learn eval --forget 1`, measured every generation by the merge step):
 - The network forgets the "own" cards of the deck it plays (cards no other family plays): they get the vector add_cards() gives a new card.
