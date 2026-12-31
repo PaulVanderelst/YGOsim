@@ -1,5 +1,5 @@
 name: Players' decks
-description: Copies the decks the other players made (private repository YGOsim-data, written by the relay) into decks/, so tests include them. Nothing happens without the token.
+description: Copies the decks the other players made (private repository YGOsim-data, written by the relay) into decks/, so tests and the learning loop include them (31 Dec 2026: the players agree that all of it is public). Nothing happens without the token.
 inputs:
   token:
     description: DATA_TOKEN (read access to the data repository)
@@ -18,6 +18,8 @@ runs:
           [ -f "$f" ] || continue
           name=$(basename "$f")
           if [ -e "decks/$name" ]; then echo "skipped $name (a deck of the repository has that name)"; continue; fi
+          main=$(awk '/^#main/{m=1;next} /^[#!]/{m=0} m&&/^[0-9]/{c++} END{print c+0}' "$f")
+          if [ "$main" -lt 40 ] || [ "$main" -gt 60 ]; then echo "skipped $name (not finished: $main cards in the main deck)"; continue; fi
           cp "$f" "decks/$name"; n=$((n+1))
         done
         echo "players' decks added: $n"

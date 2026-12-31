@@ -72,6 +72,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+      - uses: ./.github/actions/player-decks   # the decks the other players made are learned as well
+        with: { token: "${{ secrets.DATA_TOKEN }}" }
       - uses: ./.github/actions/setup-sim
       - name: Play and learn
         shell: bash
@@ -99,6 +101,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+      - uses: ./.github/actions/player-decks   # the decks the other players made are learned as well
+        with: { token: "${{ secrets.DATA_TOKEN }}" }
       - uses: ./.github/actions/setup-sim
       - uses: actions/download-artifact@v4
         with:

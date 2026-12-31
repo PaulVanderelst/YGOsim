@@ -200,7 +200,7 @@
       "id": "friends-decks",
       "area": "Learning computer",
       "title": "Friends' decks in the training",
-      "what": "Add the private decks of Paul's friends to the self-play, without showing their lists anywhere public. Needed first: friends' decks, their agreement, and safeguards: the training logs, the per-deck win rates and the card list inside the published network must not show their decks.",
+      "what": "The decks friends make in the app join the self-play by themselves (finished decks of 40-60 cards). Paul, 31 Dec: his friends agree that everything is public on GitHub, so nothing is hidden.",
       "status": "waiting",
       "started": "2026-12-30",
       "results": [],
@@ -208,7 +208,7 @@
       "decide": "2027-02-02",
       "decision": "",
       "short": "Friends' decks in training",
-      "now": "Waiting: no friend has an account yet, so there are no decks to add."
+      "now": "Ready: a friend's finished deck joins the training by itself. No friend has an account yet."
     },
     {
       "id": "forget-cards",
