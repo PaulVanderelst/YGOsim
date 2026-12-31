@@ -6,7 +6,7 @@
       "area": "Learning computer",
       "title": "Practise new and changed decks more",
       "short": "More practice for new decks",
-      "what": "In a quarter of the league games the learner plays a deck added in the last 5 days or whose cards changed in the last 3 days (scripts/focus.py, learning.json focus_*). Goal: new lists and new cards stop being a long wait.",
+      "what": "In a quarter of the league games the learner plays a deck added in the last 5 days or whose cards changed in the last 3 days (scripts/focus.py, learning.json focus_*). Goal: new lists and new cards stop being a long wait. Safeguards (Paul, 31 Dec): at most about 3 times the usual practice per deck; the checks that decide whether the computer improved (version against version, rating) still draw every deck evenly, so more practice of a weak new deck cannot make the computer look stronger. On 5 Jan we also check that the other decks did not get worse.",
       "status": "testing",
       "started": "2026-12-31",
       "results": [

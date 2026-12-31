@@ -33,6 +33,10 @@ def main():
         if f in added or (base and (old.returncode != 0 or cards(old.stdout) != cards(now))):
             names.append(f[:-4])
     if names:
+        # at most about 3x the usual practice per deck (each deck normally gets 1 game in ~60): a single new deck does not take a
+        # quarter of all games
+        per = float(cfg.get("focus_per_deck", 0.035))
+        share = round(min(share, per * len(names)), 3)
         print(f"--focus {','.join(names)} --focus-share {share}")
 
 if __name__ == "__main__":
