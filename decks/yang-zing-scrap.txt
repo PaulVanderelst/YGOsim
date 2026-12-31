@@ -4,25 +4,26 @@
 # variant Scrap
 # creator Paul
 # main
-3 Bi'an, Earth of the Yang Zing
-1 Bixi, Water of the Yang Zing
-1 Chiwen, Light of the Yang Zing
+2 Bi'an, Earth of the Yang Zing
+2 Bixi, Water of the Yang Zing
+2 Chiwen, Light of the Yang Zing
 1 Jiaotu, Darkness of the Yang Zing
-2 Masked Chameleon
 3 Scrap Beast
-3 Scrap Chimera
+2 Scrap Chimera
+2 Scrap Golem
 3 Suanni, Fire of the Yang Zing
-2 Taotie, Shadow of the Yang Zing
 1 Dark Hole
 1 Monster Reborn
 1 Raigeki
-1 Scrap Factory
-2 Supply Squad
+2 Scrap Factory
+2 Scrapstorm
+3 Supply Squad
+1 Terraforming
 2 Bottomless Trap Hole
 1 Call of the Haunted
-3 Dimensional Prison
-3 Mirror Force
-3 Storming Mirror Force
+2 Fiendish Chain
+2 Solemn Warning
+2 Torrential Tribute
 3 Yang Zing Creation
 # extra
 1 Armades, Keeper of Boundaries
