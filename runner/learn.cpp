@@ -868,7 +868,10 @@ int main(int argc, char** argv) {
 	if (mode == "expert") return expert_mode(net, a, num, codes, all, threads, seed);
 	if (mode == "fit") return fit_mode(net, a, num, threads, seed);
 	if (mode == "field") {   // every deck against every other, the network alone on both sides (scripts/tiers.py): fast, for the tier list
-		std::vector<std::pair<int, int>> pairs; for (size_t i = 0; i < all.size(); i++) for (size_t j = i + 1; j < all.size(); j++) pairs.push_back({all[i], all[j]});
+		std::vector<std::pair<int, int>> pairs; const bool lists = a.count("tests");   // --tests x,y: only these lists, each against every other deck, all with the same luck
+		if (lists) { std::vector<int> mine; for (auto& x : split(a["tests"])) for (size_t i = 0; i < names.size(); i++) if (names[i] == x) mine.push_back((int)i);
+			for (int i : mine) for (int j : all) if (std::find(mine.begin(), mine.end(), j) == mine.end()) pairs.push_back({i, j}); }
+		else for (size_t i = 0; i < all.size(); i++) for (size_t j = i + 1; j < all.size(); j++) pairs.push_back({all[i], all[j]});
 		struct Row { std::array<double, 2> win{0, 0}; std::array<int, 2> n{0, 0}; int draws = 0; }; std::vector<Row> rows(pairs.size());   // [0]: a goes first
 		const int per = (int)num("games", 40); const double limit = 60 * num("minutes", 1e6); std::atomic<long> next{0}; std::mutex mu; auto t0 = std::chrono::steady_clock::now();
 		auto write = [&] {   // in rounds: every matchup gets its first games before any gets more, so stopping early still gives a complete table
@@ -880,7 +883,7 @@ int main(int argc, char** argv) {
 		parallel(threads, [&](int) { for (;;) {
 			long i = next++; if (i >= (long)pairs.size() * per || std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() > limit) return;
 			size_t k = (size_t)i % pairs.size(); int g = (int)(i / (long)pairs.size()), sec = g & 1;   // the decks take turns going first, with the same luck twice
-			uint64_t x = seed * 1000003 + k * 1009 + (uint64_t)(g / 2) * 7919; Seat st[2]; st[sec] = {pairs[k].first, &net, 0, nullptr}; st[1 - sec] = {pairs[k].second, &net, 0, nullptr};
+			uint64_t x = seed * 1000003 + (lists ? (size_t)pairs[k].second : k) * 1009 + (uint64_t)(g / 2) * 7919; Seat st[2]; st[sec] = {pairs[k].first, &net, 0, nullptr}; st[1 - sec] = {pairs[k].second, &net, 0, nullptr};
 			double w = play(st, splitmix(x)); if (w < 0) continue; if (sec) w = 1 - w;
 			std::lock_guard<std::mutex> l(mu); rows[k].win[(size_t)sec] += w; rows[k].n[(size_t)sec]++; rows[k].draws += w == 0.5;
 		} });

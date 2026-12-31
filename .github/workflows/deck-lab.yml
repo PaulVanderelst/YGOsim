@@ -1,0 +1,17 @@
+name: Deck lab
+run-name: "Deck lab: Naturia Plants"
+on: { push: { branches: [deck-lab-naturia-plants] } }
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy: { fail-fast: false, matrix: { seed: [5, 6] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-sim
+      - run: |
+          scripts/selfplay.sh build; scripts/selfplay.sh fetch state; cp state/latest.bin /tmp/latest.bin
+          python3 -u lab/search.py 65 ${{ matrix.seed }} | tee search.log
+          cp /tmp/best.json . || true
+      - uses: actions/upload-artifact@v4
+        with: { name: "lab-${{ matrix.seed }}", path: "search.log\nbest.json", retention-days: 5 }
