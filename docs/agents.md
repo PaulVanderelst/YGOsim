@@ -804,3 +804,7 @@ Strike and Fiendish Chain for 2 Storming Mirror Force 63.9% (same); Marron for G
 Marron 56.4% / 57.9%; with Pumpkin and Rosewhip 49.6%. Naturia stays as it is. Naturia Plants (Lonefire, Marron, Pumpkin, Naturia
 tuners; made by Claude) 25-26% in two versions: most of its cards are new to the network. It is in decks/ so the self-play loop
 practises it; Claude re-tests and tunes it (and Monarch) once the network knows its cards, starting 5 Jan 2027.
+**31 Dec: Naturia Plants rebuilt**, 28.7% -> 44.7% against all decks (generation 243 alone on both sides, 3,540 duels each). Measured with `learn field --tests x,y`
+(only these lists, each against every other deck, with the same luck), then a card-by-card search on the two free machines. Versions with Cliff and 3 Myrmeleo
+reached 54%, but shared the engine of the other Naturia deck; Paul wants the two decks to differ, so Cliff, Mantis, Gigantes, Myrmeleo and Yang Zing stay out. Worst: Madolche
+Ghostrick, Scrap Raptor, Infernoid (10-17%). Weak going second (36%, first 54%). Lonefire's other targets, Miracle Fertilizer, Dandylion and Bulb gave nothing.

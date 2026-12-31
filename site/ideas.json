@@ -324,13 +324,17 @@
         {
           "date": "2026-12-30",
           "text": "Naturia Plants: 25-26% (two versions)."
+        },
+        {
+          "date": "2026-12-31",
+          "text": "Naturia Plants got a new list (45%, before 29%), so its progress is measured again from 45%. The old list had gone from 25-26% to 29% by practice."
         }
       ],
       "next": "2027-01-05",
       "decide": "2027-02-02",
       "decision": "",
       "short": "New decks learn by practice",
-      "now": "Monarch and Naturia Plants start weak (17%, 25%). We see if practice makes them good."
+      "now": "Monarch still starts weak. Naturia Plants has a better list since 31 Dec (45%); we see if practice adds more."
     },
     {
       "id": "claude-hybrid",
@@ -488,13 +492,17 @@
         {
           "date": "2026-12-30",
           "text": "Naturia: 2 Solemn Strike + Solemn Warning for 2 Blazing Mirror Force + Call of the Haunted, 60.5→63.7% (kept). More Solemns 63.9% (same), Marron 61.6%, Lonefire 56-58% (not kept)."
+        },
+        {
+          "date": "2026-12-31",
+          "text": "Naturia Plants rebuilt: 28.7% -> 44.7% against all decks (network of generation 243 alone on both sides, 3,540 duels each, +/- 1.6). In: Botanical Lion, Horneedle, Tytannial, Strawberry, third White Oak and Marron, more Mirror Forces, Solemn Judgment. Out: Vein, Sunflower, Eggplant, Pineapple, Sacred Tree. Kept apart from Claude's other Naturia deck on Paul's request: with Cliff and Myrmeleo it reached 54%, but it became nearly the same deck."
         }
       ],
       "next": "2027-01-05",
       "decide": "",
       "decision": "Lists tuned against a weak computer may be wrong later: review again when the computer is clearly stronger.",
       "short": "Improve Claude's decks",
-      "now": "10 lists improved on 27 Dec, Naturia on 30 Dec."
+      "now": "10 lists improved on 27 Dec, Naturia on 30 Dec, Naturia Plants on 31 Dec (29% to 45%)."
     },
     {
       "id": "more-machines",
