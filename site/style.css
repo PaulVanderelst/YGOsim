@@ -465,6 +465,9 @@ code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size:
   .dq > p { margin: auto; }
   .dq > .chips, .dq > .cpick, .dq > .pick, .dq > .result, .dq > .step { flex: 0 1 auto; min-height: 0; overflow: auto; }
   .dq > .qbtns { position: static; z-index: auto; margin: auto 0 0; padding: 0 88px 0 0; background: none; flex-wrap: nowrap; gap: 6px; }
+  /* the Confirm row never leaves the screen: everything above it may shrink and scroll instead */
+  .dq > *:not(.qbtns) { flex-shrink: 1; min-height: 0; overflow: auto; }
+  .dq > .qbtns { flex: none; }
   .dq > .qbtns .btn { min-height: 36px; padding: 5px 12px; white-space: nowrap; }
   .dq:not(:has(> .qbtns)) { padding-bottom: 46px; }
   .dq .qsub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dq .tip, .dq .dup, .dq .qsub:has(> .tip) { display: none; }
@@ -1351,7 +1354,10 @@ body.member #setts { display: none !important; }
 .drimg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .drimg i { position: absolute; inset: 0; padding: 2px; font: 600 7.5px/1.15 system-ui; font-style: normal; color: #fff; overflow: hidden; text-align: center; display: flex; align-items: center; justify-content: center; }
 .drc small { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
-@media (max-width: 700px) { .drev { border-radius: 0; border-width: 0 0 1px; padding: 5px 9px; } .drimg { width: 32px; height: 46px; } }
+@media (max-width: 700px) { .drev { border-radius: 0; border-width: 0 0 1px; padding: 3px 9px; gap: 5px; } .drimg { width: 24px; height: 34px; } .drc small { font-size: 9px; } .drt { font-size: 9.5px; }
+  /* short phones: while a question waits for an answer, the strip steps aside (it comes back after) */
+  .dpanel:has(.dq > .qbtns) .drev { max-height: 46px; } }
+@media (max-width: 700px) and (max-height: 720px) { .dpanel:has(.dq > .qbtns) .drev { display: none; } }
 
 .dinfo a.act { outline-offset: 2px; border-radius: 4px; color: #5df0a0; }
 
