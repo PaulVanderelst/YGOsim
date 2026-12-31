@@ -1,4 +1,5 @@
 [
+{"id":"mybinl6rvkow","full":true,"at":"2026-12-31T12:04:31.107Z","me":"geargia","ai":"naturia","r":"w","first":false,"turns":12,"why":"LP reached 0","rules":"mr3-draw","list":"2f271e1d","agent":"think"},
 {"id":"mybf0h0itpcc","full":true,"at":"2026-12-31T10:22:33.762Z","me":"scrap","ai":"blackwing","r":"w","first":true,"turns":11,"why":"LP reached 0","rules":"mr3-draw","list":"d56dcd78","agent":"think"},
 {"id":"mya8ibxal32t","full":true,"at":"2026-12-30T14:32:43.489Z","me":"lightsworn-performage","ai":"burning-abyss","r":"l","first":true,"turns":4,"why":"LP reached 0","rules":"mr3-draw","list":"6f48e50e","agent":"think"},
 {"id":"mya55e8jg0lz","full":true,"at":"2026-12-30T12:58:41.107Z","me":"scrap-raptor","ai":"gadget","r":"w","first":true,"turns":7,"why":"LP reached 0","rules":"mr3-draw","list":"8f3fb1eb","agent":"think"},
