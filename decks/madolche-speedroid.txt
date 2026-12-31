@@ -1,7 +1,7 @@
 # format personal
+# cover 81275020 Speedroid Terrortop
 # family Madolche
 # variant Speedroid
-# cover 81275020 Speedroid Terrortop
 # creator Paul
 # main
 3 Madolche Anjelly
@@ -26,7 +26,6 @@
 1 Ultimate Offering
 2 Wiretap
 # extra
-1 Stardust Dragon
 1 Abyss Dweller
 1 Cairngorgon, Antiluminescent Knight
 1 Ghostrick Alucard
@@ -36,15 +35,16 @@
 1 M-X-Saber Invoker
 1 Madolche Puddingcess Chocolat-a-la-Mode
 2 Madolche Queen Tiaramisu
-1 Number 47: Nightmare Shark
+1 Number 30: Acid Golem of Destruction
 1 Number 80: Rhapsody in Berserk
 1 Number 82: Heartlandraco
+1 Stardust Dragon
 # side
+2 D.D. Crow
+2 Mystical Space Typhoon
+2 System Down
 1 Twin Twisters
 2 Dust Tornado
-2 Mystical Space Typhoon
-2 Trap Stun
 2 Light-Imprisoning Mirror
 2 Shadow-Imprisoning Mirror
-2 D.D. Crow
-2 System Down
+2 Trap Stun
