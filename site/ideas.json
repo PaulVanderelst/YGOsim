@@ -200,15 +200,15 @@
       "id": "friends-decks",
       "area": "Learning computer",
       "title": "Friends' decks in the training",
-      "what": "Add the private decks of Paul's friends to the self-play, without showing their lists anywhere public.",
-      "status": "idea",
+      "what": "Add the private decks of Paul's friends to the self-play, without showing their lists anywhere public. Needed first: friends' decks, their agreement, and safeguards: the training logs, the per-deck win rates and the card list inside the published network must not show their decks.",
+      "status": "waiting",
       "started": "2026-12-30",
       "results": [],
-      "next": "2027-01-02",
-      "decide": "2027-01-16",
+      "next": "2027-01-16",
+      "decide": "2027-02-02",
       "decision": "",
       "short": "Friends' decks in training",
-      "now": "Not started. The practice with every card is decided, so this can be next: your choice."
+      "now": "Waiting: no friend has an account yet, so there are no decks to add."
     },
     {
       "id": "forget-cards",
