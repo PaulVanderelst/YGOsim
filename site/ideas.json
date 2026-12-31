@@ -1,5 +1,5 @@
 {
-  "note": "Ideas and tests for the computers and decks: what was tried, the numbers, and when we decide. Shown on the Computer page (Ideas and tests). Rule: no idea is dropped on one test; we decide on the 'decide' date, after the checks. status: running (in use, followed), testing (being measured), waiting (needs the learning computer to practise first), retest (no gain yet, measured again later), idea (not tried yet), kept, dropped. Dates are YYYY-MM-DD. short: a few words for the list; now: one plain sentence on where it stands. For people (graphs on the page): plain = one short sentence on what it is; effect = {v: change in win points against not doing it, pm: 95% margin, left out when unknown}; bars = [[label, percent], ...] with the current way first, for a test in progress. full-turns and practice-cards get their numbers from the learning history by themselves.",
+  "note": "Ideas and tests for the computers and decks: what was tried, the numbers, and when we decide. Shown on the Computer page (Ideas and tests). Rule: no idea is dropped on one test; we decide on the 'decide' date, after the checks. status: running (in use, followed), testing (being measured), waiting (needs the learning computer to practise first), retest (no gain yet, measured again later), idea (not tried yet), kept, dropped. Dates are YYYY-MM-DD. short: a few words for the list; now: one plain sentence on where it stands. For people (graphs on the page): plain = one short sentence on what it is; effect = {v: change in win points against not doing it, pm: 95% margin, left out when unknown}; bars = [[label, percent], ...] with the current way first, for a test in progress. full-turns gets its numbers from the learning history by itself while its status is testing.",
   "ideas": [
     {
       "id": "gating",
@@ -16,13 +16,17 @@
         {
           "date": "2026-12-30",
           "text": "Better versions since then: 152, 180, 190, 194, 214. Now 17 in all since the change; the last one won 51.3% against the one before (generation 214)."
+        },
+        {
+          "date": "2026-12-31",
+          "text": "Three more better versions: 218, 225, 231. Now 20 since the change; rating 1341 at generation 231, 1313 at 214."
         }
       ],
       "next": "2027-01-02",
       "decide": "2027-01-16",
       "decision": "",
       "short": "Keep only better versions",
-      "now": "Working: 17 better versions since it started, the last one on 30 Dec. The steps are small now, about 1 to 1.5% each."
+      "now": "Working: 20 better versions since it started, the last one last night (31 Dec). Steps of about 1 to 1.5% each."
     },
     {
       "id": "machines",
@@ -39,13 +43,17 @@
         {
           "date": "2026-12-30",
           "text": "Now: 9 machines play themselves, 5 practise with generated decks, 3 look for strong full turns, 1 hunts for weaknesses. A round takes about 45 minutes."
+        },
+        {
+          "date": "2026-12-31",
+          "text": "The practice with generated decks stopped: now 14 machines play themselves, 3 look for strong full turns, 1 hunts for weaknesses."
         }
       ],
       "next": "2027-01-02",
       "decide": "2027-01-16",
       "decision": "",
       "short": "18 machines, self-adjusting",
-      "now": "Working. Four sets of learning settings compete; the machines are now 9 + 5 + 3 + 1."
+      "now": "Working. Four sets of learning settings compete; the machines are now 14 + 3 + 1."
     },
     {
       "id": "bigger-network",
@@ -116,16 +124,20 @@
         {
           "date": "2026-12-30",
           "text": "First try to learn from only 708 lessons: 50.1% and 50.4% against the network before, no difference. Too few lessons to say."
+        },
+        {
+          "date": "2026-12-31",
+          "text": "Interim, 26 rounds (generations 216-241): the network with these lessons wins 49.7% against the same network without them (62,400 games, +/- 0.4). The lines themselves stay good: 18 points better than normal play when measured again. So the turns are strong, but learning from them doesn't make the network stronger yet."
         }
       ],
-      "next": "2026-12-31",
+      "next": "2027-01-02",
       "decide": "2027-01-02",
       "decision": "",
       "short": "Learn from strong full turns",
-      "now": "Just started on 3 machines. The number to watch: the network with these lessons against the same network without them.",
+      "now": "No gain yet after 26 rounds: it finds strong turns, but doesn't get better from learning them. Verdict on 2 Jan.",
       "effect": {
-        "v": 0.3,
-        "pm": 1.4
+        "v": -0.3,
+        "pm": 0.4
       },
       "plain": "Find whole turns that beat its normal play, and learn those moves."
     },
@@ -157,7 +169,7 @@
       "area": "Learning computer",
       "title": "Practise with generated decks, to play any deck",
       "what": "5 of the 18 machines play decks put together by the computer from all cards of the format, always as unknown cards. Judged on 17 real decks whose lists are never practised.",
-      "status": "testing",
+      "status": "dropped",
       "started": "2026-12-29",
       "results": [
         {
@@ -173,11 +185,11 @@
           "text": "After 28 rounds: 32.8% on average, last five 33.8%, 32.3% before. Fairer check, the same network of generation 240 with the unpractised and the practised card reader, 4,800 games each: 35.1% without practice, 33.3% with, 34.8% with the best practised reader (+/- 1.4 each); a first check of 1,920 games gave 36.8% against 32.1%. So the small rise came from the rest of the network, not from the practice."
         }
       ],
-      "next": "Decide: stop it and give its 5 machines back to self-play.",
-      "decide": "2027-01-02",
-      "decision": "",
+      "next": "",
+      "decide": "2026-12-31",
+      "decision": "Stopped by Paul on 31 Dec after two versions (26 and 28 rounds): the same network plays new decks just as well without this practice. Its 5 machines play normal self-play again.",
       "short": "Practise with every card",
-      "now": "No gain after 28 rounds: the same network reads new decks just as well without the practice.",
+      "now": "Stopped on 31 Dec: no gain after 28 rounds. Its 5 machines are back to normal self-play.",
       "effect": {
         "v": -1.8,
         "pm": 2.0
@@ -196,7 +208,7 @@
       "decide": "2027-01-16",
       "decision": "",
       "short": "Friends' decks in training",
-      "now": "Not started. Comes after the decision on practising with every card."
+      "now": "Not started. The practice with every card is decided, so this can be next: your choice."
     },
     {
       "id": "forget-cards",
@@ -215,7 +227,7 @@
       "decide": "2027-02-02",
       "decision": "",
       "short": "Learn by forgetting cards",
-      "now": "No gain on new decks so far. The practice with generated decks replaced it.",
+      "now": "No gain on new decks. Practising with generated decks didn't help either, so this needs a new way.",
       "effect": {
         "v": -2.0,
         "pm": 2.7
@@ -523,7 +535,7 @@
       "title": "Tier list with the network alone (fast)",
       "short": "Fast tier list",
       "plain": "Every deck against every other in about an hour on one spare machine, beside the learning.",
-      "what": "Both sides play with the best network without thinking ahead (learn field, scripts/tiers.py, workflow tiers.yml). Thinking ahead took about 45 machine hours and slowed the learning. Nightly when the network or a deck changed, or by hand.",
+      "what": "Both sides play with the best network without thinking ahead (learn field, scripts/tiers.py, workflow tiers.yml). Thinking ahead took about 45 machine hours and slowed the learning. Nightly when the network or a deck changed, or by hand. To watch: do the tiers stay stable, and does the agreement with real tournaments rise?",
       "status": "testing",
       "started": "2026-12-30",
       "results": [
@@ -541,7 +553,7 @@
         }
       ],
       "now": "It works: same order as the slow test for most decks, in 45 minutes. It doesn't look like the real tournaments yet.",
-      "next": "Watch the nightly lists: do the tiers stay stable, and does the agreement with real tournaments rise?",
+      "next": "2027-01-02",
       "decide": "2027-01-06"
     }
   ]
