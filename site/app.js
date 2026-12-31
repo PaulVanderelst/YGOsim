@@ -1932,7 +1932,7 @@ const span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " +
 // The last generations against the old player, and the latest contest between the ways of learning (section Progress)
 function generationsPanel(H) {
   if (!H.length) return ""; const last = H[H.length - 1];
-    const NAMES = { "self-play": ["Self-play", "machines playing themselves"], together: ["All together", "every machine averaged"], lessons: ["With lessons", "all, plus the lessons"], lines: ["Full turns", "self-play, plus good full turns"] };
+    const NAMES = { "self-play": ["Self-play", "machines playing themselves"], together: ["All together", "every machine averaged"], lessons: ["With lessons", "all, plus the lessons"], lines: ["Full turns", "self-play, plus good full turns"], surprises: ["Bad surprises", "self-play, plus corrections after bad surprises"] };
       const R = H.slice(-30), ys = R.map(e => 100 * e.vs_rules), med = [...ys].sort((a, b) => a - b)[Math.floor(ys.length / 2)];
       const lo = Math.floor(Math.max(Math.min(...ys), med - 12) - 1), hi = Math.ceil(Math.max(...ys) + 1), W = 600, HH = 150;
       const X = i => R.length > 1 ? 10 + i * (W - 20) / (R.length - 1) : W / 2, Y = v => HH - 12 - (Math.max(lo, v) - lo) / Math.max(1, hi - lo) * (HH - 24);
@@ -2117,7 +2117,7 @@ pages.jobs = async (app) => {
   poll(draw);
 };
 // what each machine of a generation does (learning.json roles)
-const ROLE_WORDS = { lines: ["machine looking for good full turns", "machines looking for good full turns"], expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing itself and earlier versions", "machines playing themselves and earlier versions"], exploit: ["weakness hunter", "weakness hunters"], practice: ["machine learning to read cards", "machines learning to read cards"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
+const ROLE_WORDS = { surprises: ["machine learning from bad surprises", "machines learning from bad surprises"], lines: ["machine looking for good full turns", "machines looking for good full turns"], expert: ["machine writing lessons", "machines writing lessons"], league: ["machine playing itself and earlier versions", "machines playing themselves and earlier versions"], exploit: ["weakness hunter", "weakness hunters"], practice: ["machine learning to read cards", "machines learning to read cards"], belief: ["machine learning to guess hidden cards", "machines learning to guess hidden cards"] };
 const MACHINES = 20; // GitHub runs about this many jobs at a time
 const roleCount = r => (r || "").split(",").reduce((s, p) => s + (+p.split(":")[1] || 0), 0);
 const rolesFor = n => { const e = Math.round(n / 6); return `league:${n - e - 1},lines:${e},exploit:1`; };
@@ -2125,7 +2125,7 @@ const rolesText = r => (r || "").split(",").map(p => { const [k, n] = p.split(":
 // ------------------------------------------------------------------ training statistics (#/stats)
 // history.json (branch learned-player) has one entry per generation; "played" says what the machines played. Generations from before
 // that was recorded are in learning-played.json (recounted from GitHub's logs).
-const STAT_ROLES = [["league", "Plays itself and earlier versions"], ["exploit", "Hunts for weaknesses of the best version"], ["belief", "Learns to guess hidden cards"], ["lines", "Looks for good full turns to learn from"], ["expert", "Thinks ahead and writes lessons"], ["practice", "Practises with generated decks, to learn to read cards"]];
+const STAT_ROLES = [["league", "Plays itself and earlier versions"], ["exploit", "Hunts for weaknesses of the best version"], ["belief", "Learns to guess hidden cards"], ["lines", "Looks for good full turns to learn from"], ["surprises", "Learns from moves the opponent punished"], ["expert", "Thinks ahead and writes lessons"], ["practice", "Practises with generated decks, to learn to read cards"]];
 const big = n => n >= 1e9 ? (n / 1e9).toFixed(2) + " billion" : n >= 1e6 ? (n / 1e6).toFixed(1) + " million" : Math.round(n).toLocaleString("en-GB");
 const short = n => n >= 1e9 ? (n / 1e9).toFixed(1) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(Math.round(n));
 pages.stats = async (app) => {
@@ -2167,7 +2167,7 @@ function drawStats(app, H, old, IDEAS) {
   const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
   const decks = names.map(n => { const v = good.map(e => (e.decks || {})[n]).filter(q => q != null); return { n, now: v.length ? avg(v.slice(-LAST)) : null, gain: v.length >= 2 * LAST ? avg(v.slice(-LAST)) - avg(v.slice(0, LAST)) : null, k: v.length }; }).filter(q => q.now != null).sort((a, b) => a.now - b.now);
   const outcome = e => e.published ? '<span class="tag good">better version</span>' : e.discarded ? '<span class="tag bad">not kept</span>' : '<span class="tag grey">kept learning</span>';
-  const last = H[H.length - 1], years = T.games * 20 / 60 / 24 / 365, CH = { "self-play": "Self-play", together: "All together", lessons: "With lessons", lines: "Full turns" }, chName = k => CH[k] || esc(k.replace(/^way (.)/, (m, c) => c.toUpperCase()).replace(/-/g, " "));
+  const last = H[H.length - 1], years = T.games * 20 / 60 / 24 / 365, CH = { "self-play": "Self-play", together: "All together", lessons: "With lessons", lines: "Full turns", surprises: "Bad surprises" }, chName = k => CH[k] || esc(k.replace(/^way (.)/, (m, c) => c.toUpperCase()).replace(/-/g, " "));
   const deckRow = q => { const d = allDecks().length && deckByName(q.n);
     return `<div class="sdeck">${d ? `<span class="tdk">${deckArt(d)}</span>` : ""}<span class="sdn">${d ? esc(d.family || q.n) : esc(q.n)}${d && d.variant ? `<small>${esc(d.variant)}</small>` : ""}</span><span class="sdbar"><i style="width:${Math.round(100 * q.now)}%"></i></span><b>${pct(q.now, 0)}</b><span class="sdg ${q.gain == null ? "muted" : q.gain >= .09 ? "pos" : q.gain <= -.09 ? "neg" : "muted"}">${q.gain == null ? "new" : (q.gain >= 0 ? "+" : "−") + Math.abs(100 * q.gain).toFixed(0)}</span></div>`; };
   const pubRow = e => `<tr><td>${e.generation}</td><td>${day(when(e))} ${hm(when(e))}</td><td class="num">${pct(e.vs_published, 1)}</td><td class="num">${pct(e.vs_rules, 0)}</td></tr>`;
@@ -2242,6 +2242,8 @@ pages.ideas = async (app) => {
   const live = H => {
     const L = H.filter(e => e.lines && e.lines.vs_games), P = H.filter(e => e.practice && e.practice.all_cards), out = {};
     if (L.length) { const n = L.reduce((a, e) => a + e.lines.vs_games, 0); out["full-turns"] = { v: 100 * L.reduce((a, e) => a + e.lines.vs_base * e.lines.vs_games, 0) / n - 50, pm: 98 / Math.sqrt(n), n: L.length, pts: L.map(e => 100 * e.lines.vs_base), base: 50, what: "wins against the same network without these lessons" }; }
+    const U = H.filter(e => e.surprises && e.surprises.vs_games);
+    if (U.length) { const n = U.reduce((a, e) => a + e.surprises.vs_games, 0); out["surprise-lessons"] = { v: 100 * U.reduce((a, e) => a + e.surprises.vs_base * e.surprises.vs_games, 0) / n - 50, pm: 98 / Math.sqrt(n), n: U.length, pts: U.map(e => 100 * e.surprises.vs_base), base: 50, what: "wins against the same network without these lessons" }; }
     if (P.length) { const Q = P.slice(-5), b = 100 * P[0].practice.before; out["practice-cards"] = { v: Q.reduce((a, e) => a + 100 * e.practice.reserved, 0) / Q.length - b, pm: 3, n: P.length, pts: P.map(e => 100 * e.practice.reserved), base: b, what: "score on real decks it never practised (50% = plays them as well as decks it knows)" }; }
     return out; };
   const draw = N => {

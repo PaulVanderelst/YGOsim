@@ -760,6 +760,11 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
   one 33.3%, with reader-best 34.8% (4,800 games each, +/- 1.4, seed 99001); seed 4244, 1,920 games: 36.8% / 32.1%. Compare readers inside the same network from now on.
   Paul stopped it on 31 Dec: roles back to league:14,lines:3,exploit:1.
 - Full-turn lessons, interim after 26 rounds: 49.7% (62,400 games, +/- 0.4) against the same network without them; verdict on 2 Jan.
+- **Lessons from bad surprises (31 Dec, role `surprises`, runner/surprise.h, not in learning.json yet).** Paul: the computer targets White Oak too often. Measured with
+  `learn eval --only naturia,naturia-plants --mirror 0 --watch-target 24644634`: 35% of the times that another monster could be chosen (43% by chance), 36% at generation 186. The
+  duel is played twice with the same luck: pass 1 marks the own decisions before a fall of the win chance (12 points or more, same turn, after the opponent did something), pass 2 plays every
+  plausible choice to the end in copies. Choices that held up are written down with the network's own opinion, so that only corrections move it. First try: 10% of the decisions looked at
+  are corrected, +17.5 points when measured again. `search_options` (thinking player, expert lessons) leaves out MSG_SELECT_CARD: they never compare targets.
 - The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
 
 

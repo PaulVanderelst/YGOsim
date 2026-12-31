@@ -570,8 +570,8 @@
       "title": "Extra lessons where the opponent's answer turned the duel",
       "short": "Learn from bad surprises",
       "plain": "Look for moves after which the opponent's answer suddenly made things worse, and think harder about those.",
-      "what": "Example: targeting Naturia White Oak, which then brings out two monsters. The machines would find positions where the win chance dropped sharply right after the opponent's answer, try the other moves in copies of the duel, and learn from the better one. For every card, no rule written by hand. The older lessons from the thinking player (idea 'lessons') spread their effort over all moves and used the look-ahead with the bug fixed on 30 Dec.",
-      "status": "idea",
+      "what": "A duel is played at full speed. Where the win chance falls sharply after the opponent's answer, the decisions just before it are looked at again: every plausible choice is played to the end in copies, with other draws and hidden cards. A choice that wins clearly more, also in a second check with fresh luck, becomes a lesson. Example: targeting Naturia White Oak, which then brings out two monsters. For every card, no rule written by hand. Role 'surprises' (runner/surprise.h), ready but switched off.",
+      "status": "testing",
       "started": "2026-12-31",
       "results": [
         {
@@ -581,12 +581,16 @@
         {
           "date": "2026-12-31",
           "text": "What it costs: with White Oak's effect switched off, Naturia Plants wins 42.6% instead of 44.7% and Naturia 57.4% instead of 60.0% (3,200 duels each). Together 2.4 points, +/- 1.7."
+        },
+        {
+          "date": "2026-12-31",
+          "text": "Built. First 8 minutes: 252 decisions looked at, 25 corrected. Measured again with fresh luck the corrected choices win 17.5 points more. Found on the way: the thinking player and its older lessons never compared which card to target; these lessons do."
         }
       ],
       "next": "2027-01-02",
       "decide": "2027-01-16",
       "decision": "",
-      "now": "Not started. White Oak shows the problem: the computer still targets it too often."
+      "now": "Built. A trial on two spare machines runs today; it can join the learning on 2 Jan."
     }
   ]
 }

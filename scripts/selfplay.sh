@@ -41,6 +41,10 @@ role)  # one machine of a generation: role ($2) worker number ($3) minutes ($4) 
     while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
       ./learn lines --in "$ST/latest.bin" --out "out/lines-$W-$k.les" --minutes "$(left)" --json "out/lines-$W-$k.json" --seed "$(seed)" | tee -a "$LOG" || true; k=$((k + 1))
     done ;;
+  surprises) # lessons from decisions after which the opponent's answer made things much worse (runner/surprise.h)
+    while [ "$(left)" -gt 0 ] && [ "$k" -lt 9 ]; do
+      ./learn surprises --in "$ST/latest.bin" --out "out/surprises-$W-$k.les" --minutes "$(left)" --json "out/surprises-$W-$k.json" --seed "$(seed)" | tee -a "$LOG" || true; k=$((k + 1))
+    done ;;
   league)   # self-play against itself and the league; the rule-based player only now and then
     # the settings compete as well: every machine follows one "way" of learning (scripts/ways.py)
     from="$ST/latest.bin"; read -ra WAY <<< "$(python3 scripts/ways.py args "$ST" "$W")"; python3 scripts/ways.py name "$ST" "$W" > "out/way-$W.txt"

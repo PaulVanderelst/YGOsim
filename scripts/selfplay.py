@@ -50,6 +50,7 @@ for x in fresh_decks: print("new deck %s, never trained on: %.1f%% of %d games a
 #   way NAME  : only the self-play machines that learned with these settings (scripts/ways.py)
 #   together  : average of every machine (self-play and lesson machines)
 #   lines     : "self-play" (or "together"), then trained on the choices of whole turns that held up (role "lines", this generation and the 3 before)
+#   surprises : the same with the lessons from bad surprises (role "surprises")
 #   lessons   : "together", then trained on the lessons the thinking machines wrote (this generation and the 3 before)
 # Each is tried against the best network; the winner is then measured properly on other games.
 cands = {}
@@ -80,6 +81,26 @@ if lines:
             cands["lines"] = "/tmp/c-lines.bin"
             print("whole turns: %d good lines of %d turns; measured again %d of them: %+.1f points; the network after learning from them against the one before: %.1f%% of %d games" % (line_stats["lines"], line_stats["turns"], line_stats["controlled"], 100 * line_stats["gain"], 100 * line_stats["vs_base"], line_stats["vs_games"]))
     except Exception as e: print("lines not used:", e)
+# the same for the lessons from bad surprises (role "surprises", runner/surprise.h)
+surprises = sorted(glob.glob(parts + "/surprises-*.les")); older_s = sorted(glob.glob("old/*/surprises-*.les")); surprise_stats = None
+if surprises:
+    base = cands.get("self-play") or cands["together"]
+    try:
+        t = {}
+        for f in glob.glob(parts + "/surprises-*.json"):
+            for k, v in json.load(open(f)).items(): t[k] = t.get(k, 0) + v
+        out = learn("fit", "--in", base, "--out", "/tmp/c-surprises.bin", "--lessons", ",".join(older_s + surprises), "--epochs", "2", "--lr", "0.0001", "--value-weight", "0", "--seed", str(gen)); print(out)
+        m = re.search(r"learned from (\d+) lessons", out)
+        if m:
+            learn("eval", "--in", "/tmp/c-surprises.bin", "--against", base, "--games", "40", "--mirror", "1", "--seed", str(gen + 950), "--json", "/tmp/s.json"); j = json.load(open("/tmp/s.json"))
+            surprise_stats = {"looked": t.get("looked", 0), "kept": t.get("kept", 0), "lessons": int(m.group(1)), "gain": round(t.get("gain", 0) / max(1, t.get("controlled", 0)), 4), "controlled": t.get("controlled", 0), "vs_base": round(j["wins"] / j["games"], 4), "vs_games": j["games"]}
+            # the example Paul gave: White Oak brings two monsters when it is targeted. How often is it still targeted, with another monster to choose?
+            for k, f in (("oak", "/tmp/c-surprises.bin"), ("oak_base", base)):
+                learn("eval", "--in", best_net or base, "--against", f, "--only", "naturia,naturia-plants", "--mirror", "0", "--games", "1200", "--watch-target", "24644634", "--seed", str(gen + 960), "--json", "/tmp/s.json")
+                q = json.load(open("/tmp/s.json"))["watched"]; surprise_stats[k] = [q["aimed"], q["of"]]
+            cands["surprises"] = "/tmp/c-surprises.bin"
+            print("surprises: %d corrections of %d decisions; measured again %d of them: %+.1f points; the network after learning from them against the one before: %.1f%% of %d games; White Oak targeted %s, before %s" % (surprise_stats["kept"], surprise_stats["looked"], surprise_stats["controlled"], 100 * surprise_stats["gain"], 100 * surprise_stats["vs_base"], surprise_stats["vs_games"], surprise_stats["oak"], surprise_stats["oak_base"]))
+    except Exception as e: print("surprises not used:", e)
 def against_best(f, n, seed):
     learn("eval", "--in", f, "--against", best_net, "--games", str(n), "--mirror", "1", "--seed", str(seed), "--json", "/tmp/c.json")
     j = json.load(open("/tmp/c.json")); return j["wins"] / j["games"], j["games"]
@@ -152,6 +173,7 @@ entry = {"generation": gen, "time": time.strftime("%Y-%m-%d %H:%M"), "machines":
          "vs_rules": round(w / n, 4), "games": n, "expert_vs_league": compare, "decks": decks, "chosen": chosen}
 if practice: entry["practice"] = practice
 if line_stats: entry["lines"] = line_stats
+if surprise_stats: entry["surprises"] = surprise_stats
 if screen: entry["candidates"] = screen
 if way_scores: entry["ways"] = way_scores
 if way_note: entry["way_change"] = way_note

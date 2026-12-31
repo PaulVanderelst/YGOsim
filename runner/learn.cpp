@@ -2,6 +2,7 @@
 //
 //   learn train --decks DIR --cdb DIR --scripts DIR --in NET --out NET --minutes M [--threads T] [--seed S] [--pool FILE,FILE] [--games N]
 //   learn eval  --decks DIR ... --in NET --games N [--against heuristic|NETFILE] [--only deck,deck] [--json FILE]
+//   learn surprises --in NET --out FILE.les --minutes M [--json FILE]   lessons from decisions the opponent's answer punished (runner/surprise.h)
 //   learn audit   --decks DIR ... --in NET --games N [--only deck,deck] [--json FILE]     counts questionable plays, network and rules
 //   learn average --out NET NET NET ...      mean of networks trained in parallel from the same start
 //
@@ -19,6 +20,7 @@
 #include "expert.h"
 #include "claude.h"
 #include "plans.h"
+#include "surprise.h"
 using namespace ygosim;
 using nn::Net; using nn::Decision;
 
@@ -95,6 +97,7 @@ struct Seat { int deck; const Net* net; double temp; std::vector<Decision>* rec;
 	std::function<void(const GameView&, uint8_t)>* observe = nullptr; // sees every question (mode "belief")
 	const std::vector<uint8_t>* forgot = nullptr;                     // cards it doesn't know in this game (by the network's card number)
 };
+static uint32_t g_watch_card = 0; static std::atomic<long> g_watched[2]; static std::atomic<double> g_watch_luck{0};
 static double g_game_seconds = 20;   // a game that takes longer: the player whose turn it is loses (stalling)
 
 // One game; returns 1 / 0 / 0.5 for player 0 (goes first), -1 on an engine error.
@@ -152,6 +155,10 @@ static double play(Seat seat[2], uint64_t seed) {
 				break; }
 			case MSG_BECOME_TARGET: {
 				uint32_t cnt = r.get<uint32_t>(); auto it = g_targets.find(view.acting_code); uint8_t w = view.acting_player;
+				if (g_watch_card && w <= 1) {   // eval --watch-target CODE: how often do the opponents aim at this face-up monster when there is another one?
+					auto M = query_monsters(duel, (uint8_t)(1 - w)); int up = 0, all_m = 0; for (auto& m : M) { all_m += m.present; up += m.present && m.code == g_watch_card && (m.pos & 5); }
+					if (up && all_m > up) { Rd q = r; for (uint32_t i = 0; i < cnt && q.ok; i++) { Loc l = read_loc(q); if (!q.ok || l.con == w || l.loc != LOCATION_MZONE) continue; g_watched[0]++; g_watched[1] += l.seq < M.size() && M[l.seq].code == g_watch_card; g_watch_luck = g_watch_luck + (double)up / all_m; } }
+				}
 				if (w > 1 || !seat[w].audit || it == g_targets.end() || it->second.aim <= 0) break;
 				for (uint32_t i = 0; i < cnt && r.ok; i++) { Loc l = read_loc(r); if (!r.ok || !(l.loc & LOCATION_ONFIELD)) continue;
 					seat[w].audit->add("harmful effects aimed");
@@ -688,6 +695,43 @@ static int lines_mode(Net& net, Args& a, const Num& num, const std::vector<uint3
 	return 0;
 }
 
+// ---------------------------------------------------------------- mode "surprises": lessons from decisions the opponent's answer punished (runner/surprise.h)
+static int surprises_mode(Net& net, Args& a, const Num& num, const std::vector<int>& all, int threads, uint64_t seed) {
+	auto& c = g_surprise; c.drop = num("drop", c.drop); c.least = num("least", c.least); c.control = num("control", c.control); c.push = num("push", c.push); c.min_prob = num("min-prob", c.min_prob);
+	c.options = (int)num("options", c.options); c.first = (int)num("first", c.first); c.second = (int)num("second", c.second); c.confirm = (int)num("confirm", c.confirm); c.back = (int)num("back", c.back);
+	g_search.net = &net; g_search.fair = true; g_game_seconds = 1e6; double minutes = num("minutes", 10); auto t0 = std::chrono::steady_clock::now();
+	auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); }; c.until = t0 + std::chrono::milliseconds((long)(minutes * 60000));
+	std::string out = a.count("out") ? a["out"] : "surprises.les"; std::vector<pid_t> kids;
+	for (int k = 0; k < threads; k++) {   // one process per core: the play-outs copy the whole program
+		fflush(nullptr); pid_t pid = fork(); if (pid) { kids.push_back(pid); continue; }
+		alarm((unsigned)(minutes * 60 + 240)); std::deque<Lesson> L; SurpriseCounts n; std::string part = out + "." + std::to_string(k); std::mt19937_64 luck(seed * 31 + (uint64_t)k); double saved = 0;
+		auto save = [&] { save_lessons(part + ".tmp", net, L); std::rename((part + ".tmp").c_str(), part.c_str()); FILE* f = fopen((part + ".n").c_str(), "w"); if (f) { fprintf(f, "%ld %ld %ld %ld %ld %ld %ld %ld %.4f %.4f\n", n.games, n.surprises, n.looked, n.promising, n.kept, n.controlled, n.lessons, n.lost_track, n.gain, n.promise); fclose(f); } saved = secs(); };
+		for (uint64_t g = 0; secs() < minutes * 60; g++) {
+			SurpriseGame G; const uint64_t x0 = seed * 1000003ULL + (uint64_t)k * 100000007ULL + g * 7919ULL;
+			for (G.pass = 1; G.pass <= 2; G.pass++) {
+				uint64_t x = x0; Seat st[2]; G.at = 0; st[0].deck = all[(size_t)(splitmix(x) % all.size())]; st[1].deck = all[(size_t)(splitmix(x) % all.size())];
+				for (int p = 0; p < 2; p++) { st[p].net = &net; st[p].make = [&, p](uint64_t sd) -> std::unique_ptr<HeuristicAgent> {
+					auto t = std::make_unique<SurpriseMaker>(sd, &net, g_brains[(size_t)st[p].deck]); t->temperature = 0.3;   // some variety in the duels
+					t->brains[0] = &g_brains[(size_t)st[0].deck]; t->brains[1] = &g_brains[(size_t)st[1].deck]; t->game = &G; t->n_ = &n; t->lessons = &L; t->luck = &luck; return t; }; }
+				if (play(st, splitmix(x)) < 0) break;
+				if (G.pass == 1) { n.games++; n.surprises += (long)G.mark(); if (G.marked.empty()) break; }
+			}
+			if (secs() - saved > 20) save();
+		}
+		save(); if (a.count("types")) { std::string q = "question types looked at / corrected:"; for (auto& [k, v] : n.by_type) q += " " + std::to_string(k) + ":" + std::to_string(v) + "/" + std::to_string(n.kept_type[k]); puts(q.c_str()); fflush(stdout); } _exit(0);
+	}
+	for (pid_t p : kids) waitpid(p, nullptr, 0);
+	std::deque<Lesson> every; long t[8] = {0}; double gain = 0, promise = 0;
+	for (int k = 0; k < threads; k++) { std::string part = out + "." + std::to_string(k); load_lessons(part, net, every);
+		if (FILE* f = fopen((part + ".n").c_str(), "r")) { long q[8]; double u, w; if (fscanf(f, "%ld %ld %ld %ld %ld %ld %ld %ld %lf %lf", q, q + 1, q + 2, q + 3, q + 4, q + 5, q + 6, q + 7, &u, &w) == 10) { for (int i = 0; i < 8; i++) t[i] += q[i]; gain += u; promise += w; } fclose(f); }
+		for (const char* e : {"", ".n", ".tmp"}) std::remove((part + e).c_str()); }
+	save_lessons(out, net, every);
+	printf("%5.1f min  games %ld  lessons %ld\n", secs() / 60, t[0], (long)every.size());
+	printf("done: %ld games, %ld lessons, %ld of them corrections (%ld surprises, %ld decisions looked at, %ld promising, %ld duels lost track of); measured again %ld corrections: %+.1f points (promised %+.1f)\n", t[0], (long)every.size(), t[4], t[1], t[2], t[3], t[7], t[5], 100 * gain / std::max(1L, t[5]), 100 * promise / std::max(1L, t[4]));
+	if (a.count("json")) std::ofstream(a["json"]) << "{\"games\":" << t[0] << ",\"surprises\":" << t[1] << ",\"looked\":" << t[2] << ",\"promising\":" << t[3] << ",\"kept\":" << t[4] << ",\"controlled\":" << t[5] << ",\"lessons\":" << every.size() << ",\"gain\":" << gain << ",\"promise\":" << promise << "}\n";
+	return 0;
+}
+
 // ---------------------------------------------------------------- mode "belief": learn to guess the opponent's hidden cards
 // Fast games (network on both sides); at some questions the situation is kept with the true hidden cards of the opponent.
 static int belief_mode(Net& net, Args& a, const Num& num, const std::vector<uint32_t>& codes, const std::vector<int>& all, int threads, uint64_t seed) {
@@ -776,7 +820,7 @@ int main(int argc, char** argv) {
 	std::map<std::string, std::string> a; std::vector<std::string> files;
 	for (int i = 2; i < argc; i++) { std::string k = argv[i]; if (k.rfind("--", 0) == 0 && i + 1 < argc) a[k.substr(2)] = argv[++i]; else files.push_back(k); }
 	auto num = [&](const char* k, double d) { return a.count(k) ? std::atof(a[k].c_str()) : d; };
-	if (mode != "train" && mode != "eval" && mode != "average" && mode != "graft" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit" && mode != "truth" && mode != "plans" && mode != "lines" && mode != "field" && mode != "readlab" && mode != "versus") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
+	if (mode != "train" && mode != "eval" && mode != "average" && mode != "graft" && mode != "audit" && mode != "expert" && mode != "belief" && mode != "fit" && mode != "truth" && mode != "plans" && mode != "lines" && mode != "surprises" && mode != "field" && mode != "readlab" && mode != "versus") { fprintf(stderr, "learn train|eval|average, see the top of runner/learn.cpp\n"); return 2; }
 	g_log_limit = 0;
 	for (auto& f : fs::directory_iterator(a.count("cdb") ? a["cdb"] : "vendor/cdb")) if (f.path().extension() == ".cdb") load_cards(f.path().string());
 	if (mode == "average") {
@@ -816,6 +860,7 @@ int main(int argc, char** argv) {
 	else { net.add_cards(codes); net.init(1); printf("new network\n"); }
 	size_t np = 0; for (auto& q : net.p) np += q.n;
 	if (mode == "eval") {
+		g_watch_card = (uint32_t)num("watch-target", 0);
 		Net other; const Net* b = nullptr;
 		std::string ag = a.count("against") ? a["against"] : "heuristic";
 		if (ag != "heuristic") { if (!other.load_file(ag)) { fprintf(stderr, "cannot read %s\n", ag.c_str()); return 1; } other.add_cards(codes); b = &other; }
@@ -827,6 +872,7 @@ int main(int argc, char** argv) {
 			for (int d : all) { w += e.win[(size_t)d]; n += e.n[(size_t)d]; printf("%-26s %5.1f%% of %d\n", names[(size_t)d].c_str(), 100 * e.win[(size_t)d] / std::max(1, e.n[(size_t)d]), e.n[(size_t)d]);
 				js += (d == all[0] ? "" : ",") + ("\"" + names[(size_t)d] + "\":[" + std::to_string(e.win[(size_t)d]) + "," + std::to_string(e.n[(size_t)d]) + "]"); }
 			printf("TOTAL net vs %s (%s): %.1f%% of %d games (+/- %.1f), goes against the rules in %.1f%% of decisions\n", ag.c_str(), same ? "same deck" : "random decks", 100 * w / std::max(1, n), n, 98 / std::sqrt((double)std::max(1, n)), 100.0 * (double)e.differs / (double)std::max(1L, e.decided));
+			if (g_watch_card) { printf("aimed at the watched card %ld of %ld times (by chance %.0f)\n", g_watched[1].load(), g_watched[0].load(), g_watch_luck.load()); js += "},\"watched\":{\"aimed\":" + std::to_string(g_watched[1].load()) + ",\"of\":" + std::to_string(g_watched[0].load()) + ",\"chance\":" + std::to_string(g_watch_luck.load()); }
 			if (a.count("json")) { std::ofstream f(a["json"]); f << js << "},\"wins\":" << w << ",\"games\":" << n << "}\n"; }
 		};
 		g_stuck = [&] { report(*g_eval); fflush(stdout); _exit(0); };  // report the games that did finish
@@ -890,6 +936,7 @@ int main(int argc, char** argv) {
 		g_watch = false; write(); long n = 0; for (auto& x : rows) n += x.n[0] + x.n[1];
 		printf("done: %ld games, %zu matchups, %.1f min\n", n, pairs.size(), std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() / 60); return 0;
 	}
+	if (mode == "surprises") return surprises_mode(net, a, num, all, threads, seed);
 	if (mode == "lines") return lines_mode(net, a, num, codes, all, threads, seed);
 	if (mode == "plans") return plans_mode(net, a, num, all, threads, seed);
 	if (mode == "truth") return truth_mode(net, a, num, all, threads, seed);
