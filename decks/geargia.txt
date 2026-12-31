@@ -26,23 +26,23 @@
 # extra
 1 Abyss Dweller
 1 Ancient Fairy Dragon
+1 Black Rose Dragon
 1 Castel, the Skyblaster Musketeer
 1 Clear Wing Synchro Dragon
 1 Crimson Blader
-1 Diamond Dire Wolf
 2 Gear Gigant X
 2 Karakuri Shogun mdl 00 "Burei"
 2 Karakuri Steel Shogun mdl 00X "Bureido"
 1 Number 101: Silent Honor ARK
-1 Number 103: Ragnazero
-1 Number 106: Giant Hand
+1 PSY-Framelord Omega
+1 Scarlight Red Dragon Archfiend
 # side
-2 Trap Stun
+1 Dimensional Fissure
+2 Night Beam
 1 Twin Twisters
 3 Dust Tornado
-2 Night Beam
 2 Light-Imprisoning Mirror
-2 Shadow-Imprisoning Mirror
-1 Dimensional Fissure
 1 Macro Cosmos
+2 Shadow-Imprisoning Mirror
 1 Solemn Strike
+2 Trap Stun
