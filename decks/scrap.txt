@@ -22,15 +22,17 @@
 1 Torrential Tribute
 # extra
 1 Abyss Dweller
+1 Castel, the Skyblaster Musketeer
+1 Clear Wing Synchro Dragon
 1 Colossal Fighter
 1 Crimson Blader
-1 Evigishki Merrowgeist
-1 Gagaga Cowboy
-1 Leo, the Keeper of the Sacred Tree
+1 Naturia Landoise
 1 Number 101: Silent Honor ARK
-3 Scrap Dragon
+1 PSY-Framelord Omega
+1 Scarlight Red Dragon Archfiend
+1 Scrap Archfiend
+2 Scrap Dragon
 2 Scrap Twin Dragon
-1 Star Eater
 1 Stardust Dragon
 # side
 2 D.D. Crow
