@@ -459,6 +459,7 @@ static int fit_mode(Net& net, Args& a, const Num& num, int threads, uint64_t see
 	size_t mb = (size_t)num("minibatch", 256); int steps = std::max(1, (int)(num("epochs", 4) * (double)buf.size() / (double)mb));
 	Adam opt; std::mt19937_64 rng(seed * 991 + 1);
 	std::deque<Lesson> held; if (num("held", 0) > 0) { size_t h = (size_t)(num("held", 0) * (double)buf.size()); while (held.size() < h) { held.push_back(std::move(buf.back())); buf.pop_back(); } }   // the last lessons: other duels, never learned from
+	for (auto& f : split_list(a["apart"])) if (!load_lessons(f, net, held)) fprintf(stderr, "skipped %s\n", f.c_str());   // --apart FILES: only to test on, never learned from
 	auto gap = [&] { double s = 0; Net::Cache c; for (auto& L : held) { net.forward(L.s, L.opts, c); double top = -1e30, z = 0; size_t m = L.opts.size(); for (size_t i = 0; i < m; i++) top = std::max(top, (double)c.logit[i]); for (size_t i = 0; i < m; i++) z += std::exp(c.logit[i] - top); for (size_t i = 0; i < m; i++) if (L.pi[i] > 1e-6f) s += L.pi[i] * (std::log(L.pi[i]) - (c.logit[i] - top - std::log(z))); } return s / (double)std::max<size_t>(1, held.size()); };
 	if (!held.empty()) printf("lesson gap on %zu lessons kept apart: %.4f before", held.size(), gap());
 	double kl = 0, vl = 0; long n = 0;

@@ -25,7 +25,7 @@ is only a backup, GitHub's timer skips hours). Follow everything on the site's J
 deck search, deck training, combos, benchmark, exam) goes first: the loop finishes its generation and waits, then restarts
 within 30 minutes. There is no automatic heavy work: since 27 Dec 2026
 Paul starts meta tests by hand (learning.json `heavy_window`: false), with the buttons on the Jobs page; there he also sets how many
-machines learn (learning.json `workers` and `roles`). The light "Tier list" (tiers.yml: one machine, network alone) is the exception: it runs by itself at night and the loop doesn't wait for it. Rules in scripts/window.py. Don't start long heavy jobs casually: each one pauses the learning.
+machines learn (learning.json `workers` and `roles`). The light "Tier list" (tiers.yml: one machine, network alone) is the exception: it runs by itself at night and the loop doesn't wait for it. Two machines collect mistakes beside the loop (surprises.yml, Paul 31 Dec: these two may always be used, and the learning may be paused when machines are needed) until learning.json `surprises_until`; the loop uses 17, so that one stays free for updates of the site. Rules in scripts/window.py. Don't start long heavy jobs casually: each one pauses the learning.
 
 Deck searches are worth it once the player is strong; a list tuned against a weak player may be wrong a month later.
 

@@ -617,7 +617,7 @@
       "next": "2027-01-02",
       "decide": "2027-01-16",
       "decision": "",
-      "now": "It finds real mistakes, but learning from 1,183 of them didn't make it stronger yet: probably far too few.",
+      "now": "Learning from 1,183 corrections brought no gain: too few. Two machines collect about 20,000 until 2 January, then the same test again.",
       "effect": {
         "v": 0.4,
         "pm": 0.8

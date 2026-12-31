@@ -1913,6 +1913,7 @@ const JOBS = {
   "self-play.yml": { ic: ico("loop"), c: "learn", name: (x, g) => g ? `Learning · generation ${g}` : "Learning · one generation" },
   "loop-wait.yml": { ic: ico("pause"), c: "wait", name: () => "Learning paused, waiting" },
   "fight.yml": { ic: ico("swords"), c: "test", name: x => "Meta test · " + strip(x.display_title, /^(Test|Fight): /) },
+  "surprises.yml": { ic: ico("brain"), c: "test", name: x => /learn/.test(x.display_title || "") ? "Learning from mistakes, a test" : "Collecting mistakes, beside the learning" },
   "tiers.yml": { ic: ico("meta"), c: "test", name: () => "Tier list, beside the learning" },
   "train.yml": { ic: ico("brain"), c: "train", name: x => "Training " + strip(x.display_title, /^Train: /) },
   "deck-search.yml": { ic: ico("search"), c: "test", name: x => "Deck search · " + strip(x.display_title, /^Deck search: /).replace(/ \(.*$/, "") },
@@ -2002,7 +2003,7 @@ pages.jobs = async (app) => {
     const shares = active.map(x => ({ x, n: (jobsOf.get(x.id) || []).filter(q => q.status === "in_progress").length })).filter(q => q.n);
     const kindOf = x => x === loop ? ["learn", "learning"] : heavy.includes(x) ? ["test", esc(jobOf(x).name(x))] : ["site", esc(jobOf(x).name(x))];
     el.innerHTML = `<div class="panel section jwork"><div class="jwh"><h2>Machines</h2><span class="small muted"><b>${busy}</b>/${MACHINES}</span>
-        <div class="seg" id="jw" role="group" aria-label="Machines for learning" title="Machines for learning, from the next generation">${ico("loop")}${[6, 12, 18].map(n => `<button type="button" data-w="${n}" aria-pressed="${n === now}">${n}</button>`).join("")}</div></div>
+        <div class="seg" id="jw" role="group" aria-label="Machines for learning" title="Machines for learning, from the next generation">${ico("loop")}${[6, 12, 17].map(n => `<button type="button" data-w="${n}" aria-pressed="${n === now}">${n}</button>`).join("")}</div></div>
       <div class="mbar" role="img" aria-label="${busy} of about ${MACHINES} machines busy">${shares.map(q => `<i class="${kindOf(q.x)[0]}" style="flex:${q.n}"></i>`).join("")}${busy < MACHINES ? `<i style="flex:${MACHINES - busy}"></i>` : ""}</div>
       <div class="mleg small muted">${shares.map(q => `<span><i class="${kindOf(q.x)[0]}"></i><b>${q.n}</b> ${kindOf(q.x)[1]}</span>`).join("")}${busy < MACHINES ? `<span><i></i><b>${MACHINES - busy}</b> free</span>` : ""}</div>
       <div class="btnrow">${!loop && !waits && !heavy.length ? b("jstart", "run", "Learn", "") : ""}${b("jtiers", "meta", "Update tiers", "1 h", active.some(x => wfOf(x) === "tiers.yml"))}${b("jexam", "exam", "Exam", "90 min", test)}</div></div>`;
