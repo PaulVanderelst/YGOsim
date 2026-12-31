@@ -755,6 +755,9 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
   `before` is still the 29.7% without any practice. The question is no longer "can it read a card it never saw" but "does it play a real new deck better when
   it has practised the cards in generated decks". Same rule: not clearly higher after about 20 generations = stop. When it stops, the first generation without practice
   machines goes back to the reader from before and measures the publishing rule's reference again (scripts/selfplay.py).
+- **Second trial, 31 Dec, after 28 rounds (generations 212-240): no gain.** Reserved decks 32.8% on average, last five 33.8%, against 32.3% before (one measurement,
+  +/- 2.2). The rest of the network also improved, so a fairer check with `learn graft`: generation 240 with the unpractised reader (fixed.bin) 35.1%, with the practised
+  one 33.3%, with reader-best 34.8% (4,800 games each, +/- 1.4, seed 99001); seed 4244, 1,920 games: 36.8% / 32.1%. Compare readers inside the same network from now on.
 - The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
 
 

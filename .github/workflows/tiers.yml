@@ -1,12 +1,11 @@
 name: Tier list
 
 # Every deck against every other with the network alone, on ONE machine beside the learning loop (scripts/tiers.py). Not a "heavy job"
-# (scripts/window.py): the loop doesn't wait for it. Every night when there is a better network or a changed deck, and from the site.
+# (scripts/window.py): the loop doesn't wait for it. Every night when there is a better network or a changed
+# deck (started by the learning loop, scripts/loop_next.py: GitHub's own timer skips nights), and from the site.
 run-name: "Test: Tier list"
 
 on:
-  schedule:
-    - cron: '23 2 * * *'
   workflow_dispatch:
     inputs:
       games: { description: 'Games per matchup', default: '100' }
