@@ -614,10 +614,10 @@
     {
       "id": "goal-scores",
       "area": "Learning computer",
-      "title": "Three scores for the real goal",
+      "title": "Scores for the real goal, without human games",
       "short": "Measure the real goal",
-      "plain": "Show how far it is from the goal: beating people, playing any deck, and judging variants of a deck.",
-      "what": "The rating compares the computer with its own older versions; it can rise while the same blind spots stay. Three scores next to it: (1) against people: the duels players play, corrected for how strong both decks are; (2) any deck: the test decks with cards it doesn't know (28% now, 50% = no loss); (3) deck testing: rank variants of decks with cards it doesn't know, let a copy practise those decks, and see whether the ranking stays the same. People won't play many duels (Paul, 31 Dec), so score 1 should use every move instead of every result: the recorded duels are replayed, and at each decision of the person the computer says what it would do. Where they differ, both moves are played to the end many times. That gives 'who finds the better move' from dozens of decisions per duel.",
+      "plain": "Show how far it is from the goal without human games: hard to beat, few mistakes, good with any deck, and able to judge variants of a deck.",
+      "what": "Paul, 31 Dec: nothing based on human games now; he makes mistakes himself, and the system must get above that level. The rating compares the computer with its own older versions; it can rise while the same blind spots stay. Scores next to it: (1) hard to beat: how often a machine that only learns to beat it wins; (2) mistakes: at a fixed set of positions, how much the best move found by long play-outs wins more than its own move; (3) any deck: the test decks with cards it doesn't know (28% now, 50% = no loss); (4) deck testing: rank variants of decks with cards it doesn't know, let a copy practise those decks, and see whether the ranking stays the same.",
       "status": "idea",
       "started": "2026-12-31",
       "results": [
@@ -633,7 +633,7 @@
       "next": "2027-01-02",
       "decide": "2027-01-16",
       "decision": "",
-      "now": "Not started. The starting numbers are known; score 3 has to be built."
+      "now": "Not started. No human games in it: Paul wants a level above that."
     }
   ]
 }
