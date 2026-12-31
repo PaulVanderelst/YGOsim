@@ -988,8 +988,11 @@ function rememberDeck(name) { LS.set("recentDecks", [name, ...LS.get("recentDeck
 // Opens the picker. Single: onPick(name) at the first tap. Multi: tap to switch decks on and off, onPick(names) with Done.
 // Three places to look: my crate (where choosing your deck starts), the decks I made, and everybody else's, there with a filter on who made
 // them. against: the deck to play against (also when choosing several): starts with every deck, by tier. Filters: maker, tier, format, legal.
-function pickDecks({ title, selected = [], multi = false, exclude = [], random = false, against = false, vs = "", vsIsMine = false, onPick }) {
-  const decks = Store.decks.filter(d => !exclude.includes(d.name)), chosen = new Set(selected.filter(n => decks.some(d => d.name === n)));
+// Decks to play with or against: the app's decks (yours, Claude's and the others in the repository), plus your own decks and your
+// crate. Another player's personal decks stay theirs, however many players there are, unless you added one to your crate.
+const playable = d => !d.shared || d.mine || sameName(d.creator || "", player());
+function pickDecks({ title, selected = [], multi = false, exclude = [], random = false, against = false, vs = "", vsIsMine = false, play = false, onPick }) {
+  const decks = Store.decks.filter(d => !exclude.includes(d.name) && (!play || playable(d))), chosen = new Set(selected.filter(n => decks.some(d => d.name === n)));
   const m = document.createElement("div"), opener = document.activeElement, S = deckSieve(decks, against || multi ? "first" : ""), { rate, tier } = S;
   let query = "", open = false, shown = [];
   const close = () => { m.remove(); document.removeEventListener("keydown", key); window.removeEventListener("hashchange", close); document.body.style.overflow = ""; if (opener && opener.isConnected) opener.focus(); };

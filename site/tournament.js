@@ -35,7 +35,7 @@ const youIn = () => { const i = T.players.findIndex(p => p.you); return !all().s
 
 function create(deck, rounds) {
   const size = 2 ** rounds, snap = d => ({ name: d.name, main: [...d.main], extra: [...d.extra], side: [...d.side] });
-  const fit = Store.decks.filter(d => d.name !== deck.name && d.main.length >= 40 && d.format === deck.format), pool = shuffle([...fit]);
+  const fit = Store.decks.filter(d => playable(d) && !d.archived && d.name !== deck.name && d.main.length >= 40 && d.format === deck.format), pool = shuffle([...fit]);
   if (!fit.length) throw new Error("There is no other deck in this format to play against.");
   while (pool.length < size - 1) pool.push(...shuffle([...fit])); // fewer decks than players: some are brought twice
   const names = shuffle([...NAMES]);
@@ -194,12 +194,14 @@ async function setup(app) {
   keepAwake(false);
   let deck = Store.decks.find(d => d.name === LS.get("play.me", "")) || Store.decks.find(d => d.mine) || Store.decks[0], rounds = +LS.get("tournament.rounds", "3") || 3;
   app.innerHTML = `${playTabs("tournament")}<div class="tour"><div class="duelset"><div id="tpick"></div>
-    <div class="popts"><div class="popt tsize"><span>Rounds</span><div class="seg" id="trounds" role="group">${ROUNDS.map(([r]) => `<button type="button" data-v="${r}" aria-pressed="${r === rounds}">${r}</button>`).join("")}</div></div></div>
-    <p class="tinfo muted small" id="tinfo"></p>
-    <button class="btn primary pgo" id="tgo">${ico("meta")} Start the tournament</button></div><div id="thist"></div></div>`;
-  const info = () => { const n = 2 ** rounds, g = Store.decks.filter(d => d.format === deck.format && d.name !== deck.name).length;
+    <div class="popts"><div class="popt tsize"><span>Players</span><div class="seg" id="trounds" role="group">${ROUNDS.map(([r]) => `<button type="button" data-v="${r}" aria-pressed="${r === rounds}">${2 ** r}</button>`).join("")}</div></div></div>
+    <p class="tsum" id="tsum"></p>
+    <button class="btn primary pgo" id="tgo">${ico("meta")} Start the tournament</button>
+    <details class="tinfo small muted"><summary>How it works</summary><p id="tinfo"></p></details></div><div id="thist"></div></div>`;
+  const info = () => { const n = 2 ** rounds, g = Store.decks.filter(d => playable(d) && !d.archived && d.format === deck.format && d.name !== deck.name).length;
+    $("#tsum").innerHTML = `<b>${rounds} matches to win</b> · knockout · best of 3 with side decks`;
     $("#tinfo").innerHTML = `${n} players, direct elimination, best of 3 with side decks. The others bring random decks${g < n - 1 ? ` (only ${g} fit, so some come twice)` : ""}, and you see them when it's over. Their ${n - 1 - rounds} to ${n - 2} matches are really played on this device while the app is open.${deck.side.length ? "" : ` <b>This deck has no side deck.</b>`}`; };
-  const pick = () => { $("#tpick").innerHTML = deckButton("tdeck", deck, "Your deck"); $("#tdeck").onclick = () => pickDecks({ title: "Your deck", selected: [deck.name], onPick: n => { deck = deckByName(n); pick(); info(); } }); };
+  const pick = () => { $("#tpick").innerHTML = deckButton("tdeck", deck, "Your deck"); $("#tdeck").onclick = () => pickDecks({ title: "Your deck", selected: [deck.name], play: true, onPick: n => { deck = deckByName(n); pick(); info(); } }); };
   pick(); info();
   $("#trounds").onclick = e => { const b = e.target.closest("button"); if (!b) return; rounds = +b.dataset.v; $$("#trounds button").forEach(x => x.setAttribute("aria-pressed", x === b)); info(); };
   $("#tgo").onclick = () => { try { LS.set("tournament.rounds", String(rounds)); LS.set("play.me", deck.name); create(deck, rounds); window.tournamentPage(app); } catch (e) { toast(e.message, true); } };
@@ -224,8 +226,8 @@ function bracket(P, rounds, ms, r, open) {
 // scroll the tree so that round r is in view (phones show about two rounds)
 function scrollTree(root, r) { const t = $(".ttree", root), c = t && $(`.tcol[data-r="${r}"]`, t); if (t && c && t.scrollWidth > t.clientWidth) t.scrollLeft = Math.max(0, c.offsetLeft - t.offsetLeft - 12); }
 function stateText(m, k) {
-  if (m.win) return m.lot ? "decided by lot" : "";
-  if (m.a === null || m.b === null) return "waiting for the round before";
+  if (m.win) return m.lot ? "by lot" : "";
+  if (m.a === null || m.b === null) return "";
   if (mine(m)) return "your match";
   const c = crew.get(k);
   return c ? `<span class="spin"></span> game ${m.g.length + 1}${c.turn ? `, turn ${c.turn} · ${c.lp.map(v => Math.max(0, v)).join(" – ")}` : " is starting"}${c.held ? " · waits for your duel" : ""}` : T.paused ? "paused" : "next in line";
@@ -242,9 +244,9 @@ function draw() {
   else head = `<div class="jhero ${T.paused ? "pause" : ""} thero"><div class="grow"><h2>${T.paused ? "Paused" : still ? "Waiting for your next opponent" : "You're out"}</h2><p>${still ? "It's the winner of a match that isn't over yet." : "The others play on until there is a winner, then you see every deck."} ${T.paused ? "" : "Keep the app open."}</p></div></div>`;
   const P = T.players.map(p => ({ n: p.n, deck: p.deck.name, you: p.you }));
   const ms = T.m.map((rd, ri) => rd.map((m, mi) => ({ ...m, wa: wins(m, "a"), wb: wins(m, "b"), k: ri + "." + mi, you: mine(m), state: stateText(m, ri + "." + mi) })));
-  el.innerHTML = `${head}<div class="panel section"><div class="row spread"><h2>Bracket</h2><span class="small muted">${doneN} of ${2 ** T.rounds - 1} matches played</span></div>${bracket(P, T.rounds, ms, r, !!T.done)}</div>
-    ${T.done ? "" : `<div class="row section tctl">${left || T.paused ? `<button class="btn" id="tpause">${T.paused ? ico("run") + " Continue" : ico("pause") + " Pause"}</button>` : ""}<button class="btn" id="tquit">${ico("flag")} Give up the tournament</button></div>
-      <p class="small muted">Saved after every game. You can close the app and go on another day, on this device.</p>`}`;
+  el.innerHTML = `${head}<div class="panel section tbr"><div class="tbrh"><span class="small muted">${doneN} of ${2 ** T.rounds - 1} matches played</span>
+      ${T.done ? "" : `<span class="tctl">${left || T.paused ? `<button class="btn sm" id="tpause" title="${T.paused ? "Let the other matches go on" : "Stop the other matches for now"}">${T.paused ? ico("run") + " Continue" : ico("pause") + " Pause"}</button>` : ""}<button class="btn sm" id="tquit" title="Saved after every game: you can also close the app and come back another day">${ico("flag")} Give up</button></span>`}</div>
+      ${bracket(P, T.rounds, ms, r, !!T.done)}</div>`;
   const tt = $(".ttree", el); if (tt) { if (view !== null) tt.scrollLeft = view; else scrollTree(el, r); tt.onscroll = () => { view = tt.scrollLeft; }; }
   const on = (id, f) => { const b = $("#" + id); if (b) b.onclick = f; };
   on("tplay", async e => { e.target.disabled = true; if (T.paused) { T.paused = false; save(); } keepAwake(false); try { await playMine(app); } catch (x) { toast(x.message, true); draw(); } });

@@ -81,7 +81,7 @@ function brainKV(b) {
 window.playPage = async (app, _arg, params) => {
   stop();
   await Promise.all([loadDecks(), loadFormats(), loadCards()]);
-  const decks = Store.decks;
+  const decks = Store.decks.filter(playable);
   const last = { me: LS.get("play.me", ""), ai: LS.get("play.ai", "") };
   const pickMe = (deckByName(params.get("deck")) || decks.find(d => d.name === last.me) || decks.find(d => d.mine) || decks[0]).name; // the deck you played last, else one from your crate
   const pickAi = (deckByName(params.get("vs")) || {}).name || (decks.some(d => d.name === last.ai) ? last.ai : (decks.find(d => d.name !== pickMe) || decks[0]).name);
@@ -91,6 +91,15 @@ window.playPage = async (app, _arg, params) => {
   const crate = (claudeCfg.crate || ["infernoid"]).map(deckByName).filter(Boolean);
   const claudeDeck = () => crate[Math.floor(Math.random() * crate.length)] || decks[0];
   const aiName = () => sel.opp === "claude" ? "" : sel.ai;
+  // The computer's deck: by default one of the same tier as yours (a fair duel), changed with your deck until you pick one yourself
+  let aiChosen = !!params.get("vs");
+  const rateOf = n => { const m = Store.meta && Store.meta.byDeck && Store.meta.byDeck.get(n); return m && m.ranked ? m.rate : null; };
+  const sameTier = () => {
+    const r = rateOf(sel.me); if (r == null) return false;
+    const me = deckByName(sel.me), t = tierOf(r), same = decks.filter(d => d.name !== sel.me && !d.archived && (d.format || "") === (me.format || "") && rateOf(d.name) != null && tierOf(rateOf(d.name)) === t);
+    if (!same.length || (same.some(d => d.name === sel.ai))) return false;
+    sel.ai = same[Math.floor(Math.random() * same.length)].name; return true;
+  };
   // segmented choice: buttons with data-v; the chosen value is kept in the group's data-v
   const seg = (id, opts, v) => `<div class="seg" id="${id}" role="group" data-v="${v}">${opts.map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${k === v}">${t}</button>`).join("")}</div>`;
   const segVal = id => $("#" + id).dataset.v;
@@ -124,8 +133,8 @@ window.playPage = async (app, _arg, params) => {
   const drawDecks = () => {
     $("#pdecks").innerHTML = side("me", "Your deck") + `<div class="fvs"><span>VS</span>${matchHtml()}</div>` + (sel.opp === "claude" ? claudeSide() : side("ai", "Computer"));
     // the odds shown are against the deck you will face; "Claude picks" chooses after you, so no odds then
-    $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: aiName(), onPick: n => { sel.me = n; drawRules(); drawDecks(); notes(); } });
-    $("#pai").onclick = () => sel.opp === "claude" ? toast(`Claude's crate: ${crate.map(deckTitle).join(", ")}. It plays one of them at random.`) : pickDecks({ title: "Play against", selected: [sel.ai], against: true, random: true, vs: sel.me, vsIsMine: true, onPick: n => { sel.ai = n; drawDecks(); notes(); } });
+    $("#pme").onclick = () => pickDecks({ title: "Your deck", selected: [sel.me], vs: aiName(), play: true, onPick: n => { sel.me = n; if (!aiChosen) sameTier(); drawRules(); drawDecks(); notes(); } });
+    $("#pai").onclick = () => sel.opp === "claude" ? toast(`Claude's crate: ${crate.map(deckTitle).join(", ")}. It plays one of them at random.`) : pickDecks({ title: "Play against", selected: [sel.ai], against: true, random: true, play: true, vs: sel.me, vsIsMine: true, onPick: n => { sel.ai = n; aiChosen = true; drawDecks(); notes(); } });
   };
   // matchup of the two chosen decks in the meta tests: your chance
   const matchHtml = () => { if (sel.opp === "claude") return ""; const mu = matchupOf(Store.meta, sel.me, aiName());
@@ -137,7 +146,8 @@ window.playPage = async (app, _arg, params) => {
     el.innerHTML = a.n ? `<span>With this deck <b>${score(a)}</b></span>${b.n ? `<span>${sel.opp === "claude" ? "Against Claude" : "In this matchup"} <b>${score(b)}</b></span>` : ""}` : "";
   };
   drawRules(); drawDecks(); notes();
-  if (!Store.meta) getMeta().then(x => { if (x && $("#pdecks")) drawDecks(); });
+  if (!Store.meta) getMeta().then(x => { if (x && $("#pdecks")) { if (!aiChosen) sameTier(); drawDecks(); } });
+  else if (!aiChosen && sameTier()) drawDecks();
   loadDuels().then(x => { duels = x; notes(); }).catch(() => {});
   $("#pgo").onclick = async () => {
     const claude = sel.opp === "claude", me = deckByName(sel.me), ai = claude ? claudeDeck() : deckByName(aiName());

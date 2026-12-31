@@ -1538,3 +1538,20 @@ header.top .conn { margin-left: auto; padding-right: 2px; }
 .acclist { padding: 0; }
 .accrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; box-shadow: none; border-radius: 0; min-height: 0; }
 .accrow:first-child { border-top: 0; } .accrow b { flex: 1; } .accrow:hover { background: var(--soft); }
+
+/* Tournament: compact setup and bracket */
+.tsum { margin: 2px 0 10px; font-size: 14px; }
+.tinfo { margin-top: 10px; } .tinfo summary { cursor: pointer; } .tinfo p { margin: 6px 0 0; }
+.tbr { padding-top: 10px; }
+.tbrh { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.tbrh .tctl { display: flex; gap: 6px; }
+.thero h2 { font-size: 19px; }
+@media (max-width: 700px) {
+  .ttree { --cw: 150px; --gap: 18px; }
+  .ttree .tm { padding: 1px 8px; border-radius: 8px; }
+  .ttree .tp { gap: 6px; min-height: 26px; } .ttree .tp .tn { padding: 1px 0; } .ttree .tp .tn b { font-size: 13px; }
+  .ttree .emb, .ttree .tdk { width: 20px; height: 20px; } .ttree .emb svg { width: 12px; height: 12px; }
+  .ttree .tstate { padding: 0 0 2px; font-size: 11px; }
+  .tslot { padding: 3px 0; }
+  .tcolh { padding-bottom: 4px; }
+}
