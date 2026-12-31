@@ -604,12 +604,24 @@
         {
           "date": "2026-12-31",
           "text": "Built. First 8 minutes: 252 decisions looked at, 25 corrected. Measured again with fresh luck the corrected choices win 17.5 points more. Found on the way: the thinking player and its older lessons never compared which card to target; these lessons do."
+        },
+        {
+          "date": "2026-12-31",
+          "text": "Trial, two machines for two hours (33,520 duels, generation 244): 12,501 decisions looked at, 1,183 corrected (9%). 299 of them measured again: +18.7 points. By kind: main phase 14% corrected, answers in a chain 11%, which card to pick or target 9%, attacks 6%, battle position 3%."
+        },
+        {
+          "date": "2026-12-31",
+          "text": "Learning from them, three settings: 50.5%, 50.1% and 50.6% against the same network without them (6,000 games each, +/- 1.3): no clear gain. White Oak targeted 36-37% of the time, before 37%: no change. On lessons kept apart it came 7% closer to the corrected choices with short learning, and got worse with long or fast learning: too few corrections, it learns them by heart."
         }
       ],
       "next": "2027-01-02",
       "decide": "2027-01-16",
       "decision": "",
-      "now": "Built. A trial on two spare machines runs today; it can join the learning on 2 Jan."
+      "now": "It finds real mistakes, but learning from 1,183 of them didn't make it stronger yet: probably far too few.",
+      "effect": {
+        "v": 0.4,
+        "pm": 0.8
+      }
     },
     {
       "id": "goal-scores",

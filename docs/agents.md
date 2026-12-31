@@ -775,6 +775,9 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
   network, 50% on average in generations 50-74, 38% since 225.
 - **What to measure for the real goal** (Paul: better than people, on any deck, good enough to test variants of decks): (1) duels against people, corrected for the decks, (2) decks with unknown
   cards, the reserved ones, (3) does it rank variants of a deck as it does after practising them. The rating only says that it beats itself. See ideas.json, `goal-scores`.
+- **Bad surprises, trial of 31 Dec** (branch surprise-trial, 2 machines x 2 h): 12,501 decisions, 1,183 corrections (+18.7 points measured again, 299), 9,700 kept as they were. `fit` on generation 244:
+  2 epochs lr 1e-4 50.5%, 6 epochs 50.1%, 4 epochs lr 3e-4 50.6% (6,000 games each, +/- 1.3); White Oak 575 of 1,550 before, 562/1,554, 543/1,515, 562/1,555 after. Held-out gap 0.189 -> 0.175 /
+  0.183 / 0.196: it overfits, the corrections are too few. Next: collect 10 times more before learning, short learning.
 - The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
 
 
