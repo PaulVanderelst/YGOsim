@@ -563,6 +563,30 @@
       "now": "It works: same order as the slow test for most decks, in 45 minutes. It doesn't look like the real tournaments yet.",
       "next": "2027-01-02",
       "decide": "2027-01-06"
+    },
+    {
+      "id": "surprise-lessons",
+      "area": "Learning computer",
+      "title": "Extra lessons where the opponent's answer turned the duel",
+      "short": "Learn from bad surprises",
+      "plain": "Look for moves after which the opponent's answer suddenly made things worse, and think harder about those.",
+      "what": "Example: targeting Naturia White Oak, which then brings out two monsters. The machines would find positions where the win chance dropped sharply right after the opponent's answer, try the other moves in copies of the duel, and learn from the better one. For every card, no rule written by hand. The older lessons from the thinking player (idea 'lessons') spread their effort over all moves and used the look-ahead with the bug fixed on 30 Dec.",
+      "status": "idea",
+      "started": "2026-12-31",
+      "results": [
+        {
+          "date": "2026-12-31",
+          "text": "How it is now: with White Oak and another monster to choose from, the computer targets White Oak 35% of the time (230 of 665, generation 243); picking at random would give 43%. Generation 186 (29 Dec): 36%. So no progress in 57 generations."
+        },
+        {
+          "date": "2026-12-31",
+          "text": "What it costs: with White Oak's effect switched off, Naturia Plants wins 42.6% instead of 44.7% and Naturia 57.4% instead of 60.0% (3,200 duels each). Together 2.4 points, +/- 1.7."
+        }
+      ],
+      "next": "2027-01-02",
+      "decide": "2027-01-16",
+      "decision": "",
+      "now": "Not started. White Oak shows the problem: the computer still targets it too often."
     }
   ]
 }
