@@ -1,46 +1,49 @@
 # format personal
+# cover 56746202 Scrap Chimera
 # family Yang Zing
 # variant Scrap
-# cover 56746202 Scrap Chimera
 # creator Paul
 # main
 3 Bi'an, Earth of the Yang Zing
-3 Suanni, Fire of the Yang Zing
-2 Taotie, Shadow of the Yang Zing
 1 Bixi, Water of the Yang Zing
 1 Chiwen, Light of the Yang Zing
 1 Jiaotu, Darkness of the Yang Zing
+2 Masked Chameleon
 3 Scrap Beast
 3 Scrap Chimera
-2 Masked Chameleon
+3 Suanni, Fire of the Yang Zing
+2 Taotie, Shadow of the Yang Zing
 1 Dark Hole
 1 Monster Reborn
 1 Raigeki
 1 Scrap Factory
 2 Supply Squad
-3 Yang Zing Creation
 2 Bottomless Trap Hole
 1 Call of the Haunted
 3 Dimensional Prison
 3 Mirror Force
 3 Storming Mirror Force
+3 Yang Zing Creation
 # extra
-1 Scrap Archfiend
-3 Scrap Dragon
-1 Scrap Twin Dragon
+1 Armades, Keeper of Boundaries
 1 Baxia, Brightness of the Yang Zing
-2 Chaofeng, Phantom of the Yang Zing
-2 Yazi, Evil of the Yang Zing
+1 Brionac, Dragon of the Ice Barrier
+1 Chaofeng, Phantom of the Yang Zing
 1 Clear Wing Synchro Dragon
 1 Goyo Guardian
+1 Herald of the Arc Light
 1 Number 101: Silent Honor ARK
+1 Scrap Archfiend
+2 Scrap Dragon
+1 Scrap Twin Dragon
 1 Stardust Dragon
 1 Trishula, Dragon of the Ice Barrier
+1 Yazi, Evil of the Yang Zing
 # side
+2 System Down
 3 Twin Twisters
-2 Dust Tornado
-2 Trap Stun
 2 Compulsory Evacuation Device
+2 Dust Tornado
 2 Light-Imprisoning Mirror
 2 Shadow-Imprisoning Mirror
-2 System Down
+2 Trap Stun
