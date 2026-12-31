@@ -1526,3 +1526,9 @@ header.top .conn { margin-left: auto; padding-right: 2px; }
 .fnrow .fname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fnrow .tbadge { flex: none; width: 20px; height: 20px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 6px; font: 800 12px/1 system-ui; color: #1b1405; }
 .fnrow .tbadge.none { background: var(--soft); color: var(--muted); font-weight: 600; }
+
+/* Switch account (owner) */
+.acme { display: flex; align-items: center; gap: 12px; } .acme > div { flex: 1; display: flex; flex-direction: column; } .acme b { font-size: 17px; }
+.acclist { padding: 0; }
+.accrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; box-shadow: none; border-radius: 0; min-height: 0; }
+.accrow:first-child { border-top: 0; } .accrow b { flex: 1; } .accrow:hover { background: var(--soft); }

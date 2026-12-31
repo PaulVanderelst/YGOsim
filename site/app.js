@@ -1691,7 +1691,7 @@ pages.record = async (app, _arg, params) => {
   const show = async () => {
     const duels = who === "Claude" ? claudeDuels(await loadAllDuels()) : await loadDuels(who); await loadFaces().catch(() => {});
     const tours = (await loadTournaments().catch(() => [])).filter(s => s.who === who);
-    app.innerHTML = `${playTabs(mine ? "record" : "players")}<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} ${mine ? (isMember() ? `<a class="btn small pswitch" href="#/account">${ico("user")} My account</a>` : '<a class="btn small pswitch" href="#/player">Change player</a>') : '<a class="small" href="#/players">← all players</a>'}</h2><div id="rec"></div><div id="ptour">${tours.length ? tourPanel(tours, "Tournaments") : ""}</div>`;
+    app.innerHTML = `${playTabs(mine ? "record" : "players")}<h2 class="section pwho">${playerPic(who, "big")}${esc(who)} ${mine ? (isMember() ? `<a class="btn small pswitch" href="#/account">${ico("user")} My account</a>` : '<a class="btn small pswitch" href="#/player">${RELAY.url ? "Switch account" : "Change player"}</a>') : '<a class="small" href="#/players">← all players</a>'}</h2><div id="rec"></div><div id="ptour">${tours.length ? tourPanel(tours, "Tournaments") : ""}</div>`;
     if (!duels.length) $("#rec").innerHTML = '<div class="panel empty">No duels yet. Finish a duel on the Play page and it appears here by itself.</div>';
     else duelsView($("#rec"), duels, [["me", "Your decks"], ["ai", "Against"]], show);
     if (duels.length && tours.length) $("#rec").firstElementChild.after($("#ptour")); // right under the win rate
@@ -1724,8 +1724,17 @@ pages.player = async (app, _arg, params) => {
   await loadFaces().catch(() => {}); // pictures are extra
   const ownerHere = !!cfg.token && !!(await relayUrl());
   const accounts = new Set(ownerHere ? ((await relayData()).players || []).filter(n => !sameName(n, OWNER)).map(n => n.toLowerCase()) : []);
+  if (ownerHere) {   // the owner's device: you are Paul (admin); a player account is only opened to see what that player sees
+    const accs = list.filter(n => accounts.has(n.toLowerCase()));
+    app.innerHTML = `<div class="who1"><h1>Switch account</h1>
+      <div class="panel acme">${playerPic(OWNER, "big")}<div><b>${esc(OWNER)}</b><small class="muted">You, with admin rights. This device stays on your account.</small></div><a class="btn small" href="#/record">${ico("chart")} My results</a></div>
+      <h2 class="section">Player accounts</h2>
+      <p class="small muted">Open one to see the app exactly as that player does (you need their password). Log out to come back here as ${esc(OWNER)}.</p>
+      ${accs.length ? `<div class="panel acclist">${accs.map(n => `<button type="button" class="accrow" data-acc="${esc(n)}">${playerPic(n)}<b>${esc(n)}</b><span class="small muted">Log in ›</span></button>`).join("")}</div>` : '<p class="muted">No player accounts yet.</p>'}</div>`;
+    $$("[data-acc]", app).forEach(b => b.onclick = () => asPlayer(b.dataset.acc));
+    return;
+  }
   app.innerHTML = `<div class="who1"><h1>Who is playing?</h1>
-    ${ownerHere ? `<div class="panel small"><p style="margin:0">Players with an account open their own view: tap one and log in with their password. Your view, with everything, comes back when you log out.</p></div>` : ""}
     ${`<div class="plist">${list.map(n => `<button type="button" class="btn pbtn ${n === now ? "on" : ""}" data-p="${esc(n)}">${playerPic(n, "big")}<b>${esc(n)}</b>${n === now ? "<small>playing now</small>" : accounts.has(n.toLowerCase()) ? "<small>account: log in</small>" : ""}</button>`).join("")}</div>`}
     <form class="panel" id="reg"><h2>New player</h2>
       <label class="field">Your name<input type="text" id="pname" maxlength="20" autocomplete="nickname" placeholder="First name or nickname"></label>
@@ -2903,11 +2912,11 @@ function accountScreen(app, mode = "login", name = "") {
   const done = () => document.body.classList.remove("gate");
   if (sw) app.innerHTML = `<div class="who1 lock"><div class="panel">
     <h1 class="pwho">${playerPic(name, "big")}${esc(name)}</h1>
-    <p class="small muted" style="margin-top:0">Enter ${esc(name)}'s password to use the app as ${esc(name)} does. Your own view comes back when you log out.</p>
+    <p class="small muted" style="margin-top:0">Player account. You'll see the app exactly as this player does, until you log out.</p>
     <form id="acctf" class="form1"><input id="aname" type="hidden" value="${esc(name)}">
-      <label class="field">${esc(name)}'s password<input id="apass" type="password" autocomplete="current-password" required></label>
-      <p id="acctm" class="small neg" role="alert"></p><button class="btn primary">Log in as ${esc(name)}</button></form>
-    <p class="small"><a href="#" id="acancel">${ico("back")} Cancel, stay ${OWNER}</a></p></div></div>`;
+      <label class="field">Password<input id="apass" type="password" autocomplete="current-password" required></label>
+      <p id="acctm" class="small neg" role="alert"></p><button class="btn primary">Log in</button></form>
+    <p class="small"><a href="#" id="acancel">${ico("back")} Cancel</a></p></div></div>`;
   else app.innerHTML = `<div class="who1 lock"><h1>${ico("shield")} YGOsim</h1><div class="panel">
     <div class="seg acctseg"><button type="button" data-m="login" aria-pressed="${!su}">Log in</button><button type="button" data-m="signup" aria-pressed="${su}">Create an account</button></div>
     <form id="acctf" class="form1">
@@ -2963,7 +2972,7 @@ function accountPage(app) {
       <label class="field">Current password<input id="aold" type="password" autocomplete="current-password" required></label>
       <label class="field">New password<input id="anew" type="password" autocomplete="new-password" minlength="6" required></label>
       <p class="small" id="apwm" role="alert"></p><button class="btn primary">Change password</button></form></details>
-    <div class="panel"><button class="btn" id="alogout">${back ? `Log out, back to ${OWNER}'s view` : "Log out"}</button>
+    <div class="panel"><button class="btn" id="alogout">Log out</button>${back ? `<p class="small muted" style="margin:6px 0 0">You go back to ${esc(OWNER)}'s account.</p>` : ""}
       ${back ? "" : `<p class="small muted" style="margin:6px 0 0">On a shared device, log out when you're done.</p>`}</div></div>`;
   $$(".acttile[href='#/decks']", app).forEach(a => a.onclick = () => LS.set("decks.tab", "mine"));
   $("#alogout").onclick = logOut;
