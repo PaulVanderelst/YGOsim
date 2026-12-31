@@ -617,13 +617,17 @@
       "title": "Three scores for the real goal",
       "short": "Measure the real goal",
       "plain": "Show how far it is from the goal: beating people, playing any deck, and judging variants of a deck.",
-      "what": "The rating compares the computer with its own older versions; it can rise while the same blind spots stay. Three scores next to it: (1) against people: the duels players play, corrected for how strong both decks are; (2) any deck: the test decks with cards it doesn't know (28% now, 50% = no loss); (3) deck testing: rank variants of decks with cards it doesn't know, let a copy practise those decks, and see whether the ranking stays the same.",
+      "what": "The rating compares the computer with its own older versions; it can rise while the same blind spots stay. Three scores next to it: (1) against people: the duels players play, corrected for how strong both decks are; (2) any deck: the test decks with cards it doesn't know (28% now, 50% = no loss); (3) deck testing: rank variants of decks with cards it doesn't know, let a copy practise those decks, and see whether the ranking stays the same. People won't play many duels (Paul, 31 Dec), so score 1 should use every move instead of every result: the recorded duels are replayed, and at each decision of the person the computer says what it would do. Where they differ, both moves are played to the end many times. That gives 'who finds the better move' from dozens of decisions per duel.",
       "status": "idea",
       "started": "2026-12-31",
       "results": [
         {
           "date": "2026-12-31",
           "text": "Starting point. Against people: Paul won 18 of 20 duels up to 25 Dec, 20 of 29 since. Unknown cards: 28%. Tier order against the test of 25 Dec: 0.91 on unchanged lists. Order against real tournaments: -0.10."
+        },
+        {
+          "date": "2026-12-31",
+          "text": "Paul's duels corrected for the decks: with equally strong decks he would win about 87% up to 25 Dec (19 duels), 70% since (27 duels, 50-85% is possible), and 3 of 4 against Claude's computer (too few to say). Only 8 duels since 28 Dec. All 53 recorded duels were replayed with today's engine: 50 to their real end, the other 3 up to the last recorded answer."
         }
       ],
       "next": "2027-01-02",
