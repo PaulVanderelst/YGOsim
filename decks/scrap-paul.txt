@@ -4,40 +4,43 @@
 # parent scrap
 # creator Paul
 # main
+1 Grandsoil the Elemental Lord
 1 Redox, Dragon Ruler of Boulders
-2 Scrap Beast
+3 Scrap Beast
 3 Scrap Chimera
 1 Scrap Goblin
 2 Scrap Golem
-2 Scrap Orthros
+1 Scrap Orthros
 3 Scrap Shark
-1 One Day of Peace
-3 Scrap Factory
+1 Dark Hole
+1 Mind Control
+1 Monster Reborn
+2 Mystical Space Typhoon
+2 Scrap Factory
 3 Scrapstorm
 2 Scrapyard
-2 Supply Squad
-2 Terraforming
-3 Upstart Goblin
-3 Breakthrough Skill
-3 Call of the Haunted
-3 Reckless Greed
+3 Supply Squad
+3 Terraforming
+3 Fiendish Chain
+1 Solemn Judgment
+2 Solemn Warning
 1 Torrential Tribute
 # extra
 1 Abyss Dweller
-1 Colossal Fighter
+1 Castel, the Skyblaster Musketeer
+1 Clear Wing Synchro Dragon
 1 Crimson Blader
-1 Evigishki Merrowgeist
-1 Gagaga Cowboy
-1 Leo, the Keeper of the Sacred Tree
+1 Naturia Landoise
 1 Number 101: Silent Honor ARK
+1 PSY-Framelord Omega
+1 Scarlight Red Dragon Archfiend
 3 Scrap Dragon
 2 Scrap Twin Dragon
-1 Star Eater
 1 Stardust Dragon
-1 Steelswarm Roach
+1 XX-Saber Gottoms
 # side
 2 D.D. Crow
-2 Mystical Space Typhoon
+1 Mystical Space Typhoon
 2 System Down
 3 Twin Twisters
 2 Dust Tornado
