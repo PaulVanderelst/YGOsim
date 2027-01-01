@@ -1,14 +1,18 @@
 # format personal
 # family Machina Roid
 # main
-2 Armoroid
+3 Armoroid
+2 Beast Machine King Barbaros Ür
 3 Expressroid
 1 Machina Cannon
 3 Machina Fortress
 3 Machina Gearframe
 1 Machina Peacekeeper
+1 Redox, Dragon Ruler of Boulders
+2 Scrap Recycler
 2 Tin Goldfish
 1 Monster Reborn
+3 Trade-In
 3 Twin Twisters
 2 Call of the Haunted
 2 Supercharge
