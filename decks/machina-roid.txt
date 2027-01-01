@@ -6,6 +6,7 @@
 1 Machina Cannon
 3 Machina Fortress
 3 Machina Gearframe
+1 Machina Peacekeeper
 2 Tin Goldfish
 1 Monster Reborn
 3 Twin Twisters
