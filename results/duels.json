@@ -1,4 +1,5 @@
 [
+{"id":"mydb402okqsp","full":true,"at":"2027-01-01T18:08:52.323Z","me":"machina-roid","ai":"koaki-meiru-fire-fist","r":"l","first":true,"turns":4,"why":"LP reached 0","rules":"mr3-draw","list":"8a954e01","agent":"think"},
 {"id":"myd1olrgsrav","full":true,"at":"2027-01-01T13:44:57.388Z","me":"machina-roid","ai":"dragon-rulers-mythic","r":"l","first":false,"turns":11,"why":"LP reached 0","rules":"mr3-draw","list":"6c772831","agent":"think","helped":1},
 {"id":"mybuhy4gdxph","full":true,"at":"2026-12-31T17:36:03.330Z","me":"yang-zing-scrap","ai":"gravekeeper","r":"l","first":false,"turns":33,"why":"surrendered","rules":"mr3-draw","list":"211a63b1","agent":"think"},
 {"id":"mybl6vm1olht","full":true,"at":"2026-12-31T13:15:30.313Z","me":"madolche-speedroid","ai":"scrap-raptor","r":"w","first":true,"turns":3,"why":"LP reached 0","rules":"mr3-draw","list":"b9b84da7","agent":"think"},
