@@ -4,18 +4,18 @@
 2 Ambulanceroid
 3 Armoroid
 2 Beast Machine King Barbaros Ür
+2 Card Trooper
 3 Expressroid
 2 Gigantes
-1 Grandsoil the Elemental Lord
+3 Grandsoil the Elemental Lord
 1 Machina Cannon
 3 Machina Fortress
 3 Machina Gearframe
 1 Redox, Dragon Ruler of Boulders
-2 Scrap Recycler
 1 Monster Reborn
 1 Raigeki
-3 Trade-In
-3 Twin Twisters
+2 Trade-In
+2 Twin Twisters
 2 Bottomless Trap Hole
 2 Call of the Haunted
 2 Compulsory Evacuation Device
