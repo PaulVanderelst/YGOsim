@@ -1,7 +1,7 @@
 # format personal
 # family Machina Roid
 # main
-2 Ambulanceroid
+1 Ambulanceroid
 3 Armoroid
 2 Beast Machine King Barbaros Ür
 2 Card Trooper
@@ -14,7 +14,7 @@
 1 Redox, Dragon Ruler of Boulders
 1 Monster Reborn
 1 Raigeki
-2 Trade-In
+3 Trade-In
 2 Twin Twisters
 2 Bottomless Trap Hole
 2 Call of the Haunted
