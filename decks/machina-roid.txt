@@ -18,10 +18,20 @@
 3 Twin Twisters
 2 Bottomless Trap Hole
 2 Call of the Haunted
+2 Compulsory Evacuation Device
 1 Solemn Judgment
 2 Solemn Warning
 # extra
-1 Barbaroid, the Ultimate Battle Machine
+1 Abyss Dweller
+1 Cairngorgon, Antiluminescent Knight
 1 Castel, the Skyblaster Musketeer
-1 Gear Gigant X
-1 Number 101: Silent Honor ARK
+1 Daigusto Emeral
+1 Dark Rebellion Xyz Dragon
+1 Divine Dragon Knight Felgrand
+2 Gear Gigant X
+1 Lavalval Chain
+1 Mecha Phantom Beast Dracossack
+2 Number 101: Silent Honor ARK
+1 Number 103: Ragnazero
+1 Number 11: Big Eye
+1 Number 15: Gimmick Puppet Giant Grinder
