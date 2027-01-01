@@ -1,0 +1,16 @@
+# format personal
+# family Machina Roid
+# main
+2 Armoroid
+3 Expressroid
+1 Machina Cannon
+3 Machina Fortress
+3 Machina Gearframe
+2 Tin Goldfish
+1 Monster Reborn
+3 Twin Twisters
+2 Call of the Haunted
+# extra
+1 Castel, the Skyblaster Musketeer
+1 Gear Gigant X
+1 Number 101: Silent Honor ARK
