@@ -2,7 +2,7 @@
 # family Scrap
 # variant Claude before
 # parent scrap-paul
-# creator Paul
+# creator Claude
 # main
 3 Scrap Beast
 1 Scrap Breaker
