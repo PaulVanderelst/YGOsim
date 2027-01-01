@@ -1,6 +1,7 @@
 # format personal
 # family Machina Roid
 # main
+2 Ambulanceroid
 3 Armoroid
 2 Beast Machine King Barbaros Ür
 3 Expressroid
@@ -9,13 +10,16 @@
 1 Machina Cannon
 3 Machina Fortress
 3 Machina Gearframe
-1 Machina Peacekeeper
 1 Redox, Dragon Ruler of Boulders
 2 Scrap Recycler
 1 Monster Reborn
+1 Raigeki
 3 Trade-In
 3 Twin Twisters
+2 Bottomless Trap Hole
 2 Call of the Haunted
+1 Solemn Judgment
+2 Solemn Warning
 # extra
 1 Barbaroid, the Ultimate Battle Machine
 1 Castel, the Skyblaster Musketeer
