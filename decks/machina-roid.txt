@@ -10,7 +10,9 @@
 1 Monster Reborn
 3 Twin Twisters
 2 Call of the Haunted
+2 Supercharge
 # extra
+1 Barbaroid, the Ultimate Battle Machine
 1 Castel, the Skyblaster Musketeer
 1 Gear Gigant X
 1 Number 101: Silent Honor ARK
