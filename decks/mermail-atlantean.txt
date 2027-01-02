@@ -1,0 +1,51 @@
+# format personal
+# family Mermail
+# variant Atlantean
+# parent mermail
+# creator Paul
+# main
+1 Atlantean Dragoons
+2 Atlantean Heavy Infantry
+3 Atlantean Marksman
+2 Deep Sea Diva
+3 Mermail Abyssgunde
+1 Mermail Abysslinde
+2 Mermail Abyssmegalo
+3 Mermail Abysspike
+2 Mermail Abyssteus
+2 Mermail Abyssturge
+1 Stream, Dragon Ruler of Droplets
+1 Tidal, Dragon Ruler of Waterfalls
+1 Dark Hole
+1 Monster Reborn
+2 Mystical Space Typhoon
+1 Pot of Duality
+2 Salvage
+2 Abyss-sphere
+2 Bottomless Trap Hole
+3 Dimensional Prison
+1 Solemn Warning
+2 Torrential Tribute
+# extra
+1 Abyss Dweller
+1 Bahamut Shark
+1 Black Rose Dragon
+1 Castel, the Skyblaster Musketeer
+1 Diamond Dire Wolf
+1 Evigishki Merrowgeist
+1 Gagaga Cowboy
+1 Mecha Phantom Beast Dracossack
+2 Mermail Abyssgaios
+1 Number 101: Silent Honor ARK
+1 Number 103: Ragnazero
+1 Number 11: Big Eye
+1 Number 50: Blackship of Corn
+1 Stardust Dragon
+# side
+2 D.D. Crow
+2 System Down
+3 Twin Twisters
+2 Dust Tornado
+2 Light-Imprisoning Mirror
+2 Shadow-Imprisoning Mirror
+2 Trap Stun
