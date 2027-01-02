@@ -26,10 +26,8 @@
 3 Abyss-sphere
 1 Abyss-squall
 2 Aquamirror Cycle
-1 Black Horn of Heaven
 1 Bottomless Trap Hole
 2 Breakthrough Skill
-2 Debunk
 1 Solemn Warning
 1 Torrential Tribute
 # extra
@@ -50,6 +48,8 @@
 # side
 2 D.D. Crow
 2 System Down
+1 Black Horn of Heaven
+2 Debunk
 2 Dust Tornado
 2 Light-Imprisoning Mirror
 2 Shadow-Imprisoning Mirror
