@@ -1,8 +1,9 @@
 # format personal
+# cover 4904812 Genex Undine
 # family Mermail
-# variant Atlantean
+# variant Undine
 # parent mermail
-# creator Paul
+# creator Caude
 # main
 1 Aqua Spirit
 1 Atlantean Dragoons
