@@ -1,0 +1,24 @@
+# format personal
+# family Inzector
+# main
+1 Armageddon Knight
+1 Card Trooper
+1 Dark Armed Dragon
+3 Inzektor Centipede
+1 Inzektor Dragonfly
+1 Inzektor Giga-Mantis
+1 Inzektor Hornet
+3 Inzektor Ladybug
+3 Mathematician
+2 Forbidden Lance
+1 Inzektor Sword - Zektkaliber
+3 Pot of Duality
+3 Twin Twisters
+3 Call of the Haunted
+2 Compulsory Evacuation Device
+1 Solemn Judgment
+2 Solemn Strike
+2 Solemn Warning
+2 Waboku
+# extra
+1 Inzektor Exa-Beetle
