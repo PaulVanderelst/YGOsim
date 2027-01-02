@@ -1,0 +1,532 @@
+{
+ "ways": [
+  {
+   "name": "variation 31",
+   "from": "variation 28",
+   "set": {
+    "lr": 3e-05,
+    "lr-end": 2.9e-05,
+    "average-from": 0.3,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.85
+   },
+   "weight": 5.689987562749001,
+   "sum": 2.8820790747290888,
+   "generations": 7
+  },
+  {
+   "name": "variation 30",
+   "from": "variation 25",
+   "set": {
+    "lr": 3e-05,
+    "lr-end": 1e-05,
+    "average-from": 0.7,
+    "entropy": 0.01,
+    "games": 4096,
+    "lambda": 0.85
+   },
+   "weight": 6.851270243021611,
+   "sum": 3.4443913935096973,
+   "generations": 9
+  },
+  {
+   "name": "variation 28",
+   "from": "variation 27",
+   "set": {
+    "lr": 3e-05,
+    "lr-end": 2.9e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.85
+   },
+   "weight": 11.594118889962557,
+   "sum": 5.803430377854179,
+   "generations": 23
+  },
+  {
+   "name": "variation 29",
+   "from": "variation 28",
+   "set": {
+    "lr": 3e-05,
+    "lr-end": 2.9e-05,
+    "average-from": 0.7,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.85
+   },
+   "weight": 7.371681326010099,
+   "sum": 3.6736647018593676,
+   "generations": 10
+  }
+ ],
+ "made": 31,
+ "past": [
+  {
+   "name": "plain",
+   "set": {
+    "lr": 0.0005,
+    "lr-end": 0.0005,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 512,
+    "lambda": 0.8
+   },
+   "score": 0.469,
+   "generations": 6,
+   "best": "patient",
+   "best_score": 0.5071
+  },
+  {
+   "name": "steady",
+   "set": {
+    "lr": 0.0005,
+    "lr-end": 5e-05,
+    "average-from": 0.5,
+    "entropy": 0.0,
+    "games": 512,
+    "lambda": 0.8
+   },
+   "score": 0.4826,
+   "generations": 7,
+   "best": "patient",
+   "best_score": 0.5066
+  },
+  {
+   "name": "curious",
+   "set": {
+    "lr": 0.0005,
+    "lr-end": 5e-05,
+    "average-from": 0.5,
+    "entropy": 0.01,
+    "games": 512,
+    "lambda": 0.8
+   },
+   "score": 0.4847,
+   "generations": 8,
+   "best": "patient",
+   "best_score": 0.5067
+  },
+  {
+   "name": "variation 2",
+   "set": {
+    "lr": 0.0005,
+    "lr-end": 3e-05,
+    "average-from": 0.5,
+    "entropy": 0.02,
+    "games": 2048,
+    "lambda": 0.95
+   },
+   "score": 0.4852,
+   "generations": 6,
+   "best": "patient",
+   "best_score": 0.5049
+  },
+  {
+   "name": "variation 3",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 3e-05,
+    "average-from": 0.7,
+    "entropy": 0.0,
+    "games": 2048,
+    "lambda": 0.95
+   },
+   "score": 0.5014,
+   "generations": 11,
+   "best": "variation 4",
+   "best_score": 0.5146
+  },
+  {
+   "name": "patient",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 3e-05,
+    "average-from": 0.5,
+    "entropy": 0.0,
+    "games": 2048,
+    "lambda": 0.95
+   },
+   "score": 0.5021,
+   "generations": 24,
+   "best": "variation 4",
+   "best_score": 0.5078
+  },
+  {
+   "name": "variation 6",
+   "set": {
+    "lr": 0.0005,
+    "lr-end": 1.8e-05,
+    "average-from": 0.5,
+    "entropy": 0.0,
+    "games": 2048,
+    "lambda": 0.95
+   },
+   "score": 0.4945,
+   "generations": 24,
+   "best": "variation 4",
+   "best_score": 0.5001
+  },
+  {
+   "name": "variation 5",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 1.8e-05,
+    "average-from": 0.5,
+    "entropy": 0.0,
+    "games": 2048,
+    "lambda": 0.98
+   },
+   "score": 0.4958,
+   "generations": 30,
+   "best": "variation 4",
+   "best_score": 0.5001
+  },
+  {
+   "name": "variation 1",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 3e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 2048,
+    "lambda": 0.98
+   },
+   "score": 0.4965,
+   "generations": 44,
+   "best": "variation 4",
+   "best_score": 0.4991
+  },
+  {
+   "name": "variation 9",
+   "set": {
+    "lr": 0.00034,
+    "lr-end": 1.8e-05,
+    "average-from": 0.5,
+    "entropy": 0.01,
+    "games": 2048,
+    "lambda": 0.95
+   },
+   "score": 0.4914,
+   "generations": 6,
+   "best": "variation 8",
+   "best_score": 0.5099
+  },
+  {
+   "name": "variation 4",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 1.8e-05,
+    "average-from": 0.5,
+    "entropy": 0.0,
+    "games": 2048,
+    "lambda": 0.95
+   },
+   "score": 0.5005,
+   "generations": 47,
+   "best": "variation 8",
+   "best_score": 0.5035
+  },
+  {
+   "name": "variation 7",
+   "set": {
+    "lr": 0.00034,
+    "lr-end": 1.8e-05,
+    "average-from": 0.5,
+    "entropy": 0.0,
+    "games": 3481,
+    "lambda": 0.95
+   },
+   "score": 0.4969,
+   "generations": 21,
+   "best": "variation 10",
+   "best_score": 0.5061
+  },
+  {
+   "name": "variation 8",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 1.1e-05,
+    "average-from": 0.5,
+    "entropy": 0.0,
+    "games": 2048,
+    "lambda": 0.9
+   },
+   "score": 0.4989,
+   "generations": 24,
+   "best": "variation 10",
+   "best_score": 0.5046
+  },
+  {
+   "name": "variation 13",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 1228,
+    "lambda": 0.9
+   },
+   "score": 0.4928,
+   "generations": 10,
+   "best": "variation 12",
+   "best_score": 0.5035
+  },
+  {
+   "name": "variation 11",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 1.9e-05,
+    "average-from": 0.5,
+    "entropy": 0.0,
+    "games": 2048,
+    "lambda": 0.9
+   },
+   "score": 0.4995,
+   "generations": 24,
+   "best": "variation 12",
+   "best_score": 0.5035
+  },
+  {
+   "name": "variation 10",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 2048,
+    "lambda": 0.9
+   },
+   "score": 0.5025,
+   "generations": 29,
+   "best": "variation 12",
+   "best_score": 0.5043
+  },
+  {
+   "name": "variation 14",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.005,
+    "games": 4096,
+    "lambda": 0.98
+   },
+   "score": 0.493,
+   "generations": 7,
+   "best": "variation 12",
+   "best_score": 0.5051
+  },
+  {
+   "name": "variation 15",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.01,
+    "games": 4096,
+    "lambda": 0.9
+   },
+   "score": 0.498,
+   "generations": 13,
+   "best": "variation 17",
+   "best_score": 0.5094
+  },
+  {
+   "name": "variation 16",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.95
+   },
+   "score": 0.4976,
+   "generations": 13,
+   "best": "variation 17",
+   "best_score": 0.5113
+  },
+  {
+   "name": "variation 12",
+   "set": {
+    "lr": 0.0002,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.9
+   },
+   "score": 0.5025,
+   "generations": 30,
+   "best": "variation 17",
+   "best_score": 0.512
+  },
+  {
+   "name": "variation 17",
+   "set": {
+    "lr": 8e-05,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.9
+   },
+   "score": 0.5035,
+   "generations": 25,
+   "best": "variation 18",
+   "best_score": 0.5094
+  },
+  {
+   "name": "variation 19",
+   "set": {
+    "lr": 8e-05,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.02,
+    "games": 4096,
+    "lambda": 0.9
+   },
+   "score": 0.503,
+   "generations": 24,
+   "best": "variation 18",
+   "best_score": 0.5086
+  },
+  {
+   "name": "variation 20",
+   "set": {
+    "lr": 4.8e-05,
+    "lr-end": 1e-05,
+    "average-from": 0.7,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.9
+   },
+   "score": 0.5059,
+   "generations": 24,
+   "best": "variation 18",
+   "best_score": 0.5089
+  },
+  {
+   "name": "variation 18",
+   "set": {
+    "lr": 3.2e-05,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.9
+   },
+   "score": 0.5077,
+   "generations": 27,
+   "best": "variation 21",
+   "best_score": 0.508
+  },
+  {
+   "name": "variation 22",
+   "set": {
+    "lr": 3.2e-05,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.95
+   },
+   "score": 0.4993,
+   "generations": 24,
+   "best": "variation 21",
+   "best_score": 0.5037
+  },
+  {
+   "name": "variation 24",
+   "set": {
+    "lr": 3e-05,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.005,
+    "games": 4096,
+    "lambda": 0.85
+   },
+   "score": 0.4994,
+   "generations": 24,
+   "best": "variation 21",
+   "best_score": 0.5027
+  },
+  {
+   "name": "variation 23",
+   "set": {
+    "lr": 3.2e-05,
+    "lr-end": 1.7e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.85
+   },
+   "score": 0.5024,
+   "generations": 26,
+   "best": "variation 21",
+   "best_score": 0.5032
+  },
+  {
+   "name": "variation 21",
+   "set": {
+    "lr": 3e-05,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.85
+   },
+   "score": 0.4995,
+   "generations": 45,
+   "best": "variation 27",
+   "best_score": 0.5023
+  },
+  {
+   "name": "variation 27",
+   "set": {
+    "lr": 3e-05,
+    "lr-end": 1.7e-05,
+    "average-from": 1.0,
+    "entropy": 0.0,
+    "games": 4096,
+    "lambda": 0.85
+   },
+   "score": 0.4983,
+   "generations": 24,
+   "best": "variation 28",
+   "best_score": 0.5001
+  },
+  {
+   "name": "variation 26",
+   "set": {
+    "lr": 3e-05,
+    "lr-end": 1e-05,
+    "average-from": 0.7,
+    "entropy": 0.02,
+    "games": 4096,
+    "lambda": 0.85
+   },
+   "score": 0.4986,
+   "generations": 26,
+   "best": "variation 25",
+   "best_score": 0.5002
+  },
+  {
+   "name": "variation 25",
+   "set": {
+    "lr": 3e-05,
+    "lr-end": 1e-05,
+    "average-from": 1.0,
+    "entropy": 0.01,
+    "games": 4096,
+    "lambda": 0.85
+   },
+   "score": 0.501,
+   "generations": 30,
+   "best": "variation 28",
+   "best_score": 0.5011
+  }
+ ]
+}
