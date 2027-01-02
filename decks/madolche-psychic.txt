@@ -3,6 +3,7 @@
 # variant Psychic
 # parent madolche-tg
 # creator Paul
+# cover 98358303 Serene Psychic Witch
 # main
 1 Esper Girl
 3 Madolche Anjelly
