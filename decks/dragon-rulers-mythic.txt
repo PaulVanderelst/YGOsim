@@ -1,8 +1,8 @@
 # format personal
-# cover 92841002 Mythic Water Dragon
 # family Dragon Rulers
 # variant Lvl 8
 # creator Claude
+# cover 78651105 Beast King Barbaros
 # main
 3 Beast King Barbaros
 1 Blaster, Dragon Ruler of Infernos
