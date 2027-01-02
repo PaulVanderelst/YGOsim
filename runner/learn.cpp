@@ -461,10 +461,15 @@ static int fit_mode(Net& net, Args& a, const Num& num, int threads, uint64_t see
 	std::deque<Lesson> held; if (num("held", 0) > 0) { size_t h = (size_t)(num("held", 0) * (double)buf.size()); while (held.size() < h) { held.push_back(std::move(buf.back())); buf.pop_back(); } }   // the last lessons: other duels, never learned from
 	for (auto& f : split_list(a["apart"])) if (!load_lessons(f, net, held)) fprintf(stderr, "skipped %s\n", f.c_str());   // --apart FILES: only to test on, never learned from
 	auto gap = [&] { double s = 0; Net::Cache c; for (auto& L : held) { net.forward(L.s, L.opts, c); double top = -1e30, z = 0; size_t m = L.opts.size(); for (size_t i = 0; i < m; i++) top = std::max(top, (double)c.logit[i]); for (size_t i = 0; i < m; i++) z += std::exp(c.logit[i] - top); for (size_t i = 0; i < m; i++) if (L.pi[i] > 1e-6f) s += L.pi[i] * (std::log(L.pi[i]) - (c.logit[i] - top - std::log(z))); } return s / (double)std::max<size_t>(1, held.size()); };
+	// of the lessons kept apart: how many choices that were wrong before are right now, and how many right ones were broken
+	auto tops = [&] { std::vector<char> ok; Net::Cache c; for (auto& L : held) { net.forward(L.s, L.opts, c); size_t m = L.opts.size(); ok.push_back(std::max_element(c.logit.begin(), c.logit.begin() + (long)m) - c.logit.begin() == std::max_element(L.pi.begin(), L.pi.end()) - L.pi.begin()); } return ok; };
+	std::vector<char> was = tops();
 	if (!held.empty()) printf("lesson gap on %zu lessons kept apart: %.4f before", held.size(), gap());
 	double kl = 0, vl = 0; long n = 0;
 	fit_lessons(net, opt, buf, threads, steps, mb, (float)num("lr", 3e-4), (float)num("value-weight", 1.0), rng, kl, vl, n);
 	if (!held.empty()) printf(", %.4f after\n", gap());
+	if (!held.empty()) { auto is = tops(); long wrong = 0, fixed = 0, right = 0, broken = 0; for (size_t k = 0; k < is.size(); k++) { if (was[k]) { right++; broken += !is[k]; } else { wrong++; fixed += is[k]; } }
+		printf("kept apart: %ld of %ld wrong choices fixed (%.1f%%), %ld of %ld right ones broken (%.1f%%)\n", fixed, wrong, 100.0 * (double)fixed / (double)std::max(1L, wrong), broken, right, 100.0 * (double)broken / (double)std::max(1L, right)); }
 	net.save_file(a["out"], false);
 	printf("learned from %zu lessons (%d steps): lesson gap %.4f, value error %.3f\n", buf.size(), steps, kl / (double)std::max(1L, n), vl / (double)std::max(1L, n));
 	return 0;
