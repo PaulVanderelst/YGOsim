@@ -1,29 +1,29 @@
 # format personal
-# family HAT
-# variant Hand Traptrix
+# family Traptrix
+# variant Hand
 # parent hat
 # creator Paul
 # main
-2 Artifact Beagalltach
-1 Artifact Lancea
-1 Artifact Moralltach
+2 Cardcar D
 3 Fire Hand
 3 Ice Hand
-2 Thunder King Rai-Oh
-3 Traptrix Dionaea
+1 Neo-Spacian Grand Mole
+2 Traptrix Dionaea
 3 Traptrix Myrmeleo
-3 Mystical Space Typhoon
-2 Pot of Duality
-3 Artifact Sanctum
+1 Dark Hole
+2 Pot of Dichotomy
+3 Pot of Duality
+3 Upstart Goblin
 2 Bottomless Trap Hole
 2 Compulsory Evacuation Device
-3 Dimensional Prison
-2 Fiendish Chain
-1 Solemn Warning
+2 Dimensional Prison
+2 Mirror Force
+2 Solemn Warning
 2 Torrential Tribute
-2 Traptrix Trap Hole Nightmare
+3 Traptrix Trap Hole Nightmare
+2 Wiretap
 # extra
-1 Abyss Dweller
+2 Abyss Dweller
 1 Castel, the Skyblaster Musketeer
 1 Constellar Omega
 1 Daigusto Emeral
@@ -31,18 +31,16 @@
 1 Gagaga Cowboy
 1 Ghostrick Alucard
 1 Lightning Chidori
-1 Number 101: Silent Honor ARK
+2 Number 101: Silent Honor ARK
 1 Number 103: Ragnazero
 1 Number 106: Giant Hand
 1 Number 50: Blackship of Corn
-1 Number 61: Volcasaurus
 1 Number 66: Master Key Beetle
-1 Stardust Dragon
 # side
-2 D.D. Crow
-2 System Down
-3 Twin Twisters
-2 Dust Tornado
+1 D.D. Crow
+3 Fossil Dyna Pachycephalo
+2 Twin Twisters
+2 Deep Dark Trap Hole
 2 Light-Imprisoning Mirror
-2 Malevolent Catastrophe
+3 Needle Ceiling
 2 Shadow-Imprisoning Mirror
