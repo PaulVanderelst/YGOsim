@@ -778,6 +778,12 @@ bring a jump. Unknown cards: self 32.7%, fixed 32.2% (19 rounds; first and last 
 - **Bad surprises, trial of 31 Dec** (branch surprise-trial, 2 machines x 2 h): 12,501 decisions, 1,183 corrections (+18.7 points measured again, 299), 9,700 kept as they were. `fit` on generation 244:
   2 epochs lr 1e-4 50.5%, 6 epochs 50.1%, 4 epochs lr 3e-4 50.6% (6,000 games each, +/- 1.3); White Oak 575 of 1,550 before, 562/1,554, 543/1,515, 562/1,555 after. Held-out gap 0.189 -> 0.175 /
   0.183 / 0.196: it overfits, the corrections are too few. Next: collect 10 times more before learning, short learning.
+- **Learning from lessons: the verdict (2 Jan 2027).** `fit` started Adam cold with lr 1e-4 and minibatches of 256: every weight moves a full step whatever the gradient, which first damages a trained
+  network (kept-apart gap 0.178 -> 0.217 after 375 steps). lr 1e-5 with minibatches of 1024 doesn't (0.165). But no gain either: bad surprises 49.9%, 49.6%, 49.8% (25,824 corrections,
+  16,250 games each, +/- 0.8; old steps 49.0%, 49.7%, 48.9%, 48.9%), full turns 50.2% (39,000 games, +/- 0.5; old steps 49.7%; in the loop 49.8% +/- 0.2 over 85 rounds). Only 4-16% of the
+  wrong choices on kept-apart positions get fixed. So corrections from looking ahead don't carry over to other positions; better use them in the duel itself (ideas.json `plan-in-play`).
+  Bad surprises are also rare: 0.017 corrected decisions per player and duel x 17.8 points = 0.3 points at most.
+- **Standstill**: the average rating of 12 generations stays at 1221-1227 from generation 249 to 305; the last better version is 271 (1 Jan 06:42).
 - The browser engine plays the new file format exactly like the old one (web/test_native.cpp, same 6 duels); it reads scripts only of the cards in the duel.
 
 

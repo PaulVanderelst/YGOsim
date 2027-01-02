@@ -147,16 +147,20 @@
         {
           "date": "2026-12-31",
           "text": "Interim, 26 rounds (generations 216-241): the network with these lessons wins 49.7% against the same network without them (62,400 games, +/- 0.4). The lines themselves stay good: 18 points better than normal play when measured again. So the turns are strong, but learning from them doesn't make the network stronger yet."
+        },
+        {
+          "date": "2027-01-02",
+          "text": "Verdict after 85 rounds: 49.8% against the same network without them (213,000 games, +/- 0.2). Never part of a better version. Fairer test, because the learning steps turned out too large (see Bad surprises): 127,000 saved lessons, smaller steps: 50.2% (39,000 games, +/- 0.5), old steps 49.7%. On turns kept apart it fixes only 7% of the wrong choices. The turns themselves are good: in 9% of the turns a line was found that wins 18 points more."
         }
       ],
       "next": "2027-01-02",
       "decide": "2027-01-02",
       "decision": "",
       "short": "Learn from strong full turns",
-      "now": "No gain yet after 26 rounds: it finds strong turns, but doesn't get better from learning them. Verdict on 2 Jan.",
+      "now": "Verdict: finding strong turns works, learning from them doesn't make it stronger. Paul chooses what the 3 machines do next.",
       "effect": {
-        "v": -0.3,
-        "pm": 0.4
+        "v": 0.2,
+        "pm": 0.5
       },
       "plain": "Find whole turns that beat its normal play, and learn those moves."
     },
@@ -590,7 +594,7 @@
       "short": "Learn from bad surprises",
       "plain": "Look for moves after which the opponent's answer suddenly made things worse, and think harder about those.",
       "what": "A duel is played at full speed. Where the win chance falls sharply after the opponent's answer, the decisions just before it are looked at again: every plausible choice is played to the end in copies, with other draws and hidden cards. A choice that wins clearly more, also in a second check with fresh luck, becomes a lesson. Example: targeting Naturia White Oak, which then brings out two monsters. For every card, no rule written by hand. Role 'surprises' (runner/surprise.h), ready but switched off.",
-      "status": "testing",
+      "status": "retest",
       "started": "2026-12-31",
       "results": [
         {
@@ -612,14 +616,18 @@
         {
           "date": "2026-12-31",
           "text": "Learning from them, three settings: 50.5%, 50.1% and 50.6% against the same network without them (6,000 games each, +/- 1.3): no clear gain. White Oak targeted 36-37% of the time, before 37%: no change. On lessons kept apart it came 7% closer to the corrected choices with short learning, and got worse with long or fast learning: too few corrections, it learns them by heart."
+        },
+        {
+          "date": "2027-01-02",
+          "text": "Full test with 25,800 corrections from 767,000 duels (+17.8 points, 6,415 measured again): old steps 48.9-49.7%, smaller steps 49.6-49.9% (16,000 games each, +/- 0.8). No gain; White Oak still 30-33%, before 33%. Found on the way: learning from lessons started with too large steps and first damaged the network; smaller steps don't. On positions kept apart only 4-7% of the wrong choices get fixed and 3-5% of the right ones break. Also, these mistakes are rare: avoiding all of them would bring about 0.3 points per duel."
         }
       ],
-      "next": "2027-01-02",
+      "next": "2027-01-16",
       "decide": "2027-01-16",
       "decision": "",
-      "now": "Learning from 1,183 corrections brought no gain: too few. Two machines collect about 20,000 until 2 January, then the same test again.",
+      "now": "No gain with 25,800 corrections either. The mistakes are real, but too rare and too different from each other to learn from.",
       "effect": {
-        "v": 0.4,
+        "v": -0.1,
         "pm": 0.8
       }
     },
@@ -646,6 +654,26 @@
       "decide": "2027-01-16",
       "decision": "",
       "now": "Not started. No human games in it: Paul wants a level above that."
+    },
+    {
+      "id": "plan-in-play",
+      "area": "Learning computer",
+      "title": "Look for a strong full turn during the duel",
+      "short": "Plan the turn while playing",
+      "plain": "At the start of its turn the computer tries many complete turns in copies and plays the best one if it really is better.",
+      "what": "The search behind the full-turn lessons, used in the duel itself instead of for learning. Works for every deck, also for cards it doesn't know, with no rules written by hand. The other look-ahead compares one move at a time; this compares whole turns.",
+      "status": "idea",
+      "started": "2027-01-02",
+      "results": [
+        {
+          "date": "2027-01-02",
+          "text": "Why it could work: on the learning machines a clearly better turn was found in 9% of the turns, 18 points better when measured again: about 1.6 points per turn. The plan test of 30 Dec gave the same: +1.7 points for one full turn. Cost there: about 6 seconds of one processor core per turn."
+        }
+      ],
+      "next": "2027-01-05",
+      "decide": "2027-01-16",
+      "decision": "",
+      "now": "Not built yet. To measure first: duels with and without it."
     }
   ]
 }
