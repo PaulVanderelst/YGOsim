@@ -1,0 +1,53 @@
+# format personal
+# family Shaddoll
+# variant Artifact
+# parent shaddoll
+# creator Paul
+# main
+1 Card Trooper
+1 Glow-Up Bulb
+1 Mathematician
+1 Rescue Rabbit
+1 Sangan
+3 Shaddoll Beast
+3 Shaddoll Dragon
+3 Shaddoll Falco
+2 Shaddoll Hedgehog
+2 Shaddoll Hound
+3 Shaddoll Squamata
+1 El Shaddoll Fusion
+1 Foolish Burial
+1 Monster Reborn
+3 Mystical Space Typhoon
+3 Shaddoll Fusion
+1 Bottomless Trap Hole
+1 Compulsory Evacuation Device
+3 Dimensional Prison
+2 Fiendish Chain
+1 Sinister Shadow Games
+1 Solemn Warning
+1 Torrential Tribute
+# extra
+1 Abyss Dweller
+1 Ancient Fairy Dragon
+1 Black Rose Dragon
+1 Castel, the Skyblaster Musketeer
+1 Crimson Blader
+1 Diamond Dire Wolf
+1 El Shaddoll Construct
+1 El Shaddoll Grysta
+1 El Shaddoll Shekhinaga
+2 El Shaddoll Winda
+1 Number 101: Silent Honor ARK
+1 Number 103: Ragnazero
+1 Scrap Dragon
+1 Stardust Dragon
+# side
+2 D.D. Crow
+1 Night Beam
+1 Super Polymerization
+2 System Down
+3 Twin Twisters
+2 Dust Tornado
+2 Solemn Strike
+2 Trap Stun
