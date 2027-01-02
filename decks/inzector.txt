@@ -16,6 +16,7 @@
 3 Pot of Duality
 1 Raigeki
 3 Twin Twisters
+2 Breakthrough Skill
 3 Call of the Haunted
 2 Compulsory Evacuation Device
 1 Solemn Judgment
@@ -23,4 +24,18 @@
 2 Solemn Warning
 2 Waboku
 # extra
+1 Constellar Ptolemy M7
+1 Gauntlet Launcher
 1 Inzektor Exa-Beetle
+1 Inzektor Exa-Stag
+1 Leviair the Sea Dragon
+1 Mechquipped Angineer
+1 Number 12: Crimson Shadow Armor Ninja
+1 Number 30: Acid Golem of Destruction
+1 Number 47: Nightmare Shark
+1 Number 49: Fortune Tune
+1 Number 61: Volcasaurus
+1 Photon Strike Bounzer
+1 Soul of Silvermountain
+1 Tiras, Keeper of Genesis
+1 Wind-Up Zenmaines
