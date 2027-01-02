@@ -3,12 +3,12 @@ name: Collect mistakes
 # Lessons from bad surprises (runner/surprise.h) on the two machines the learning loop leaves free (Paul, 31 Dec 2026). Each run collects for 150
 # minutes with the newest network and starts the next one, until learning.json "surprises_until"; then it tries once whether a copy of the network gets
 # stronger from all of it (job "learn"). Nothing here changes the network people play against. Not a "heavy job" (scripts/window.py): the loop doesn't wait.
-run-name: "Mistakes: ${{ inputs.mode == 'learn' && 'learn from them' || 'collect' }}"
+run-name: "Mistakes: ${{ inputs.mode == 'lines' && 'learn from full turns' || inputs.mode == 'learn' && 'learn from them' || 'collect' }}"
 
 on:
   workflow_dispatch:
     inputs:
-      mode: { description: 'collect or learn', default: 'collect' }
+      mode: { description: 'collect, learn (from the mistakes) or lines (learn from the full turns of the last day)', default: 'collect' }
       minutes: { description: 'Minutes per run', default: '150' }
 
 permissions:
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   collect:
-    if: inputs.mode != 'learn'
+    if: inputs.mode == 'collect'
     runs-on: ubuntu-latest
     timeout-minutes: 200
     strategy: { fail-fast: false, matrix: { w: [1, 2] } }
@@ -37,7 +37,7 @@ jobs:
 
   next:
     needs: collect
-    if: ${{ !cancelled() && inputs.mode != 'learn' }}
+    if: ${{ !cancelled() && inputs.mode == 'collect' }}
     runs-on: ubuntu-latest
     steps:
       - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", MINUTES: "${{ inputs.minutes }}" }
@@ -48,18 +48,23 @@ jobs:
           gh workflow run surprises.yml --ref main -f mode=$M -f minutes="$MINUTES"; echo "next: $M"
 
   learn:
-    if: inputs.mode == 'learn'
+    if: inputs.mode != 'collect'
     runs-on: ubuntu-latest
     timeout-minutes: 300
-    strategy: { fail-fast: false, matrix: { set: ["all 4 0.00001 1024", "all 8 0.00003 2048", "all 3 0.000003 256", "quarter 8 0.00001 1024"] }, max-parallel: 2 }
+    strategy: { fail-fast: false, matrix: { set: ["all 4 0.00001 1024", "all 2 0.0001 256"] }, max-parallel: 2 }
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-sim
-      - env: { GH_TOKEN: "${{ github.token }}", SET: "${{ matrix.set }}" }
+      - env: { GH_TOKEN: "${{ github.token }}", SET: "${{ matrix.set }}", MODE: "${{ inputs.mode }}" }
         run: |
           scripts/selfplay.sh build; scripts/selfplay.sh fetch state; cp state/published.bin base.bin; mkdir -p got
+          if [ "$MODE" = lines ]; then
+            for r in $(gh run list -w self-play.yml -L 45 --json databaseId,status -q '.[]|select(.status=="completed")|.databaseId'); do gh run download "$r" -p 'part-1[3-7]' -D "got/$r" || true; done
+            find got -type f ! -name 'lines-*' -delete
+          else
           gh run download 52958647987 -D got/0-trial || true      # the first trial (31 Dec)
           for r in $(gh run list -w surprises.yml -L 60 --json databaseId -q '.[].databaseId'); do [ "$r" = "$GITHUB_RUN_ID" ] || gh run download "$r" -D "got/$r" || true; done
+          fi
           read -r PART EP LR MB <<< "$SET"; ls -la got/*/ | tail -50
           mapfile -t F < <(find got -name '*.les' | sort); LAST=$(( ${#F[@]} / 10 + 1 )); KEEP=("${F[@]: -$LAST}"); USE=("${F[@]:0:${#F[@]}-$LAST}")   # the newest tenth of the files is never learned from
           [ "$PART" = quarter ] && USE=("${USE[@]:0:(${#USE[@]}+3)/4}")
@@ -73,5 +78,5 @@ jobs:
           L=$(IFS=,; echo "${USE[*]}"); K=$(IFS=,; echo "${KEEP[*]}")
           echo "RESULT $SET (${#USE[@]} files to learn from, ${#KEEP[@]} kept apart)"
           ./learn fit --in base.bin --out new.bin --lessons "$L" --apart "$K" --epochs "$EP" --lr "$LR" --minibatch "$MB" --value-weight 0 --seed 3
-          ./learn eval --in new.bin --against base.bin --mirror 1 --games 250 --seed 9 | tail -1
+          ./learn eval --in new.bin --against base.bin --mirror 1 --games 600 --seed 9 | tail -1
           for x in base new; do echo "RESULT white oak, $x"; ./learn eval --in base.bin --against $x.bin --only naturia,naturia-plants --mirror 0 --games 3000 --watch-target 24644634 --seed 5 | tail -2; done
