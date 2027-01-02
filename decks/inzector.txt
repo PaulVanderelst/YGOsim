@@ -12,7 +12,9 @@
 3 Mathematician
 2 Forbidden Lance
 1 Inzektor Sword - Zektkaliber
+1 Monster Reborn
 3 Pot of Duality
+1 Raigeki
 3 Twin Twisters
 3 Call of the Haunted
 2 Compulsory Evacuation Device
