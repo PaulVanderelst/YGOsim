@@ -1,5 +1,6 @@
 # format personal
 # family Inzector
+# creator Claude
 # main
 1 Armageddon Knight
 1 Card Trooper
