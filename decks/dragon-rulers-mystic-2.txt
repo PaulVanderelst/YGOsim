@@ -5,49 +5,54 @@
 # parent dragon-rulers-mythic
 # creator Paul
 # main
-3 Beast King Barbaros
 1 Blaster, Dragon Ruler of Infernos
-2 Blue-Eyes White Dragon
-1 Debris Dragon
-1 Dragunity Corsesca
-3 Eclipse Wyvern
-1 Flamvell Guard
-3 Mythic Tree Dragon
-3 Mythic Water Dragon
+2 Card Trooper
+1 Dandylion
+2 Debris Dragon
+2 Flamvell Guard
+1 Gorz the Emissary of Darkness
+3 Kuribandit
+3 Lonefire Blossom
+1 Mythic Tree Dragon
+1 Mythic Water Dragon
 1 Red-Eyes Darkness Metal Dragon
 1 Redox, Dragon Ruler of Boulders
+1 Spore
 1 Tempest, Dragon Ruler of Storms
-2 The White Stone of Legend
-1 Tidal, Dragon Ruler of Waterfalls
-1 Book of Moon
-3 Cards of Consonance
+1 Burial from a Different Dimension
 1 Dark Hole
-1 Gold Sarcophagus
-3 Mystical Space Typhoon
-1 Night Beam
+3 Dragon Shrine
+1 Foolish Burial
+2 Gold Sarcophagus
+1 Monster Reborn
 1 Raigeki
-3 Trade-In
-2 Trap Stun
+2 Twin Twisters
+2 Compulsory Evacuation Device
+2 Phoenix Wing Wind Blast
+2 Torrential Tribute
+1 Trap Stun
 # extra
-1 Divine Dragon Knight Felgrand
-2 Galaxy-Eyes Full Armor Photon Dragon
-1 Hot Red Dragon Archfiend
+1 Ancient Fairy Dragon
+1 Black Rose Dragon
+1 Brionac, Dragon of the Ice Barrier
+1 Clear Wing Synchro Dragon
+1 Crimson Blader
+1 Formula Synchron
+1 Leviair the Sea Dragon
 1 Mecha Phantom Beast Dracossack
 1 Number 101: Silent Honor ARK
-1 Number 103: Ragnazero
-2 Number 107: Galaxy-Eyes Tachyon Dragon
 1 Number 11: Big Eye
-1 Number 15: Gimmick Puppet Giant Grinder
-1 Number 46: Dragluon
-1 Number 62: Galaxy-Eyes Prime Photon Dragon
+1 PSY-Framelord Omega
+1 Scarlight Red Dragon Archfiend
 1 Scrap Dragon
 1 Stardust Spark Dragon
+1 Trishula, Dragon of the Ice Barrier
 # side
 2 Cardcar D
 2 Night Beam
 2 Spell Shattering Arrow
 2 System Down
-2 Twin Twisters
+1 Twin Twisters
 2 Light-Imprisoning Mirror
 2 Shadow-Imprisoning Mirror
 1 Trap Stun
