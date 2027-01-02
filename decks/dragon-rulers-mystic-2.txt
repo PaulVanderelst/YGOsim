@@ -1,9 +1,9 @@
 # format personal
-# cover 92841002 Mythic Water Dragon
 # family Dragon Rulers
 # variant Mythic
 # parent dragon-rulers-mythic
 # creator Paul
+# cover 14943837 Debris Dragon
 # main
 1 Blaster, Dragon Ruler of Infernos
 2 Card Trooper
